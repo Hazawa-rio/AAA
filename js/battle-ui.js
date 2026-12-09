@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261206180851" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -49,6 +49,8 @@
 
   let B = null;            // 目前的戰鬥
   let mode = "move";       // move 或技能 id
+  let selSum = null;       // 選起來的召喚物（例如織夢的人偶）：再點地面就移動它（花它自己的行動點）
+  const selOk = () => selSum && selSum.alive && (selSum.ap || 0) > 0 && B && B.units.includes(selSum) && B.phase === "player";
   const mouse = { x: -999, y: -999, in: false };
   R._bMouse = mouse;                            // 角色的即時技能用（例如蒼幽的靜謐遊行跟著滑鼠轉向）
   const disp = new Map();  // 畫面位置（平滑移動）
@@ -57,7 +59,7 @@
   const hold = new Map();
   const poses = new Map();  // Boss 的動作（揮劍、瞄準、舉手…）：單位 id → { pose, t, dur, ... }
   let lastSporeSound = 0;
-  let lastSpikesEnd = 0;    // 最後一根尖刺飛完的時間（看老娘的飛箭要等）
+  let lastSpikesEnd = 0, lastSmokes = [];    // 最後一根尖刺飛完的時間（看老娘的飛箭要等）
   let shakeUntil = 0;       // 單位 id → 在這個時間前畫面不移動（敵人閃避的時機）
 
   // ---------- 音效 ----------
@@ -169,10 +171,23 @@
     u.maxHp += b.hp || 0; u.hp += b.hp || 0;
     if (b.mp && u.maxMp) { u.maxMp += b.mp; u.mp += b.mp; }
     u.atk += b.atk || 0; u.df = Math.max(0, u.df + (b.df || 0)); u.spd += b.spd || 0;
-    B.say(`蘑菇湯的效果：${s.text}`);
+    B.say(`${s.name || "蘑菇湯"}的效果：${s.text}`);
   }
 
   // ---------- 地圖探索：戰鬥結果寫回這一輪冒險 ----------
+  let failCutting = false;
+  function amStageFail() {
+    let gone = false;
+    try {
+      const t = R.Profile.trip();
+      if (FROM_WORLD && t?.run && R.AmRules && t.world === "AM06661") { gone = R.AmRules.torment(t.run, 8); R.Profile.setTrip(t); }
+    } catch (e) { console.error(e); }
+    try { bgm?.pause(); } catch (e) { /* 忽略 */ }
+    R.AmFailCut((src) => playSound(src), () => {
+      if (gone) { const t = R.Profile.trip(); if (t.preview) return R.AmRules.endPreview(); R.AmRules.leaveBehind(t); location.href = "tavern.html"; return; }
+      location.reload();          // 一切重來
+    });
+  }
   function worldResult() {
     if (!FROM_WORLD) return;
     const t = R.Profile.trip();
@@ -231,6 +246,26 @@
       run.grace = Date.now() + 3500;
       msg = ROOMDEF.words?.failMsg || "護送失敗了……車隊退回了會合點，可以再試一次";
       xpNote += `<span class="reward dim">${ROOMDEF.words?.failTitle || "護送失敗"}：委託進度沒有推進，回到委託地點可以再試一次</span>`;
+    } else if (ROOMDEF.spar) {
+      // 切磋（例如索德綜合學院的決鬥課、三校交流賽）：輸了不是死。回到地圖，委託進度沒有推進，可以再挑戰
+      run.hp = Math.max(1, Math.round(u.maxHp * 0.5));
+      run.grace = Date.now() + 3500;
+      msg = ROOMDEF.words?.sparLose || "輸了這場比試……被扶下場休息";
+      xpNote += `<span class="reward dim">${ROOMDEF.words?.sparNote || "切磋輸了不會死：生命剩一半，委託進度沒有推進，可以再去挑戰"}</span>`;
+    } else if (t.world === "AM06661" && R.AmRules) {
+      // 憎恨量身訂製：不准死。全滅會被紡紗機修好、丟回隨機的地方，但每次都被改造（理智值上限下降）；理智歸零＝被留下來
+      const AM = R.AmRules, gone = AM.remake(run, AM.REVIVE_COST);
+      if (gone) {
+        AM.leaveBehind(t);
+        xpNote += `<span class="reward dim">理智歸零……你被留在這裡了。這輪冒險結束</span>`;
+        document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; });
+        return;
+      }
+      AM.state(run).revives++;
+      run.hp = Math.max(1, Math.round(u.maxHp * AM.REVIVE_HP));
+      run.respawn = true; run.am.respawn = true; t.scene = null;
+      msg = "……你被修好了。紡紗機把你丟回了某個地方";
+      xpNote += `<span class="reward dim">被紡紗機修好了（改造：理智值上限 −${AM.REVIVE_COST}，現在 ${run.am.san} / ${run.am.sanMax}）</span>`;
     } else if (SCARE) {
       // 旅館裡全員嚇破膽：不算戰敗、冒險不會結束；傳送回大廳發抖，這趟沒完成的委託都算失敗
       run.hp = Math.max(1, Math.round(u.maxHp * 0.3));
@@ -366,6 +401,12 @@
     if (ROOMDEF.intro) { B.say(ROOMDEF.intro); fx.push({ k: "bigText", text: ROOMDEF.intro.replace(/^[^：]+：/, ""), color: "#ffb04a", t: performance.now(), dur: 2600 }); }
     if (B.units.some((u) => u.def?.rex)) setTimeout(() => playSound("sounds/dino-roar.mp3"), 1300);    // 紅色方塊冒完、黑色方塊開始變白時咆哮
     applyDrink(); applySoup();
+    // 等級同步（js/level-sync.js）：地圖探索的戰鬥，敵人照玩家等級調整
+    if (FROM_WORLD && R.LevelSync) { try { const sy = R.LevelSync.forBattle(B, R.Profile.trip()); if (sy) { B.sync = sy; B.applySync(); B.say(sy.text); } } catch (e) { console.error(e); } }
+    // 憎恨量身訂製：咬了太多罐頭，嘴壞了——大招被鎖住
+    // 索德綜合學院：在分校學會的特色技巧（移動的特殊效果，js/sw-tech.js）
+    if (FROM_WORLD && R.SwTech && R.Profile.trip().world === "SW00003") R.SwTech.attach(B, R.SwTech.learned(R.Profile.trip()));
+    if (FROM_WORLD && R.AmRules && R.Profile.trip().world === "AM06661" && R.AmRules.mouthLost(R.Profile.trip().run)) { B.mouthLost = true; B.say("你的嘴已經壞了……喊不出來（大招被鎖住）"); }
     if (FROM_WORLD) {
       const run = R.Profile.trip().run;
       B.player.initMod = INIT;                       // 迎戰 +3／遇襲 −2
@@ -382,10 +423,13 @@
     const t = performance.now();
     // 角色自己畫的特效（例如蒼幽的泡泡、蝠鱝）：角色檔的 fxEvents[事件] 回傳持續時間，drawFx 負責畫
     if (ev?.type && CH.fxEvents?.[ev.type]) { const d = CH.fxEvents[ev.type](ev); if (d) fx.push({ k: "char", ev, t: t + (ev.delay || 0) * 1000, dur: d }); }
+    // 角色專屬的動畫手感（js/juice-chars.js）：回傳 true＝施放技能的演出已經處理了
+    let jcDone = false;
+    if (ev?.type && R.Juice && R.JuiceChars?.[CH.id] && B) { try { jcDone = R.JuiceChars[CH.id](ev, R.Juice, B); } catch (e) { console.error(e); } }
     switch (ev.type) {
       case "damage":
         if (R.Juice && !ev.unit.cage && !ev.unit.demon) { const u0 = ev.unit, src0 = ev.src, amt = ev.amount; R.Juice.at(ev.delay || 0, () => R.Juice.onDamage(u0, amt, src0)); }   // 動畫手感：壓扁、閃白、火花、震動
-        fx.push({ k: "num", x: ev.unit.x + (ev.delay ? (Math.round(ev.delay * 10) % 2 ? 14 : -14) : 0), y: ev.unit.y - (ev.unit.def.bigBar ? 110 : 30), text: ev.text || (SCARE ? `+${ev.amount} 驚嚇` : `-${ev.amount}`), color: SCARE ? PURPLE : ev.unit.cage ? "#b8860b" : ev.boosted ? "#c2477a" : "#e53935", t: t + (ev.delay || 0) * 1000 });
+        fx.push({ k: "num", x: ev.unit.x + (ev.delay ? (Math.round(ev.delay * 10) % 2 ? 14 : -14) : 0), y: ev.unit.y - (ev.unit.def.bigBar ? 110 : 30), text: ev.text || (SCARE ? `+${ev.amount} 驚嚇` : `-${ev.amount}`), color: SCARE ? PURPLE : ev.unit.cage ? "#b8860b" : ev.boosted ? "#c2477a" : "#e53935", t: t + (ev.delay || 0) * 1000, dur: 850, pop: Math.min(1, (ev.amount || 0) / Math.max(1, ev.unit.maxHp || 100) / 0.25), dx: (Math.random() - 0.5) * 30 });
         break;
       case "bushCut": for (const g of ev.bushes) for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2; fx.push({ k: "leaf", x: g.x, y: g.y, vx: Math.cos(a) * (60 + Math.random() * 120), vy: Math.sin(a) * (60 + Math.random() * 120) - 60, rot: Math.random() * 6, t, dur: 800 }); } break;
       case "miss": fx.push({ k: "num", x: ev.x, y: ev.y - 34, text: ev.text || "MISS", color: ev.text ? "#c2477a" : "#1aa3e8", t }); break;
@@ -472,6 +516,7 @@
         break;
       }
       case "spikes": {
+        lastSmokes = ev.consumed || [];
         for (const z of ev.consumed) fx.push({ k: "smokeOut", zone: z, t, dur: 400 });
         const sp = ev.speed || 1100;
         let end = t;
@@ -490,7 +535,7 @@
       case "finale": {
         // 尖刺聚到面前之後才射出
         const t0 = Math.max(t + 200, lastSpikesEnd) + 120;
-        fx.push({ k: "finaleCharge", x: ev.from.x, y: ev.from.y, count: ev.count, t, dur: t0 - t });
+        fx.push({ k: "finaleCharge", x: ev.from.x, y: ev.from.y, count: ev.count, smokes: lastSmokes, t, dur: t0 - t });
         fx.push({ k: "finale", from: ev.from, to: ev.to, width: ev.width, count: ev.count, t: t0, dur: 1100 });
         setTimeout(() => { shakeUntil = performance.now() + 380; }, t0 - performance.now());
         break;
@@ -581,7 +626,10 @@
         break;
       case "bossUltEnd": hideUltBanner(); break;
       case "crystalBreak": fx.push({ k: "ring", x: ev.x, y: ev.y, r: 90, color: "#e8262c", t, dur: 700 }); fx.push({ k: "num", x: ev.x, y: ev.y - 50, text: "水晶碎了！", color: "#e8262c", t, dur: 1100 }); shakeUntil = t + 400; break;
-      case "over": grantXp(); worldResult(); recordBestiary(); break;
+      case "over":
+        // 瑟拉的舞台保衛戰失敗（js/am06661-battle.js）：燈暗了的動畫，然後重來（理智 −8）
+        if (ROOMDEF.failCut && B.result === "escortFail" && R.AmFailCut) { failCutting = true; amStageFail(); break; }
+        grantXp(); worldResult(); recordBestiary(); break;
       case "bark": {
         // 個性台詞：依機率出現，同一個角色 2.5 秒內不重複跳（比較特別的台詞可以蓋掉）
         const set = ev.unit.def.barks?.[ev.key];
@@ -591,16 +639,24 @@
         const at = t + (ev.delay || 0) * 1000;
         if (last && at - last.t < 2500 && (set.chance ?? 0.4) <= last.chance) break;
         lastBark.set(ev.unit.id, { t: at, chance: set.chance ?? 0.4 });
-        const text = set.lines[Math.floor(Math.random() * set.lines.length)];
+        const li = Math.floor(Math.random() * set.lines.length), text = set.lines[li];
         if (ev.delay) setTimeout(() => bubble(ev.unit, text, ev.unit.def.color), ev.delay * 1000);
         else bubble(ev.unit, text, ev.unit.def.color);
+        // 別人回一句（例如彌華姬叫「隱子。」，顧問在她出現的地方回「遵命，組長。」）：replies 和 lines 一一對應，replyAt 是回話的位置
+        const rp = set.replies?.[li];
+        if (rp && ev.replyAt) { const at = { id: "reply" + t, x: ev.replyAt.x, y: ev.replyAt.y, r: 24 }; setTimeout(() => bubble(at, rp, set.replyColor || "#7a5aa0"), ((ev.delay || 0) + 1.1) * 1000); }
         break;
       }
       case "growth":
         fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 46, color: "#e0b800", t, dur: 700 });
         fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - 60, text: `Lv ${ev.level}`, color: "#c79a00", t, dur: 1200 });
         break;
+      case "cast":
+        // 動畫手感：施放技能（js/juice.js 的 onCast）。伊爾舒的普攻有自己的突刺樣板，不另外撲
+        if (R.Juice && ev.unit === B.player && !jcDone) R.Juice.onCast(ev.unit, { kind: ev.kind, ang: ev.ang ?? undefined, char: CH.id, color: CH.color, name: ev.name, who: CH.name, bespoke: CH.id === "ilshu" });
+        break;
       case "death":
+        if (R.Juice && !ev.unit.part && !ev.unit.cage && !ev.unit.demon && !ev.unit.summon) R.Juice.onDeath(ev.unit);
         if (SCARE) fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - 50, text: "嚇破膽！", color: PURPLE, t, dur: 1400 });
         if (ev.unit.part) fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 70, color: "#7a7a7a", t, dur: 700 });
         break;
@@ -639,9 +695,9 @@
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
   }
-  canvas.addEventListener("mousemove", (e) => { Object.assign(mouse, toWorld(e), { in: true }); inspect(unitAt(mouse)); });
+  canvas.addEventListener("mousemove", (e) => { Object.assign(mouse, toWorld(e), { in: true }); inspect(B?.ingest ? null : unitAt(mouse)); });     // 攝取（洛比）的黑暗裡不顯示目標資訊
   canvas.addEventListener("mouseleave", () => { mouse.in = false; inspect(null); });
-  canvas.addEventListener("contextmenu", (e) => { e.preventDefault(); mode = "move"; renderUI(); });
+  canvas.addEventListener("contextmenu", (e) => { e.preventDefault(); mode = "move"; selSum = null; CH._sel = null; renderUI(); });
 
   canvas.addEventListener("click", (e) => {
     if (dlg.active) return advanceDialog();
@@ -652,6 +708,14 @@
     const enemy = hit && hit.team === "enemy" ? hit : null;
 
     if (mode === "move") {
+      // 玩家操控的召喚物（織夢的人偶）：點它選起來，再點地面移動；再點一次取消
+      //   人偶還有行動點＝選起來移動；沒有行動點了（例如織夢的人偶先行結束）而普攻是「點人偶使用」（basic.ctrlUse）＝點人偶直接用普攻
+      if (hit && hit.ctrl && hit.owner === B.player) {
+        if ((hit.ap || 0) > 0) { selSum = selSum === hit ? null : hit; CH._sel = selSum; renderUI(); return; }      // 還能動：選起來移動
+        if (CH.skills[CH.basic].ctrlUse) { selSum = null; CH._sel = null; act(() => B.useSkill(CH.basic, { x: hit.x, y: hit.y })); return; }    // 不能動了：點人偶＝普攻
+        return toast(`${hit.name} 沒有行動點了`);
+      }
+      if (selOk() && !hit) { const f = selSum; act(() => B.moveSummon(f, p.x, p.y)); if (!(f.alive && f.ap > 0)) { selSum = null; CH._sel = null; } return; }
       if (enemy) act(() => B.useSkill(CH.basic, { target: enemy }));
       // 普攻可以丟向自己人的角色（薇薇拉）：點自己或召喚物 → 丟過去補血
       else if (hit && (hit === B.player || hit.summon) && CH.skills[CH.basic].aimAlly) act(() => B.useSkill(CH.basic, { x: hit.x, y: hit.y }));
@@ -832,7 +896,7 @@
     if (mode !== "move") return effCost(statusOf(mode));
     if (!mouse.in) return 0;
     const h = unitAt(mouse);
-    return h && h.team === "enemy" ? effCost(statusOf(CH.basic)) : C.moveCost * mult();
+    return h && h.team === "enemy" ? effCost(statusOf(CH.basic)) : (B.swFreeMove?.() ? 0 : C.moveCost * mult());
   }
   // 頭上的行動點：藍色小菱形，要花掉的那幾點變紅；教學中不消耗時顯示 ∞
   function drawApPips(u, x, y) {
@@ -851,8 +915,8 @@
   function renderUI() {
     if (!B) return;
     const u = B.player;
-    $("#result").classList.toggle("hidden", B.phase !== "over");
-    $("#resultTitle").textContent = SCARE && B.result === "win" ? "把對手嚇跑了！" : SCARE && B.result === "lose" ? "嚇破膽了……" : B.result === "win" ? (ROOMDEF.escort ? `${ROOMDEF.words?.title || "護送成功"}！` : "勝利！") : B.result === "escortFail" ? ROOMDEF.words?.failTitle || "護送失敗" : B.result === "fled" ? "撤退成功" : FROM_WORLD && B.result === "lose" ? "全員倒下……委託失敗" : "被打倒了…";
+    $("#result").classList.toggle("hidden", B.phase !== "over" || failCutting);
+    $("#resultTitle").textContent = SCARE && B.result === "win" ? "把對手嚇跑了！" : SCARE && B.result === "lose" ? "嚇破膽了……" : B.result === "win" ? (ROOMDEF.escort ? `${ROOMDEF.words?.title || "護送成功"}！` : "勝利！") : B.result === "escortFail" ? ROOMDEF.words?.failTitle || "護送失敗" : B.result === "fled" ? "撤退成功" : FROM_WORLD && B.result === "lose" && ROOMDEF.spar ? ROOMDEF.words?.sparTitle || "比試輸了" : FROM_WORLD && B.result === "lose" ? "全員倒下……委託失敗" : "被打倒了…";
     $("#resultXp").innerHTML = xpNote;
     const prefight = B.scripted && !B.inFight;      // 教學的說明階段：沒有回合
     $("#roundInfo").textContent = prefight ? "" : B.realtime ? `剩餘 ${Math.ceil(B.escortLeft())} 秒` : `第 ${B.round} 回合`;
@@ -878,6 +942,7 @@
       b.title = `${sk.name}：${sk.desc}`;
     }
     $("#endBtn").disabled = !myTurn() || (B.scripted && !B.inFight) || dlg.active;
+    { const el = $("#endBtn"), lb = (myTurn() && CH.endLabel?.(B, B.player)) || ""; if (!el.dataset.orig) el.dataset.orig = el.textContent; el.textContent = lb || el.dataset.orig; }      // 例如織夢的人偶先行：「人偶就位」
     $("#endBtn").classList.toggle("hidden", !!ROOMDEF.escort);
     const fb = $("#fleeBtn");
     if (fb) { fb.disabled = !myTurn() || dlg.active || B.phase === "over"; fb.textContent = `撤退 ${Math.round(fleeChance() * 100)}%`; }
@@ -952,6 +1017,8 @@
     } else if (myTurn()) {
       const warn = B.charges.length ? "　注意：地上有壓制範圍" : B.projectiles.length ? "　注意：光彈還在飛" : "";
       let text = `你的回合：點地面移動、點敵人${CH.skills[CH.basic].name}`;
+      const mh = CH.moveHint?.(B, u); if (mh) text = mh.startsWith("!") ? mh.slice(1) : text + `；${mh}`;
+      if (selOk()) text = `移動 ${selSum.name}：點地面（行動點 ${selSum.ap}），右鍵取消`;
       if (mode !== "move") {
         const aim = statusOf(mode).aim?.type;
         text = `「${statusOf(mode).label}」：` + (aim === "direction" ? "點擊方向射出" : aim === "enemy" ? "點選敵人" : "點選位置") + "（右鍵 / Esc 取消）";
@@ -1411,6 +1478,73 @@
     }
     return (z._puffs = list);
   }
+  // ===== 霍夫曼的齒輪領域＝大型齒輪時鐘（使用者 11/26 的圖） =====
+  //   不會立刻出現：先從霍夫曼身上擴散出外輪廓 → 內部的齒輪一個個轉出來 → 指針出現、先快速旋轉、最後停住
+  //   超光速制壓（吸怪、下砸）期間：整個時鐘跑得更快，指針一直狂轉
+  const gearBorn = new Map();
+  function gearShape(x, y, r, teeth, rot, col, w = 3) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < teeth; i++) { const a = (i / teeth) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (r + 2), Math.sin(a) * (r + 2)); ctx.lineTo(Math.cos(a) * (r + r * 0.28), Math.sin(a) * (r + r * 0.28)); ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawGearClock(z, now) {
+    const fast = !!z.owner?.state?.suppressing, sp = fast ? 2.6 : 1;
+    let b0 = gearBorn.get(z.id); if (b0 == null) { b0 = now; gearBorn.set(z.id, b0); }
+    const t = ((now - b0) / 1000) * sp, E = R.Juice?.E || { outBack: (x) => x, outCubic: (x) => x, outExpo: (x) => x };
+    const LIGHT = "#2fa8e8", DEEP = "#3a44c8";
+    // 1) 外輪廓：從中心擴散出去
+    const kr = Math.min(1, t / 0.45), rr = z.r * (kr < 1 ? E.outBack(kr) : 1);
+    circle(z.x, z.y, rr, `rgba(47,168,232,${0.9 * Math.min(1, kr * 1.5)})`, `rgba(80,170,240,${0.07 * kr})`, 4);
+    if (kr < 1) circle(z.x, z.y, rr * 0.92, `rgba(255,255,255,${0.6 * (1 - kr)})`, null, 8);
+    // 外圈的刻度（短短的放射線，慢慢轉）
+    const kt = Math.max(0, Math.min(1, (t - 0.25) / 0.3));
+    if (kt > 0) {
+      ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(now / (fast ? 300 : 2400)); ctx.strokeStyle = `rgba(47,168,232,${0.85 * kt})`; ctx.lineWidth = 4; ctx.lineCap = "round";
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (z.r + 8), Math.sin(a) * (z.r + 8)); ctx.lineTo(Math.cos(a) * (z.r + 8 + 14 * kt), Math.sin(a) * (z.r + 8 + 14 * kt)); ctx.stroke(); }
+      ctx.restore();
+    }
+    // 2) 內部的齒輪：左上、右、左下依序轉出來
+    const G = [
+      { dx: -0.45, dy: -0.48, r: 0.17, teeth: 9, dir: 1, inner: "ring" },
+      { dx: 0.47, dy: -0.18, r: 0.27, teeth: 14, dir: -1, inner: "diamond" },
+      { dx: -0.6, dy: 0.32, r: 0.2, teeth: 10, dir: 1, inner: "spoke" },
+    ];
+    G.forEach((g, i) => {
+      const kg = Math.max(0, Math.min(1, (t - 0.45 - i * 0.14) / 0.3));
+      if (kg <= 0) return;
+      const s = E.outBack(kg), x = z.x + g.dx * z.r, y = z.y + g.dy * z.r, r = g.r * z.r * s, rot = g.dir * (now / (fast ? 140 : 900)) + (1 - kg) * 3 * g.dir;
+      ctx.globalAlpha = Math.min(1, kg * 1.4);
+      gearShape(x, y, r, g.teeth, rot, LIGHT, 3);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineWidth = 3;
+      if (g.inner === "ring") { ctx.strokeStyle = LIGHT; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.32, r * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (g.inner === "diamond") { ctx.strokeStyle = DEEP; ctx.rotate(-rot); ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(r * 0.62, 0); ctx.lineTo(0, r * 0.62); ctx.lineTo(-r * 0.62, 0); ctx.closePath(); ctx.stroke(); }
+      if (g.inner === "spoke") { ctx.strokeStyle = LIGHT; circle(0, 0, r * 0.45, LIGHT, null, 3); for (const a of [0.6, 2.2]) { ctx.beginPath(); ctx.moveTo(Math.cos(a) * -r * 1.1, Math.sin(a) * -r * 1.1); ctx.lineTo(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1); ctx.stroke(); } }
+      ctx.restore(); ctx.globalAlpha = 1;
+    });
+    // 3) 中心軸＋指針：先快速旋轉，慢慢停住（制壓期間一直狂轉）
+    const kh = Math.max(0, (t - 0.9) / 0.25);
+    if (kh > 0) {
+      const a0 = Math.min(1, kh), spin = 1.6;                                  // 轉 1.6 秒才停
+      const st = Math.min(1, Math.max(0, (t - 0.9) / spin));
+      const turns = fast ? now / 70 : (1 - Math.pow(1 - st, 3)) * Math.PI * 2 * 5;   // 減速到停
+      const L = z.r * 0.9 * a0, hub = Math.max(8, z.r * 0.09);
+      ctx.save(); ctx.translate(z.x, z.y); ctx.globalAlpha = a0;
+      const hand = (ang, len, w) => {
+        ctx.save(); ctx.rotate(ang); ctx.strokeStyle = DEEP; ctx.fillStyle = DEEP; ctx.lineWidth = w; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(0, -hub); ctx.lineTo(0, -len + 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -len); ctx.lineTo(9, -len + 22); ctx.lineTo(0, -len + 16); ctx.lineTo(-9, -len + 22); ctx.closePath(); ctx.fill();   // 箭頭
+        ctx.beginPath(); ctx.moveTo(0, -hub - 2); ctx.lineTo(7, -hub - 12); ctx.lineTo(0, -hub - 22); ctx.lineTo(-7, -hub - 12); ctx.closePath(); ctx.fill();    // 軸旁的菱形
+        ctx.restore();
+      };
+      hand(turns, L, 5);                    // 長針
+      hand(Math.PI + turns * 0.42, L * 0.82, 5);   // 另一根往反方向
+      circle(0, 0, hub, DEEP, "rgba(255,255,255,.9)", 4);
+      circle(0, 0, hub * 0.35, DEEP, null, 3);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+    if (kr >= 1) label("壓縮加速領域", z.x, z.y - z.r - 30, "#2f6fd6", 12);
+  }
   function drawSmoke(z, now, fade = 1, scale = 1) {
     if (!zoneSeen.has(z.id)) zoneSeen.set(z.id, now);
     const born = zoneSeen.get(z.id);
@@ -1464,13 +1598,7 @@
         }
         ctx.globalAlpha = 0.7; label(z.turnsLeft <= 0 ? "火焰・下次輪到你時熄滅" : `火焰・還有 ${z.turnsLeft} 回合`, z.x, z.y + z.r + 10, "#c8501a", 10); ctx.globalAlpha = 1;
       } else if (z.type === "gearField") {
-        const rot = now / 900;
-        circle(z.x, z.y, z.r, "rgba(47,111,214,.85)", "rgba(80,150,240,.07)", 4);
-        ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(rot);
-        ctx.strokeStyle = "rgba(47,111,214,.6)"; ctx.lineWidth = 6;
-        for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (z.r - 2), Math.sin(a) * (z.r - 2)); ctx.lineTo(Math.cos(a) * (z.r + 10), Math.sin(a) * (z.r + 10)); ctx.stroke(); }
-        ctx.restore();
-        label("壓縮加速領域", z.x, z.y - z.r - 20, "#2f6fd6", 12);
+        drawGearClock(z, now);
       }
     }
     for (const z of smokes()) {
@@ -1794,8 +1922,16 @@
       }
     }
 
+    if (canAct() && mode === "move" && selOk()) {
+      // 選起來的召喚物：畫牠的移動範圍
+      const f = selSum, fp = pos(f), r = B.moveRadius(f), ok = f.ap > 0;
+      circle(fp.x, fp.y, r, ok ? "#9a4aa0" : "#c9c4b9", ok ? "rgba(154,74,160,.07)" : null, 3);
+      circle(fp.x, fp.y, f.r + 8, "#ffd84a", null, 2, [5, 4]);
+      if (ok && mouse.in && !hover && dist(fp.x, fp.y, mouse.x, mouse.y) <= r) circle(mouse.x, mouse.y, f.r, "#9a4aa0", "rgba(154,74,160,.15)", 2, [4, 4]);
+      return;
+    }
     if (canAct() && mode === "move") {
-      const cost = C.moveCost * mult();
+      const cost = (B.swFreeMove?.() ? 0 : C.moveCost * mult());
       const ok = u.ap >= cost;
       const r = B.moveRadius(u);
       circle(p.x, p.y, r, ok ? "#1aa3e8" : "#c9c4b9", ok ? "rgba(26,163,232,.06)" : null, 3);
@@ -2451,6 +2587,7 @@
     if (u.state.flawUntil >= B.round) marks.push([u.state.flawLabel || "破綻", u.state.flawColor || "#e8262c"]);
     if (B.slowed(u.parent || u)) marks.push([(u.parent || u).state.slowLabel || "麻痺", "#8a9a2a"]);     // slowLabel：例如彌華姬的毒霧＝緩速
     if (u.state.poison > 0) marks.push([`中毒${u.state.poison}`, "#7a5ab8"]);
+    if (u.state.burn > 0) marks.push([`燒傷${u.state.burn}`, "#d84a1a"]);       // 紅蓮流・村正的鬼火
     if (u.team === "enemy" && u.def.trait && R.EnemyKit?.TRAITS[u.def.trait]) marks.push([R.EnemyKit.TRAITS[u.def.trait].name, "#6a6a72"]);   // 一般敵人的特有被動            // 彌華姬的中毒（層數）
     if (u.state.defDownUntil >= B.round) marks.push(["破防", "#b05a1e"]);
     if (u.team !== "enemy" && u.state.weakUntil >= B.round) marks.push(["虛弱", "#7a5aa0"]);
@@ -2567,7 +2704,11 @@
       const bw = 46, bx = p.x - bw / 2, by = p.y + BL + 5;
       ctx.fillStyle = "#ece8df"; ctx.fillRect(bx, by, bw, 5);
       if (SCARE) { ctx.fillStyle = PURPLE; ctx.fillRect(bx, by, bw * (1 - u.hp / u.maxHp), 5); }
-      else { ctx.fillStyle = u.team === "player" ? "#e0524a" : "#2bb24c"; ctx.fillRect(bx, by, bw * (u.hp / u.maxHp), 5); }
+      else {
+        const hr = Math.max(0, u.hp / u.maxHp), gh = R.Juice ? R.Juice.hpGhost(u, hr, now) : hr;
+        if (gh > hr) { ctx.fillStyle = "#fff3c4"; ctx.fillRect(bx + bw * hr, by, bw * (gh - hr), 5); }       // 血條殘影：剛扣掉的那一截
+        ctx.fillStyle = u.team === "player" ? "#e0524a" : "#2bb24c"; ctx.fillRect(bx, by, bw * hr, 5);
+      }
       if (u.shield > 0) { ctx.fillStyle = "rgba(47,143,214,.85)"; ctx.fillRect(bx, by - 4, bw * Math.min(1, u.shield / u.maxHp), 3); }
     }
     ctx.globalAlpha = 1;
@@ -2732,7 +2873,17 @@
           }
           break;
         }
-        case "num": label(f.text, f.x, f.y - k * 30, f.color, 20); break;
+        case "num": {
+          if (f.pop == null) { label(f.text, f.x, f.y - k * 30, f.color, 20); break; }
+          // 傷害數字：彈出來（越痛越大）、往旁邊飄、最後縮小消失
+          const ms = k * (f.dur || 700), e = R.Juice?.E || { outBack: (x) => x, outCubic: (x) => x };
+          const sc = ms < 140 ? 0.4 + 1.1 * e.outBack(ms / 140) : 1.5 - 0.5 * Math.min(1, (ms - 140) / 160);
+          const size = Math.round((20 + 14 * f.pop) * Math.max(0.6, sc) * (k > 0.8 ? 1 - (k - 0.8) * 2 : 1));
+          const rise = e.outCubic(Math.min(1, k * 1.6)) * (34 + 16 * f.pop);
+          ctx.save(); ctx.globalAlpha = k > 0.75 ? Math.max(0, 1 - (k - 0.75) / 0.25) : 1;
+          label(f.text, f.x + (f.dx || 0) * k, f.y - rise, f.color, size);
+          ctx.restore(); break;
+        }
         case "leaf": {
           const tt = k * dur / 1000, x = f.x + f.vx * tt, y = f.y + f.vy * tt + 160 * tt * tt;
           ctx.save(); ctx.translate(x, y); ctx.rotate(f.rot + k * 8);
@@ -3100,8 +3251,16 @@
           break;
         }
         case "finaleCharge": {
-          // 尖刺聚集：面前的光球越來越大
+          // 尖刺聚集：面前的光球越來越大；被用掉的煙霧往弗爾斯勒身上捲過來（使用者 11/26）
           ctx.globalAlpha = 1;
+          for (const z of f.smokes || []) {
+            const e = 1 - Math.pow(1 - Math.min(1, k * 1.15), 3);
+            for (let i = 0; i < 3; i++) {
+              const lag = i * 0.12, ee = Math.max(0, Math.min(1, (e - lag) / (1 - lag))), sw = Math.sin(now / 160 + i * 2) * 18 * (1 - ee);
+              const x = z.x + (f.x - z.x) * ee + sw, y = z.y + (f.y - z.y) * ee - sw * 0.5;
+              drawSmoke({ ...z, x, y, r: z.r * (1 - 0.75 * ee) * (1 - i * 0.2) }, now, 0.85 - ee * 0.35, 1);
+            }
+          }
           const r = 8 + Math.min(1, k * 1.2) * (10 + f.count * 4);
           ctx.save(); ctx.shadowColor = "#ff7fb6"; ctx.shadowBlur = 30;
           circle(f.x, f.y, r, null, `rgba(255,190,220,${0.35 + k * 0.4})`);
@@ -3172,6 +3331,7 @@
           d.y = leap.f.from.y + (leap.f.to.y - leap.f.from.y) * e;
         } else if (!(hold.get(u.id) > now)) { d.x += (u.x - d.x) * 0.25; d.y += (u.y - d.y) * 0.25; }
       }
+      if (B.room.drawUnder) { ctx.save(); B.room.drawUnder(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }     // 房間的地面（畫在單位底下；例如瑟拉的舞台）
       drawZones(now);
       drawBushes(now, false);
       drawTraps(now);
@@ -3185,6 +3345,7 @@
         const p = pos(u);
         const fy = p.y + (u.r || 22); ctx.save(); ctx.translate(p.x + J.ox, fy + J.oy); ctx.scale(J.sx, J.sy); ctx.translate(-p.x, -fy);      // 以腳底為支點
         drawUnit(u, now);
+        if (J.hurt > 0.02 && J.flash < 0.5 && u.alive && !u.def.bigBar) { const r = (u.r || 22) * 1.05; ctx.globalAlpha = J.hurt * 0.35; ctx.fillStyle = "#e8262c"; roundRect(p.x - r, p.y - r, r * 2, r * 2, 6); ctx.fill(); ctx.globalAlpha = 1; }   // 受擊後的紅色殘光
         if (J.flash > 0.02 && u.alive && !u.def.bigBar) { const r = (u.r || 22) * 1.05; ctx.globalAlpha = J.flash * 0.75; ctx.fillStyle = "#fff"; roundRect(p.x - r, p.y - r, r * 2, r * 2, 6); ctx.fill(); ctx.globalAlpha = 1; }
         ctx.restore();
       });
@@ -3211,9 +3372,12 @@
       }
       // 角色場上的東西（例如蒼幽的泡泡、幽靈魚、海馬先生）
       if (CH.drawBattle) { ctx.save(); CH.drawBattle(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }
-      if (B.room.drawRoom) { ctx.save(); B.room.drawRoom(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }     // 房間自己畫的東西（例如酒神的酒杯）
+      if (B.room.drawRoom) { ctx.save(); B.room.drawRoom(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }
+      if (B.swTech && R.SwTech) { ctx.save(); R.SwTech.draw(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }      // 索德綜合學院的特色技巧     // 房間自己畫的東西（例如酒神的酒杯）
       drawFx(now);
       if (R.Juice) { R.Juice.drawParticles(ctx, now, jdt); R.Juice.drawScreen(ctx, B.cfg.arena.w, B.cfg.arena.h); }
+      // 房間畫在最上層的東西（例如洛比的攝取：整個畫面變黑、只剩手電筒的光）
+      if (B.room.drawTop) { ctx.save(); B.room.drawTop(ctx, now, B, { circle, line, label, pos, mouse, playSound, muted: () => muted, volume: () => C.volume }); ctx.restore(); }
       drawThreatLabel(now);
       const key = `${mode}|${mouse.in}|${B.phase}|${B.player.ap}|${mouse.in && unitAt(mouse)?.id}`;
       drawBubbles(now);

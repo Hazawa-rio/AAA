@@ -1,6 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261206180851" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
+// 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
+try {
 (function () {
   const R = window.RPG, P = R.Profile;
   const $ = (s) => document.querySelector(s);
@@ -14,10 +16,27 @@
   // 錯誤直接顯示在畫面上，方便回報
   function showError(e) {
     const el = $("#fatal");
-    el.textContent = `發生錯誤：${e?.message || e}（請截圖回報）`;
+    const at = String(e?.stack || "").match(/(js\/[\w./-]+?\.js)(?:\?v=\d+)?:(\d+)/);
+    el.textContent = `發生錯誤：${e?.message || e}${at ? `（${at[1]}:${at[2]}）` : ""}（請截圖回報）`;
     el.classList.remove("hidden");
   }
-  window.addEventListener("error", (e) => showError(e.error || e.message));
+  window.addEventListener("error", (e) => showError(e.error || (e.message === "Script error." ? "Script error.（看不到細節：可能是瀏覽器擴充功能，或用檔案直接開網頁；請改用網址開，或關掉擴充功能再試）" : e.message)));
+  // 用檔案直接打開網頁（file://）時，事件、計時器、動畫影格裡的錯誤會被藏成「Script error.」：包一層 try/catch 顯示真正的訊息
+  (() => {
+    const wrapped = new WeakMap();
+    const wrap = (fn) => {
+      if (typeof fn !== "function") return fn;
+      if (!wrapped.has(fn)) wrapped.set(fn, function (...a) { try { return fn.apply(this, a); } catch (err) { console.error(err); showError(err); } });
+      return wrapped.get(fn);
+    };
+    const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
+    EventTarget.prototype.addEventListener = function (t, fn, o) { return add.call(this, t, wrap(fn), o); };
+    EventTarget.prototype.removeEventListener = function (t, fn, o) { return rem.call(this, t, wrapped.get(fn) || fn, o); };
+    const st = window.setTimeout, raf = window.requestAnimationFrame.bind(window);
+    window.setTimeout = (fn, ...a) => st(wrap(fn), ...a);
+    window.requestAnimationFrame = (fn) => raf(wrap(fn));
+  })();
+  window.addEventListener("unhandledrejection", (e) => { if (["NotAllowedError", "AbortError", "NotSupportedError"].includes(e.reason?.name)) return; showError(e.reason || "非同步錯誤"); });
 
   // ===== 版面（畫布座標 1280 × 720） =====
   const W = 1280, H = 720, WALL = 112, SIDE = 14;
@@ -315,16 +334,17 @@
       rival: 74400, best: (st) => knBest()[st] || 0,
       errorUsed: () => knErrorUsed, useError: () => { knErrorUsed = true; },
       onDone: (r) => {
+        if (r.crash) return;
         if (r.clear && !r.her) { const b = knBest(); b[stage] = Math.max(b[stage] || 0, r.score); store.set("rpg.knBest", JSON.stringify(b)); }
       },
     });
   }
   function knPanel() {
     const b = knBest(), her = P.unlocked?.("knHer");
-    return `<p class="tv-note" style="margin:0 0 10px">酒館的街機。方向鍵／WASD 移動（Shift 慢速），自動射擊，<b>空白鍵＝駕駛員技能</b>。接關免費；第三關的頭目已經修好了。出擊的駕駛員：<b>${esc(curChar().name)}</b></p>
+    return `<p class="tv-note" style="margin:0 0 10px">酒館的街機。方向鍵／WASD 移動（Shift 慢速），自動射擊，<b>空白鍵＝駕駛員技能</b>。接關免費；（⚠ 這台機台現在壞掉了：投幣之後什麼都不會發生。）出擊的駕駛員：<b>${esc(curChar().name)}</b></p>
         <div class="tv-row" style="flex-wrap:wrap">${[1, 2, 3].map((st) => `<button type="button" class="primary" data-act="arcadePlay" data-s="${st}">STAGE ${st}${b[st] ? `（BEST ${b[st]}）` : ""}</button>`).join("")}
         ${her ? `<button type="button" class="primary" data-act="arcadePlay" data-s="1" data-her="1" style="background:#e85aa8;border-color:#e85aa8">她的戰機（STAGE 1）</button>` : ""}</div>
-        <p class="tv-note" style="margin:10px 0 0">……傳說中的隱藏關卡，好像在這台機台裡也還在。</p>`;
+        <p class="tv-note" style="margin:10px 0 0">……機台的螢幕上一直閃著亂碼。要找出壞掉的原因，得從機台的裡面找。</p>`;
   }
   function drawTelescope() {
     const { x, y } = TELESCOPE;
@@ -722,6 +742,7 @@
           return `<button type="button" class="plate${c.id === cur ? " sel" : ""}" style="--c:${c.color}" data-act="pick" data-id="${c.id}" aria-pressed="${c.id === cur}">
             <span class="pn"><span>${esc(c.letter || c.name[0])}</span>${esc(c.name)}</span>
             <small>Lv ${lv}・${esc(c.passive ? "被動：" + c.passive.name : c.role || "")}</small>
+            ${c.labels ? `<small>${esc([].concat(c.labels.role).join("・"))}・${esc(c.labels.range)}・${esc((c.labels.dmg || []).join("／"))}</small>` : ""}
             <small>生命 ${c.stats.hp}・攻擊 ${c.stats.atk}・防禦 ${c.stats.df}・速度 ${c.stats.spd}</small>
           </button>`;
         }).join("")}</div>
@@ -733,6 +754,7 @@
             : `<p>${esc(peekC.profile)}</p>`}
           ${peekC.style ? `<div class="plate-style"><div class="ps-head"><span class="ps-tag">戰鬥風格</span><b>${esc(peekC.style.role)}</b>${peekC.passive ? `<span class="muted">・被動「${esc(peekC.passive.name)}」</span>` : ""}</div>
             <p>${esc(peekC.style.text)}</p>
+            ${peekC.labels ? `<div class="ps-chips"><span class="ps-chip role">定位 ${esc([].concat(peekC.labels.role).join("・"))}</span><span class="ps-chip range">${esc(peekC.labels.range)}</span>${(peekC.labels.dmg || []).map((d) => `<span class="ps-chip dmg">${esc(d)}</span>`).join("")}</div>` : ""}
             <div class="ps-stats">${[["生命", "hp"], ["魔力", "mp"], ["攻擊", "atk"], ["防禦", "df"], ["速度", "spd"], ["行動點", "ap"]].filter(([, k]) => k !== "mp" || peekC.stats.mp).map(([l, k]) => `<span>${l} <b>${peekC.stats[k]}</b></span>`).join("")}</div></div>` : ""}${skillDetails(peekC)}</div>` : ""}
         <div class="rack-show"><b>奧秘之瞳</b><span class="muted">（悠魘的部分技能特效比較獵奇；打開後改用簡化的和諧特效。沒觀測到悠魘也可以先設定）</span>
           <div class="tv-row" style="margin-top:6px"><button type="button" class="rack-chip${calmYY() ? " on" : ""}" style="--c:#c40a1e" data-act="calmYY" aria-pressed="${calmYY()}"><span>瞳</span>和諧特效：${calmYY() ? "開" : "關"}</button></div></div>
@@ -943,6 +965,8 @@
       const rankOk = CM.rankOk(wid, rank), anyOk = CM.RANKS.indexOf(rank) >= CM.RANKS.indexOf(CM.minRank(wid));
       html += `<div class="world-h${anyOk ? "" : " locked"}" style="--wc:${W.color}"><i class="rk">${W.rank || "C"}</i><b>${W.code}</b> ${esc(W.name)}<span>${esc(W.level)}</span></div>
         <p class="tv-note" style="margin:0 0 8px">${esc(W.summary)}${rankOk ? "" : anyOk ? `<br><b>大部分委託需要 ${W.rank} 級委託執照；標著 C 級的委託現在就能接</b>` : `<br><b>需要 ${W.rank} 級以上的委託執照</b>`}${W.ready === false ? `<br><b>這個時空還在準備中：目前只有委託單，暫時無法接取</b>` : ""}${wid === "SW00003" ? `<br><button type="button" class="ghost" data-act="letter">✉ 看看推薦信（預覽）</button>` : R.Factions?.DEFS[wid] ? `<br><button type="button" class="ghost" data-act="faction" data-w="${wid}">${esc(R.Factions.DEFS[wid].preview)}</button>` : ""}</p><div class="slips">`;
+      // S 級時空（使用者 11/28）：不會立刻看到委託單——選完陣營（或進入時空）之後自動接下
+      if (isS(wid)) { html += sEntryHtml(wid, W, t, rank, adv) + `</div>`; continue; }
       for (const c of CM.ofWorld(wid)) {
         const on = t.accepted.includes(c.id), cleared = adv?.done?.includes(c.id), failed = adv?.failed?.includes(c.id);
         const cOk = CM.rankOk(wid, rank, c), cRank = c.rank || W.rank || "C";
@@ -970,6 +994,59 @@
     return html;
   }
 
+  // ===== S 級時空的入口（使用者 11/28）=====
+  //   S 級開始不貼委託單：選完陣營／遞交推薦信之後（沒有陣營的時空＝進入時空時）自動接下這個時空能接的委託
+  const SCM = () => R.Commissions;
+  const S_FACTION = { SW00003: "遞交推薦信", WW00001: "簽下緊急徵集令", NP12091: "回答心中的信仰", PD11111: "遞交學派入會申請" };
+  function isS(wid) { const W = SCM().WORLDS[wid]; return !!W && W.rank === "S" && !W.campaign; }
+  function sEligible(wid, rank, adv) {
+    const CM = SCM();
+    return CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign && !c.extra && CM.rankOk(wid, rank, c) && CM.canAccept(c.id, [], adv).ok).map((c) => c.id);
+  }
+  function sEntryHtml(wid, W, t, rank, adv) {
+    const CM = SCM();
+    const ok = CM.rankOk(wid, rank), ready = W.ready !== false, fac = S_FACTION[wid];
+    const away = t.status === "away", other = t.accepted.filter((x) => CM.get(x)?.world !== wid).length;
+    const n = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign).length;
+    if (wid === "LB51726") return lbTicketHtml(wid, W, ok, ready, away, other);
+    return `<div class="s-entry" style="--wc:${W.color};border:2px dashed var(--wc);border-radius:10px;padding:14px 16px;margin:6px 0 10px;background:rgba(255,255,255,.5)">
+      <p class="tv-note" style="margin:0 0 8px">S 級時空不貼委託單。${fac ? `<b>${esc(fac)}</b>（選好陣營）之後，` : "<b>進入時空的時候</b>，"}這個時空裡你能接的委託會<b>自動接下</b>${n ? `（目前有 ${n} 件，進去之後在右邊的委託欄看得到）` : ""}。</p>
+      ${!ok ? `<p class="tv-err" style="margin:0 0 8px">需要 ${W.rank} 級委託執照</p>` : !ready ? `<p class="tv-note" style="margin:0 0 8px"><b>準備中</b>：這個時空還不能進入</p>` : other ? `<p class="tv-note" style="margin:0 0 8px">已經接下的其他時空委託（${other} 張）會被取消。</p>` : ""}
+      <div class="tv-row" style="margin:0">
+        <button type="button" class="primary" data-act="sGo" data-w="${wid}" ${ok && ready && !away ? "" : "disabled"}>${fac ? `${esc(fac)}，前往這個時空` : "前往這個時空"}</button>
+        ${fac && wid !== "SW00003" ? `<button type="button" class="ghost" data-act="faction" data-w="${wid}">預覽陣營</button>` : ""}
+        ${wid === "SW00003" ? `<button type="button" class="ghost" data-act="letter">預覽推薦信</button>` : ""}
+      </div></div>`;
+  }
+
+  // #LB51726 洛比遊戲秀：委託板上不是入口卡，而是一張參加券（使用者 11/28）；按鈕一樣是 sGo
+  function lbTicketHtml(wid, W, ok, ready, away, other) {
+    const rob = `<svg viewBox="0 0 70 150" width="58" height="124" aria-hidden="true"><g stroke="#111" stroke-width="3">
+      <circle cx="35" cy="128" r="18" fill="#f8e060"/><circle cx="35" cy="128" r="8" fill="none" stroke="#3a78e0"/>
+      <circle cx="33" cy="94" r="17" fill="#f8e060"/><circle cx="33" cy="94" r="7.5" fill="none" stroke="#3a78e0"/>
+      <circle cx="36" cy="60" r="18" fill="#3a78e0"/><path d="M36 60 L54 62 A18 18 0 0 1 40 78 Z" fill="#f8e060" stroke="none"/><circle cx="36" cy="60" r="18" fill="none"/>
+      <circle cx="40" cy="24" r="18" fill="#f8e060"/></g>
+      <path d="M31 19 q3 -4 6 0 M43 19 q3 -4 6 0" stroke="#111" stroke-width="2.2" fill="none"/><circle cx="29" cy="27" r="3.5" fill="#3a78e0"/><circle cx="52" cy="28" r="3.5" fill="#3a78e0"/>
+      <path d="M33 28 q7 9 13 0 z" fill="#3a78e0" stroke="#111" stroke-width="2"/></svg>`;
+    const msg = !ok ? `<p class="tv-err" style="margin:6px 0 0">需要 ${W.rank} 級委託執照</p>` : !ready ? `<p class="tv-note" style="margin:6px 0 0"><b>準備中</b></p>` : other ? `<p class="tv-note" style="margin:6px 0 0">已經接下的其他時空委託（${other} 張）會被取消。</p>` : "";
+    return `<div class="lb-ticket">
+      <div class="lb-t-main">
+        <div class="lb-t-rob">${rob}</div>
+        <div class="lb-t-body">
+          <div class="lb-t-kicker">ADMIT ONE・參加券</div>
+          <div class="lb-t-title">洛比遊戲秀</div>
+          <div class="lb-t-sub">參加洛比遊戲秀，贏取<b>高額獎金</b>！</div>
+          <div class="lb-t-fine">本券僅限本人使用・請持本券至海選現場報名・錄影期間請勿離開攝影棚・本節目不提供醫療服務</div>
+          ${msg}
+        </div>
+      </div>
+      <div class="lb-t-stub">
+        <div class="lb-t-no">No.<br><b>0000007</b></div>
+        <button type="button" class="primary" data-act="sGo" data-w="${wid}" ${ok && ready && !away ? "" : "disabled"}>持券入場</button>
+      </div>
+    </div>`;
+  }
+
   function questsHtml() {
     return quests().map((q, i) => `
       <div class="quest">
@@ -985,7 +1062,7 @@
 
   // 冒險行囊裡的魔狼肉（出發前才能交給酒保）
   const meatCount = (id = "wolfMeat") => (R.Bag && P.trip().status !== "away" ? R.Bag.count(R.Adventure.get()?.items || [], id) : 0);
-  let peek = null, lensTarget = null, gachaMsg = "", lastPull = null;
+  let peek = null, lensTarget = null, gachaMsg = "", lastPull = null, sDepartWorld = null;
   // 委託牆一次只貼出 BOARD_N 個時空（存起來；已接委託的時空一定留著）。刷新＝重新抽
   const BOARD_N = 4;
   // 委託牆能貼哪些時空：只貼「有目前執照接得到的委託」的時空（不會刷到更高等級的）；
@@ -1099,15 +1176,52 @@
       return renderPanel();
     }
     if (a === "toBoard") { panelId = "board"; boardTab = "time"; return renderPanel(); }
+    if (a === "sGo") {
+      const CM = SCM(), t = P.trip(), adv = R.Adventure.get(), rank = R.Adventure.rank?.() || adv?.rank || "C";
+      if (t.status === "away") return renderPanel();
+      const list = sEligible(data.w, rank, adv);
+      const dropped = t.accepted.filter((x) => CM.get(x)?.world !== data.w).length;
+      P.setTrip({ ...t, status: "plan", accepted: list });
+      slipMsg = dropped ? `已取消其他時空的 ${dropped} 張委託` : "";
+      // 有陣營的時空：先表態，再只留下陣營接得到的委託（索德綜合學院的推薦信在 depart 裡處理）
+      if (data.w !== "SW00003" && S_FACTION[data.w] && R.Factions) {
+        R.Factions.open(data.w, curChar().id, (rec) => {
+          if (!rec) { renderTop(); return renderPanel(); }
+          const t2 = P.trip(); P.setTrip({ ...t2, accepted: t2.accepted.filter((id) => R.Factions.allows(data.w, id)) });
+          sDepartWorld = data.w; act("depart");
+        });
+        return;
+      }
+      sDepartWorld = data.w;
+      return act("depart");
+    }
     if (a === "depart") {
       // 走出酒館＝開始一輪冒險：生命、金幣、道具欄（20 格）都從這裡開始；特調在這時候喝下
-      const t = P.trip();
-      if (!R.Commissions.canDepart(t.accepted).ok) return renderPanel();
+      const t = P.trip(), sw = sDepartWorld; sDepartWorld = null;
+      if (!sw && !R.Commissions.canDepart(t.accepted).ok) return renderPanel();
       const adv = R.Adventure.start();        // 這輪冒險的第一次出發：執照從 C 開始
-      // 金幣和行囊跟著這輪冒險；生命每次出發都是滿的
-      const run = { hp: null, gold: adv.gold || 0, items: JSON.parse(JSON.stringify(adv.items || [])), defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: P.takeDrink(), started: Date.now() };
-      P.setTrip({ ...t, status: "away", done: [], progress: {}, qcount: {}, char: curChar().id, world: R.Commissions.get(t.accepted[0]).world, run });
-      location.href = "world.html";
+      const world = sw || R.Commissions.get(t.accepted[0]).world;
+      const go = (scene, pos) => {
+        // 金幣和行囊跟著這輪冒險；生命每次出發都是滿的
+        const run = { hp: null, gold: adv.gold || 0, items: JSON.parse(JSON.stringify(adv.items || [])), defeated: [], picked: [], traps: [], pos: pos || null, cd: {}, drink: P.takeDrink(), started: Date.now() };
+        P.setTrip({ ...P.trip(), status: "away", done: [], progress: {}, qcount: {}, char: curChar().id, world, scene: scene || null, run });
+        location.href = "world.html";
+      };
+      // 憎恨量身訂製：進入前的警告（可以開關和諧模式）
+      if (world === "AM06661" && R.AmRules?.warn) { R.AmRules.warn(() => { try { sessionStorage.setItem("rpg.amWarned", "1"); } catch (e) { /* 忽略 */ } go(null, null); }, () => renderPanel()); return; }
+      // 索德綜合學院：進入前先遞交推薦信（分校決定出生點、可接的委託）
+      if (world === "SW00003" && R.Recommend) {
+        R.Recommend.open(curChar().id, (l) => {
+          if (!l) return renderPanel();
+          const t2 = P.trip(), drop = t2.accepted.filter((id) => !R.Recommend.allows(id, curChar().id));
+          if (drop.length) { P.setTrip({ ...t2, accepted: t2.accepted.filter((id) => !drop.includes(id)) }); slipMsg = `推薦信上的分校不能接：${drop.map((id) => R.Commissions.get(id).title).join("、")}（已取消）`; }
+          if (!P.trip().accepted.length && !isS(world)) { renderTop(); return renderPanel(); }
+          const sp = R.Recommend.spawn(curChar().id);
+          go(sp?.scene, sp?.pos);
+        });
+        return;
+      }
+      go(null, null);
       return;
     }
     if (a === "pick") { if (!P.owns(data.id)) return; store.set("rpg.char", data.id); peek = data.id; R.Net?.update(netMe()); renderTop(); return renderPanel(); }
@@ -1320,6 +1434,9 @@
   fit();
   document.fonts?.ready.then(fit);
 
+  // 舊存檔：還沒出發就接著已經退役的委託（例如 KN59810-01～05）→ 自動退掉
+  { const t = P.trip(), CM = R.Commissions, gone = t.status === "plan" ? (t.accepted || []).filter((id) => !CM.LIST.some((c) => c.id === id)) : [];
+    if (gone.length) { P.setTrip({ ...t, accepted: t.accepted.filter((id) => !gone.includes(id)) }); console.info("退役的委託已自動取消：", gone); } }
   renderTop();
   if (!P.get()) startLogin();
   else if (sessionStorage.getItem("rpg.lastReward")) {
@@ -1327,7 +1444,11 @@
     let r = null;
     try { r = JSON.parse(sessionStorage.getItem("rpg.lastReward")); sessionStorage.removeItem("rpg.lastReward"); } catch (e) { /* 忽略 */ }
     if (r) { panelId = "return"; panelOpen = true; panel.classList.remove("hidden");
-      if (r.failed) {
+      if (r.failed && r.leftBehind) {
+        $("#tvPanelTitle").textContent = "被留下來了";
+        $("#tvPanelBody").innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>……回來的只有你的名牌。</p></div>
+          <p class="tv-note">在 ${esc(r.world)} 理智歸零，被留在了那裡。這輪冒險結束（完成了 ${r.cleared} 個時空、最高執照 ${esc(r.rank)}），下一輪從 C 級執照重新開始。依委託進度獲得 ${r.coins} 時空幣。</p>`;
+      } else if (r.failed) {
         $("#tvPanelTitle").textContent = "冒險失敗";
         $("#tvPanelBody").innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>……被時空亂流沖回來了啊。先坐下喝口水吧。</p></div>
           <p class="tv-note">在 ${esc(r.world)} 全員倒下，委託失敗。這輪冒險結束（完成了 ${r.cleared} 個時空、最高執照 ${esc(r.rank)}），下一輪從 C 級執照重新開始。</p>
@@ -1359,3 +1480,8 @@
   // 除錯用
   R.tavern = { me, open, closePanel, THINGS, blocked };
 })();
+} catch (e) {
+  console.error(e);
+  const el = document.querySelector("#fatal"), at = String(e?.stack || "").match(/(js\/[\w./-]+?\.js)(?:\?v=\d+)?:(\d+)/);
+  if (el) { el.textContent = `發生錯誤：${e?.message || e}${at ? `（${at[1]}:${at[2]}）` : ""}（請截圖回報）`; el.classList.remove("hidden"); }
+}

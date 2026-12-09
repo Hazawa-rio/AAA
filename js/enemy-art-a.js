@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-a.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-a.js": "20261206180851" });
 // A 級時空的戰鬥造型和戰鬥背景（目前：#LI44444 李家大宅）
 // R.EnemyArt[kind](ctx, u, p, now)；R.Terrains[terrain]：bg(g, W, H) 畫一次、draw(ctx, now, W, H) 每一格都畫
 (function () {
@@ -269,7 +269,7 @@
     ctx.fillStyle = u.hp / u.maxHp > 0.4 ? col : "#e53935"; ctx.fillRect(x - w / 2, y, w * (u.hp / u.maxHp), 7);
     ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 1; ctx.strokeRect(x - w / 2, y, w, 7);
   };
-  R.WardArt = {
+  R.WardArt = Object.assign(R.WardArt || {}, {
     // 精品店的櫥窗：金色的框、玻璃反光、裡面擺著包包；破了就是碎玻璃
     window(ctx, u, p, now, h) {
       const w = 92, hh = 70, x = p.x - w / 2, y = p.y - hh / 2;
@@ -321,5 +321,97 @@
       h.label(u.name, p.x, p.y + r + 24, u.alive ? "#2a4a6a" : "#8a8478", 12);
       wardBar(ctx, u, p.x, p.y - r - 18, 60, "#5ab0e8");
     },
-  };
+  });
+})();
+
+// ===== #KN59810 孿神星的生物（戰鬥和地圖共用：R.TwinArt.xxx(ctx, x, y, r, now, dir, hurt)） =====
+(function () {
+  const R = (window.RPG = window.RPG || {});
+  const A = (R.EnemyArt = R.EnemyArt || {});
+  const TAU = Math.PI * 2;
+  const circ = (ctx, x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+  // 孿生海葵：粉色的方塊、紅色的觸手、兩隻綠色的眼睛和一個綠色的鼻子
+  function anemone(ctx, x, y, r, now, hurt, seed = 0) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = hurt ? "#ff9a9a" : "#d01830"; ctx.lineWidth = Math.max(2, r * 0.14); ctx.lineCap = "round";
+    for (let i = 0; i < 7; i++) {
+      const bx = (i - 3) * r * 0.3, w = Math.sin(now / 260 + i * 1.3 + seed) * r * 0.25;
+      ctx.beginPath(); ctx.moveTo(bx, -r * 0.7); ctx.quadraticCurveTo(bx + w, -r * 1.25, bx + w * 1.6, -r * 1.55 - Math.abs(w) * 0.3); ctx.stroke();
+    }
+    ctx.fillStyle = hurt ? "#ffd0e0" : "#f08cb4"; ctx.fillRect(-r * 0.85, -r * 0.75, r * 1.7, r * 1.5);
+    ctx.strokeStyle = "#a83a68"; ctx.lineWidth = 2; ctx.strokeRect(-r * 0.85, -r * 0.75, r * 1.7, r * 1.5);
+    circ(ctx, -r * 0.38, -r * 0.2, r * 0.2, "#3ae070"); circ(ctx, r * 0.38, -r * 0.2, r * 0.2, "#3ae070");
+    circ(ctx, -r * 0.38, -r * 0.2, r * 0.08, "#0a2a14"); circ(ctx, r * 0.38, -r * 0.2, r * 0.08, "#0a2a14");
+    circ(ctx, 0, r * 0.18, r * 0.12, "#3ae070");
+    ctx.restore();
+  }
+  // 盲蛇：長長的綠色身體、暗紅色斑點、一顆圓圓的頭（沒有眼睛）
+  function snake(ctx, x, y, r, now, dir, hurt) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(dir || 0);
+    const n = 9, L = r * 3.2;
+    for (let i = n - 1; i >= 0; i--) {
+      const t = i / (n - 1), sx = -t * L + r * 0.6, sy = Math.sin(now / 240 - i * 0.7) * r * 0.45, rad = r * (0.5 - t * 0.2);
+      circ(ctx, sx, sy, rad, hurt ? "#c8ffd8" : "#2f9a50");
+      if (i % 2 === 1) circ(ctx, sx, sy, rad * 0.35, "#7a1828");
+    }
+    circ(ctx, r * 0.7, 0, r * 0.62, hurt ? "#e0ffe8" : "#3ab86a");        // 頭
+    circ(ctx, r * 0.95, 0, r * 0.2, "#7a1828");
+    ctx.restore();
+  }
+  // 延綿鱷：綠色的鱷魚，背上一排尖刺
+  function gator(ctx, x, y, r, now, dir, hurt, wing) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(dir || 0);
+    const body = hurt ? "#d8ffc0" : wing ? "#6aa84a" : "#4a8a3a";
+    if (wing) { const f = Math.sin(now / 160) * 0.25; ctx.fillStyle = "rgba(180,230,140,.85)"; for (const s of [-1, 1]) { ctx.save(); ctx.scale(1, s); ctx.rotate(f * s); ctx.beginPath(); ctx.moveTo(0, r * 0.2); ctx.lineTo(-r * 0.3, r * 1.9); ctx.lineTo(-r * 1.1, r * 1.3); ctx.lineTo(-r * 0.8, r * 0.3); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(-r * 0.2, 0, r * 1.5, r * 0.7, 0, 0, TAU); ctx.fill();         // 身體
+    ctx.beginPath(); ctx.moveTo(-r * 1.5, 0); ctx.lineTo(-r * 2.4, Math.sin(now / 220) * r * 0.3); ctx.lineTo(-r * 1.4, r * 0.25); ctx.closePath(); ctx.fill();   // 尾
+    ctx.fillRect(r * 1.0, -r * 0.35, r * 1.1, r * 0.7);                                                           // 嘴
+    ctx.fillStyle = "#1a4a22"; for (let i = 0; i < 6; i++) { const sx = -r * 1.2 + i * r * 0.42; ctx.beginPath(); ctx.moveTo(sx - r * 0.12, -r * 0.55); ctx.lineTo(sx, -r * 1.0); ctx.lineTo(sx + r * 0.12, -r * 0.55); ctx.fill(); }
+    ctx.fillStyle = "#fff"; for (let i = 0; i < 3; i++) ctx.fillRect(r * 1.15 + i * r * 0.3, r * 0.2, r * 0.1, r * 0.18);
+    ctx.restore();
+  }
+  R.TwinArt = { anemone, snake, gator };
+  const al = (ctx, u) => { ctx.globalAlpha = u.alive === false ? 0.3 : 1; };
+  const hurtOf = (u) => !!(u.hurtT && performance.now() - u.hurtT < 120);
+  A.twinAnemone = (ctx, u, p, now) => { al(ctx, u); anemone(ctx, p.x, p.y + 4, u.r, now, hurtOf(u), u.x || 0); ctx.globalAlpha = 1; };
+  A.twinAnemone.top = 40;
+  A.twinSnake = (ctx, u, p, now) => { al(ctx, u); snake(ctx, p.x, p.y, u.r * 0.9, now, Math.PI * 0.9 * 0 + (u.face || 0) , hurtOf(u)); if (u.blind) { ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("？", p.x, p.y - u.r - 6); } ctx.globalAlpha = 1; };
+  A.twinSnake.top = 34;
+  A.twinGator = (ctx, u, p, now) => { al(ctx, u); gator(ctx, p.x, p.y, u.r * 0.7, now, u.face || 0, hurtOf(u), false); if (u.blind) { ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("？", p.x, p.y - u.r - 6); } ctx.globalAlpha = 1; };
+  A.twinGator.top = 38;
+  A.twinGatorWing = (ctx, u, p, now) => { al(ctx, u); gator(ctx, p.x, p.y, u.r * 0.7, now, u.face || 0, hurtOf(u), true); if (u.blind) { ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("？", p.x, p.y - u.r - 10); } ctx.globalAlpha = 1; };
+  A.twinGatorWing.top = 56;
+})();
+
+// ===== #AM06661 憎恨量身訂製：線偶（方塊人形＋頭頂一根往上的線）、紡錘 =====
+(function () {
+  const R = (window.RPG = window.RPG || {});
+  const A = (R.EnemyArt = R.EnemyArt || {});
+  function puppet(ctx, x, y, r, now, hurt) {
+    const sw = Math.sin(now / 400 + x) * 3;
+    ctx.strokeStyle = "rgba(232,220,200,.7)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + sw, y - r); ctx.lineTo(x + sw * 3, y - r - 260); ctx.stroke();          // 頭頂的線
+    ctx.save(); ctx.translate(x + sw, y); ctx.rotate(sw * 0.02);
+    const s = r * 1.5;
+    ctx.fillStyle = hurt ? "#fff0e0" : "#c8b8a0"; ctx.strokeStyle = "#4a3a2a"; ctx.lineWidth = 3;
+    ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s);
+    ctx.strokeStyle = "#8a1a2a"; ctx.lineWidth = 3;                                                          // 縫線的 X
+    ctx.beginPath(); ctx.moveTo(-s * 0.25, -s * 0.25); ctx.lineTo(s * 0.25, s * 0.25); ctx.moveTo(s * 0.25, -s * 0.25); ctx.lineTo(-s * 0.25, s * 0.25); ctx.stroke();
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * s * 0.1 - 3, s * 0.38); ctx.lineTo(i * s * 0.1 + 3, s * 0.44); ctx.stroke(); }
+    ctx.restore();
+  }
+  function spindle(ctx, x, y, r, now, hurt) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = hurt ? "#ffb0b8" : "#8a1a2a"; ctx.strokeStyle = "#2a0408"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -r * 1.5); ctx.quadraticCurveTo(r, 0, 0, r * 1.5); ctx.quadraticCurveTo(-r, 0, 0, -r * 1.5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(232,220,200,.8)"; ctx.lineWidth = 2;                                              // 纏在上面的線（一直轉）
+    for (let i = 0; i < 6; i++) { const yy = -r + ((i * r * 0.4 + now / 30) % (r * 2)); const w = Math.sqrt(Math.max(0, 1 - (yy / (r * 1.5)) ** 2)) * r * 0.9; ctx.beginPath(); ctx.moveTo(-w, yy); ctx.lineTo(w, yy + 4); ctx.stroke(); }
+    ctx.restore();
+  }
+  R.AmArt = { puppet, spindle };
+  const hurtOf = (u) => !!(u.hurtT && performance.now() - u.hurtT < 120);
+  A.amPuppet = (ctx, u, p, now) => { ctx.globalAlpha = u.alive === false ? 0.3 : 1; puppet(ctx, p.x, p.y, u.r, now, hurtOf(u)); ctx.globalAlpha = 1; };
+  A.amPuppet.top = 40;
+  A.amSpindle = (ctx, u, p, now) => { ctx.globalAlpha = u.alive === false ? 0.3 : 1; spindle(ctx, p.x, p.y, u.r, now, hurtOf(u)); ctx.globalAlpha = 1; };
+  A.amSpindle.top = 44;
 })();

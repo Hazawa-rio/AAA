@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wander.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wander.js": "20261206180851" });
 // 委託以外的探索：每一趟從時空的事件池隨機挑幾個，在隨機的時間、隨機的地點冒出來（地圖上的「？」）
 //   R.WanderPools[時空]：{ pick（一趟挑幾個）, every: [最短, 最長]（兩個事件之間隔幾秒）, events: [...] }
 //   事件的種類（kind）：
@@ -15,6 +15,9 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   R.Wander = {
+    // 隨機小事件只留給 C、B 級時空（使用者 11/25：A 級以後的探索玩法一個一個另外做；A 級的事件池資料先留著不刪）
+    RANKS: ["C", "B"],
+    enabled(world) { const w = R.Commissions?.WORLDS?.[world]; return !w || this.RANKS.includes(w.rank); },
     make(api, P) {
       const { MAP, trip, run, me, BAG, toast, text, save, dist, esc } = api;
       const ctx = api.ctx();

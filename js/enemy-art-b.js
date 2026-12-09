@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-b.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-b.js": "20261206180851" });
 // B 級時空（雲端上的海洋、有點偏執的急診室、或許是魔法森林、比爾哈頓廣場、童年時的黑市、彼岸花盛開的事務所）的戰鬥造型和戰鬥背景
 // R.EnemyArt[kind](ctx, u, p, now)；R.Terrains[terrain]：bg(g, W, H) 畫一次、draw(ctx, now, W, H) 每一格都畫
 (function () {
@@ -111,6 +111,14 @@
   const shades = (ctx, x, y, r) => { ctx.fillStyle = "#1d1d1f"; rr(ctx, x - r * 0.85, y - r * 0.78, r * 0.75, r * 0.3, 4); ctx.fill(); rr(ctx, x + r * 0.1, y - r * 0.78, r * 0.75, r * 0.3, 4); ctx.fill(); ctx.fillRect(x - r * 0.12, y - r * 0.68, r * 0.24, r * 0.07); };
   const armband = (ctx, x, y, r, t) => { ctx.fillStyle = "#c0392b"; ctx.fillRect(x - r, y + r * 0.5, r * 2, r * 0.3); label(ctx, t, x, y + r * 0.73, r * 0.24); };
   A.eraAgent = (ctx, u, p, now) => person(ctx, u, p, now, { line: "#3a3a4a", extra(x, y, r) { shades(ctx, x, y, r); armband(ctx, x, y, r, "2026"); } });
+  // ===== #SW00003 索德綜合學院：見習騎士（方塊＋銀色頭盔的護鼻、手上一面藍色小盾） =====
+  A.swKnight = (ctx, u, p, now) => person(ctx, u, p, now, { line: "#3a5ea8", ch: "騎", extra(x, y, r) {
+    box(ctx, x - r * 0.95, y - r * 1.3, r * 1.9, r * 0.42, "#c9ced6", "#4a5060", 2, 6);                       // 頭盔
+    box(ctx, x - r * 0.08, y - r * 0.95, r * 0.16, r * 0.4, "#c9ced6", "#4a5060", 1.5, 2);                    // 護鼻
+    box(ctx, x + r * 0.85, y - r * 0.2, r * 0.6, r * 0.8, "#3a5ea8", "#1a2a5a", 2.5, 6);                      // 小盾
+    ctx.strokeStyle = "#ffd84a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + r * 1.15, y - r * 0.05); ctx.lineTo(x + r * 1.15, y + r * 0.45); ctx.moveTo(x + r * 0.95, y + r * 0.18); ctx.lineTo(x + r * 1.35, y + r * 0.18); ctx.stroke();
+    ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - r * 1.05, y + r * 0.4); ctx.lineTo(x - r * 1.5, y - r * 0.5 + Math.sin(now / 260) * 2); ctx.stroke();   // 騎士劍
+  } });
   A.eraCaptain = (ctx, u, p, now) => person(ctx, u, p, now, { line: "#1d1d2a", extra(x, y, r) {
     box(ctx, x - r * 1.05, y - r * 1.4, r * 2.1, r * 0.5, "#1d1d2a", "#000", 2, 4);                           // 軍帽
     ctx.fillRect(x - r * 1.2, y - r * 0.95, r * 2.4, r * 0.12);

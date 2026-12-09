@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/recommend.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/recommend.js": "20261206180851" });
 // 索德綜合學院的推薦信（S 級時空 #SW00003）
 //   進入前要先填一封「特殊交換學生」的推薦信：目前角色的全名＋選一間分校
 //   分校決定：出生點、可接的委託、可玩的玩法（各校的特色技巧）、陣營
@@ -21,6 +21,7 @@
     phantom: { full: "魅影", scrawl: "千彩媛" },
     bastian: { full: "巴斯提安 德爾特羅" },
     miyahime: { full: "彌華姬" },
+    zhimeng: { full: "織夢" },
   };
 
   // 三間分校（名稱、劍術流派來自使用者的設定；出生點代號、玩法、陣營是 Claude 的暫定）
@@ -28,27 +29,27 @@
   const SCHOOLS = {
     lunshan: {
       n: "崙山分校", style: "中國劍術", c: "#3a8a6a", sign: "時空酒館的酒保・蓋里奧", sword: "邪劍／神兵",
-      spawn: { id: "sw/lunshan-gate", n: "崙山山門", desc: "石階的盡頭、梅花樁和後山劍池的入口" },
-      play: "輕功課：梅花樁、屋頂奔跑（崙山的師叔雲崖教）",
+      spawn: { id: "sw/lunshan-gate", scene: "lunshan", pos: { x: 1300, y: 2740 }, n: "崙山山門", desc: "竹林深山的入口；跟著石台往上走" },
+      play: "輕功（移動的特殊效果；崙山的師叔雲崖教）",
       faction: "崙山派", rel: "紅蓮流：中立　埃里托德：中立",
       quests: ["SW00003-04", "SW00003-07", "SW00003-08", "SW00003-13"],
     },
     guren: {
       n: "紅蓮流分校", style: "日本劍術", c: "#b83a3a", sign: "時空酒館的酒保・蓋里奧", sword: "妖刀／名刀",
-      spawn: { id: "sw/guren-dojo", n: "紅蓮流道場", desc: "道場前的庭院、神社和鑄刀鋪在旁邊" },
-      play: "居合課：坐禪、拔刀（紅蓮流的師範千鶴教）",
+      spawn: { id: "sw/guren-dojo", scene: "guren", pos: { x: 1300, y: 2380 }, n: "紅蓮流的鳥居", desc: "櫻花林裡的參道，木造的正殿就在前面" },
+      play: "居合（移動的特殊效果；紅蓮流的師範千鶴教）",
       faction: "紅蓮流派", rel: "崙山：中立　埃里托德：中立",
       quests: ["SW00003-05", "SW00003-09", "SW00003-10", "SW00003-14"],
     },
     erit: {
       n: "埃里托德分校", style: "西洋劍術", c: "#3a5ea8", sign: "時空酒館的酒保・蓋里奧", sword: "魔刃／神劍",
-      spawn: { id: "sw/erit-gate", n: "埃里托德校門", desc: "騎士團的操場、禁劍室的圖書館和聖堂在裡面" },
-      play: "決鬥禮：脫帽、報名號、丟手套，指名對手（埃里托德的騎士團長艾德蒙教）",
+      spawn: { id: "sw/erit-gate", scene: "erit", pos: { x: 1400, y: 2400 }, n: "埃里托德的城門", desc: "吊橋後面是外庭和騎士訓練場" },
+      play: "決鬥禮（移動的特殊效果；埃里托德的騎士團長艾德蒙教）",
       faction: "埃里托德派", rel: "崙山：中立　紅蓮流：中立",
       quests: ["SW00003-06", "SW00003-11", "SW00003-12", "SW00003-15", "SW00003-16"],
     },
   };
-  const COMMON = ["SW00003-01", "SW00003-02", "SW00003-03"];       // 三校交流賽、校旗、參訪證：不分校
+  const COMMON = ["SW00003-01", "SW00003-03"];       // 三校交流賽、參訪證：不分校（校旗 02 已退役）
   const LOCKED = { marika: "erit" };                                // 固定進入自己的分校
 
   const PREVIEW = "rpg.letterPreview";
@@ -60,15 +61,17 @@
     fullName(id) { return NAMES[id]?.full || R.CHARACTERS?.[id]?.name || ""; },
     locked(id) { return LOCKED[id] || null; },
     // 這輪冒險寫好的信（沒有冒險時看預覽用的）
+    // 冒險進行中：只看這輪冒險真的遞交的信（預覽不算）
     get(id) {
-      const a = R.Adventure?.get?.(), l = (a && a.letter) || rd(PREVIEW);
+      const a = R.Adventure?.get?.(), l = a ? a.letter : rd(PREVIEW);
       return l && (!id || l.char === id) && SCHOOLS[l.school] ? l : null;
     },
-    write(id, school) {
+    // preview：酒館的預覽，永遠不寫進冒險
+    write(id, school, preview) {
       if (LOCKED[id]) school = LOCKED[id];
       if (!SCHOOLS[school]) return null;
       const l = { char: id, name: api.fullName(id), school, at: Date.now() }, a = R.Adventure?.get?.();
-      if (a) { a.letter = l; R.Adventure.save(a); } else wr(PREVIEW, l);
+      if (a && !preview) { a.letter = l; R.Adventure.save(a); } else wr(PREVIEW, l);
       return l;
     },
     spawn(id) { const l = api.get(id); return l ? SCHOOLS[l.school].spawn : null; },
@@ -125,7 +128,7 @@
     const ch = R.CHARACTERS?.[charId];
     if (!ch) { onDone?.(null); return; }
     css(); root?.remove();
-    const lock = api.locked(charId), old = api.get(charId);
+    const lock = api.locked(charId), old = opts.preview ? rd(PREVIEW) : api.get(charId);
     if (old && !opts.preview) { onDone?.(old); return; }                 // 這輪冒險已經遞交過了
     let pick = lock || old?.school || null;
     root = document.createElement("div"); root.className = "rc-ov"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "推薦信");
@@ -147,7 +150,7 @@
       const k = e.target.closest("[data-k]"), x = e.target.closest("[data-x]");
       if (k && !k.disabled) { pick = k.dataset.k; render(); }
       else if (x?.dataset.x === "cancel") { close(); onDone?.(null); }
-      else if (x?.dataset.x === "send" && pick) { const l = api.write(charId, pick); close(); onDone?.(l); }
+      else if (x?.dataset.x === "send" && pick) { const l = api.write(charId, pick, !!opts.preview); close(); onDone?.(l); }
     });
   }
   function close() { root?.remove(); root = null; }

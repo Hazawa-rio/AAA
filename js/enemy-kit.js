@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261206180851" });
 // 一般敵人的「攻擊方式」和「特有被動」（Boss 有自己的 AI，不在這裡）
 // 攻擊方式（style）：wolf／gunner 這兩種 AI 讀 def.style，沒設定就是原本的打法
 //   近戰（wolf）：charge 衝撞・hitRun 打帶跑・sweep 揮掃・frenzy 連咬
@@ -77,6 +77,9 @@
     blockBird: { style: "hitRun", trait: "evasive" }, rexBlock: { trait: "thickHide" },
     // 燈塔小鎮、月台、黑原市、生態盒
     blockBear: { style: "sweep", trait: "thickHide" },
+    // 過渡時空（使用者 12/6）：草原深處的史萊姆、針葉林的獵物
+    wildSlime: { style: "charge", trait: "enrage" }, wildSlimeKing: { style: "frenzy", trait: "regen" },
+    huntYak: { style: "charge", trait: "thickHide" }, huntReindeer: { style: "hitRun", trait: "evasive" }, huntBear: { style: "sweep", trait: "thickHide" },
     ticketBot: { trait: "armor" }, dodger: { style: "hitRun", trait: "ambush" },
     rogueDrone: { style: "burst", trait: "deathBurst" },
     jumpSpider: { trait: "ambush" }, aphid: { trait: "regen" },
@@ -92,6 +95,8 @@
     paperMan: { style: "hitRun", trait: "evasive" }, bronzeBird: { style: "spread", trait: "thorns" },
     centaur: { style: "charge", trait: "enrage" }, pixelJet: { style: "burst", trait: "evasive" },
     pixelGrunt: { style: "frenzy", trait: "armor" },
+    amPuppet: { style: "charge", trait: "pack" }, amFan: { style: "charge", trait: "pack" }, swKnight: { style: "charge", trait: "armor" }, amSpindle: { style: "burst", trait: "armor" },
+    twinAnemone: { style: "snipe", trait: "thorns" }, twinSnake: { style: "hitRun", trait: "ambush" }, twinGator: { style: "charge", trait: "thickHide" }, twinGatorWing: { style: "charge", trait: "enrage" },
   };
   const E = R.CONFIG?.enemies || {};
   for (const [k, v] of Object.entries(ASSIGN)) if (E[k]) Object.assign(E[k], v);

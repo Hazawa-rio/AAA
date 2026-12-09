@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261206180851" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -39,13 +39,13 @@
 
   // ===== 這一趟 =====
   let trip = P.trip();
-  if (trip.status !== "away" || !trip.accepted.length) { location.replace("tavern.html"); return; }
+  if (trip.status !== "away" || (!trip.accepted.length && !trip.transit && !trip.free)) { location.replace("tavern.html"); return; }     // transit＝過渡時空（沒有委託）；free＝從通道進來、這輪已經沒有委託可接的時空（js/transit.js）     // transit＝過渡時空（沒有委託；js/world-net.js）
   trip.progress = trip.progress || {};
   trip.qcount = trip.qcount || {};
   if (!trip.run) trip.run = { hp: null, gold: 0, items: [], defeated: [], picked: [], traps: [], pos: null, cd: {} };
   const run = trip.run;
-  const save = () => { trip.run = run; P.setTrip(trip); };
-  const W0 = CM.WORLDS[trip.world];
+  const save = () => { if (R.Transit?.leaving) return; trip.run = run; P.setTrip(trip); };      // 走進通道之後（已經寫好下一趟）不要再用舊的這一趟蓋掉
+  const W0 = CM.WORLDS[trip.world] || (() => { const n = R.WorldNet?.TRANSIT.find((t) => t.id === trip.world); return n ? { code: "#" + n.id, name: n.name, summary: n.desc, rank: "—", transit: true } : { code: trip.world, name: trip.world }; })();
   // 有些時空有好幾個場景（例如旅館的後院墓園）：trip.scene 決定用哪一張地圖
   const MAP = (trip.scene && R.MAPS[`${trip.world}/${trip.scene}`]) || R.MAPS[trip.world];
   if (MAP === R.MAPS[trip.world]) trip.scene = null;
@@ -98,6 +98,14 @@
     if (hooked) return hooked;
     if (!it?.field) { toast(it?.battle ? `${it.name}要在戰鬥中使用` : `${it?.name || "這個"}不能在這裡使用`); return false; }
     if (it.use?.hp && heal(Math.round(maxHp() * it.use.hp), `使用${it.name}`)) { BAG.remove(run.items, id, 1); save(); return true; }
+    // 吃掉＝這一輪冒險永久加成（例如憎恨量身訂製的「呼喊」）：寫進成長資料的 perm
+    if (it.use?.perm && R.Progress) {
+      const b = R.Progress.load(CH.id); b.perm = b.perm || {};
+      for (const [k, v] of Object.entries(it.use.perm)) b.perm[k] = (b.perm[k] || 0) + v;
+      R.Progress.save(CH.id, b); BAG.remove(run.items, id, 1); save();
+      toast(`吃掉了${it.name}：${Object.entries(it.use.perm).map(([k, v]) => `${({ hp: "生命上限", atk: "攻擊力", df: "防禦", spd: "速度", mp: "魔力" })[k] || k} +${v}`).join("、")}（這一輪冒險）`);
+      renderHud(); return true;
+    }
     // 鋁罐可樂：一段時間內移動速度變快
     if (it.use?.rush) { run.rushUntil = Date.now() + it.use.rush * 1000; BAG.remove(run.items, id, 1); save(); toast(`喝了${it.name}——${it.use.rush} 秒內移動速度 ×1.5`); return true; }
     return false;
@@ -186,7 +194,7 @@
         if (l.d >= l.len) l.end = performance.now();
       } else if (performance.now() - l.end > l.linger * 1000) {
         lures.splice(i, 1);
-        if (l.got.size) toast(`有 ${l.got.size} 隻魔物跟著小魚走了一段路`);
+        if (l.got.size) toast(`有 ${l.got.size} 隻魔物跟著${l.art === "puppet" ? "人偶" : "小魚"}走了一段路`);
       }
     }
     for (const e of enemies) {
@@ -680,7 +688,7 @@
       return;
     }
     aiming = !aiming;
-    if (aiming) toast(Q.type === "arrow" ? "點選射箭的方向" : Q.type === "dart" ? "點選射出毒針的方向" : Q.type === "jet" ? "點選噴射的方向" : Q.type === "ignite" ? "點選要點火的位置" : Q.type === "lure" ? "點選小魚要游去的方向" : "點選拋出蘑菇的位置（點自己＝治療自己）");
+    if (aiming) toast(Q.type === "arrow" ? "點選射箭的方向" : Q.type === "dart" ? "點選射出毒針的方向" : Q.type === "jet" ? "點選噴射的方向" : Q.type === "ignite" ? "點選要點火的位置" : Q.type === "lure" ? (Q.art === "puppet" ? "點選人偶要走去的方向" : "點選小魚要游去的方向") : "點選拋出蘑菇的位置（點自己＝治療自己）");
   }
   function startCd() { run.cd.q = Date.now() + Q.cd * 1000; save(); }
   function useQ(p) {
@@ -751,7 +759,7 @@
       const a = Math.atan2(p.y - me.y, p.x - me.x);
       sfx(Q.sound);
       startCd();
-      lures.push({ x: me.x, y: me.y, a, d: 0, len: Q.range, speed: Q.speed, radius: Q.radius, follow: Q.follow, linger: Q.linger, t0: performance.now(), end: 0, got: new Set() });
+      lures.push({ x: me.x, y: me.y, a, d: 0, len: Q.range, speed: Q.speed, radius: Q.radius, follow: Q.follow, linger: Q.linger, art: Q.art || null, t0: performance.now(), end: 0, got: new Set() });
       return;
     }
     if (Q.type === "ignite") {
@@ -864,11 +872,20 @@
   }
   // 對話框（opts＝右側上方的選項，adv＝點對話框本身會做的事）
   // n：說話的人 { name, color, face（臉上的字，預設名字第一個字）, faceBg, faceInk }；raw＝text 是 HTML（例如有 <b>）
+  // 差分立繪（使用者 11/28，先用在洛比）：NPC 有 portraits＝{ 表情: 圖片路徑 } 時，對話框右側顯示立繪。
+  //   台詞開頭寫 [表情]（例如 "[grin]歡迎歡迎！"）指定這一句的表情；沒寫就用 HOOK.portraitFace(n) 或 n.portraitDefault
   function dlgHtml(n, text, opts, note, adv, raw) {
     const c = n.color || "#7a6a5a";
-    return `<div class="dlg-opts">${opts || ""}</div>
-      <div class="dlg-box"${adv || ""}><span class="dlg-face" style="border-color:${n.faceBg ? "#1d1d1f" : c};color:${n.faceInk || (n.faceBg ? "#1d1d1f" : c)}${n.faceBg ? `;background:${n.faceBg}` : ""}">${esc(n.face || (n.name || "?")[0])}</span>
-        <b class="dlg-name" style="background:${c}">${esc(n.name || "")}</b><p class="dlg-text">${raw ? text : esc(text)}</p>${note ? `<p class="dlg-note">${esc(note)}</p>` : ""}${adv ? `<span class="dlg-next">▼ 點對話框繼續</span>` : ""}</div>`;
+    let pf = "";
+    if (n.portraits) {
+      let key = HOOK.portraitFace?.(n) || n.portraitDefault || Object.keys(n.portraits)[0];
+      const m = /^\[(\w+)\]/.exec(text || "");
+      if (m) { text = text.slice(m[0].length); if (n.portraits[m[1]]) key = m[1]; }
+      pf = `<img class="dlg-portrait" src="${n.portraits[key]}" alt="">`;
+    } else if (/^\[\w+\]/.test(text || "")) text = text.replace(/^\[\w+\]/, "");
+    return `<div class="dlg-opts${pf ? " pf" : ""}">${opts || ""}</div>
+      <div class="dlg-box${pf ? " pf" : ""}"${adv || ""}><span class="dlg-face" style="border-color:${n.faceBg ? "#1d1d1f" : c};color:${n.faceInk || (n.faceBg ? "#1d1d1f" : c)}${n.faceBg ? `;background:${n.faceBg}` : ""}">${esc(n.face || (n.name || "?")[0])}</span>
+        <b class="dlg-name" style="background:${c}">${esc(n.name || "")}</b><p class="dlg-text">${raw ? text : esc(text)}</p>${note ? `<p class="dlg-note">${esc(note)}</p>` : ""}${adv ? `<span class="dlg-next">▼ 點對話框繼續</span>` : ""}${pf}</div>`;
   }
   // 時空程式用的對話框（和委託人一樣的新手教學樣式）：一句話＋右上的選項
   function dlg(title, n, text, opts = "", note = "", raw = false) { openPanel(title, dlgHtml(n, text, opts, note, "", raw), { dlg: true }); }
@@ -1430,6 +1447,8 @@
     // 探路的小魚：半透明的藍色小魚，走過的地方留下一串泡泡
     for (const l of lures) {
       const p = lurePos(l), fade = l.end ? Math.max(0, 1 - (now - l.end) / (l.linger * 1000)) : 1, wob = Math.sin(now / 140) * 3;
+      // 織夢的人偶巡演：一隻跳著舞的木頭人偶（js/characters/zhimeng.js 的 drawDollArt）
+      if (l.art === "puppet" && R.CHARACTERS.zhimeng?.drawDollArt) { ctx.save(); ctx.globalAlpha = 0.9 * fade; R.CHARACTERS.zhimeng.drawDollArt(ctx, p.x, p.y - 8, now, { spin: now / 160, idx: 0 }); ctx.restore(); continue; }
       ctx.save(); ctx.globalAlpha = 0.85 * fade;
       for (let i = 1; i <= 4; i++) { const q = Math.max(0, l.d - i * 22); ctx.strokeStyle = "rgba(90,160,220,.7)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(l.x + Math.cos(l.a) * q + Math.sin(now / 300 + i) * 4, l.y + Math.sin(l.a) * q - i * 2, 3 + i * 0.6, 0, Math.PI * 2); ctx.stroke(); }
       ctx.translate(p.x - Math.sin(l.a) * wob, p.y + Math.cos(l.a) * wob); ctx.rotate(l.a + Math.PI / 2);
@@ -1541,6 +1560,16 @@
 
   // 小地圖：整張地圖縮小，玩家、魔物、委託人、委託地點、酒館的門
   const mini = $("#mini"), mctx = mini.getContext("2d");
+  // 小地圖可以收起來（使用者 11/29：不然右下角的東西點不到）；記在 localStorage
+  {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.id = "miniBtn"; btn.className = "mini-btn";
+    let hidden = false; try { hidden = localStorage.getItem("rpg.miniHidden") === "1"; } catch (e) { /* 忽略 */ }
+    const apply = () => { mini.classList.toggle("collapsed", hidden); btn.classList.toggle("collapsed", hidden); btn.textContent = hidden ? "小地圖" : "收起"; btn.setAttribute("aria-pressed", String(!hidden)); btn.title = hidden ? "展開小地圖" : "收起小地圖"; };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); hidden = !hidden; try { localStorage.setItem("rpg.miniHidden", hidden ? "1" : "0"); } catch (e2) { /* 忽略 */ } apply(); });
+    mini.after(btn); apply();
+    setInterval(() => { btn.style.visibility = mini.style.visibility === "hidden" ? "hidden" : ""; }, 400);   // 時空把小地圖藏起來的場景，按鈕也一起藏
+  }
   const MS = Math.min(mini.width / MAP.w, mini.height / MAP.h);
   let miniBg = null;          // 第一次畫的時候才做（時空的玩法可能會加上能走的房間）
   const buildMini = () => {
@@ -1562,7 +1591,7 @@
     mctx.drawImage(miniBg, 0, 0);
     mctx.strokeStyle = "rgba(29,29,31,.6)"; mctx.lineWidth = 1; mctx.strokeRect(cam.x * MS, cam.y * MS, VW * MS, VH * MS);
     const dot = (x, y, r, c) => { mctx.fillStyle = c; mctx.beginPath(); mctx.arc(x * MS, y * MS, r, 0, Math.PI * 2); mctx.fill(); };
-    for (const e of enemies) dot(e.x, e.y, 2.5, isWolf(e.kind) ? "#5a5f78" : "#e53935");
+    for (const e of enemies) if (!HOOK.hideOnMini?.(e)) dot(e.x, e.y, 2.5, isWolf(e.kind) ? "#5a5f78" : "#e53935");      // hideOnMini：時空自己決定小地圖上看不看得到（例如黑暗的針葉林）
     for (const s of MAP.shops) dot(s.x, s.y, 2.5, "#8a5a1a");
     for (const n of MAP.npcs) if (npcActive(n)) dot(n.x, n.y, 3.5, "#f2c200");
     for (const s of questSpots()) dot(s.x, s.y, 4.5, `rgba(242,194,0,${0.6 + 0.4 * Math.sin(now / 200)})`);
@@ -1758,12 +1787,15 @@
   // 各時空自己的玩法
   // 時空程式初始化失敗時，顯示真正的錯誤訊息（不然瀏覽器只會說 Script error.），遊戲照樣能走
   let API = null;
-  if (R.WorldHooks?.[trip.world]) try { HOOK = R.WorldHooks[trip.world](API = {
+  API = {
     R, MAP, trip, run, me, CH, BAG, CM, save, heal, maxHp, toast, say, bark, dlg, dlgSeq, openPanel, closePanel, goTo, dist, esc, renderHud, panel,
-    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; },
-  }) || {}; } catch (e) { console.error(e); showError(`時空程式（${trip.world}${trip.scene ? "/" + trip.scene : ""}）：${e?.message || e}`); HOOK = {}; }
+    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; }, enemies, battle,
+  };
+  if (R.WorldHooks?.[trip.world]) try { HOOK = R.WorldHooks[trip.world](API) || {}; } catch (e) { console.error(e); showError(`時空程式（${trip.world}${trip.scene ? "/" + trip.scene : ""}）：${e?.message || e}`); HOOK = {}; }
   // 委託以外的探索（js/wander.js）：每一趟隨機挑幾個事件，在隨機的時間、隨機的地點冒出來
-  if (API && R.Wander && R.WanderPools?.[trip.scene ? `${trip.world}/${trip.scene}` : trip.world]) try { HOOK = R.Wander.mix(HOOK, R.Wander.make(API, R.WanderPools[trip.scene ? `${trip.world}/${trip.scene}` : trip.world])); } catch (e) { console.error(e); showError(`探索事件（${trip.world}）：${e?.message || e}`); }
+  if (API && R.WorldHooks?.[trip.world] && R.Wander && R.Wander.enabled(trip.world) && R.WanderPools?.[trip.scene ? `${trip.world}/${trip.scene}` : trip.world]) try { HOOK = R.Wander.mix(HOOK, R.Wander.make(API, R.WanderPools[trip.scene ? `${trip.world}/${trip.scene}` : trip.world])); } catch (e) { console.error(e); showError(`探索事件（${trip.world}）：${e?.message || e}`); }
+  // 時空之間的通道（js/transit.js）：委託做完後冒出的出口、過渡時空的出口
+  if (API && R.Transit) try { HOOK = R.Transit.mix(HOOK, R.Transit.hook(API, HOOK)); } catch (e) { console.error(e); showError(`通道（${trip.world}）：${e?.message || e}`); }
   document.title = `${W0.code} ${W0.name}`;
   renderMute();
   R.VolumeUI?.mount($("#muteBtn"));
@@ -1774,8 +1806,8 @@
     setTimeout(() => openPanel("嚇破膽了", `<p class="wx-p">回過神來，你已經回到了大廳，渾身發抖。</p>
       <p class="tv-note">在這裡全員嚇破膽不算戰敗，冒險不會結束；但這一趟還沒完成的委託都算失敗（照進度拿時空幣），這輪冒險也不能再接。只能從酒館的門回去結算。</p>`), 300);
   }
-  else if (!run.arrived) { run.arrived = true; save(); toast(`抵達 ${W0.code} ${W0.name}。先去找委託人吧（右上角「委託」可以看下一步）`); }
+  else if (!run.arrived) { run.arrived = true; save(); toast(W0.transit ? `抵達 ${W0.code} ${W0.name}（過渡時空：找到出口離開這裡）` : `抵達 ${W0.code} ${W0.name}。先去找委託人吧（右上角「委託」可以看下一步）`); }
   requestAnimationFrame(frame);
 
-  R.explore = { get hook() { return HOOK; }, basicAttack, useQ, openPortal, me, enemies, run, trip, battle, MAP, blocked, questSpots, talk, openShop, openSpot, folk, qd, stageOf, openStall, askFolk, marketOf, guards, get seller() { return seller; } };   // 除錯用
+  R.explore = { get hook() { return HOOK; }, useItem, basicAttack, useQ, openPortal, me, enemies, run, trip, battle, MAP, blocked, questSpots, talk, openShop, openSpot, folk, qd, stageOf, openStall, askFolk, marketOf, guards, get seller() { return seller; } };   // 除錯用
 })();

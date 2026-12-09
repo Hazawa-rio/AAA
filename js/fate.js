@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/fate.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/fate.js": "20261206180851" });
 // 命路：取代原本 Q／E 各自二選一的技能強化；大招強化也屬於命路（每條路固定一個，Lv 20 拿到）
 //   每個角色兩條命路（各有自己的名字）。冒險開始、進入第一個時空時選一條（js/fate-ui.js）；選了就沿著那條路往下走：
 //     Lv 10 ○ 特化一：這條路的小技能特化（固定）
@@ -141,6 +141,19 @@
         cards: K([["緩毒", { skill: { river: 1.2 } }, { hpPct: -0.1 }], ["蔓延", { dmg: 1.12 }, { df: -1 }], ["沉住氣", { taken: 0.9 }, { basic: 0.8 }],
           ["黃泉", { skill: { river: 1.3 } }, { spd: -1 }], ["護衛", { hp: 25 }, { dmg: 0.9 }], ["慢火", { mpCost: 0.85 }, { skill: { plume: 0.85 } }]]) },
     ],
+    // 織夢（使用者 11/30）：喜劇（加大磨損，人偶離自己遠遠的造成更大的傷害）／悲劇（人偶維持得更久，傷害較低但強化自保）；特化、卡池是 Claude 的暫定
+    zhimeng: [
+      { n: "喜劇", c: "#d8408a", desc: "加大磨損，人偶離自己遠遠的造成更大的傷害",
+        10: { spec: "zm_rhapsody", skill: "leap", name: "狂想躍動", desc: "優雅躍動跳得更遠（260 → 380）；落點離織夢越遠，那隻人偶的傷害越高（每 100 距離 +15%，最多 +75%）；靈魂磨損 +3" },
+        30: { spec: "zm_encore", skill: "recall", name: "盛大安可", desc: "重回舞台：人偶原本每離 100 就多轉一圈（最多 6 圈）；原本離得越遠，每圈的傷害越高（每 100 距離 +10%，最多 +60%）；靈魂磨損 +3" },
+        cards: K([["滿場笑聲", { dmg: 1.15 }, { hpPct: -0.1 }], ["即興演出", { basic: 1.2 }, { df: -1 }], ["高潮迭起", { skill: { troupe: 1.25 } }, { taken: 1.15 }],
+          ["跳躍的丑角", { skill: { leap: 1.2 } }, { mpCost: 1.2 }], ["安可", { skill: { recall: 1.25 } }, { spd: -1 }], ["輕快的步伐", { spd: 1 }, { hpPct: -0.1 }]]) },
+      { n: "悲劇", c: "#3a3a8a", desc: "人偶維持得更久，傷害較低但強化人偶的自保",
+        10: { spec: "zm_homing", skill: "recall", name: "歸巢的人偶", desc: "重回舞台不會累積靈魂磨損，還會讓拉回來的人偶退 3 層；人偶各修好 30% 生命，並得到自己最大生命 15% 的護盾（替織夢擋刀時先扣護盾）" },
+        30: { spec: "zm_vigil", skill: "leap", name: "守夜的舞步", desc: "優雅躍動只疊 1 層靈魂磨損；落地踩到的敵人麻痺（下一回合移動範圍變小）；每踩到一個敵人，所有人偶回復 10% 生命（最多算 3 個）" },
+        cards: K([["沉默的觀眾", { taken: 0.9 }, { basic: 0.85 }], ["厚重的布幕", { hp: 20 }, { spd: -1 }], ["淚水", { heal: 1.2 }, { dmg: 0.9 }],
+          ["獨白", { skill: { troupe: 1.2 } }, { hpPct: -0.1 }], ["縫補", { hpPct: 0.1 }, { skill: { leap: 0.85 } }], ["落幕之前", { dmg: 1.1 }, { taken: 1.1 }]]) },
+    ],
   };
 
   // 特定角色的命運卡有自己的名字、標籤和卡面形狀（使用者 11/22）
@@ -196,7 +209,7 @@
   const W = {
     firsler: ["finale", "dance"], ilshu: ["guilt", "chain"], vivilla: ["thrive", "splash"], guan: ["bless", "calamityGod"],
     hoffman: ["suppress", "shuttle"], marika: ["dozen", "stage"], cangyou: ["shelter", "parade"], youyan: ["guri", "mine"],
-    phantom: ["dawn", "spoils"], bastian: ["ridge", "gate"], miyahime: ["sparrow", "dark"],
+    phantom: ["dawn", "spoils"], bastian: ["ridge", "gate"], miyahime: ["sparrow", "dark"], zhimeng: ["spotlight", "leadrole"],
   };
   for (const [id, ws] of Object.entries(W)) (DATA[id] || []).forEach((r, i) => { if (!r.w) r.w = ws[i]; });
   const W_LEVEL = 20;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/erod.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/erod.js": "20261206180851" });
 // 戰役「命運的考驗」（S 級）：命運的見證者・厄羅德（使用者 11/22 的設計）
 //   為命運卡帶來考驗的見證者之一，自身也是考驗。方塊人形＋A 字形的兜帽（使用者的圖１），眼睛和兜帽上的寶石照型態變色
 //   行動點非常多（8 點）、動作頻繁；四把武器＝四個型態，自己判斷切換（圖２）：

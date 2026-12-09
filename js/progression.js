@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261206180851" });
 // 成長系統：經驗值 → 等級 → 數值、強化點、行動值、技能強化
 // 目前沒有完整遊戲流程，所以等級可以在「角色成長」介面直接調整；戰鬥勝利也會給一點經驗
 // 每個角色的成長存在瀏覽器（localStorage），換頁、重新整理都會保留
@@ -15,8 +15,10 @@
     // 一個強化點能加多少（暫定）
     POINT_VALUE: { hp: 10, mp: 10, atk: 2, df: 2, spd: 1 },
     // 沒有另外設定時的每級成長（暫定）
+    SPD_LEVEL_SCALE: 0.3,         // 等級帶來的速度只算三成：1 級到 60 級大約只差 2 點
     DEFAULT_GROWTH: { hp: 4, mp: 2, atk: 0.8, df: 0.4, spd: 0.1 },
     STATS: [["hp", "生命"], ["mp", "魔力"], ["atk", "攻擊"], ["df", "防禦"], ["spd", "速度"]],
+    ROLES: ["近戰", "遠程", "輔助", "控制", "坦克", "機動"],      // 角色定位（labels.role）只能從這幾個選，一個角色 1～2 個
     TAG_NAMES: { projectile: "投射物", area: "範圍", melee: "近戰", summon: "召喚物", shield: "護盾", buff: "強化" },
 
     // ---------- 經驗值 ----------
@@ -68,12 +70,13 @@
       const stats = {};
       const parts = {};
       for (const [k] of this.STATS) {
-        const fromLevel = Math.round(growth[k] * (level - 1) * 10) / 10;
+        const fromLevel = Math.round(growth[k] * (k === "spd" ? this.SPD_LEVEL_SCALE : 1) * (level - 1) * 10) / 10;
         const fromPoints = (build.points[k] || 0) * this.POINT_VALUE[k];
         stats[k] = Math.round(base[k] + fromLevel + fromPoints);
         parts[k] = { base: base[k], level: fromLevel, points: fromPoints };
       }
       stats.ap = base.ap + apBonus;
+      for (const [k, v] of Object.entries(build.perm || {})) if (k in stats) stats[k] += v;      // 這一輪冒險的永久加成（例如憎恨量身訂製的「呼喊」）
       // 寶物的數值加成（例如商店賣的普通寶物）
       // 特殊命運卡（js/tarot.js，戰役「命運的考驗」）：權杖正位＝寶物增益 ×1.5、逆位＝寶物格少一格
       const TA = R.Tarot?.mod() || null, slots = R.Items?.SLOTS || 6;

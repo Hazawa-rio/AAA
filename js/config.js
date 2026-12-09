@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261206180851" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -28,336 +28,230 @@ RPG.CONFIG = {
     return Math.max(1, Math.round(base * (1 + atk / 100) - def));
   },
 
-  enemies: {
+  enemies: window.RPG.Data.merge("enemies", {
     slime: {
-      name: "史萊姆", ai: "slime",
-      lowIntel: true,            // 低智力：會被召喚物（例如巨大蘑菇）吸引
-      hp: 60, atk: 16, df: 2, spd: 6, ap: 3,        // 暫定
-      moveCost: 1,
       // 撞擊：正前方短距離長方形，出現紅框後玩家有 reaction 秒可以閃避
-      ram: { ap: 1, length: 110, width: 64, base: 8, reaction: 1.0 },
+      ram: {},
       // 壓制：遠距離放的大圓，蓄力到「下次輪到史萊姆」才發動，發動時史萊姆跳到中心點
       // cooldown = 發動後要再做幾次行動才能再用
-      slam: { ap: 2, range: 340, radius: 115, base: 14, cooldown: 2 },
-      sounds: { ram: "sounds/slime-ram.mp3", slam: "sounds/slime-slam.mp3", move: "sounds/slime-move.mp3" },
-      drops: [{ item: "slimeGel", chance: 0.7 }],   // 打倒後掉落（地圖戰鬥才有）
+      slam: {},
+      sounds: {},
     },
 
     // 彈跳噩夢：會動的布丁進了微波爐變成的小 Boss（史萊姆的變體，越彈越大）
     nightmare: {
-      name: "彈跳噩夢", ai: "nightmare", bigBar: true, meltOnDeath: ["pinkSlime"], color: "#e87aa8", fill: "rgba(244,160,192,.16)",
-      hp: 220, atk: 17, df: 4, spd: 8, ap: 4, r: 40,       // 暫定（Lv 1～10 單人打得過）
       // 泡泡糖：往四周噴出好幾團泡泡糖（紅色圓圈），黏在地上的會變成粉色史萊姆
-      gum: { ap: 2, every: 3, first: 2, count: 5, range: 330, radius: 58, base: 10, reaction: 1.1, spawn: 2, max: 3 },
-      moveCost: 1,
-      ram: { ap: 1, length: 130, width: 80, base: 9, reaction: 1.0 },
-      slam: { ap: 2, range: 420, radius: 140, base: 14, cooldown: 1 },
-      sounds: { ram: "sounds/slime-ram.mp3", slam: "sounds/slime-slam.mp3", move: "sounds/slime-move.mp3" },
-      drops: [{ item: "slimeGel", chance: 1, n: 2 }],
+      gum: {},
+      ram: {},
+      slam: {},
+      sounds: {},
     },
 
     // 粉色史萊姆：彈跳噩夢噴出來的泡泡糖黏在地上變成的
     pinkSlime: {
-      name: "粉色史萊姆", ai: "slime", lowIntel: true, color: "#e86aa0", fill: "rgba(244,160,192,.25)",
-      hp: 26, atk: 11, df: 1, spd: 6, ap: 2, moveCost: 1,
-      ram: { ap: 1, length: 100, width: 60, base: 7, reaction: 1.0 },
-      slam: { ap: 2, range: 300, radius: 100, base: 10, cooldown: 3 },
-      sounds: { ram: "sounds/slime-ram.mp3", slam: "sounds/slime-slam.mp3", move: "sounds/slime-move.mp3" },
+      ram: {},
+      slam: {},
+      sounds: {},
     },
 
   // ===== 海盜（追查搶劫漁船的海盜） =====
     // 海盜：沿用魔狼的 AI（成群包抄、貼身揮刀、遠距離跳幫）
     pirate: {
-      name: "海盜", ai: "wolf", lowIntel: true,
-      hp: 45, atk: 14, df: 3, spd: 9, ap: 3, moveCost: 1,      // 暫定
-      bite: { name: "揮刀", ap: 1, length: 85, width: 70, base: 11, reaction: 0.9, sound: "sounds/pirate-slash.mp3" },
-      pounce: { name: "跳幫", ap: 2, length: 240, width: 60, base: 13, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
-      flank: 0.8,
-      sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+      sounds: {},
     },
     // 萬聖節旅館的幽靈扮演者：披著白床單到處嚇人（旅館的戰鬥是互相嚇唬：傷害＝驚嚇值）
     ghostActor: {
-      name: "幽靈扮演者", ai: "wolf", lowIntel: true,
-      hp: 40, atk: 12, df: 2, spd: 9, ap: 3, moveCost: 1, r: 30,      // 暫定
-      bite: { name: "「哇！」", ap: 1, length: 90, width: 80, base: 10, reaction: 0.9, sound: "sounds/ilshu-demon.mp3" },
-      pounce: { name: "飄過來", ap: 2, length: 260, width: 70, base: 12, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-move.mp3" },
-      flank: 0.9,
-      sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+      sounds: {},
     },
     // ===== 萬聖節旅館的扮演者們（旅館的戰鬥是互相嚇唬：傷害＝驚嚇值） =====
     werewolfActor: {
-      name: "狼人扮演者", ai: "wolf", lowIntel: true, color: "#7a5a3a",
-      hp: 46, atk: 13, df: 2, spd: 10, ap: 3, moveCost: 1, r: 30,      // 暫定
-      bite: { name: "對著臉嚎叫", ap: 1, length: 95, width: 80, base: 11, reaction: 0.9, sound: "sounds/wolf-howl-short.mp3", words: ["嗷嗚——！"] },
-      pounce: { name: "四腳著地撲過來", ap: 2, length: 270, width: 70, base: 13, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
-      flank: 0.9, sounds: { move: "sounds/wolf-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     mummyActor: {
-      name: "木乃伊扮演者", ai: "wolf", lowIntel: true, color: "#b89a5a",
-      hp: 56, atk: 12, df: 3, spd: 6, ap: 3, moveCost: 1, r: 30,
-      bite: { name: "繃帶甩過來", ap: 1, length: 120, width: 70, base: 11, reaction: 1.0, sound: "sounds/ilshu-slash.mp3", words: ["還——給——我——"] },
-      pounce: { name: "拖著腳逼近", ap: 2, length: 190, width: 80, base: 12, reaction: 1.2, cooldown: 2, sound: "sounds/slime-move.mp3" },
-      flank: 0.6, sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     zombieActor: {
-      name: "喪屍住戶", ai: "wolf", lowIntel: true, color: "#5a8a4a",
-      hp: 40, atk: 12, df: 2, spd: 6, ap: 3, moveCost: 1, r: 28,
-      bite: { name: "「蛋糕……」", ap: 1, length: 90, width: 80, base: 10, reaction: 1.0, sound: "sounds/wolf-bite.mp3", words: ["蛋——糕——"] },
-      pounce: { name: "撲向蛋糕", ap: 2, length: 200, width: 80, base: 12, reaction: 1.2, cooldown: 3, sound: "sounds/wolf-pounce.mp3" },
-      flank: 1.1, sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     bat: {
-      name: "蝙蝠眷屬", ai: "wolf", lowIntel: true, color: "#4a3a5a",
-      hp: 16, atk: 9, df: 1, spd: 12, ap: 3, moveCost: 1, r: 20,
-      bite: { name: "吱吱亂叫", ap: 1, length: 80, width: 60, base: 7, reaction: 0.8, sound: "sounds/wolf-bite.mp3", words: ["吱！"] },
-      pounce: { name: "俯衝", ap: 2, length: 260, width: 50, base: 9, reaction: 0.9, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
-      flank: 1.2, sounds: { move: "sounds/wolf-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     // 302 號房的吸血伯爵：披風一甩、蝙蝠群、叫來蝙蝠眷屬
     vampire: {
-      name: "吸血伯爵", ai: "captain", bigBar: true, color: "#8a1a2a",
-      hp: 200, atk: 16, df: 5, spd: 9, ap: 4, moveCost: 1, r: 32,      // 暫定（C 級）
-      sweep: { name: "披風一甩", ap: 2, radius: 135, base: 14, reaction: 1.0, cooldown: 1, sound: "sounds/ilshu-slash-strong.mp3", words: ["跪下吧！"] },
-      shot: { name: "放出蝙蝠群", ranged: true, ap: 2, length: 600, width: 46, base: 13, reaction: 1.0, cooldown: 1, sound: "sounds/wolf-pounce.mp3", words: ["吾乃夜之伯爵！", "陽光？不存在的！"] },
-      call: { kind: "bat", ap: 2, every: 3, max: 2, line: "飛吧，我的孩子們！" },
-      sounds: { move: "sounds/wolf-move.mp3" },
+      sweep: {},
+      shot: {},
+      call: {},
+      sounds: {},
     },
     // 午夜嚇人比賽的三位 Boss（連戰，各別都不算很強）
     samuraiArmor: {
-      name: "武士盔甲", ai: "samurai", bigBar: true, color: "#3a3a48",
-      hp: 120, atk: 15, df: 7, spd: 7, ap: 4, moveCost: 1, r: 32,      // 暫定：黑馬選手，盔甲很硬、動作慢
-      bite: { name: "斬", ap: 1, length: 110, width: 70, base: 11, reaction: 0.9, sound: "sounds/ilshu-slash.mp3" },
-      spin: { name: "迴旋斬", ap: 2, radius: 135, base: 13, reaction: 1.1, cooldown: 1, sound: "sounds/alpha-spin.mp3", words: ["喝！"] },
-      rend: { name: "居合・一閃", ap: 2, length: 380, width: 46, base: 15, reaction: 1.0, cooldown: 2, sound: "sounds/ilshu-slash-strong.mp3", words: ["一閃。"] },
+      bite: {},
+      spin: {},
+      rend: {},
       // 收刀呼氣：這一回合不再動作；被打就立刻反擊「鬼一文字」
-      stance: { name: "收刀呼氣", ap: 1, every: 3, range: 520, sound: "sounds/firsler-smoke.mp3" },
-      counter: { name: "鬼一文字", length: 760, width: 300, base: 24, reaction: 0.55, sound: "sounds/ilshu-slash-strong.mp3" },
-      sounds: { move: "sounds/robot-move.mp3" },
+      stance: {},
+      counter: {},
+      sounds: {},
     },
     greatWhite: {
-      name: "大白鯊", ai: "shark", bigBar: true, color: "#5a7a98",
-      hp: 130, atk: 16, df: 3, spd: 11, ap: 4, moveCost: 1, r: 36,     // 暫定：熱門選手，又快又兇
-      bite: { name: "大口一咬", ap: 1, length: 110, width: 90, base: 12, reaction: 0.9, sound: "sounds/wolf-bite.mp3", words: ["噹噹——噹噹——"] },
-      spin: { name: "甩尾", ap: 2, radius: 140, base: 12, reaction: 1.0, cooldown: 1, sound: "sounds/alpha-spin.mp3" },
-      rend: { name: "破地衝出", ap: 2, length: 460, width: 90, base: 15, reaction: 1.1, cooldown: 2, sound: "sounds/alpha-rend.mp3", words: ["噹噹噹噹！"] },
+      bite: {},
+      spin: {},
+      rend: {},
       // 深海狂潛：潛進地底（打不到、看不到），地上留下預告圓圈，下次輪到牠時從那裡衝出來
-      dive: { name: "深海狂潛", ap: 2, every: 3, radius: 120, base: 18, sound: "sounds/slime-slam.mp3" },
-      sounds: { move: "sounds/slime-move.mp3" },
+      dive: {},
+      sounds: {},
     },
     reaper: {
-      name: "死神", ai: "reaper", bigBar: true, color: "#9a4aa0",
-      hp: 170, atk: 16, df: 4, spd: 9, ap: 4, moveCost: 1, r: 36,      // 暫定：衛冕選手
-      sweep: { name: "揮動鐮刀", ap: 2, radius: 150, base: 14, reaction: 1.1, cooldown: 1, sound: "sounds/ilshu-slash-strong.mp3" },
-      shot: { name: "地獄火", ap: 2, length: 620, width: 44, base: 13, reaction: 1.0, cooldown: 1, sound: "sounds/firsler-burst.mp3" },
-      mark: { name: "你是下一個！", ap: 1, every: 3, last: 3, sound: "sounds/ilshu-demon.mp3" },
-      ult: { name: "你的靈魂歸我所有！", warn: "哈哈哈哈哈哈！墮入地獄吧！！", count: 12, radius: 85, base: 14, reaction: 1.3, sound: "sounds/ilshu-demon.mp3" },
-      call: { kind: "ghostActor", ap: 2, every: 3, max: 2, line: "來吧，迷途的亡魂。" },
-      sounds: { move: "sounds/wolf-move.mp3" },
+      sweep: {},
+      shot: {},
+      mark: {},
+      ult: {},
+      call: {},
+      sounds: {},
     },
 
     // ===== 午夜郵局：信裡夾帶的情緒變成的煙霧（會噴出文字攻擊） =====
     selfBlame: {
-      name: "自責", ai: "gunner", color: "#6a5a8a",
-      hp: 34, atk: 12, df: 2, spd: 7, ap: 3, moveCost: 1, r: 28, keep: 190,       // 暫定
-      shot: { name: "喃喃自語", ranged: true, ap: 2, length: 520, width: 34, base: 11, reaction: 1.1, sound: "sounds/ilshu-demon.mp3", words: ["都是我的錯", "我不夠好", "又搞砸了", "對不起"] },
-      sounds: { move: "sounds/slime-move.mp3" },
+      shot: {},
+      sounds: {},
     },
     regret: {
-      name: "悔恨", ai: "wolf", color: "#8a2a3a",
-      hp: 48, atk: 15, df: 3, spd: 7, ap: 3, moveCost: 1, r: 32,
-      bite: { name: "沉重的嘆息", ap: 1, length: 100, width: 90, base: 13, reaction: 1.0, sound: "sounds/slime-ram.mp3", words: ["要是那時候……", "為什麼沒說出口"] },
-      pounce: { name: "壓上來", ap: 2, length: 230, width: 84, base: 14, reaction: 1.1, cooldown: 2, sound: "sounds/slime-slam.mp3", words: ["早知道就……"] },
-      flank: 0.7, sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     longing: {
-      name: "思念", ai: "gunner", color: "#3a6ab0",
-      hp: 30, atk: 12, df: 2, spd: 8, ap: 3, moveCost: 1, r: 26, keep: 260,
-      shot: { name: "寄不出去的話", ranged: true, ap: 2, length: 660, width: 26, base: 11, reaction: 1.0, sound: "sounds/guan-chime.mp3", words: ["好想你", "你過得好嗎", "再見一面就好"] },
-      sounds: { move: "sounds/slime-move.mp3" },
+      shot: {},
+      sounds: {},
     },
     joy: {
-      name: "快樂", ai: "wolf", color: "#d9a01a",
-      hp: 28, atk: 9, df: 1, spd: 11, ap: 3, moveCost: 1, r: 24,
-      bite: { name: "笑聲", ap: 1, length: 90, width: 70, base: 8, reaction: 0.9, sound: "sounds/slime-ram.mp3", words: ["哈哈哈！"] },
-      pounce: { name: "蹦過來", ap: 2, length: 260, width: 60, base: 9, reaction: 1.0, cooldown: 2, sound: "sounds/slime-slam.mp3", words: ["好開心！", "今天真好！"] },
-      flank: 1.2, sounds: { move: "sounds/slime-move.mp3" },
+      bite: {},
+      pounce: {},
+       sounds: {},
     },
     regretBig: {
-      name: "信裡的悔恨", ai: "captain", bigBar: true, color: "#8a2a3a",
-      hp: 210, atk: 16, df: 4, spd: 8, ap: 4, moveCost: 1, r: 44,     // 暫定（C 級 Boss）
-      sweep: { name: "後悔的漩渦", ap: 2, radius: 150, base: 14, reaction: 1.1, cooldown: 1, sound: "sounds/slime-slam.mp3", words: ["對不起"] },
-      shot: { name: "沒說出口的話", ranged: true, ap: 2, length: 620, width: 44, base: 13, reaction: 1.0, cooldown: 1, sound: "sounds/ilshu-demon.mp3", words: ["我不該那樣說", "原諒我", "那天我錯了"] },
-      call: { kind: "selfBlame", ap: 2, every: 3, max: 2, line: "……都是我的錯。" },
-      sounds: { move: "sounds/slime-move.mp3" },
+      sweep: {},
+      shot: {},
+      call: {},
+      sounds: {},
     },
     longingBig: {
-      name: "堆積的思念", ai: "captain", bigBar: true, color: "#3a6ab0",
-      hp: 190, atk: 15, df: 4, spd: 8, ap: 4, moveCost: 1, r: 44,
-      sweep: { name: "沉積的回憶", ap: 2, radius: 150, base: 13, reaction: 1.1, cooldown: 1, sound: "sounds/slime-slam.mp3", words: ["還記得嗎"] },
-      shot: { name: "寄不到的信", ranged: true, ap: 2, length: 660, width: 40, base: 13, reaction: 1.0, cooldown: 1, sound: "sounds/guan-chime.mp3", words: ["收件人不詳", "查無此人", "請轉交給……"] },
-      call: { kind: "longing", ap: 2, every: 3, max: 2, line: "還有好多話沒說。" },
-      sounds: { move: "sounds/slime-move.mp3" },
+      sweep: {},
+      shot: {},
+      call: {},
+      sounds: {},
     },
     // 火槍手：保持距離開火（很長很細的紅框）
     pirateGunner: {
-      name: "海盜火槍手", ai: "gunner",
-      hp: 35, atk: 14, df: 2, spd: 8, ap: 3, moveCost: 1,      // 暫定
-      shot: { name: "開火", ranged: true, ap: 2, length: 620, width: 30, base: 12, reaction: 1.1, sound: "sounds/pirate-gun.mp3" },
-      keep: 200,                  // 太近就往後退
-      sounds: { move: "sounds/slime-move.mp3" },
+      shot: {},
+      sounds: {},
     },
     // 海盜船長・黑鰭（Boss）
     pirateCaptain: {
-      name: "海盜船長・黑鰭", ai: "captain", bigBar: true,
-      hp: 260, atk: 18, df: 6, spd: 10, ap: 4, moveCost: 1, r: 30,     // 暫定（C 級：單人 Lv 1～10）
-      sweep: { ap: 2, radius: 130, base: 14, reaction: 1.0, cooldown: 1, sound: "sounds/ilshu-slash-strong.mp3" },     // 橫掃：自己周圍
-      shot: { ranged: true, ap: 2, length: 620, width: 34, base: 15, reaction: 1.0, cooldown: 1, sound: "sounds/pirate-gun.mp3" },   // 火槍
-      call: { ap: 2, every: 3, max: 2 },                                                                            // 「上啊！」叫來海盜
-      sounds: { move: "sounds/slime-move.mp3" },
+      sweep: {}, // 橫掃：自己周圍
+      shot: {}, // 火槍
+      call: {}, // 「上啊！」叫來海盜
+      sounds: {},
     },
 
   // ===== 變異發泡水母：用怪異樹莓當餌釣上來的稀世珍品 =====
     // 平常躲在海裡，只在船邊探出紅色的變異硬殼（防禦非常高）向船上噴泡沫
     // 每隔幾回合跳出海面、在空中揮動觸手灑下大量泡沫——這時脆弱的本體露出來（防禦很低），到牠下次行動前都打得動
     jelly: {
-      name: "變異發泡水母", ai: "jelly", bigBar: true,
-      hp: 240, atk: 16, df: 2, spd: 8, ap: 4, r: 40,  // 暫定
-      shellDf: 40,                // 硬殼的防禦
-      foam: { ap: 2, count: 3, radius: 70, base: 12, reaction: 1.1, spread: 140 },     // 從船邊噴泡沫（瞄準玩家附近）
-      burst: { ap: 4, count: 8, radius: 72, base: 13, reaction: 1.4, every: 3 },      // 跳出海面灑泡沫
-      sounds: { slam: "sounds/slime-slam.mp3", move: "sounds/slime-move.mp3" },
+      foam: {}, // 從船邊噴泡沫（瞄準玩家附近）
+      burst: {}, // 跳出海面灑泡沫
+      sounds: {},
     },
 
   // ===== 魔狼：草原上成群行動，看到人就撲上來 =====
     wolf: {
-      name: "魔狼", ai: "wolf",
-      lowIntel: true,
-      hp: 50, atk: 15, df: 2, spd: 9, ap: 3,         // 暫定
-      moveCost: 1,
       // 撕咬：貼身的短長方形（有預告）
-      bite: { ap: 1, length: 90, width: 60, base: 12, reaction: 0.8, sound: "sounds/wolf-bite.mp3" },
+      bite: {},
       // 飛撲：遠距離長方形，結算後魔狼衝到終點（有預告）
-      pounce: { ap: 2, length: 280, width: 64, base: 16, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
-      flank: 0.9,                 // 成群行動：多隻時從不同方向包抄（弧度）
-      sounds: { move: "sounds/wolf-move.mp3" },
-      drops: [{ item: "wolfFang", chance: 0.5 }, { item: "wolfMeat", chance: 0.65 }],
+      pounce: {},
+      sounds: {},
     },
     // 異變魔狼領頭：吃了怪異樹莓的魔狼。體型更大，身體兩側長出對稱的骨刃
     // C 級時空的 Boss：單人 Lv 1～10 打得過（多人之後會有依人數調整難度的機制）
     alphaWolf: {
-      name: "異變魔狼領頭", ai: "alphaWolf", bigBar: true,
-      hp: 300, atk: 18, df: 5, spd: 10, ap: 4,       // 暫定
-      moveCost: 1, r: 42,
-      bite: { ap: 1, length: 110, width: 76, base: 12, reaction: 0.9, sound: "sounds/wolf-bite.mp3" },
+      bite: {},
       // 雙刃迴旋：以自己為中心的大圓（兩側骨刃一起轉）
-      spin: { ap: 2, radius: 160, base: 16, reaction: 1.1, cooldown: 1, sound: "sounds/alpha-spin.mp3" },
+      spin: {},
       // 撕裂撲擊：很長的長方形，結算後衝到終點
-      rend: { ap: 2, length: 360, width: 96, base: 18, reaction: 1.1, cooldown: 2, sound: "sounds/alpha-rend.mp3" },
+      rend: {},
       // 狼嚎：叫來一隻魔狼（場上魔狼少於 2 隻時，每 4 回合最多一次）
-      howl: { ap: 2, every: 4, max: 2, sound: "sounds/wolf-howl.mp3" },
-      sounds: { move: "sounds/wolf-move.mp3" },
-      drops: [{ item: "wolfFang", chance: 1, n: 3 }, { item: "wolfMeat", chance: 1, n: 2 }],
+      howl: {},
+      sounds: {},
     },
 
   // ===== Boss：古代遺跡的殲滅矩陣 =====
     matrixBoss: {
-      name: "古代遺跡的殲滅矩陣", ai: "matrixBoss", boss: true,
-      hp: 200, atk: 35, df: 10, spd: 10, ap: 13,
-      moveCost: 1,                // 整體移動一次的行動點（移動半徑 = 速度 × 13）
-      reserveAp: 4,               // 每回合保留給閃避的行動點（在玩家回合閃避一次花 2 點）
       // 閃避機率：攻擊來源距離 ≤ near 時是 minChance，≥ far 時是 maxChance，中間線性變化
       // 每成功閃一次，下一次的機率再 × fatigue（到 Boss 自己的回合重置）
-      dodge: { near: 60, far: 450, minChance: 0.1, maxChance: 0.7, fatigue: 0.6, minSharp: 0.3, maxSharp: 0.8 },   // sharp：選到正確方向的機率
-      preferDist: 210,            // 想跟玩家保持的距離（核心中心到玩家）
-      r: 52,                      // 核心大小
-      armLength: 205,             // 觸手長度（核心到矩陣）
-      parts: [                    // 三個能量矩陣的方向（角度，0 = 右、90 = 下）
-        { name: "左上矩陣", angle: -155 },
-        { name: "右上矩陣", angle: -25 },
-        { name: "下方矩陣", angle: 90 },
-      ],
-      part: { kind: "matrixNode", name: "能量矩陣", hp: 85, atk: 35, df: 10, spd: 0, ap: 0, r: 28 },
-      // 核心立場：破壞 0 / 1 / 2 / 3 個矩陣時，核心受到的傷害倍率
-      coreMult: [0, 0.5, 1, 1.5],
+      dodge: {}, // sharp：選到正確方向的機率
+      part: {},
       incomingMult(b, core) {
         const broken = core.parts.filter((p) => !p.alive).length;
         return core.def.coreMult[broken];
       },
 
-      reaction: 1.0,              // 有預告的攻擊（觸手、電流、激光）倒數秒數
-      bullet: { speed: 260, r: 6 },   // 光彈飛行速度與大小
+      bullet: {}, // 光彈飛行速度與大小
       // 以下傷害皆為暫定；weight = AI 選這招的機率權重
-      swipe:    { ap: 1, half: 40, extra: 15, base: 8, weight: 3, knockback: 90 },   // 命中會擊退 knockback 距離   // 揮動觸手：以觸手根部為圓心的扇形（半角 40°，半徑 = 觸手長 + extra）
-      electric: { ap: 1, radius: 115, base: 7, weight: 3, apDrain: 1 }, // 矩陣周圍電流，命中扣行動點（沒有就不扣）
-      shot:     { ap: 1, waves: [1, 2, 1, 2], spread: 12, interval: 0.2, base: 4, weight: 3 }, // 核心射擊 1-2-1-2
-      laser:    { ap: 2, width: 70, base: 12, weight: 2 },             // 寬激光
-      ring:     { ap: 2, count: 12, base: 4, weight: 2 },               // 所有矩陣環狀擴散光彈
+      swipe:    {}, // 命中會擊退 knockback 距離   // 揮動觸手：以觸手根部為圓心的扇形（半角 40°，半徑 = 觸手長 + extra）
+      electric: {}, // 矩陣周圍電流，命中扣行動點（沒有就不扣）
+      shot:     {}, // 核心射擊 1-2-1-2
+      laser:    {}, // 寬激光
+      ring:     {}, // 所有矩陣環狀擴散光彈
       // 大招：矩陣環狀光彈 + 核心朝三個方向（間隔 120°）射 1-2-1-2
-      ult:      { ap: 3, firstRound: 3, every: 3, count: 12, waves: [1, 2, 1, 2], spread: 12, interval: 0.22, base: 4 },
-      sounds: {
-        tentacle: "sounds/boss-tentacle.mp3",
-        electric: "sounds/boss-electric.mp3",
-        bullet: "sounds/boss-bullet.mp3",
-        laser: "sounds/boss-laser.mp3",
-      },
+      ult:      {},
+      sounds: {},
     },
 
   // ===== 試煉 Boss：受難之日（給 40 等左右的玩家） =====
     // 第一階段不會移動；扣掉 45% 生命後進入第二階段「褻瀆者的受難之日」
     passion: {
-      name: "受難之日", name2: "褻瀆者的受難之日", ai: "passion", boss: true, bigBar: true,
-      hp: 3200, atk: 60, df: 14, spd: 14, ap: 7,           // 暫定
-      r: 46,
-      moveCost: 1,               // 第二階段才會移動（移動半徑 = 速度 × 13）
-      reserveAp: 2,              // 第一階段：留給「搶先出手」；第二階段：留給閃避
-      phase2At: 0.55,            // 生命剩 55%（扣掉 45%）時變身
-      reaction: 1.1,             // 有預告的攻擊倒數秒數
-      preemptChance: 0.35,       // 第一階段：玩家回合靠近時，花雙倍行動點搶先揮劍的機率（每個玩家回合最多一次）
-      dodge: { near: 60, far: 450, minChance: 0.1, maxChance: 0.6, fatigue: 0.6, minSharp: 0.4, maxSharp: 0.85 },
-      preferDist: 260,           // 第二階段想跟玩家保持的距離
+      dodge: {},
       // 揮砍：往上下左右其中一個方向（第二階段兩個方向）揮出大範圍斬擊
-      slash: { ap: 1, length: 560, width: 300, base: 40, weight: 3 },
+      slash: {},
       // 制裁：劍尖指向玩家的細長雷射（第二階段連射三發）
-      judgment: { ap: 1, width: 34, base: 30, weight: 3, shots2: 3, interval2: 0.45, reaction2: 0.8 },
+      judgment: {},
       // 無序者的救贖：把劍插進地面蓄力，下次輪到它時從自己往外擴散到全圖的同心圓
-      redemption: { ap: 2, first: 70, band: 56, gap: 92, base: 36, heal: 30, weight: 2, cooldown: 2 },
+      redemption: {},
       // 這便是苦難：舉起右手，指尖連續放出兩道（第二階段三道）擴散圓環
-      suffering: { ap: 1, radius: 290, base: 22, count: 2, count2: 3, gapMin: 0.4, gapMax: 0.7, weight: 2 },
+      suffering: {},
       // 受苦的詛咒：教徒或教皇倒下時馬上復活一隻（行動點不夠就扣 2% 生命）。第二階段失去這招
-      curse: { ap: 2, hpCost: 0.02 },
-      minionLoss: { cultist: 0.03, pope: 0.1 },   // 教徒、教皇被擊殺時，偽神失去的生命比例
+      curse: {},
+      minionLoss: {}, // 教徒、教皇被擊殺時，偽神失去的生命比例
       // 大招「神的狂怒」：變身時立刻使用，之後每 5 回合一次。全地圖隨機降下 13 道光柱
-      ult: { ap: 3, every: 5, count: 13, radius: 78, base: 30, interval: 0.28, reaction: 1.1, aimEvery: 3 },
-      xpNote: "建議 Lv 40",
-      sounds: {
-        slash: "sounds/ilshu-slash-strong.mp3",
-        laser: "sounds/boss-laser.mp3",
-        bell: "sounds/passion-bell.mp3",
-      },
+      ult: {},
+      sounds: {},
     },
     cultist: {
-      name: "復甦的混亂教徒", ai: "cultist", minion: "cultist",
-      lowIntel: true,            // 低智力：會被召喚物吸引
-      hp: 130, atk: 48, df: 10, spd: 10, ap: 2,            // 暫定
-      moveCost: 1,
       // 揮砍十字架：前方扇形，有預告
-      swing: { ap: 1, radius: 100, half: 55, base: 18, reaction: 0.9 },
-      buffPer: 0.3, buffMax: 3,   // 被教皇的圓環碰到：傷害 +30%（最多 3 層）
-      sounds: { swing: "sounds/boss-tentacle.mp3" },
+      swing: {},
+      sounds: {},
     },
     pope: {
-      name: "復甦的混亂教皇", ai: "pope", minion: "pope",
-      hp: 220, atk: 44, df: 12, spd: 8, ap: 3,             // 暫定
-      moveCost: 1,
       // 擴散圓環：以自己為中心，打到玩家造成傷害，碰到教徒讓教徒變強
-      ring: { ap: 1, radius: 230, base: 20, reaction: 1.0 },
+      ring: {},
       // 聖牢籠：框住一塊區域，困在裡面無法離開，自己回合以外的每個敵人回合開始都受傷，被攻擊 5 次才破
-      cage: { ap: 2, size: 200, hits: 5, base: 20, reaction: 1.4 },
-      keepDist: 240,
-      sounds: { bell: "sounds/passion-bell.mp3" },
+      cage: {},
+      sounds: {},
     },
-    holyCage: { name: "聖牢籠", ai: "cage", hp: 5, atk: 44, df: 0, spd: 0, ap: 0 },
-  },
+    holyCage: {},
+  }),
 
   // ===== 房間 =====
   // 地形：房間設定 terrain 指定
@@ -625,6 +519,7 @@ RPG.CONFIG = {
 // ===== 衍生的敵人和房間（用現有的敵人改數值） =====
 (function (C) {
   const E = C.enemies, Rm = C.rooms;
+  const R_AmStage = () => window.RPG.AmStage;          // 瑟拉的舞台保衛戰（js/am06661-battle.js）
   // #RU20314 古代遺跡科考隊：森林裡的魔物（B 級時空，比草原的強）
   E.mossSlime = Object.assign({}, E.slime, { name: "苔蘚史萊姆", color: "#4a7a3a", fill: "rgba(90,140,70,.22)", hp: 95, atk: 20, df: 5, spd: 7 });       // 暫定
   E.forestWolf = Object.assign({}, E.wolf, { name: "林狼", hp: 85, atk: 19, df: 4, spd: 10 });                                                       // 暫定
@@ -1299,6 +1194,157 @@ RPG.CONFIG = {
   Rm.arcade.variants.galaxy = Object.assign(vb("galaxyMarshal", "銀河大元帥", "扭曲次元的主人：傳說中的隱藏關卡",
     "<b>銀河大元帥的戰機</b>：銀河艦砲・全方位（身邊的圓）、超光速雷射（長長的粗紅框）、叫來護衛艦隊（像素敵機）<br><b>星之彈幕</b>：星星排成網，一波一波往四周撒——每一波錯開半格，站在星星和星星的縫裡",
     "sounds/bgm-kn.mp3"), { xp: 1600, gold: [200, 260], terrain: "arcade" });
+  // #AM06661 憎恨量身訂製：紡紗機紡出來的東西（暫定數值，S 級）
+  E.amPuppet = W_("線偶", "#c8b8a0", { hp: 190, atk: 28, df: 9, spd: 11, r: 30, flank: 0.5,
+    bite: { name: "絞線", ap: 1, length: 110, width: 70, base: 22, reaction: 0.85, sound: "sounds/wolf-bite.mp3" },
+    pounce: { name: "被線拉過來", ap: 2, length: 320, width: 60, base: 24, reaction: 0.95, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" } });
+  E.amSpindle = G_("紡錘", "#8a1a2a", { hp: 150, atk: 26, df: 7, spd: 9, keep: 320, r: 26,
+    shot: { name: "射出紡線", ranged: true, ap: 2, length: 560, width: 40, base: 22, reaction: 1.0, sound: "sounds/slime-ram.mp3" },
+    sounds: { move: "sounds/robot-move.mp3" } });
+  const amW = (wave, name, desc, xp) => ({ name, desc, xp, gold: [60, 90], playerStart: { x: 640, y: 600 }, wave });
+  Rm.spinner = cRoom("紡紗機的體內", "紡出來的東西", "mansion", "sounds/bgm-battle.mp3", {
+    puppets: amW([{ kind: "amPuppet", x: 470, y: 170 }, { kind: "amPuppet", x: 810, y: 170 }], "線偶", "兩隻被線吊著的人形", 520),
+    spindle: amW([{ kind: "amPuppet", x: 520, y: 180 }, { kind: "amSpindle", x: 800, y: 120 }], "線偶和紡錘", "一隻線偶，後面的紡錘一直在轉", 560),
+    tangle: amW([{ kind: "amPuppet", x: 380, y: 190 }, { kind: "amPuppet", x: 900, y: 190 }, { kind: "amSpindle", x: 640, y: 110 }], "糾纏", "線偶和紡錘纏在一起", 760),
+  }, "這裡的東西都是紡紗機紡出來的。<b>全滅不會結束冒險</b>——紡紗機會把你修好再丟回去，但每次都會被改造（理智值上限下降）。");
+  // #LB51726 洛比遊戲秀：最後一關（使用者 11/29；暫定數值，S 級；AI 在 js/ai-lbrobbie.js，造型在 js/enemy-art-lb.js）
+  //   洛比吊著威亞在天上飛：打洛比只會打到威亞；威亞受損到一定程度 → 洛比掉下來摔暈（不能動、受到的傷害 ×1.5），這時候才打得到本體
+  //   在天上隨機衍生出四種毛毛蟲：大麻煩（丟到地上、不能動、會射擊）、新守衛（丟到地上、會追人）、壞心眼和轉不停（洛比拿來當武器，用完丟到地上就不能動）
+  //   洛比會主動飛下來吃掉地上的衍生物回血。洛比是不死之身：生命歸零＝退化（戰鬥勝利）
+  E.lbRobbie = B_("洛比（羽化失敗的蝴蝶）", "#c8102a", { ai: "lbRobbie", hp: 2200, atk: 34, df: 11, spd: 14, ap: 5, r: 60, alwaysFirst: false,
+    wire: { hp: 520, regrab: 0.8, stun: 2, stunMult: 1.5 },
+    proboscis: { name: "三根口器", ap: 2, length: 560, width: 46, spread: 0.32, base: 24, reaction: 1.0, sound: "sounds/youyan-flesh.mp3" },
+    dive: { name: "俯衝", ap: 2, length: 520, width: 120, base: 30, reaction: 1.05, sound: "sounds/wolf-pounce.mp3" },
+    sting: { name: "壞心眼的毒尾", ap: 2, length: 700, width: 70, base: 36, reaction: 1.0, sound: "sounds/wolf-bite.mp3" },
+    saw: { name: "轉不停的鏈鋸", ap: 2, radius: 150, base: 38, reaction: 1.1, sound: "sounds/robot-move.mp3" },
+    spawn: { ap: 2, every: 2, max: 4, kinds: ["lbCannon", "lbRedGuard", "lbScorp", "lbSaw"] },
+    eat: { ap: 2, heal: 0.08, below: 0.75 },
+    // 攝取（使用者 12/2～12/3；js/ai-lbrobbie.js 的 R.LbIngest）：整個畫面變黑，玩家只能移動、用滑鼠轉手電筒；即時進行
+    //   first＝開戰時連續幾次（玩家的回合）、after＝威亞斷掉重新飛起來之後幾次；time＝一次撐幾秒
+    //   pounce＝撲擊（最大生命的比例，使用者定 60%）；omen＝撲擊前的預兆（秒）；range＝撲擊距離（洛比和玩家的中心）
+    //   speed＝在黑暗裡逼近的速度、back＝被照到時後退的速度、safe＝退到多遠才重新逼近；see＝照住幾秒才算找到
+    //   cone＝手電筒的角度、reach＝照明距離、glow＝腳邊微光的半徑；beat＝心跳聽得到的距離；cool＝撲完退回黑暗的秒數
+    ingest: { first: 2, after: 1, time: 15, pounce: 0.6, omen: 1.2, range: 120, speed: 110, back: 70, safe: 300, see: 0.25, cone: 50, reach: 340, glow: 55, beat: 450, cool: 2, guardSpeed: 70 },
+    meltOnDeath: ["lbCannon", "lbRedGuard", "lbScorp", "lbSaw"],
+    incomingMult: (b, u) => (u.state.stun > 0 ? 1.5 : 1),
+    incomingNote: (k) => (k > 1 ? "（摔暈了）" : ""),
+    sounds: { move: "sounds/slime-move.mp3" } });
+  E.lbCannon = Object.assign(G_("大麻煩", "#86868a", { hp: 200, atk: 28, df: 10, spd: 9, r: 34, keep: 0,
+    shot: { name: "砲管", ranged: true, ap: 2, length: 680, width: 44, base: 23, reaction: 1.0, sound: "sounds/pirate-gun.mp3" },
+    sounds: { move: "sounds/robot-move.mp3" } }), { ai: "lbTurret", noMove: true });
+  E.lbRedGuard = W_("新守衛", "#c8102a", { hp: 180, atk: 29, df: 8, spd: 12, r: 30, flank: 0.6,
+    bite: { name: "三張嘴", ap: 1, length: 110, width: 80, base: 23, reaction: 0.85, sound: "sounds/wolf-bite.mp3" },
+    pounce: { name: "看見你了", ap: 2, length: 340, width: 70, base: 25, reaction: 0.95, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" } });
+  E.lbScorp = W_("壞心眼", "#9a4aa0", { ai: "lbInert", hp: 150, atk: 1, df: 6, spd: 1, ap: 1, r: 30, sounds: {} });
+  E.lbSaw = W_("轉不停", "#f08020", { ai: "lbInert", hp: 150, atk: 1, df: 6, spd: 1, ap: 1, r: 30, sounds: {} });
+  Rm.lbFinal = cRoom("洛比遊戲秀", "最後一個遊戲", "lbStudio", "sounds/lb-chase.mp3", {
+    robbie: Object.assign(vb("lbRobbie", "洛比（羽化失敗的蝴蝶）", "吊著威亞在攝影棚的天上飛",
+      "<b>洛比</b>吊著<b>威亞</b>在天上飛：平常打洛比<b>只會打到威亞</b>。威亞壞掉 → 洛比掉下來<b>摔暈</b>（不能動、受到的傷害 ×1.5），這時候才打得到本體；醒來之後會重新掛上威亞。<br>洛比會在天上隨機衍生出毛毛蟲：<b>大麻煩</b>（不能動、會射擊）、<b>新守衛</b>（會追人）、<b>壞心眼</b>和<b>轉不停</b>（被洛比拿來當武器，用完丟到地上就不能動）。洛比會飛下來<b>吃掉地上的衍生物回血</b>——先清掉牠們。<br><b>攝取</b>：一開戰、以及洛比每次重新飛起來之後，整個攝影棚會暗下來。你只能移動，<b>移動滑鼠轉動手電筒</b>；聽心跳找洛比，用光照住他就會退開——讓他摸黑靠到身邊，就會被撲上來。",
+      "sounds/lb-chase.mp3"), { xp: 3000, gold: [0, 0], playerStart: { x: 640, y: 620 }, wave: [{ kind: "lbRobbie", x: 640, y: 220 }],
+      drawTop: (ctx, now, b, H) => RPG.LbIngest?.draw(ctx, now, b, H) }),      // 攝取：黑暗、手電筒、心跳
+  }, "洛比是不死之身：打倒牠＝讓牠退化。");
+  // #SW00003 索德綜合學院・紅蓮流的劍鬼（使用者 12/3；AI、特效、戰場在 js/sw-guren.js；造型 R.EnemyArt.swg_*（js/enemy-art-sw.js）；數值暫定，S 級）
+  //   共同（使用者 12/3 修正）：行動點多、行動頻繁；招和招之間停頓一下（rhythm：short＝一般、long＝連出兩招之後，秒）
+  //   見切（mikiri）：看得出你的攻擊會打到自己時，有機率往旁邊踏一步（chance；停頓時 pause）——移動躲避，躲出範圍才算躲掉；每次輪到你最多 max 次
+  //   大招每 ultEvery 回合一次（回合一開始放）
+  const GUREN = { bigBar: true, moveCost: 1, r: 26, spd: 18, ap: 9, ultEvery: 3, rhythm: { short: 0.35, long: 0.8 }, mikiri: { chance: 0.3, pause: 0.5, max: 2, step: 120 } };
+  E.swg_muramasa = Object.assign({}, GUREN, { name: "妖刀村正（鬼原）", ai: "swMuramasa", color: "#8a1424", gurenColor: "#e8202a", hp: 1650, atk: 32, df: 9,
+    slash: { name: "鬼火橫斬", ap: 2, radius: 200, half: 65, base: 22, reaction: 0.8, sound: "sounds/ilshu-slash.mp3" },
+    step: { name: "修羅鬼步", ap: 2, length: 380, width: 64, base: 20, reaction: 0.75, sound: "sounds/ilshu-slash-strong.mp3" },
+    lantern: { name: "百鬼燈籠", ap: 2, n: 5, ring: 150, radius: 68, base: 16, reaction: 1.0, gap: 0.18 },
+    iai: { name: "鬼居合", ap: 3, lines: 2, gap: 0.22, reaction: 0.85, width: 56, off: 90, base: 22 },                   // 平常的鬼居合：兩條線
+    ultIai: { name: "羅生森羅焰", ap: 5, lines: 6, gap: 0.2, reaction: 1.0, width: 56, off: 200, base: 24, burst: 4, burstR: 66, burstBase: 16, burstReaction: 0.9 },   // 大招：六條線＋交叉點的鬼火
+    sounds: { move: "sounds/ilshu-slash.mp3" } });
+  E.swg_amanomurakumo = Object.assign({}, GUREN, { name: "妖刀天叢雲（物哀）", ai: "swAmanomurakumo", color: "#6a3aa8", gurenColor: "#b080ff", hp: 1750, atk: 31, df: 10,
+    cleave: { name: "妖雷縱劈", ap: 2, length: 420, width: 84, base: 24, reaction: 0.8, sound: "sounds/boss-electric.mp3" },
+    narukami: { name: "鳴神", ap: 2, radius: 170, base: 20, reaction: 0.8, sound: "sounds/boss-electric.mp3" },
+    serpent: { name: "蛇雷", ap: 3, width: 84, base: 22, reaction: 1.0, sound: "sounds/boss-electric.mp3" },
+    thunder: { name: "落雷", ap: 2, radius: 72, spread: 120, base: 18, reaction: 0.95, sound: "sounds/boss-electric.mp3" },
+    orochi: { name: "鳴雷退八岐", ap: 5, heads: 8, width: 92, base: 16, reaction: 0.65, finalR: 200, finalBase: 26, finalReaction: 1.1 },   // 大招：八顆頭＋最後一道大雷
+    sounds: { move: "sounds/ilshu-slash.mp3" } });
+  const GUREN_HELP = "<b>紅蓮流的劍鬼</b>：行動點多、出手頻繁，招和招之間會<b>停頓一下</b>（收刀）。看得出你的攻擊會打到自己時，有機率<b>往旁邊踏一步躲開</b>（見切）——大範圍的攻擊照樣打得到。";
+  Rm.swGuren = cRoom("索德綜合學院", "紅蓮流的劍鬼", "swDojo", "sounds/sw-guren-boss.mp3", {
+    muramasa: Object.assign(vb("swg_muramasa", "妖刀村正（鬼原）", "劍道社的內場，刀還沒收回鞘裡",
+      GUREN_HELP + "<br><b>村正</b>：鬼火的招式會<b>燒傷</b>（輪到你時扣血，最多 3 層）。<b>鬼居合</b>：村正閃過全場的<b>紅色預覽線</b>，最後一刀同時切開——站到線和線之間的縫裡。大招<b>羅生森羅焰</b>：線更多，切完之後線交叉的地方還會炸開。",
+      "sounds/sw-guren-boss.mp3"), { xp: 2600, gold: [180, 240], terrain: "swDojo", playerStart: { x: 640, y: 600 }, wave: [{ kind: "swg_muramasa", x: 640, y: 230 }],
+      drawUnder: (ctx, now, b) => RPG.SwGuren?.drawUnder(ctx, now, b), drawTop: (ctx, now, b, H) => RPG.SwGuren?.drawTop(ctx, now, b, H) }),
+    amanomurakumo: Object.assign(vb("swg_amanomurakumo", "妖刀天叢雲（物哀）", "雷雲下的天守閣頂層",
+      GUREN_HELP + "<br><b>天叢雲</b>：雷的招式會<b>麻痺</b>（移動範圍減半；再被打中，行動點 −1）。<b>蛇雷</b>：雷做的大蛇從場邊竄出、穿過你。大招<b>鳴雷退八岐</b>：背景浮現八岐大蛇之畫，天叢雲連續八次斬去蛇首，最後一道大雷劈在畫的中央。",
+      "sounds/sw-guren-boss.mp3"), { xp: 2600, gold: [180, 240], terrain: "swKeep", playerStart: { x: 640, y: 600 }, wave: [{ kind: "swg_amanomurakumo", x: 640, y: 230 }],
+      drawUnder: (ctx, now, b) => RPG.SwGuren?.drawUnder(ctx, now, b), drawTop: (ctx, now, b, H) => RPG.SwGuren?.drawTop(ctx, now, b, H) }),
+  }, "紅蓮流的劍鬼：打倒附身的妖刀，把人救回來。");
+  // 瑟拉的求救「沒有唱完的歌」（AM06661-04）：舞台保衛戰——把蜂擁而上的觀眾擊退（使用者 11/26）
+  //   即時戰（護送戰的框架）：瑟拉是要保護的人（被綁在舞台中央）；觀眾一波波往上擠
+  //   技能表演讓觀眾的情緒上漲、動作變慢；一直重複同一招，觀眾會看膩（js/am06661-battle.js 的 R.AmStage）
+  //   瑟拉被抓到（生命歸零）＝失敗：燈全暗、聚光燈打在掙扎的瑟拉身上……然後重來（battle-ui 的 failCut）
+  E.amFan = W_("台下的觀眾", "#24222a", { hp: 38, atk: 14, df: 2, spd: 10, r: 24, flank: 0.6,
+    bite: { name: "伸手去抓", ap: 1, length: 100, width: 70, base: 9, reaction: 0.85, sound: "sounds/slime-move.mp3" },
+    pounce: { name: "擠上舞台", ap: 2, length: 260, width: 70, base: 10, reaction: 1.0, cooldown: 2, sound: "sounds/slime-ram.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" } });
+  const fan = (x, y) => ({ kind: "amFan", x, y });
+  Rm.amStage = Object.assign(cRoom("露天演唱會的舞台", "沒有唱完的歌", "mansion", null, {
+    sera: escortV({
+      name: "沒有唱完的歌", desc: "觀眾一波波擠上舞台", surviveWin: true, duration: 70, apEvery: 1.3, tickEvery: 8, enemyAct: [2.0, 3.0], need: 1, xp: 600, gold: [0, 0],
+      wagon: { name: "瑟拉", hp: 100, r: 32, art: "sera" },
+      wagons: [{ x: 640, y: 150, name: "瑟拉" }],
+      playerStart: { x: 640, y: 330 },
+      waves: [
+        { t: 1, list: [fan(200, 690), fan(480, 700), fan(800, 700), fan(1080, 690)], say: "燈亮了。台下的觀眾抬起頭，往舞台擠過來！" },
+        { t: 13, list: [fan(60, 420), fan(1220, 420), fan(400, 710), fan(880, 710)] },
+        { t: 25, list: [fan(120, 690), fan(640, 715), fan(1160, 690), fan(60, 300), fan(1220, 300)], say: "更多的手伸了過來！" },
+        { t: 38, list: [fan(260, 710), fan(520, 715), fan(760, 715), fan(1020, 710), fan(60, 520)] },
+        { t: 50, list: [fan(60, 380), fan(1220, 380), fan(200, 700), fan(640, 715), fan(1080, 700), fan(1220, 560)], say: "整個台下都站起來了……" },
+      ],
+      words: { start: "守住瑟拉！", wave: "觀眾又擠上來了！", noun: "瑟拉", unit: "位", win: "燈還亮著！", fail: "瑟拉被拖走了", title: "沒有唱完的歌", failTitle: "燈暗了", mode: "舞台保衛戰",
+        failMsg: "燈暗了……", broken: "被拖走了" },
+      onCast: (b, u, id, kind) => R_AmStage()?.onCast(b, u, id, kind),
+      actMul: (b, u) => R_AmStage()?.actMul(b, u) || 1,
+      onTick: (b, t, dt) => R_AmStage()?.onTick(b, t, dt),
+      drawUnder: (ctx, now, b, h) => R_AmStage()?.drawUnder(ctx, now, b, h),
+      drawRoom: (ctx, now, b, h) => R_AmStage()?.drawRoom(ctx, now, b, h),
+      failCut: "sera",
+      help: `<b>沒有唱完的歌</b>：沒有回合，行動點每 1.3 秒 +1。台下的觀眾會一波波擠上舞台去抓瑟拉（你靠近時改抓你），撐過 70 秒就成功。<br>
+        <b>表演</b>：用技能＝表演給觀眾看，<b>觀眾情緒</b>上漲、動作變慢（普攻漲得少、技能多、大招最多）。<b>一直用同一招觀眾會看膩</b>：漲得越來越少，看膩了還會噓你。情緒會慢慢退。<br>
+        瑟拉被抓走＝燈暗了，一切重來。`,
+    }),
+  }, "露天演唱會的舞台。"), { retreat: null });
+  // #KN59810 孿神星：孿生海葵寄生在盲蛇、延綿鱷身上，替沒有視力和聽覺的宿主當感官（暫定數值）
+  //   海葵先倒下，宿主就失去感官：變慢、攻擊變弱（battle.js onDeath 的 hostOf）
+  E.twinAnemone = G_("孿生海葵", "#e86a9a", { ai: "rider", hp: 46, atk: 16, df: 3, spd: 8, keep: 300, r: 22, symbiont: true,
+    shot: { name: "觸手鞭", ranged: true, ap: 2, length: 420, width: 44, base: 12, reaction: 1.0, sound: "sounds/slime-ram.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" }, drops: [{ item: "anemoneJelly", chance: 0.5 }] });
+  E.twinSnake = W_("盲蛇", "#3aa860", { hp: 110, atk: 20, df: 5, spd: 12, r: 42, flank: 0.4, hostOf: "twinAnemone",
+    bite: { name: "毒牙一咬", ap: 1, length: 120, width: 70, base: 15, reaction: 0.9, sound: "sounds/wolf-bite.mp3" },
+    pounce: { name: "蛇行突進", ap: 2, length: 300, width: 56, base: 17, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" }, drops: [{ item: "blindScale", chance: 0.5 }] });
+  E.twinGator = W_("延綿鱷", "#4a8a3a", { hp: 180, atk: 24, df: 8, spd: 9, r: 50, flank: 0.3, hostOf: "twinAnemone",
+    bite: { name: "鱷口", ap: 1, length: 130, width: 100, base: 20, reaction: 0.9, sound: "sounds/bear-roar.mp3" },
+    pounce: { name: "甩尾", ap: 2, length: 230, width: 140, base: 19, reaction: 1.0, cooldown: 2, sound: "sounds/slime-ram.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" }, drops: [{ item: "blindScale", chance: 0.6 }] });
+  E.twinGatorWing = B_("飛翼延綿鱷", "#6aa84a", { hp: 520, atk: 26, df: 9, spd: 12, r: 66, ai: "wolf", hostOf: "twinAnemone", flank: 0.5, ap: 3,
+    bite: { name: "巨顎", ap: 1, length: 150, width: 120, base: 24, reaction: 0.9, sound: "sounds/bear-roar.mp3" },
+    pounce: { name: "展翼俯衝", ap: 2, length: 460, width: 110, base: 26, reaction: 1.05, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" }, drops: [{ item: "blindScale", chance: 1 }] });
+  const twinW = (hosts, name, desc, xp) => ({ name, desc, xp, gold: [36, 56], playerStart: { x: 640, y: 600 }, wave: hosts });
+  Rm.twin = cRoom("孿神星", "沒有視力的獵手", "arcade", "sounds/bgm-kn-stg.mp3", {
+    snake: twinW([{ kind: "twinSnake", x: 500, y: 180 }, { kind: "twinAnemone", x: 800, y: 130 }], "盲蛇和孿生海葵", "一條盲蛇，背上黏著一隻孿生海葵", 320),
+    snake2: twinW([{ kind: "twinSnake", x: 400, y: 180 }, { kind: "twinSnake", x: 880, y: 180 }, { kind: "twinAnemone", x: 400, y: 110 }, { kind: "twinAnemone", x: 880, y: 110 }], "盲蛇群", "兩條盲蛇，背上各黏著一隻孿生海葵", 440),
+    gator: twinW([{ kind: "twinGator", x: 500, y: 180 }, { kind: "twinAnemone", x: 800, y: 130 }], "延綿鱷和孿生海葵", "一隻延綿鱷，背上黏著一隻孿生海葵", 380),
+    gator2: twinW([{ kind: "twinGator", x: 400, y: 180 }, { kind: "twinGator", x: 880, y: 180 }, { kind: "twinAnemone", x: 400, y: 110 }, { kind: "twinAnemone", x: 880, y: 110 }], "延綿鱷群", "兩隻延綿鱷，背上各黏著一隻孿生海葵", 540),
+    wing: Object.assign(vb("twinGatorWing", "飛翼延綿鱷", "洞穴裡的大傢伙：背上長著翅膀", "<b>先打背上的孿生海葵</b>：它倒下以後，延綿鱷就失去了視力和聽覺——變慢、變弱", "sounds/bgm-kn-stg.mp3"), { wave: [{ kind: "twinGatorWing", x: 640, y: 210 }, { kind: "twinAnemone", x: 560, y: 150 }], xp: 1100, gold: [140, 190] }),
+  }, "孿神星的盲蛇和延綿鱷沒有視力和聽覺，靠寄生的孿生海葵當感官。孿生海葵黏在宿主背上、不會脫離：<b>打倒宿主背上的海葵</b>，那隻宿主就會變慢、變弱；宿主倒下，海葵也跟著死。");
+  // #SW00003 索德綜合學院：學生、騎士（和玩家一樣的方塊）。切磋用的房間：輸了不是死（spar），不能撤退
+  E.swKnight = W_("見習騎士", "#5a7ac8", { hp: 170, atk: 23, df: 8, spd: 11, r: 28, flank: 0.3,
+    bite: { name: "騎士劍・刺擊", ap: 1, length: 130, width: 56, base: 18, reaction: 0.9, sound: "sounds/ilshu-slash.mp3", words: ["請指教！", "看劍！", "這一劍是為了騎士團！"] },
+    pounce: { name: "持盾衝鋒", ap: 2, length: 300, width: 70, base: 20, reaction: 1.0, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    sounds: { move: "sounds/slime-move.mp3" } });
+  const swW = (wave, name, desc, xp, o) => Object.assign({ name, desc, xp, gold: [0, 0], playerStart: { x: 640, y: 600 }, wave }, o);
+  Rm.sword = Object.assign(cRoom("索德綜合學院", "切磋", "plaza", "sounds/bgm-battle.mp3", {
+    knight: swW([{ kind: "swKnight", x: 640, y: 190 }], "見習騎士", "決鬥課的對手：埃里托德的見習騎士", 420, {
+      intro: "見習騎士：埃里托德分校見習騎士，請多指教！", words: { sparTitle: "決鬥輸了", sparLose: "你的劍被挑飛了……見習騎士把劍撿起來，雙手遞還給你", sparNote: "決鬥輸了不會死：生命剩一半，回到騎士訓練場可以再挑戰一次" } }),
+  }, "索德綜合學院的切磋：<b>輸了不會死</b>（回到地圖、生命剩一半，可以再挑戰）；切磋中不能撤退。"), { retreat: null, spar: true });
   // 酒神狄俄倪索斯的餐宴：特殊戰鬥「拚酒」——喝滿十杯就算贏（酒神打不倒；上方的條＝還要喝幾杯）
   //   場上一直有三杯酒，走到酒杯上就喝掉（喝完會在別的地方再倒一杯）
   //   喝得越多越醉：每次移動，落腳的位置會晃開一點（醉意越高晃得越遠）
@@ -1365,6 +1411,52 @@ RPG.CONFIG = {
         if (W.drunk) H.label?.(`醉意 ${W.drunk}・${W.drunk} / ${WINE.need} 杯`, p.x, p.y + 46, "#7a3a8a", 12);
       },
     });
+
+  // ===== 過渡時空（js/transit-c.js；使用者 12/6）=====
+  // #CI00002 奇儂鎮東邊的草原：比鎮外更強、更兇的史萊姆（會追人）
+  E.wildSlime = Object.assign({}, E.slime, { name: "草原深處的史萊姆", color: "#3a8a2a", fill: "rgba(70,150,50,.24)", hp: 88, atk: 19, df: 4, spd: 8,      // 暫定
+    ram: { ap: 1, length: 130, width: 72, base: 10, reaction: 0.9 }, slam: { ap: 2, range: 380, radius: 125, base: 15, cooldown: 1 }, drops: [{ item: "slimeGel", chance: 1 }] });
+  E.wildSlimeKing = Object.assign({}, E.wildSlime, { name: "史萊姆群的頭目", bigBar: true, color: "#1e6a1a", hp: 170, atk: 21, df: 5, r: 40,
+    ram: { ap: 1, length: 150, width: 90, base: 12, reaction: 0.9 }, slam: { ap: 2, range: 420, radius: 150, base: 17, cooldown: 1 }, drops: [{ item: "slimeGel", chance: 1, n: 3 }] });
+  Rm.encounter.variants.wildSlimes = { name: "草原深處的史萊姆", desc: "兩隻更兇的史萊姆", xp: 90, gold: [20, 30], playerStart: { x: 640, y: 600 }, wave: [{ kind: "wildSlime", x: 480, y: 170 }, { kind: "wildSlime", x: 800, y: 170 }] };
+  Rm.encounter.variants.wildSlimes3 = { name: "草原深處的史萊姆群", desc: "三隻更兇的史萊姆", xp: 130, gold: [28, 42], playerStart: { x: 640, y: 600 }, wave: [{ kind: "wildSlime", x: 330, y: 170 }, { kind: "wildSlime", x: 640, y: 120 }, { kind: "wildSlime", x: 950, y: 170 }] };
+  Rm.encounter.variants.wildSlimeKing = { name: "史萊姆群的頭目", desc: "頭目和兩隻史萊姆", xp: 220, gold: [40, 60], playerStart: { x: 640, y: 620 }, wave: [{ kind: "wildSlimeKing", x: 640, y: 180 }, { kind: "wildSlime", x: 400, y: 240 }, { kind: "wildSlime", x: 880, y: 240 }] };
+  // #SN00513 暴風雪停的一晚：針葉林裡的獵物（打倒會掉肉，帶去酒吧做成有加成的料理）
+  E.huntYak = Object.assign({}, E.blockBear, { name: "犛牛", color: "#4a3a2a", hp: 80, atk: 15, df: 6, spd: 6, r: 34, paw: false,       // 暫定：很硬、慢
+    bite: { name: "牛角頂", ap: 1, length: 110, width: 80, base: 12, reaction: 1.0, sound: "sounds/slime-ram.mp3" },
+    pounce: { name: "低頭衝撞", ap: 2, length: 300, width: 90, base: 15, reaction: 1.1, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    drops: [{ item: "yakMeat", chance: 1 }, { item: "snowPelt", chance: 0.4 }] });
+  E.huntReindeer = Object.assign({}, E.blockBear, { name: "馴鹿", color: "#9a6a3a", hp: 44, atk: 12, df: 2, spd: 12, r: 28, paw: false, flank: 1.2,      // 暫定：快、脆
+    bite: { name: "鹿角掃", ap: 1, length: 100, width: 70, base: 10, reaction: 0.9, sound: "sounds/slime-ram.mp3" },
+    pounce: { name: "跳開再撞過來", ap: 2, length: 280, width: 60, base: 12, reaction: 0.9, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
+    drops: [{ item: "venison", chance: 1 }] });
+  E.huntBear = Object.assign({}, E.blockBear, { name: "針葉林的熊", hp: 96, atk: 18, df: 4, drops: [{ item: "bearMeat", chance: 1 }, { item: "snowPelt", chance: 0.6 }] });
+  Object.assign(Rm.snowWild.variants, {
+    huntYak: { name: "犛牛", desc: "針葉林裡的犛牛", xp: 70, gold: [10, 16], playerStart: { x: 640, y: 600 }, wave: [{ kind: "huntYak", x: 640, y: 170 }] },
+    huntReindeer: { name: "馴鹿", desc: "兩隻馴鹿", xp: 70, gold: [10, 16], playerStart: { x: 640, y: 600 }, wave: [{ kind: "huntReindeer", x: 500, y: 170 }, { kind: "huntReindeer", x: 780, y: 170 }] },
+    huntBear: { name: "針葉林的熊", desc: "一隻很兇的熊", xp: 110, gold: [16, 26], playerStart: { x: 640, y: 600 }, wave: [{ kind: "huntBear", x: 640, y: 170 }] },
+  });
+  // #HW01032 某一年的萬聖節：每一年派對的主人（Boss；旅館的戰鬥是互相嚇唬）
+  const nest = (base, over) => { const o = Object.assign({}, base, over); for (const k of Object.keys(over)) if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) o[k] = Object.assign({}, base[k], over[k]); return o; };
+  E.hwJazz = nest(E.vampire, { name: "留聲機裡的爵士幽靈", color: "#c8902a", hp: 230,
+    sweep: { name: "搖擺舞步", words: ["跟上節奏！", "再來一曲！"] }, shot: { name: "刮花的唱片", sound: "sounds/coin-toss.mp3", words: ["這首歌永遠不會結束！"] },
+    call: { kind: "ghostActor", line: "樂團的幽靈們從唱片裡爬了出來。" } });
+  E.hwSlasher = nest(E.samuraiArmor, { name: "錄影帶裡的面具殺手", color: "#3a2a4a", hp: 200,
+    bite: { name: "電鋸" }, spin: { name: "倒帶迴旋", words: ["倒帶——"] }, rend: { name: "從螢幕裡衝出來", words: ["（雜訊）"] },
+    stance: { name: "按下暫停" }, counter: { name: "快轉" } });
+  E.hwHost = nest(E.reaper, { name: "當機的派對主持系統", color: "#20b8b0", hp: 230,
+    sweep: { name: "全息煙火" }, shot: { name: "霓虹雷射", sound: "sounds/boss-laser.mp3" },
+    mark: { name: "今晚的主角就是你！" }, ult: { name: "派對永不散場", warn: "錯誤——錯誤——派對時間延長至：∞" },
+    call: { kind: "ghostActor", line: "全息投影的賓客一個一個開機了。" } });
+  E.hwBlank = nest(E.greatWhite, { name: "沒有顏色的派對主人", color: "#d02020", hp: 240,
+    bite: { name: "染上顏色", words: ["……"] }, spin: { name: "白色的漩渦" }, rend: { name: "從白色裡伸出來", words: ["……"] }, dive: { name: "消失在白色裡" } });
+  const hwBoss = (kind, name, help) => ({ name, desc: "某一年的萬聖節派對的主人", xp: 260, gold: [40, 60], retreat: null, bgm: "sounds/boss-bgm.mp3", playerStart: { x: 640, y: 620 }, wave: [{ kind, x: 640, y: 200 }], help });
+  Object.assign(Rm.scare.variants, {
+    hwYear0: hwBoss("hwJazz", "1920 年・留聲機裡的爵士幽靈", "<b>爵士幽靈</b>：搖擺舞步（自己周圍的圓）、刮花的唱片（很長的紅框）、叫來樂團的幽靈"),
+    hwYear1: hwBoss("hwSlasher", "1985 年・錄影帶裡的面具殺手", "<b>面具殺手</b>：電鋸（短紅框）、倒帶迴旋（圓）、從螢幕裡衝出來（很長很細的紅框）。<b>按下暫停</b>的時候千萬別出手——會被快轉反擊"),
+    hwYear2: hwBoss("hwHost", "2077 年・當機的派對主持系統", "<b>派對主持系統</b>：全息煙火（圓）、霓虹雷射（很長的紅框）、點名「今晚的主角」、派對永不散場（大量圓圈）"),
+    hwYear3: hwBoss("hwBlank", "？？？？ 年・沒有顏色的派對主人", "<b>沒有顏色的派對主人</b>：染上顏色（短紅框）、白色的漩渦（圓）、從白色裡伸出來（很長的紅框）、消失在白色裡（地上的圓圈，下次從那裡出來）"),
+  });
 })(RPG.CONFIG);
 
 // 房間設定：有 variants 的房間（Boss 測試房）用選到的 Boss 覆蓋

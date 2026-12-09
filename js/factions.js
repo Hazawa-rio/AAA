@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/factions.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/factions.js": "20261206180851" });
 // S 級時空的陣營（使用者 11/23）：S 開始只有「選擇陣營」——進入時空前先表態，決定出生點、可接的委託、敵我、玩法
 //   #SW00003 索德綜合學院：推薦信（js/recommend.js，這裡只是轉接）
 //   #WW00001 壕溝和血：緊急徵集令——協約國／同盟國

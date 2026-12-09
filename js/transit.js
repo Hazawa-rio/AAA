@@ -1,0 +1,367 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261206180851" });
+// 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
+//   委託時空：委託做完之後，地圖上固定的位置有機會冒出通往過渡時空的出口（每個 50%，至少一個）；
+//            意外跳級（時空的等級比你的執照高）時，一進來就冒出來，可以提早逃走。出口出現時不做任何提示（使用者 12/6）
+//   過渡時空：一個固定入口（MAP.arrive）；固定出口每次開一半（至少 2 個），再加 1 個隨機出口（目的地每次不同）
+//            出口隨機出現：一個一個在不同的時間冒出來（過渡時空自己可以用 gate／ready 決定什麼時候出現、能不能走進去）
+//   走出口＝先把這一趟做完的委託結算（時空幣、經驗、執照），生命、金幣、行囊跟著帶到下一個時空，不回酒館
+//   進到委託時空：不預設接取（使用者 12/6）；地圖上標記可以接委託的委託人，走過去談話接（最多 3 張）
+(function () {
+  const R = (window.RPG = window.RPG || {});
+  const RULE = { worldChance: 0.5, fixedOpen: 0.5, fixedMin: 2, random: 1, maxAccept: 3 };
+  const NO_ENTER = ["SW00003", "AM06661"];          // 出發前有特別步驟的時空（推薦信、警告）：先不從通道進去
+  const RANKS = ["C", "B", "A", "S", "SS", "SSS"];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const T = (R.Transit = {
+    RULE,
+    node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
+    isTransit(id) { return !!this.node(id); },
+    // 能不能從通道進去：過渡時空要有地圖；委託時空要做好了、有地圖、不是戰役
+    playable(id) {
+      if (this.isTransit(id)) return !!R.MAPS?.[id];
+      const w = R.Commissions?.WORLDS[id];
+      return !!(w && w.ready !== false && !w.campaign && R.MAPS?.[id] && !NO_ENTER.includes(id));
+    },
+    name(id) { const n = this.node(id); if (n) return n.name; return R.Commissions?.WORLDS[id]?.name || id; },
+    code(id) { return "#" + id.replace(/^#/, ""); },
+    // 委託時空：可能冒出哪些過渡時空的出口（時空網上連到這裡、而且做好了的過渡時空）
+    //   enterFrom：只從這幾個時空進得去（例如南瓜王國：只有從萬聖節旅館的大門走出去才會到）
+    worldCandidates(world) { return (R.WorldNet?.TRANSIT || []).filter((t) => (t.enterFrom ? t.enterFrom.includes(world) : t.links.includes(world)) && this.playable(t.id)); },
+    // 過渡時空：隨機出口可能通往的地方（連到這裡的、或同一圈附近做好了的時空）
+    randomPool(id, exclude) {
+      const n = this.node(id), ring = n?.ring ?? 0, net = R.WorldNet.build();
+      const near = Object.values(net.nodes).filter((m) => Math.abs(m.ring - ring) <= 1.2 && m.id !== id).map((m) => m.id);
+      return [...new Set([...(n?.links || []), ...near])].filter((x) => !exclude.includes(x) && this.playable(x));
+    },
+    // 一趟結算（不回酒館）：做完的委託拿到時空幣、經驗、執照；金幣和行囊記到這輪冒險
+    settleHere(trip, run) {
+      const CM = R.Commissions, P = R.Profile;
+      if (!trip.accepted?.length) return { text: "", rank: null };
+      const st = CM.settle(trip, false);
+      P.addCoins(st.coins);
+      if (st.xp && R.Progress) R.Progress.addXp(trip.char, st.xp);
+      const rk = R.Adventure.finishTrip({ world: trip.world, done: trip.done, license: st.license, gold: run.gold, items: run.items, flags: trip.flags, failed: trip.failedQ || [] });
+      const up = rk.before !== rk.after ? `，執照升到 ${rk.after}！` : "";
+      return { text: st.coins || st.xp || st.license ? `上一個時空的委託結算：${CM.rewardText(st)}${up}` : "", rank: rk };
+    },
+    // 走進出口：結算、設定下一趟、換頁
+    go(trip, run, to) {
+      if (this.leaving) return;          // 已經在走了（只走一次、只結算一次）
+      const CM = R.Commissions, P = R.Profile, s = this.settleHere(trip, run);
+      const carry = { hp: run.hp, gold: run.gold, items: run.items, defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: run.drink || null, started: run.started || Date.now(), luckUntil: run.luckUntil, soup: run.soup };
+      // 使用者 12/6：委託不預設接取——進到委託時空後，自己去找地圖上標記的委託人接（browse）
+      const next = { status: "away", transit: this.isTransit(to), free: !this.isTransit(to), browse: !this.isTransit(to), accepted: [], done: [], progress: {}, qcount: {}, qdata: {}, char: trip.char, scene: null, world: to, run: carry, lastResult: s.text || undefined };
+      P.setTrip(next); this.leaving = true;
+      try { sessionStorage.setItem("rpg.tunnel", to); } catch (e) { /* 忽略 */ }
+      this.tunnel("in", () => { location.href = "world.html"; });
+    },
+
+    // ===== 時空隧道的轉場（使用者 12/4）＋抵達時的字幕 =====
+    //   in：走進出口——畫面被拉進一條旋轉的光之隧道，越來越快，最後一片白光，然後換頁
+    //   out：新的時空——從隧道的另一頭衝出來（白光散開、隧道往外退），接著顯示字幕「這裡是哪裡」
+    tunnel(mode, done) {
+      const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+      cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none";
+      const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }; fit();
+      document.body.appendChild(cv);
+      const D = mode === "in" ? 1500 : 1100, t0 = performance.now();
+      try { const a = new Audio("sounds/boss-laser.mp3"); a.volume = 0.35; a.playbackRate = mode === "in" ? 0.6 : 0.9; a.play().catch(() => {}); } catch (e) { /* 忽略 */ }
+      const frame = (now) => {
+        const q = Math.min(1, (now - t0) / D), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R0 = Math.hypot(W, H) / 2;
+        // in：慢慢變暗、加速；out：從全亮開始、隧道往外退、最後透明
+        const cover = mode === "in" ? Math.min(1, q * 2.2) : Math.max(0, 1 - Math.max(0, q - 0.35) / 0.65);
+        const speed = mode === "in" ? 0.4 + q * q * 3.5 : 3.5 * (1 - q) + 0.3;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = cover; ctx.fillStyle = "#07041a"; ctx.fillRect(0, 0, W, H);
+        // 一圈一圈的光環往外衝（顏色慢慢變）
+        for (let i = 0; i < 26; i++) {
+          const k = ((i / 26 + (now / 1000) * speed * 0.35) % 1), r = Math.pow(k, 2.2) * R0 * 1.4;
+          ctx.globalAlpha = cover * Math.min(1, k * 3) * 0.85;
+          ctx.strokeStyle = `hsl(${(200 + i * 9 + now / 12) % 360},90%,${55 + k * 20}%)`; ctx.lineWidth = 1 + k * 10 * dpr;
+          ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.72, (now / 3000) + i * 0.05, 0, Math.PI * 2); ctx.stroke();
+        }
+        // 往外飛的光線
+        for (let i = 0; i < 90; i++) {
+          const a = i * 2.39996 + now / 4000, k = ((i * 0.137 + (now / 1000) * speed * 0.5) % 1), r1 = Math.pow(k, 2) * R0 * 1.3, r2 = r1 + (20 + k * 160 * speed) * dpr;
+          ctx.globalAlpha = cover * k; ctx.strokeStyle = i % 3 ? "#bfe8ff" : "#ffd8f8"; ctx.lineWidth = (1 + k * 2) * dpr;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.72); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2 * 0.72); ctx.stroke();
+        }
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R0 * 0.35); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(1, "rgba(160,200,255,0)");
+        ctx.globalAlpha = cover; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // 白光：in 的最後、out 的一開始
+        const flash = mode === "in" ? Math.max(0, (q - 0.78) / 0.22) : Math.max(0, 1 - q / 0.35);
+        if (flash > 0) { ctx.globalAlpha = flash; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
+        ctx.globalAlpha = 1;
+        if (q < 1) requestAnimationFrame(frame);
+        else { if (mode === "out") cv.remove(); done?.(); }
+      };
+      requestAnimationFrame(frame);
+    },
+    caption(id) {
+      const n = this.node(id), w = R.Commissions?.WORLDS[id], kind = n ? (R.WorldNet.KIND[n.kind]?.name || "過渡時空") : w ? `${w.rank} 級時空` : "";
+      const el = document.createElement("div");
+      el.style.cssText = "position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9998;pointer-events:none;text-align:center;font-family:'Noto Sans TC',sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px #000;opacity:0;transition:opacity .6s ease";
+      el.innerHTML = `<div style="font-size:14px;letter-spacing:.3em;opacity:.85">${this.code(id)}　${kind}</div><div style="font-size:42px;font-weight:900;letter-spacing:.12em;margin:6px 0 4px">${this.name(id)}</div><div style="width:240px;height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#fff,transparent)"></div>`;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => { el.style.opacity = "1"; });
+      setTimeout(() => { el.style.opacity = "0"; }, 2600);
+      setTimeout(() => el.remove(), 3400);
+    },
+    // 新的一頁：如果是從隧道過來的，播隧道的另一頭和字幕
+    arrive(id) {
+      let via = null; try { via = sessionStorage.getItem("rpg.tunnel"); sessionStorage.removeItem("rpg.tunnel"); } catch (e) { /* 忽略 */ }
+      if (via !== id) return;
+      this.tunnel("out", () => this.caption(id));
+    },
+
+    // ===== 出入口的樣子：地圖上的門、某個物品搭起來的渠道（底部中央＝(x, y)，人站在前面）=====
+    drawObj(c, obj, x, y, t, ok) {
+      const lit = ok ? `rgba(255,226,150,${0.75 + 0.2 * Math.sin(t / 260)})` : "rgba(40,30,20,.9)";
+      const door = (w, h, frame, panel) => { c.fillStyle = frame; c.fillRect(x - w / 2 - 6, y - h - 6, w + 12, h + 6); c.fillStyle = lit; c.fillRect(x - w / 2, y - h, w, h); c.fillStyle = panel; c.fillRect(x - w / 2, y - h, w * (ok ? 0.55 : 1), h); };
+      switch (obj) {
+        case "train":      // 老舊的列車車門：鐵灰色、上半部有窗
+          door(56, 92, "#4a4a52", "#6a6a74"); c.fillStyle = ok ? "#ffe8a0" : "#2a3040"; c.fillRect(x - 22, y - 84, 20, 26); c.fillStyle = "#c8a24a"; c.fillRect(x - 34, y - 100, 68, 8); break;
+        case "fence":      // 柵欄的缺口：兩段木柵欄中間少了一塊，地上滾著南瓜
+          c.fillStyle = "#a8803a"; for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) c.fillRect(x + s * (30 + i * 16) - 4, y - 50, 8, 50); c.fillRect(x + s * 30 - (s < 0 ? 40 : 0), y - 40, 44, 6); }
+          c.fillStyle = "#e8802a"; c.beginPath(); c.ellipse(x + 40, y - 6, 12, 9, 0, 0, Math.PI * 2); c.fill(); if (ok) { c.fillStyle = lit; c.fillRect(x - 18, y - 46, 36, 46); } break;
+        case "lift":       // 電梯門：不鏽鋼的雙開門，上面亮著一個沒見過的年份
+          door(64, 96, "#8a8a92", "#c8ccd4"); c.fillStyle = "#1a1a1a"; c.fillRect(x - 20, y - 118, 40, 14); c.fillStyle = "#ff7a3a"; c.font = "700 10px sans-serif"; c.textAlign = "center"; c.fillText("????", x, y - 107); break;
+        case "chute":      // 郵件滑道：牆上的黃銅口，信一封一封滑出來
+          c.fillStyle = "#6a5440"; c.fillRect(x - 36, y - 96, 72, 96); c.fillStyle = "#c8a24a"; c.fillRect(x - 28, y - 78, 56, 22); c.fillStyle = lit; c.fillRect(x - 24, y - 74, 48, 14);
+          for (let i = 0; i < 3; i++) { const k = ((t / 1400 + i / 3) % 1); c.fillStyle = "#f0e8d0"; c.fillRect(x - 10 + i * 6, y - 60 + k * 50, 16, 10); } break;
+        case "alley":      // 掛著一排燈籠的巷口
+          c.fillStyle = "#3a2a22"; c.fillRect(x - 40, y - 100, 8, 100); c.fillRect(x + 32, y - 100, 8, 100);
+          c.strokeStyle = "#2a1a12"; c.beginPath(); c.moveTo(x - 36, y - 96); c.quadraticCurveTo(x, y - 80, x + 36, y - 96); c.stroke();
+          for (let i = 0; i < 4; i++) { const lx = x - 27 + i * 18, ly = y - 90 + Math.sin(i) * 4; c.fillStyle = ok ? "#ff4a2a" : "#7a2a1a"; c.beginPath(); c.ellipse(lx, ly, 6, 8, 0, 0, Math.PI * 2); c.fill(); }
+          c.fillStyle = lit; c.globalAlpha *= 0.6; c.fillRect(x - 32, y - 70, 64, 70); c.globalAlpha /= 0.6; break;
+        case "sign":       // 木頭路標，指向一條小路
+          c.fillStyle = "#6a4a2a"; c.fillRect(x - 3, y - 80, 6, 80); c.fillRect(x - 30, y - 78, 60, 16); c.fillStyle = "#e8d8b0"; c.font = "700 10px sans-serif"; c.textAlign = "center"; c.fillText("→ 小路", x, y - 66);
+          c.fillStyle = "rgba(200,180,120,.5)"; c.beginPath(); c.ellipse(x + 30, y + 4, 40, 10, 0, 0, Math.PI * 2); c.fill(); break;
+        case "snowdoor":   // 半埋在雪裡的木門，門縫透出燈塔的光
+          door(54, 88, "#5a3a22", "#7a5232"); c.fillStyle = "#f4f8ff"; c.beginPath(); c.ellipse(x, y - 94, 40, 10, 0, 0, Math.PI * 2); c.fill(); c.fillRect(x - 40, y - 12, 80, 12); break;
+        case "microwave":  // 一台門開著的微波爐
+          c.fillStyle = "#d8d8dc"; c.fillRect(x - 46, y - 70, 92, 64); c.fillStyle = ok ? "#f8b048" : "#2a2a30"; c.fillRect(x - 40, y - 64, 58, 52); c.fillStyle = "#5a5a62"; c.fillRect(x + 22, y - 62, 18, 48); break;
+        case "hole":       // 牆上的小洞（老鼠洞的形狀），透出光
+          c.fillStyle = "#8a6a4a"; c.fillRect(x - 44, y - 90, 88, 90); c.fillStyle = lit; c.beginPath(); c.moveTo(x - 22, y); c.lineTo(x - 22, y - 30); c.arc(x, y - 30, 22, Math.PI, 0); c.lineTo(x + 22, y); c.closePath(); c.fill(); break;
+        case "surgery":    // 手術室的雙開門，「手術中」的燈
+          door(76, 96, "#6a8a84", "#8aa8a0"); c.fillStyle = `rgba(232,40,40,${0.7 + 0.3 * Math.sin(t / 300)})`; c.fillRect(x - 22, y - 116, 44, 10); break;
+        case "ring":       // 一圈蘑菇（仙女環）
+          for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, mx = x + Math.cos(a) * 34, my = y + Math.sin(a) * 14; c.fillStyle = "#e8e0d0"; c.fillRect(mx - 2, my - 8, 4, 8); c.fillStyle = i % 2 ? "#d84a4a" : "#c8a0e8"; c.beginPath(); c.ellipse(mx, my - 8, 7, 4, 0, 0, Math.PI * 2); c.fill(); }
+          if (ok) { c.fillStyle = `rgba(200,160,255,${0.25 + 0.15 * Math.sin(t / 200)})`; c.beginPath(); c.ellipse(x, y, 30, 12, 0, 0, Math.PI * 2); c.fill(); } break;
+        case "stall":      // 沒有招牌的小攤，老闆戴著面具
+          c.fillStyle = "#4a2a3a"; c.fillRect(x - 60, y - 80, 120, 60); c.fillStyle = "#2a1a22"; c.fillRect(x - 64, y - 86, 128, 10); c.fillStyle = "#f4f0e8"; c.beginPath(); c.ellipse(x, y - 54, 12, 15, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#1a1a1a"; c.fillRect(x - 7, y - 58, 4, 3); c.fillRect(x + 3, y - 58, 4, 3); break;
+        case "book":       // 地上一本打開的書
+          c.fillStyle = "#e8d8b8"; c.fillRect(x - 40, y - 30, 38, 30); c.fillRect(x + 2, y - 30, 38, 30); c.strokeStyle = "#8a7a5a"; c.strokeRect(x - 40, y - 30, 80, 30); if (ok) { c.fillStyle = lit; c.globalAlpha *= 0.5; c.fillRect(x - 36, y - 26, 72, 22); c.globalAlpha /= 0.5; } break;
+        case "hoteldoor":  // 旅館的大門：兩扇對開的木門，門上掛著南瓜燈
+          c.fillStyle = "#3a2214"; c.fillRect(x - 54, y - 112, 108, 112); c.beginPath(); c.arc(x, y - 112, 54, Math.PI, 0); c.fill();
+          c.fillStyle = "#6a3a1e"; c.fillRect(x - 48, y - 104, 46, 104); c.fillRect(x + 2, y - 104, 46, 104);
+          c.fillStyle = ok ? lit : "#2a1a10"; c.fillRect(x - 3, y - 104, 6, 104);
+          c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x - 10, y - 50, 3, 0, Math.PI * 2); c.arc(x + 10, y - 50, 3, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#e8802a"; c.beginPath(); c.ellipse(x, y - 150, 14, 11, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#3a1a0a"; c.fillRect(x - 6, y - 153, 3, 3); c.fillRect(x + 3, y - 153, 3, 3); break;
+        case "glow": break;    // 地圖上本來就有的東西（例如美食研究所的微波爐）：只加腳下的光和名字
+        default:           // 一扇普通的木門
+          door(52, 88, "#6a4a2a", "#8a6238"); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x + 14, y - 44, 3, 0, Math.PI * 2); c.fill();
+      }
+    },
+
+    // ===== 地圖上的出口（js/explore.js 把這個混進每個時空的玩法） =====
+    hook(api, WH) {
+      const { trip, run, MAP, me } = api, CM = R.Commissions, here = trip.world, transit = this.isTransit(here);
+      const tx = (trip.tx = trip.tx || {});
+      T.arrive(here);
+      let near = null, asked = 0, hinted = false;
+      const W = R.Commissions.WORLDS[here];
+      const escape = () => { if (transit || !W) return false; const mine = RANKS.indexOf(R.Adventure.rank()), wr = RANKS.indexOf(W.rank); return wr > mine; };
+      const allDone = () => trip.accepted.every((x) => trip.done.includes(x));
+      // 從通道進來的委託時空（browse）：地圖上標記可以接的委託人，走過去談話接取（一次最多 RULE.maxAccept 張）
+      const offers = () => {
+        if (transit || !trip.browse || trip.accepted.length >= RULE.maxAccept) return [];
+        const adv = R.Adventure.get();
+        return CM.ofWorld(here).filter((c) => {
+          const s0 = c.stages?.[0];
+          if (c.campaign || c.retired || !s0?.npc || (s0.scene || null) !== (trip.scene || null)) return false;
+          if (!MAP.npcs?.some((n) => n.id === s0.npc)) return false;
+          return CM.canAccept(c.id, trip.accepted, adv).ok;
+        });
+      };
+      const offersOf = (n) => offers().filter((c) => c.stages[0].npc === n.id);
+      const hasOffers = () => offers().length > 0;
+      // 找一個走得到的位置（給沒有指定位置的出口用）
+      const freeSpot = (x, y) => { for (let r = 0; r < 400; r += 20) for (let a = 0; a < 12; a++) { const px = x + Math.cos(a * 0.52) * r, py = y + Math.sin(a * 0.52) * r; if (!api.blocked(px, py, 22)) return { x: px, y: py }; } return { x, y }; };
+      // 使用者 12/5：出口的固定點要分散——每個委託時空、每個過渡時空各有一個固定的位置（同一個時空每次都一樣），
+      //   散在整張地圖上、走得到的地方，盡量靠著牆（門、洞要貼著東西才自然），離酒館的門、NPC、商店遠一點，彼此也拉開
+      function spreadSpots(cands) {
+        const out = {}, base = MAP.portal && MAP.portal.x > 0 ? MAP.portal : MAP.arrive || { x: me.x, y: me.y };
+        let seed = 7; for (const ch of here) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+        const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        // 走得到的格子：從玩家現在的位置往外擴（避免放到圍牆外、海上、關起來的房間）
+        const S = Math.max(40, Math.round(Math.sqrt((MAP.w * MAP.h) / 6000))), C = Math.ceil(MAP.w / S), Rw = Math.ceil(MAP.h / S);
+        const ok = new Int8Array(C * Rw).fill(-1), free = (i, j) => { const k = j * C + i; if (ok[k] < 0) ok[k] = api.blocked(i * S + S / 2, j * S + S / 2, 22) ? 0 : 1; return ok[k] === 1; };
+        const si = Math.min(C - 1, Math.max(0, Math.floor(me.x / S))), sj = Math.min(Rw - 1, Math.max(0, Math.floor(me.y / S)));
+        const seen = new Uint8Array(C * Rw), q = [], cells = [];
+        if (free(si, sj)) { q.push([si, sj]); seen[sj * C + si] = 1; }
+        while (q.length) {
+          const [i, j] = q.pop(); cells.push([i, j]);
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= C || b >= Rw || seen[b * C + a] || !free(a, b)) continue;
+            if (api.blocked(i * S + S / 2 + (di * S) / 2, j * S + S / 2 + (dj * S) / 2, 14)) continue;      // 兩格之間有薄牆
+            seen[b * C + a] = 1; q.push([a, b]);
+          }
+        }
+        const busy = [base, ...["npcs", "shops", "stalls", "townsfolk", "potions", "pickups"].flatMap((k) => (MAP[k] || []).filter((o) => o && Number.isFinite(o.x) && Number.isFinite(o.y)))];
+        const far = (x, y) => busy.every((o) => Math.hypot(o.x - x, o.y - y) > (o === base ? 260 : 110));
+        let pts = cells.map(([i, j]) => ({ x: i * S + S / 2, y: j * S + S / 2 })).filter((p) => far(p.x, p.y));
+        if (!pts.length) pts = cells.map(([i, j]) => ({ x: i * S + S / 2, y: j * S + S / 2 }));
+        if (!pts.length) { cands.forEach((t, i) => (out[t.id] = freeSpot(base.x + Math.cos(i * 2.1 + 0.6) * 170, base.y + Math.sin(i * 2.1 + 0.6) * 120))); return out; }
+        // 靠牆：正上方一點點就是牆／建築
+        pts.forEach((p) => (p.wall = api.blocked(p.x, p.y - 70, 10) ? 1 : 0));
+        const taken = [base, ...cands.map((t) => t.spots?.[here]).filter(Boolean)];
+        for (const t of [...cands].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+          if (t.spots?.[here]) continue;
+          const score = (p) => Math.min(...taken.map((o) => Math.hypot(o.x - p.x, o.y - p.y))) * (p.wall ? 1.25 : 1);
+          const best = Math.max(...pts.map(score)), list = pts.filter((p) => score(p) >= best * 0.6);
+          const p = list[Math.floor(rnd() * list.length)];
+          out[t.id] = { x: p.x, y: p.y }; taken.push(p);
+        }
+        return out;
+      }
+      function rollWorld() {
+        if (tx.rolled) return;
+        const cands = T.worldCandidates(here);
+        if (!cands.length) { tx.rolled = true; tx.exits = []; api.save(); return; }
+        let pick = cands.filter(() => Math.random() < RULE.worldChance);
+        if (!pick.length) pick = [cands[Math.floor(Math.random() * cands.length)]];        // 至少一個
+        const fixedAt = spreadSpots(cands);
+        tx.exits = pick.map((t, i) => {
+          const sp = t.spots?.[here], at = sp ? { ...freeSpot(sp.x, sp.y), obj: sp.obj } : fixedAt[t.id];
+          return { to: t.id, x: at.x, y: at.y, label: t.name, hint: t.hint, obj: at.obj || t.obj, at: Date.now() + 600 + i * 900 };
+        });
+        tx.rolled = true; api.save();
+        hinted = false;
+      }
+      function rollTransit() {
+        if (tx.rolled) return;
+        const fixed = (MAP.exits || []).filter((e) => T.playable(e.to));
+        const n = Math.min(fixed.length, Math.max(RULE.fixedMin, Math.round(fixed.length * RULE.fixedOpen)));
+        const open = shuffle(fixed).slice(0, n).map((e) => ({ ...e, fixed: true }));
+        const spots = shuffle(MAP.randomSpots || []);
+        const pool = shuffle(T.randomPool(here, [here, ...open.map((e) => e.to)]));
+        for (let i = 0; i < RULE.random && spots[i] && pool[i]; i++) open.push({ ...spots[i], to: pool[i], random: true });
+        // 出口隨機出現：一個一個在不同的時間冒出來（第一個很快）
+        const t0 = Date.now(), order = shuffle(open.map((_, i) => i));
+        order.forEach((k, j) => { open[k].delay = MAP.noDelay ? 0 : j === 0 ? 2 + Math.random() * 4 : 8 + Math.random() * 30; });       // noDelay：時空自己決定出口什麼時候出現（例如列車停靠）
+        tx.exits = open; tx.t0 = t0; tx.rolled = true; api.save();
+      }
+      if (transit) rollTransit();
+      const H = () => WH || {};
+      const key = (e) => e.to + "@" + Math.round(e.x);
+      const visible = (e) => {
+        if (transit) { if (Date.now() - (tx.t0 || 0) < (e.delay || 0) * 1000 && !tx.seen?.includes(key(e))) return false; return H().exitGate ? H().exitGate(e) !== false : true; }
+        return Date.now() >= (e.at || 0);
+      };
+      const ready = (e) => (H().exitReady ? H().exitReady(e) !== false : true);
+      function enter(e) {
+        const left = trip.accepted.filter((x) => !trip.done.includes(x));
+        // 使用者 12/4：時空之間移動要順暢——走進出口就直接穿過去（只有提早逃走、委託還沒做完時才問一下）
+        if (!left.length) { api.setBusy(true); T.go(trip, run, e.to); return; }
+        const dn = T.node(e.to), kind = dn ? (R.WorldNet.KIND[dn.kind]?.name || "過渡時空") : `${CM.WORLDS[e.to]?.rank || ""} 級委託時空`;
+        api.openPanel(e.random ? "不知道通往哪裡的出口" : e.label || T.name(e.to), `<p class="wx-p">${e.random ? "這個出口和其他的不太一樣——看不清楚另一邊是哪裡。" : `通往 <b>${api.esc(T.code(e.to))} ${api.esc(T.name(e.to))}</b>（${api.esc(kind)}）。`}</p>
+          ${left.length ? `<p class="tv-note">還有 ${left.length} 張委託沒做完：走了就只照進度拿到一部分（之後這輪冒險還能再接）。</p>` : ""}
+          <p class="tv-note">做完的委託會在這裡結算；生命、金幣、行囊都跟著你走。</p>
+          <div class="tv-row"><button type="button" class="primary" data-act="txGo" data-to="${e.to}">走進去</button><button type="button" class="ghost" data-close>再想想</button></div>`);
+      }
+      return {
+        update() {
+          // 委託做完才有機會冒出出口（browse：至少接過一張而且都做完，或這裡已經沒有委託可以接）；意外跳級一進來就有
+          const doneHere = trip.browse ? allDone() && (trip.accepted.length > 0 || !hasOffers()) : allDone();
+          if (!transit && !tx.rolled && (doneHere || escape())) rollWorld();
+          const exits = tx.exits || [];
+          // 使用者 12/6：出口出現時不做任何提示（聲音、文字都沒有），只記下已經出現過
+          for (const e of exits) if (visible(e) && !(tx.seen || []).includes(key(e))) { tx.seen = [...(tx.seen || []), key(e)]; api.save(); }
+          near = exits.find((e) => visible(e) && Math.hypot(me.x - e.x, me.y - e.y) < 46) || null;
+          if (near && !api.isBusy() && performance.now() > asked) {
+            asked = performance.now() + 2500;
+            if (ready(near)) enter(near); else api.toast(H().exitWhy?.(near) || "現在還過不去");
+          }
+        },
+        // 使用者 12/4：出入口不用傳送門，而是地圖上的門、某個物品搭起來的渠道
+        //   委託時空：照過渡時空的 obj 畫一個東西（車門、柵欄缺口、郵件滑道、掛燈籠的巷口……）
+        //   過渡時空：地圖自己畫了出口的東西（MAP.drawsExits）就只加一點光和名字；隨機出口照 obj 畫
+        draw(now) {
+          const c = api.ctx();
+          for (const e of tx.exits || []) {
+            if (!visible(e)) continue;
+            const ok = ready(e), obj = e.obj || (transit ? (MAP.drawsExits ? null : "door") : T.node(e.to)?.obj || "door");
+            c.save(); c.globalAlpha = ok ? 1 : 0.55;
+            if (obj) T.drawObj(c, obj, e.x, e.y, now, ok);
+            // 走得進去的出口：腳下一圈淡淡的光
+            if (ok) { const g = c.createRadialGradient(e.x, e.y + 6, 2, e.x, e.y + 6, 44); g.addColorStop(0, `rgba(255,236,170,${0.35 + 0.15 * Math.sin(now / 300)})`); g.addColorStop(1, "rgba(255,236,170,0)"); c.fillStyle = g; c.beginPath(); c.ellipse(e.x, e.y + 6, 44, 18, 0, 0, Math.PI * 2); c.fill(); }
+            // 使用者 12/4：不用文字標出口通往哪裡（呈現方式是固定的，看物件就知道）
+            c.restore();
+          }
+        },
+        // 可以接委託的委託人：頭上一張捲起來的委託單（和「進行中」的黃色驚嘆號分開）
+        drawTop(now) {
+          if (!trip.browse) return;
+          const c = api.ctx(), L = offers();
+          for (const n of MAP.npcs || []) {
+            if (!L.some((q) => q.stages[0].npc === n.id)) continue;
+            const y = n.y - 62 + Math.sin(now / 300) * 3;
+            c.save(); c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(n.x, n.y - 40, 10, 3, 0, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#f4e6c0"; c.strokeStyle = "#8a5a1a"; c.lineWidth = 2; c.fillRect(n.x - 11, y - 13, 22, 26); c.strokeRect(n.x - 11, y - 13, 22, 26);
+            c.fillStyle = "#c8302a"; c.fillRect(n.x - 13, y - 15, 26, 5); c.fillRect(n.x - 13, y + 11, 26, 5);
+            c.fillStyle = "#8a5a1a"; for (let k = 0; k < 3; k++) c.fillRect(n.x - 6, y - 6 + k * 6, 12, 2);
+            c.restore();
+          }
+        },
+        mini(dot, now) {
+          for (const e of tx.exits || []) if (visible(e)) dot(e.x, e.y, 4, e.random ? "#b060e0" : `rgba(58,138,216,${0.6 + 0.4 * Math.sin(now / 200)})`);
+          if (trip.browse) { const L = offers(); for (const n of MAP.npcs || []) if (L.some((q) => q.stages[0].npc === n.id)) dot(n.x, n.y, 5, "#e8a020"); }
+        },
+        npcExtra(n) {
+          const L = offersOf(n); if (!L.length) return "";
+          return L.map((c) => `<div class="wx-qrow"><b>${api.esc(c.title)}</b><span>${api.esc(CM.WORLDS[c.world]?.rank || "")} 級・${api.esc(c.client || "")}</span><button type="button" class="primary" data-act="txTake" data-id="${c.id}" data-npc="${n.id}">接下委託</button></div>`).join("")
+            + `<p class="tv-note">已接 ${trip.accepted.length} / ${RULE.maxAccept} 張。</p>`;
+        },
+        click() { return false; },
+        // 夜市兌換處的「決定出口的道具」：過渡時空裡隨時能用；委託時空要等出口冒出來（委託做完）或意外跳級
+        useItem(id, it) {
+          if (!it?.exitTok) return false;
+          if (!transit && !tx.rolled) { api.toast("委託還沒做完，現在還走不了"); return "close"; }
+          const near = shuffle(T.randomPool(here, [here]));
+          if (it.exitTok === 1) { const to = near[0]; if (!to) { api.toast("籤上什麼也沒寫"); return "close"; } api.BAG.remove(run.items, id, 1); api.save(); api.toast(`抽到的籤：${T.code(to)}`); setTimeout(() => T.go(trip, run, to), 900); return "close"; }
+          const all = it.exitTok >= 4 ? Object.keys(R.WorldNet.build().nodes).filter((x) => x !== here && T.playable(x)) : near;
+          const L = it.exitTok === 2 ? near.slice(0, 3) : all;
+          if (!L.length) { api.toast("哪裡都去不了"); return "close"; }
+          setTimeout(() => api.openPanel(it.name, `<p class="wx-p">${api.esc(it.desc.split("。")[0])}。要去哪裡？</p><div class="tv-row" style="flex-wrap:wrap">${L.map((to) => `<button type="button" class="primary" data-act="txTok" data-id="${id}" data-to="${to}">${api.esc(T.code(to))} ${api.esc(T.name(to))}</button>`).join("")}<button type="button" class="ghost" data-close>先不用</button></div>`), 50);
+          return "close";
+        },
+        act(a, b) {
+          if (a === "txTok") { if (!api.BAG.count(run.items, b.dataset.id)) return true; api.BAG.remove(run.items, b.dataset.id, 1); api.save(); api.closePanel(); T.go(trip, run, b.dataset.to); return true; }
+          if (a === "txTake") {
+            const id = b.dataset.id;
+            if (!trip.accepted.includes(id) && CM.canAccept(id, trip.accepted).ok && trip.accepted.length < RULE.maxAccept) { trip.accepted.push(id); api.save(); api.renderHud(); }
+            api.closePanel();
+            const n = MAP.npcs.find((x) => x.id === b.dataset.npc); if (n) setTimeout(() => api.talk(n), 60);
+            return true;
+          }
+          if (a !== "txGo") return false; api.closePanel(); T.go(trip, run, b.dataset.to); return true;
+        },
+      };
+    },
+    // 把出口混進時空自己的玩法
+    mix(H, X) {
+      return Object.assign({}, H, {
+        update(dt, now) { H.update?.(dt, now); X.update(dt, now); },
+        draw(now) { H.draw?.(now); X.draw(now); },
+        drawTop(now) { H.drawTop?.(now); X.drawTop(now); },
+        npcExtra(n) { return (H.npcExtra?.(n) || "") + (X.npcExtra?.(n) || ""); },
+        useItem(id, it) { return H.useItem?.(id, it) || X.useItem?.(id, it) || false; },
+        hideOnMini(e) { return !!H.hideOnMini?.(e); },
+        mini(dot, now, h) { H.mini?.(dot, now, h); X.mini(dot, now, h); },
+        click(p) { return H.click?.(p) || X.click(p); },
+        act(a, b) { return H.act?.(a, b) || X.act(a, b); },
+      });
+    },
+  });
+})();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-stg.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-stg.js": "20261206180851" });
 // #KN59810 克亞貝魯巴斯諾的射擊小遊戲（直式捲軸）：時空裡的關卡門、酒館裡買下來的街機都用這一份
 //   R.KnStg.play(env)：env = {
 //     stage, ch（角色）, her（她的戰機）, host（蓋在哪個元素上，預設 body）, music（預設 sounds/bgm-kn.mp3）
@@ -23,9 +23,30 @@
     firsler: { name: "強化大箭矢", charge: 12 }, ilshu: { name: "揮砍前方", charge: 9 }, vivilla: { name: "周圍噴孢子", charge: 10 },
     guan: { name: "陰陽陣", charge: 13 }, hoffman: { name: "殘影閃現", charge: 13 }, marika: { name: "火焰鞭打", charge: 10 },
     cangyou: { name: "蝠鱝夫人", charge: 12 }, bastian: { name: "舉盾", charge: 11 }, youyan: { name: "夢想變身", charge: 8, once: true },
-    phantom: { name: "財寶潑灑", charge: 11 }, miyahime: { name: "淬毒苦無", charge: 10 },
+    phantom: { name: "財寶潑灑", charge: 11 }, miyahime: { name: "淬毒苦無", charge: 10 }, zhimeng: { name: "人偶舞步", charge: 10 },
   };
+  // ===== 整款街機的嚴重 bug（使用者 11/25）：投幣和開始遊戲之間的連結不見了，從外面（酒館、時空的外頭）怎麼投幣都進不去 =====
+  //   只有基地裡面（env.inside）的作戰部看得到原版的選關；原因要從內部找（扭曲次元裡的「圓盤能量轉化引擎」）
+  R.KnStg_broken = true;
+  function crash(env) {
+    env.busy?.(true);
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:300;background:#050010;display:flex;align-items:center;justify-content:center;color:#ff5a7a;font:700 15px/1.8 monospace;overflow:hidden";
+    const junk = () => Array.from({ length: 14 }, () => Array.from({ length: 46 }, () => "█▓▒░#@%&01xX?"[Math.floor(Math.random() * 13)]).join("")).join("\n");
+    wrap.innerHTML = `<pre class="kn-junk" style="position:absolute;inset:0;margin:0;opacity:.16;color:#8a4aff;font-size:13px;line-height:1.3;pointer-events:none"></pre>
+      <div style="position:relative;max-width:560px;padding:22px 26px;border:3px solid #ff5a7a;background:rgba(10,0,24,.9);box-shadow:0 0 40px rgba(255,60,120,.5)">
+        <div style="font-size:22px;letter-spacing:.15em;color:#fff">FATAL ERROR  0xKYBR-0001</div>
+        <div style="margin-top:10px">&gt; coin_insert()  ........ OK<br>&gt; credit_counter  ........ OK<br>&gt; <b style="color:#ffd84a">link( coin_insert → game_start )</b>  ........ <b>NOT FOUND</b><br>&gt; stage_select    ........ <span class="kn-blink">UNREACHABLE</span><br>&gt; 例外：圓盤能量轉化引擎（DISC_ENERGY_CONVERTER）沒有回應</div>
+        <div style="margin-top:12px;color:#c8b8ff;font-weight:400">機台壞了。投了幣，什麼都不會發生——不管從外面做什麼，都進不去。<br>原因得從機台的裡面找。</div>
+        <div style="margin-top:16px"><button type="button" class="ghost" data-kn="quit">離開</button></div>
+      </div>`;
+    (env.host || document.body).appendChild(wrap);
+    const pre = wrap.querySelector(".kn-junk"), blink = wrap.querySelector(".kn-blink");
+    const tick = setInterval(() => { pre.textContent = junk(); blink.style.opacity = Math.random() < 0.5 ? 1 : 0.25; }, 90);
+    wrap.querySelector("[data-kn=quit]").onclick = () => { clearInterval(tick); wrap.remove(); env.busy?.(false); env.onDone?.({ clear: false, score: 0, crash: true }); };
+  }
   function play(env) {
+    if (R.KnStg_broken && !env.inside) return crash(env);
     const stage = env.stage, CH = env.ch, done = env.onDone;
     env.busy?.(true);
     env.pauseBgm?.();
@@ -158,8 +179,15 @@
       G.boss = { ...S.boss, x: GW / 2, y: -60, ty: 110, maxHp: S.boss.hp, t: 0, pat: 0, cd: 1.5, coreHp: S.boss.coin ? 50 : 0, coreOpen: S.boss.coin && !!env.coinOpen?.() };
       if (S.boss.coin) G.bossTimer = 0;
     }
+    // 機庫改裝（js/kn-hangar.js；她的戰機不能改裝）
+    const RIG = !env.her && env.loadout && R.KnHangar ? R.KnHangar.rig(env.loadout, {
+      player: () => ({ x: G.pl.x, y: G.pl.y, a: -Math.PI / 2 }),
+      targets: () => [...G.foes.filter((f) => !f.dead).map((f) => ({ x: f.x, y: f.y, r: 18, hit: (n) => hurtFoe(f, n) })), ...(G.boss && Number.isFinite(G.boss.hp) ? [{ x: G.boss.x, y: G.boss.y, r: 50, hit: (n) => hurtBoss(n) }] : [])],
+      shot: (x, y, vx, vy, dmg, big) => G.shots.push({ x, y, vx, vy, dmg, big }),
+    }) : null;
     function hitPlayer(force) {
       if (G.pl.inv > 0 || G.over) return;
+      if (RIG?.absorb()) { G.pl.inv = 1; G.fx.push({ x: G.pl.x, y: G.pl.y, t: 0 }); return; }
       if (!force && G.skill?.kind === "blink") return;                      // 霍夫曼：殘影期間不吃子彈（全圖攻擊躲不掉）
       G.lives--; G.miss++; G.pl.inv = 2.2;
       G.fx.push({ x: G.pl.x, y: G.pl.y, t: 0, big: true });
@@ -171,10 +199,11 @@
       if (!SK || G.over || G.pause || G.sp < 1 || G.skill) return;
       if (SK.once && env.errorUsed?.()) return;
       G.sp = 0;
+      RIG?.pilot();                                        // 超加速引擎：用了駕駛員技能，敵彈變慢
       const P = G.pl, k = pid;
-      G.skill = { kind: { firsler: "arrow", ilshu: "slash", vivilla: "spore", guan: "taiji", hoffman: "blink", marika: "whip", cangyou: "manta", bastian: "shield", youyan: "error", phantom: "loot", miyahime: "kunai" }[k], t: 0, x: P.x, y: P.y };
+      G.skill = { kind: { firsler: "arrow", ilshu: "slash", vivilla: "spore", guan: "taiji", hoffman: "blink", marika: "whip", cangyou: "manta", bastian: "shield", youyan: "error", phantom: "loot", miyahime: "kunai", zhimeng: "puppet" }[k], t: 0, x: P.x, y: P.y };
       const sk = G.skill;
-      sk.dur = { arrow: 1.0, slash: 0.35, spore: 2.0, taiji: 5, blink: 5, whip: 0.6, manta: 1.2, shield: 5, error: 2.4, loot: 1.3, kunai: 1.0 }[sk.kind];
+      sk.dur = { arrow: 1.0, slash: 0.35, spore: 2.0, taiji: 5, blink: 5, whip: 0.6, manta: 1.2, shield: 5, error: 2.4, loot: 1.3, kunai: 1.0, puppet: 2.0 }[sk.kind];
       if (sk.kind === "kunai") sk.ks = Array.from({ length: 5 }, (_, i) => ({ x: P.x, y: P.y - 10, a: -Math.PI / 2 + (i - 2) * 0.16, v: 760, hit: new Set(), boss: false }));      // 彌華姬：五把淬毒苦無扇形射出（貫穿）
       if (sk.kind === "loot") sk.coins = Array.from({ length: 18 }, (_, i) => ({ x: P.x, y: P.y - 10, a: -Math.PI / 2 + (i / 17 - 0.5) * 1.4, v: 520 + (i % 3) * 60, gem: i % 4 === 3 }));      // 魅影：一把財寶往上扇形潑出去
       if (sk.kind === "slash") { for (const f of G.foes) if (f.y < P.y && Math.hypot(f.x - P.x, f.y - P.y) < 170) hurtFoe(f, 8); if (G.boss && Math.hypot(G.boss.x - P.x, G.boss.y - P.y) < 200) hurtBoss(25); clearBullets((b) => b.y < P.y + 10 && Math.hypot(b.x - P.x, b.y - P.y) < 170); }
@@ -214,6 +243,11 @@
           const f = G.foes.find((f) => Math.hypot(f.x - c.x, f.y - c.y) < 22); if (f) { hurtFoe(f, 4); c.gone = true; continue; }
           if (G.boss && Number.isFinite(G.boss.hp) && Math.hypot(G.boss.x - c.x, G.boss.y - c.y) < 50) { hurtBoss(4); c.gone = true; continue; }
           clearBullets((b) => Math.hypot(b.x - c.x, b.y - c.y) < 14); if (c.y < -20 || c.x < -20 || c.x > GW + 20) c.gone = true; }
+      }
+      if (sk.kind === "puppet") {                    // 織夢：三隻人偶繞著自機跳舞 2 秒，碰到的敵機受傷、削掉附近的子彈
+        const tick = Math.floor(sk.t / 0.25);
+        if (tick !== sk.tick) { sk.tick = tick; for (const f of G.foes) if (Math.hypot(f.x - P.x, f.y - P.y) < 120) hurtFoe(f, 2); if (G.boss && Math.hypot(G.boss.x - P.x, G.boss.y - P.y) < 160 && tick % 2 === 0) hurtBoss(4); }
+        clearBullets((b) => Math.hypot(b.x - P.x, b.y - P.y) < 110);
       }
       if (sk.kind === "kunai") {                     // 苦無一路往前貫穿：每把對每架敵機 5、對 Boss 10（各一次），順便削掉路上的子彈
         for (const q of sk.ks) { q.x += Math.cos(q.a) * q.v * dt; q.y += Math.sin(q.a) * q.v * dt;
@@ -272,9 +306,12 @@
       else G.corner = 0;
       // 射擊：她的戰機＝一直往前的雷射；一般＝自動射擊
       if (her) { if ((G.laserT -= dt) <= 0) { G.laserT = 0.06; for (const f of G.foes) if (Math.abs(f.x - P.x) < 22 && f.y < P.y) hurtFoe(f, 1); if (G.boss && Math.abs(G.boss.x - P.x) < 66 && G.boss.y < P.y) { const B = G.boss; if (B.coin && B.coreOpen && B.coreHp > 0) { B.coreHp--; if (B.coreHp <= 0) { B.hp = 320; B.maxHp = 320; } } else hurtBoss(1); } } }
-      else if ((P.fire -= dt) <= 0) { P.fire = 0.11; G.shots.push({ x: P.x - 7, y: P.y - 14 }, { x: P.x + 7, y: P.y - 14 }); }
-      for (const s of G.shots) s.y -= 640 * dt;
-      G.shots = G.shots.filter((s) => s.y > -10 && !s.dead);
+      else {
+        if (RIG) { RIG.S.hold = !!(G.keys.z || G.keys.j); RIG.step(dt); }
+        if (!RIG?.fire(dt) && (P.fire -= dt) <= 0) { P.fire = 0.11; G.shots.push({ x: P.x - 7, y: P.y - 14 }, { x: P.x + 7, y: P.y - 14 }); }
+      }
+      for (const s of G.shots) { if (s.vy != null) { s.x += s.vx * dt; s.y += s.vy * dt; } else s.y -= 640 * dt; }
+      G.shots = G.shots.filter((s) => s.y > -10 && s.x > -10 && s.x < GW + 10 && !s.dead);
       if (!her && SK && !(SK.once && env.errorUsed?.())) G.sp = Math.min(1, G.sp + dt / SK.charge);
       stepSkill(dt);
       stepTickets(dt);
@@ -289,7 +326,7 @@
         if (f.kind === "pop" && !f.shot && f.y > 160) { f.shot = true; for (const a of [-0.3, 0, 0.3]) shoot(f.x, f.y, Math.PI / 2 + a, 170); }
         if (f.kind === "zig") { f.x = f.x0 + Math.sin(G.t * 2.5 + f.ph) * 90; if ((f.cd -= dt) <= 0) { f.cd = 1.4; shoot(f.x, f.y, aim(f.x, f.y), 190, "#ff8a3a"); } }
         if (f.kind === "turret") { if (f.y > 150 && f.stay > 0) { f.y = 150; f.stay -= dt; if ((f.cd -= dt) <= 0) { f.cd = 1.5; const off = G.t; for (let i = 0; i < 12; i++) shoot(f.x, f.y, off + (i / 12) * Math.PI * 2, 130, "#c86aff"); } } }
-        for (const s of G.shots) if (!s.dead && Math.abs(s.x - f.x) < 18 && Math.abs(s.y - f.y) < 16) { s.dead = true; hurtFoe(f, 1); }
+        for (const s of G.shots) if (!s.dead && Math.abs(s.x - f.x) < 18 + (s.big || 0) && Math.abs(s.y - f.y) < 16 + (s.big || 0)) { s.dead = true; hurtFoe(f, s.dmg || 1); }
         if (!f.dead && Math.hypot(f.x - P.x, f.y - P.y) < 18) hitPlayer();
       }
       G.foes = G.foes.filter((f) => !f.dead && f.y < GH + 40);
@@ -307,7 +344,7 @@
         for (const s of G.shots) {
           if (s.dead) continue;
           if (B.coin && B.coreOpen && B.coreHp > 0 && Math.hypot(s.x - B.x, s.y - (B.y + 26)) < 16) { s.dead = true; B.coreHp--; if (B.coreHp <= 0) { B.hp = 320; B.maxHp = 320; G.fx.push({ x: B.x, y: B.y + 26, t: 0, big: true }); } continue; }
-          if (Math.abs(s.x - B.x) < 60 && Math.abs(s.y - B.y) < 34) { s.dead = true; hurtBoss(1); }
+          if (Math.abs(s.x - B.x) < 60 && Math.abs(s.y - B.y) < 34) { s.dead = true; hurtBoss(s.dmg || 1); }
         }
         if (B.coin && !B.coreOpen) { G.bossTimer += dt; if (G.bossTimer > 40 && !G.over) G.over = "stuck"; }
         if (Number.isFinite(B.hp) && B.hp <= 0) {
@@ -319,7 +356,8 @@
         }
       }
       // 子彈
-      for (const b of G.eb) { b.x += b.vx * dt; b.y += b.vy * dt; if (Math.hypot(b.x - P.x, b.y - P.y) < b.r + 4) { b.dead = true; hitPlayer(); } }
+      const bm = RIG ? RIG.bulletMul() : 1;
+      for (const b of G.eb) { b.x += b.vx * dt * bm; b.y += b.vy * dt * bm; if (Math.hypot(b.x - P.x, b.y - P.y) < b.r + 4) { b.dead = true; hitPlayer(); } }
       G.eb = G.eb.filter((b) => !b.dead && b.x > -20 && b.x < GW + 20 && b.y > -20 && b.y < GH + 20);
       for (const f of G.fx) f.t += dt;
       G.fx = G.fx.filter((f) => f.t < 0.6);
@@ -355,13 +393,15 @@
         g.fillStyle = "#f2c83c"; g.beginPath(); g.arc(0, h, h / 4, 0, Math.PI * 2); g.fill(); g.fillStyle = "#7a141e"; g.beginPath(); g.arc(0, -h, h / 4, 0, Math.PI * 2); g.fill();
         g.globalAlpha = 0.9; g.strokeStyle = "#2f6fd6"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R0, 0, Math.PI * 2); g.stroke(); g.restore(); }
       if (sk?.kind === "spore") { for (let i = 0; i < 24; i++) { const a = i * 0.26 + sk.t * 2, r = 30 + ((sk.t * 120 + i * 13) % 130); g.fillStyle = `rgba(200,140,255,${0.7 - r / 220})`; g.beginPath(); g.arc(P.x + Math.cos(a) * r, P.y + Math.sin(a) * r, 5, 0, Math.PI * 2); g.fill(); } }
+      if (sk?.kind === "puppet") { const P = G.pl; g.save(); g.globalAlpha = 0.9; for (let i = 0; i < 3; i++) { const a = sk.t * 5 + (i * Math.PI * 2) / 3, x = P.x + Math.cos(a) * 80, y = P.y + Math.sin(a) * 80; g.strokeStyle = "rgba(190,180,230,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(P.x, P.y); g.lineTo(x, y - 14); g.stroke(); g.fillStyle = "#efe0a8"; g.strokeStyle = "#c07a4a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 16); g.lineTo(x + 7, y - 9); g.lineTo(x, y - 2); g.lineTo(x - 7, y - 9); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 8, y); g.lineTo(x + 8, y); g.lineTo(x, y + 12); g.closePath(); g.fill(); g.stroke(); } g.restore(); }
       if (sk?.kind === "kunai") for (const q of sk.ks) { g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.strokeStyle = "rgba(122,90,184,.45)"; g.lineWidth = 6; g.beginPath(); g.moveTo(-34, 0); g.lineTo(-6, 0); g.stroke(); g.fillStyle = "#2a2430"; g.beginPath(); g.moveTo(10, 0); g.lineTo(-4, -5); g.lineTo(-4, 5); g.closePath(); g.fill(); g.strokeStyle = "#7a5ab8"; g.lineWidth = 2; g.beginPath(); g.arc(-17, 0, 3, 0, Math.PI * 2); g.stroke(); g.restore(); }
       if (sk?.kind === "loot") for (const c of sk.coins) { if (c.gone) continue; g.fillStyle = c.gem ? "#e84a6a" : "#f2c14e"; g.strokeStyle = "#7a5a10"; g.lineWidth = 1; g.beginPath(); if (c.gem) g.rect(c.x - 4, c.y - 4, 8, 8); else g.arc(c.x, c.y, 5, 0, Math.PI * 2); g.fill(); g.stroke(); }
       if (sk?.kind === "blink") for (const q of P.trail) drawPlane(q.x, q.y, now, 0.25);
       // 我方
       if (!(P.inv > 0 && Math.floor(now / 80) % 2)) drawPlane(P.x, P.y, now);
       if (her) { g.fillStyle = "rgba(255,138,200,.35)"; g.fillRect(P.x - 12, 0, 24, P.y - 16); g.fillStyle = "#ffe0f0"; g.fillRect(P.x - 4, 0, 8, P.y - 16); }
-      g.fillStyle = "#8affd8"; for (const s of G.shots) g.fillRect(s.x - 2, s.y - 8, 4, 12);
+      g.fillStyle = "#8affd8"; for (const s of G.shots) { if (s.big) { g.fillStyle = "#ffb84a"; g.beginPath(); g.arc(s.x, s.y, s.big, 0, Math.PI * 2); g.fill(); g.fillStyle = "#8affd8"; } else g.fillRect(s.x - 2, s.y - 8, 4, 12); }
+      RIG?.draw(g, now);
       // 技能（畫在飛機上面的）
       if (sk?.kind === "arrow") {                    // 發光的箭頭
         const x = sk.x, y = sk.ay, arrow = () => { g.beginPath(); g.moveTo(x, y - 40); g.lineTo(x + 26, y + 6); g.lineTo(x + 9, y + 6); g.lineTo(x + 9, y + 70); g.lineTo(x - 9, y + 70); g.lineTo(x - 9, y + 6); g.lineTo(x - 26, y + 6); g.closePath(); };
@@ -473,7 +513,7 @@
       const skillLine = her ? "駕駛員　（沒有）" : SK ? `技能　${SK.name}　${SK.once && env.errorUsed?.() ? "（已經用過了）" : G.sp >= 1 ? "<b style='color:#5aff9a'>就緒（空白鍵）</b>" : `${Math.floor(G.sp * 100)}%`}` : "";
       const inf = `<div style="font-size:18px;color:${G.warp ? "#c86aff" : her ? "#ff8ac8" : "#ffd84a"}">${esc(G.warp ? "???・扭曲次元" : S.name)}</div>
         <div>SCORE　${her ? "—（不計分）" : G.warp ? "—" : G.score}</div><div>HI-SCORE　${Math.max(rival, b)}${rival && rival >= b ? "（???）" : ""}</div>
-        <div>殘機　${G.lives > 5 ? `✈ × ${G.lives}` : "✈".repeat(Math.max(0, G.lives))}</div><div>接關　${G.cont}</div>${env.gold ? `<div>金幣　${env.gold()}</div>` : ""}<div>${skillLine}</div>`;
+        <div>殘機　${G.lives > 5 ? `✈ × ${G.lives}` : "✈".repeat(Math.max(0, G.lives))}</div><div>接關　${G.cont}</div>${env.gold ? `<div>金幣　${env.gold()}</div>` : ""}<div>${skillLine}</div>${RIG ? RIG.hud() : ''}`;
       const bt = G.over === "continue" ? `<button type="button" class="primary" data-kn="cont" ${canCont() ? "" : "disabled"}>${env.gold ? `投幣接關（${CONT} 金幣）` : "接關（免費）"}</button><button type="button" class="ghost" data-kn="quit">放棄</button>`
         : G.over === "clear" ? `<button type="button" class="primary" data-kn="ok">回到機台裡</button>`
         : G.over === "fall" ? (env.onFall ? `<button type="button" class="primary" data-kn="fall">迎戰銀河大元帥的戰機</button>` : `<button type="button" class="ghost" data-kn="quit">離開</button>`)

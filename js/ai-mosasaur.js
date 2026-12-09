@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-mosasaur.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-mosasaur.js": "20261206180851" });
 // Boss：滄游・滄龍（#AQ00618 如此靜謐的蔚藍・原始水域；蒼幽成為原始獵手之後）
 // 使用者 11/22 重做：
 //   出場：地圖飄出大量泡沫，背景一道黑影竄出、變成滄龍（樣子照使用者的圖３）

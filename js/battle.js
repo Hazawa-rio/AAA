@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261206180851" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -136,7 +136,16 @@
         u.parts.push(p);
       }
       R.AI[d.ai]?.init?.(this, u);
+      if (this.sync) this.applySync([u, ...u.parts]);          // 戰鬥中途叫出來的敵人也照等級同步
       return u;
+    }
+    // 等級同步：敵人的生命、傷害照玩家等級調整（js/level-sync.js 算倍率）
+    applySync(list) {
+      const s = this.sync; if (!s) return;
+      for (const u of list || this.units.filter((x) => x.team === "enemy")) {
+        if (u.synced || u.team !== "enemy" || u.demon || u.cage || u.npc) continue; u.synced = true;
+        u.maxHp = Math.max(1, Math.round(u.maxHp * s.hp)); u.hp = Math.max(1, Math.round(u.hp * s.hp)); u.syncDmg = s.dmg;
+      }
     }
 
     add(u) { this.units.push(u); return u; }
@@ -144,6 +153,7 @@
     // 畫面那邊就算出錯，也不能讓戰鬥流程卡住
     emit(ev) {
       if (this.dead) return;
+      this.syncRiders();
       if (ev && this.bushes?.length) this.cutBushes(ev);
       for (const f of this.listeners) {
         try { f(ev || { type: "update" }); } catch (e) { console.error(e); }
@@ -373,9 +383,18 @@
       u.y = Math.min(Math.max(u.y, w.y + m), w.y + w.h - m);
       this.say(`${u.name} 回到了船上`);
     }
+    // 孿生海葵黏在宿主背上：每次畫面更新前，把海葵放回宿主身上（一隻宿主配一隻海葵）
+    syncRiders() {
+      for (const a of this.units) {
+        if (!a.alive || !a.def?.symbiont) continue;
+        if (!a.mount) a.mount = this.units.find((h) => h.alive && h.def?.hostOf === a.kind && !this.units.some((o) => o !== a && o.mount === h)) || null;
+        const h = a.mount; if (!h || !h.alive) continue;
+        a.x = h.x - h.r * 0.15; a.y = h.y - h.r * 0.6;
+      }
+    }
     blocked(u, x, y) {
       if (!this.walkOk(u, x, y)) return true;
-      return this.units.some((o) => o !== u && o.alive && !o.cage && !o.state?.dived && dist(o.x, o.y, x, y) < (u.r || this.cfg.body) + o.r);
+      return this.units.some((o) => o !== u && o.mount !== u && u.mount !== o && o.alive && !o.cage && !o.state?.dived && dist(o.x, o.y, x, y) < (u.r || this.cfg.body) + o.r);
     }
     // 近戰距離：從邊緣算，大型目標不用貼到中心
     reach(a, t) { return dist(a.x, a.y, t.x, t.y) - (t.r - this.cfg.body); }
@@ -440,7 +459,7 @@
         // 沒有「一個動作」版本的 AI（例如船長型的 Boss、槍手）：給 2 點行動點跑一次回合
         try { const ai = R.AI[u.def.ai]; if (ai.actOnce) await ai.actOnce(this, u); else { u.ap = Math.min(u.maxAp, 2); await ai.takeTurn(this, u); } } catch (e) { console.error(e); }
         this.emit();
-        await this.wait(a + Math.random() * (b - a));
+        await this.wait((a + Math.random() * (b - a)) * (this.room.actMul?.(this, u) || 1));      // actMul：房間可以讓敵人變慢（例如觀眾看表演看得入迷）
       }
     }
     // 護送戰的目標：玩家靠近就咬玩家，否則咬最近的馬車
@@ -457,7 +476,7 @@
       if (this.round === 1 && !this.fixedOrder) {
         // 行動順序只在第一回合決定：1d20 + 速度，高的先動；同分比速度，再同分玩家先
         const die = this.cfg.initiativeDie;
-        const alive = this.units.filter((u) => u.alive && !u.part && !u.demon);
+        const alive = this.units.filter((u) => u.alive && !u.part && !u.demon && !u.noTurn);     // noTurn：沒有自己回合的召喚物（例如織夢的人偶：行動點跟著織夢）
         for (const u of alive) u.initRoll = 1 + Math.floor(Math.random() * die);
         this.order = alive.sort((a, b) => (b.def.alwaysFirst ? 1 : 0) - (a.def.alwaysFirst ? 1 : 0) ||
           b.initiative - a.initiative || b.spd - a.spd ||
@@ -496,6 +515,7 @@
       }
       // 特殊命運卡「聖杯」正位：輪到自己的回合時回復少量生命
       if (u === this.player && u.fate?.regen && u.alive && u.hp < u.maxHp) this.heal(u, Math.max(1, Math.round(u.maxHp * u.fate.regen)), "（聖杯）");
+      if (u === this.player && u.alive && u.items?.length && R.Items?.onTurnStart) R.Items.onTurnStart(this, u);     // 例如托萊玩偶：每回合發車
       this.char.onTurnStart?.(this, u);       // 玩家角色對「任何單位回合開始」的效果（例如循環試煉的殘影爆炸）
       R.EnemyKit?.turnStart(this, u);         // 一般敵人的特有被動（再生、暴怒）
       // 場上單位對「任何單位回合開始」的效果（例如聖牢籠在敵人回合傷害被困住的玩家）
@@ -617,9 +637,10 @@
 
     requireCanAct(actionId) {
       if (!this.canAct()) throw new ActionError("現在不能行動");
-      if (this.moveOnly && actionId !== "move") throw new ActionError("準備時間：只能移動，站到你要選的那一格");
+      if (this.moveOnly && actionId !== "move") throw new ActionError(this.moveOnlyText || "準備時間：只能移動，站到你要選的那一格");   // moveOnlyText：例如洛比的攝取
       if (this.allowed && !this.allowed.has(actionId)) throw new ActionError("教學中還不能使用");
       if (this.offTurn() && actionId && actionId === this.char.ultimate) throw new ActionError("大招只能在自己的回合使用");
+      this.char.gateAction?.(this, actionId);      // 角色自己的限制（例如織夢：人偶先行的時候只能移動人偶）
     }
     requirePlayerTurn() {
       if (this.phase !== "player") throw new ActionError("現在不是你的回合");
@@ -635,11 +656,24 @@
       this.afterPlayerAction();
     }
 
+    // 移動玩家操控的召喚物（例如織夢的人偶）：花召喚物自己的行動點，一次一格移動範圍
+    moveSummon(f, x, y) {
+      this.requireCanAct("summonMove");
+      this.requirePlayerTurn();
+      if (!f || !f.alive || !f.ctrl || f.owner !== this.player) throw new ActionError("不能操控這個單位");
+      if ((f.ap || 0) < 1) throw new ActionError(`${f.name} 沒有行動點了`);
+      this._move(f, x, y, 1);
+      this.char.onSummonMove?.(this, f);
+      this.emit();
+      this.afterPlayerAction();
+    }
+
     // 使用技能（含普攻）。技能的 status() 決定能不能用、基本花多少行動點
     useSkill(id, arg = {}) {
       this.requireCanAct(id);
       const u = this.player, sk = this.skill(id);
       if (!sk) throw new ActionError("沒有這個技能");
+      if (this.mouthLost && id === this.char.ultimate) throw new ActionError("你沒有嘴，無法吶喊（大招被鎖住）");
       const st = sk.status(this, u);
       if (!st.ready) throw new ActionError(st.reason || "現在不能用");
       const cost = this.freeAP ? 0 : st.cost * this.costMult();
@@ -660,6 +694,12 @@
       }
       // 範圍技能的中心（輝煌之冠這類寶物用）：要在技能用掉心魔之前先記下
       const center = sk.tags?.includes("area") ? this.areaCenter(sk, u, arg) : null;
+      // 動畫用：施放技能（普攻／技能／大招），在技能本身的特效之前
+      const kind = id === this.char.ultimate ? "ult" : id === this.char.basic ? "basic" : "skill";
+      const tgt = arg && Number.isFinite(arg.x) ? arg : arg?.target && Number.isFinite(arg.target.x) ? arg.target : null;
+      const ang = Number.isFinite(arg?.ang) ? arg.ang : tgt && (tgt.x !== u.x || tgt.y !== u.y) ? Math.atan2(tgt.y - u.y, tgt.x - u.x) : null;
+      this.emit({ type: "cast", unit: u, skill: id, name: sk.name, kind, ang });
+      if (u === this.player) this.room.onCast?.(this, u, id, kind);      // 房間自己的玩法（例如瑟拉的舞台：技能表演讓觀眾情緒上漲）
       try { sk.use(this, u, arg, st); } finally { this.currentSkill = null; }
       u.ap -= cost;
       if (mp) u.mp -= mp;
@@ -688,6 +728,8 @@
       this.requirePlayerTurn();
       if (this.realtime) throw new ActionError("護送戰沒有回合，行動點每 1.5 秒會自己回復");
       if (this.scripted && !this.inFight) throw new ActionError("教學中不用結束回合");
+      if (this.holdTurn) throw new ActionError(this.holdTurn);      // 回合由別的東西結束（例如洛比的攝取：撐過黑暗才結束）
+      if (this.char.endPhase?.(this, this.player)) { this.emit(); return; }      // 回合裡的前一段（例如織夢的人偶先行）：按結束＝換下一段
       this.say(`${this.player.name} 結束回合（保留 ${this.player.ap} 點）`);
       this.char.onTurnEnd?.(this, this.player);
       this.nextTurn();
@@ -700,6 +742,7 @@
       if (this.checkEnd()) return;
       if (this.scripted && !this.inFight) { this.emit(); this.tutorial?.afterAction?.(); return; }
       if (this.realtime) { this.emit(); return; }        // 護送戰：沒有回合
+      if (this.holdTurn) { this.emit(); return; }        // 例如洛比的攝取：行動點用完也不會結束回合，時間到才結束
       // 敵人回合中的行動不會結束任何回合
       if (this.phase === "player" && this.player.ap <= 0 && !this.char.canActFree?.(this, this.player)) { this.char.onTurnEnd?.(this, this.player); this.nextTurn(); }
       else this.emit();
@@ -817,6 +860,8 @@
       if (wk !== 1) { mult *= wk; note += "（虛弱）"; }
       // 寶物的增傷（例如奇幻燒瓶）
       if (src?.team === "player" && src.items?.length && R.Items) mult *= R.Items.dmgMult(this, src, dst);
+      // 寶物的減傷（例如小叮玩偶：每回合第一次受到的傷害變少）
+      if (dst === this.player && dst.items?.length && R.Items?.takenMult) { const tk = R.Items.takenMult(this, dst, src); if (tk.mult !== 1) { mult *= tk.mult; note += tk.note; } }
       // 專武的召喚物加成（例如蒼幽的滄龍名片：魚群、海馬先生、蝠鱝夫人 ×1.3）
       if (src?.summon && src !== this.player && R.Items) for (const id of this.player?.items || []) { const m = R.Items.LIST[id]?.summonMult; if (m) mult *= m; }
       // 命路：造成的傷害（全部、普攻、某個技能、召喚物）、受到的傷害
@@ -835,6 +880,7 @@
         const ex = src.def.positionMult(this, src, dst);
         if (ex && ex.mult !== 1) { mult *= ex.mult; note += ex.note || ""; }
       }
+      if (src?.team === "enemy" && src.syncDmg && src.syncDmg !== 1) mult *= src.syncDmg;        // 等級同步（js/level-sync.js）
       const df = this.defOf(dst);
       if (df < dst.df) note += "（破防）";
       if (mult === 0) { this.emit({ type: "miss", x: dst.x, y: dst.y, text: "無效" }); this.say(`${dst.name} 沒有受到傷害${note}`); return 0; }   // 倍率 0：完全無效（例如今日祕寶）
@@ -848,10 +894,16 @@
         this.emit({ type: "shieldHit", unit: dst, amount: ab, broke: !dst.shield });
         if (amount <= 0) return 0;
       }
+      // 傷害被別的東西吃掉（例如洛比的威亞：在天上的時候，打洛比只會打到威亞）
+      const rd = dst.def.ai && R.AI?.[dst.def.ai]?.redirect;
+      if (rd) { amount = rd.call(R.AI[dst.def.ai], this, dst, amount, src); if (amount <= 0) return 0; }
+      // 角色的召喚物替自己分擔傷害（例如織夢的人偶）
+      if (dst === this.player && this.char.absorb) { amount = this.char.absorb(this, dst, amount, src); if (amount <= 0) return 0; }
       dst.hp = Math.max(0, dst.hp - amount);
       this.say(`${dst.name} 受到 ${amount} 點傷害${note}`);
       // 生命歸零時角色可以撐住（例如魘：變回一半生命的悠）
       if (dst === this.player && dst.hp <= 0) this.char.onLethal?.(this, dst);
+      if (dst === this.player && dst.hp <= 0 && dst.items?.length && R.Items) R.Items.onLethal(this, dst);     // 例如洛比玩偶：退化
       this.emit({ type: "damage", unit: dst, amount, src, boosted: mult * k > 1, delay: this.hitDelay || 0 });   // hitDelay：連擊時每一下的傷害數字錯開出現
       if (dst === this.player && dst.alive) this.bark(dst, "hurt");          // 受傷台詞（角色有設定才會跳）
       if (dst.def.ai && dst.alive) R.AI[dst.def.ai]?.onHurt?.(this, dst);
@@ -861,13 +913,20 @@
       if (src === this.player && dst !== src && src.items?.length && R.Items) R.Items.onHit(this, src, dst);       // 例如凡塔黑
       if (dst.summon && dst.alive) this.char.onSummonHurt?.(this, dst, src);   // 例如胞子潑灑    // 例如受難之日扣到一定生命就變身
       if (dst.hp <= 0 && dst.def.noDeath) { this.tutorial?.onNpcDefeated?.(dst); return amount; }   // 血條打光但不會倒下
-      if (!dst.alive) this.onDeath(dst);
+      if (!dst.alive) { if (src === this.player && dst.team !== "player" && src.items?.length && R.Items) R.Items.onKill(this, src, dst); this.onDeath(dst); }
       return amount;
     }
 
     onDeath(u) {
       // Boss 倒下時，它生出來的小怪一起消失（例如彈跳噩夢的粉色史萊姆）
       if (u.def?.meltOnDeath) for (const e of this.units) if (e.alive && u.def.meltOnDeath.includes(e.kind)) { e.hp = 0; e.keepAlive = false; this.say(`${e.name} 融化了`); this.emit({ type: "death", unit: e }); }
+      // 孿生海葵：寄生在宿主身上、不會脫離。海葵倒下 → 牠的宿主失去視力和聽覺；宿主倒下 → 海葵跟著死
+      if (u.def?.symbiont && u.mount?.alive && !u.mount.blind) {
+        const e = u.mount;
+        e.blind = true; e.spd = Math.max(4, Math.round(e.spd * 0.5)); e.atk = Math.round(e.atk * 0.65);
+        this.say(`${e.name} 失去了感官——動作遲鈍了，看不見也聽不見，只有貼身才找得到人！`);
+      }
+      for (const a of this.units) if (a.alive && a.def?.symbiont && a.mount === u) { a.hp = 0; this.say(`${a.name} 跟著宿主一起倒下了`); this.emit({ type: "damage", unit: a, amount: 0, text: "倒下" }); this.onDeath(a); }
       if (u.ward) {
         const left = this.wards.filter((w) => w.alive).length;
         this.say(`${u.name}${this.room.words?.broken || "被破壞了"}！（還剩 ${left} ${this.room.words?.unit || "輛"}）`);

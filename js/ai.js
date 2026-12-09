@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261206180851" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -721,6 +721,14 @@
       const M = wolfMoves(u);
       const d = R.dist(u.x, u.y, t.x, t.y);
       const reach = D.bite.length + (t.r || b.cfg.body) * 0.6;
+      // 失去視力和聽覺（孿生海葵倒下之後）：只有貼身才找得到人，否則亂爬
+      if (u.blind && d > reach * 1.15) {
+        const a = Math.random() * Math.PI * 2;
+        if (!b.enemyMoveToward(u, { x: u.x + Math.cos(a) * 160, y: u.y + Math.sin(a) * 160 }, 0)) u.ap = 0;
+        b.say(`${u.name} 看不見也聽不見，胡亂爬動`);
+        u.ap = Math.max(0, u.ap - 1);
+        return true;
+      }
       if (u.state.pounceCd > 0 && b.realtime) u.state.pounceCd--;
       if (M.pounce && !(u.state.pounceCd > 0) && u.ap >= M.pounce.ap && d > reach && d <= M.pounce.length + (t.r || 0) * 0.5) {
         u.state.pounceCd = M.pounce.cooldown;
@@ -1211,6 +1219,21 @@
     }
     return b.enemyLunge(u, t, S, S.name, false);
   }
+
+  // ===== 孿生海葵：寄生在宿主背上，自己不會移動；在射程內就用觸手鞭打 =====
+  R.AI.rider = {
+    async takeTurn(b, u) {
+      const D = u.def;
+      let guard = 0;
+      while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 4) {
+        const t = b.aggroTarget(u), d = R.dist(u.x, u.y, t.x, t.y);
+        if (u.ap >= D.shot.ap && d <= shotRange(D)) await gunnerShot(b, u, t); else break;
+        b.emit();
+        if (u.ap > 0) await b.wait(b.cfg.aiDelay);
+      }
+      u.ap = 0;
+    },
+  };
 
   // ===== 海盜火槍手：保持距離開火 =====
   R.AI.gunner = {
