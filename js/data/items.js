@@ -1,0 +1,1631 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261206180851" });
+// 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
+// 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
+RPG.Data.add("bag.items", {
+  "herb": {
+    "name": "回復藥草",
+    "desc": "回復 25% 生命",
+    "color": "#4caf50",
+    "icon": "leaf",
+    "stack": 9,
+    "use": {
+      "hp": 0.25
+    },
+    "field": true,
+    "battle": true,
+    "sell": 6
+  },
+  "potionHp": {
+    "name": "小瓶生命藥水",
+    "desc": "回復 30% 生命",
+    "color": "#e0524a",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "hp": 0.3
+    },
+    "field": true,
+    "battle": true,
+    "price": 30,
+    "sell": 12
+  },
+  "potionMp": {
+    "name": "小瓶魔力藥水",
+    "desc": "回復 40% 魔力（戰鬥中使用）",
+    "color": "#4a8fe0",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "mp": 0.4
+    },
+    "battle": true,
+    "price": 30,
+    "sell": 12
+  },
+  "roastMeat": {
+    "name": "烤魔狼肉",
+    "desc": "桑恩烤的魔狼肉，回復 45% 生命",
+    "color": "#b5651d",
+    "icon": "meat",
+    "stack": 9,
+    "use": {
+      "hp": 0.45
+    },
+    "field": true,
+    "battle": true,
+    "sell": 20
+  },
+  "slimeGel": {
+    "name": "黏液",
+    "desc": "史萊姆的黏液。可以賣給商店，也可以當魚餌（容易釣到稀有的非魚類）。戰鬥中：丟向最近的敵人，黏住牠（麻痺 1 回合）",
+    "color": "#8fd18a",
+    "icon": "drop",
+    "stack": 20,
+    "sell": 5,
+    "mat": true,
+    "use": {
+      "slow": 1
+    },
+    "battle": true,
+    "bait": true
+  },
+  "wolfFang": {
+    "name": "魔狼的牙",
+    "desc": "魔狼的尖牙。可以賣給商店。戰鬥中：擲向最近的敵人（傷害 14）",
+    "color": "#e8e2d0",
+    "icon": "fang",
+    "stack": 20,
+    "sell": 14,
+    "mat": true,
+    "use": {
+      "hurt": 14
+    },
+    "battle": true
+  },
+  "wolfMeat": {
+    "name": "魔狼的肉",
+    "desc": "可以賣給商店、帶回酒館請桑恩烤成食物，也可以當魚餌（容易釣到稀有魚類）",
+    "color": "#c0504d",
+    "icon": "meat",
+    "stack": 20,
+    "sell": 9,
+    "mat": true,
+    "bait": true
+  },
+  "baitBerry": {
+    "name": "借來的怪異樹莓",
+    "desc": "向歐文借來當魚餌的怪異樹莓。會釣出不得了的東西",
+    "color": "#a05ae0",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true,
+    "bait": true
+  },
+  "vivMushroom": {
+    "name": "薇薇拉的蘑菇",
+    "desc": "薇薇拉隨身帶著的蘑菇。當魚餌容易釣出珍品，但釣不出稀有的魚",
+    "color": "#d0645a",
+    "icon": "berry",
+    "stack": 1,
+    "bait": true,
+    "virtual": true
+  },
+  "stolenNets": {
+    "name": "被搶的漁網",
+    "desc": "從海盜船上搶回來的漁網，綁著漁會的木牌",
+    "color": "#3f6f8f",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "homerEpic": {
+    "name": "荷馬史詩",
+    "desc": "理性倉庫裡照採購清單領出來的書。普羅說微波爐需要文學之美的領導",
+    "color": "#8a5a2a",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "hardEgg": {
+    "name": "難蛋",
+    "desc": "電腦印錯的蛋，冒著怪味。要丟進報廢室……還是說服普羅拿它做實驗？",
+    "color": "#6f7a4a",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  },
+  "chickenEgg": {
+    "name": "雞蛋",
+    "desc": "完美的、毫無苦難的雞蛋",
+    "color": "#f4e6c8",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  },
+  "failRecipe": {
+    "name": "絕對失敗的配方",
+    "desc": "每一行都被劃掉了的配方。所長瑪德蓮會用一點金幣收下它",
+    "color": "#9aa0aa",
+    "icon": "leaf",
+    "stack": 9,
+    "quest": true
+  },
+  "livePudding": {
+    "name": "會動的布丁",
+    "desc": "史萊姆的變體，在你手上抖個不停",
+    "color": "#f2c86a",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "pumpkinPie": {
+    "name": "南瓜派",
+    "desc": "髏髏烤的南瓜派，回復 35% 生命（旅館裡＝降低驚嚇值）",
+    "color": "#e8781e",
+    "icon": "meat",
+    "stack": 9,
+    "use": {
+      "hp": 0.35
+    },
+    "field": true,
+    "battle": true,
+    "price": 40,
+    "sell": 15
+  },
+  "ghostSoda": {
+    "name": "幽靈汽水",
+    "desc": "冒著白煙的汽水，回復 40% 魔力（戰鬥中使用）",
+    "color": "#b8a8e8",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "mp": 0.4
+    },
+    "battle": true,
+    "price": 30,
+    "sell": 12
+  },
+  "brainCake": {
+    "name": "腦漿蛋糕",
+    "desc": "髏髏做給喪屍住戶的蛋糕。看起來像腦，聞起來像草莓",
+    "color": "#e8a0b0",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  },
+  "apologyLetter": {
+    "name": "寄給昨天的道歉信",
+    "desc": "信封上的郵戳是「昨天」。信很重，重得不像只有一張紙",
+    "color": "#d8c8a0",
+    "icon": "leaf",
+    "stack": 1,
+    "quest": true
+  },
+  "blockFish": {
+    "name": "方塊魚",
+    "desc": "蒙德里安的理想國的黃色水面裡釣到的方塊形的魚。帶回酒館請桑恩烤，或賣給商店",
+    "color": "#e8262c",
+    "icon": "block",
+    "stack": 20,
+    "sell": 8,
+    "mat": true
+  },
+  "grilledBlockFish": {
+    "name": "烤方塊魚",
+    "desc": "桑恩烤的方塊魚，烤出了整齊的格子紋。回復 35% 生命、20% 魔力",
+    "color": "#c8742a",
+    "icon": "block",
+    "stack": 9,
+    "use": {
+      "hp": 0.35,
+      "mp": 0.2
+    },
+    "field": true,
+    "battle": true,
+    "sell": 18
+  },
+  "borrowedInk": {
+    "name": "借來的墨水",
+    "desc": "色塊野獸借給你的黑色輪廓線，化成了一小罐墨水。拿來補畫布上的白縫",
+    "color": "#1d1d1f",
+    "icon": "bottle",
+    "stack": 9,
+    "quest": true
+  },
+  "icedCoffee": {
+    "name": "冰咖啡",
+    "desc": "斯賓沃迪大賭場的冰咖啡，苦到眼睛一亮。回復 70% 魔力（戰鬥中使用）",
+    "color": "#5a3a22",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "mp": 0.7
+    },
+    "battle": true,
+    "price": 60,
+    "sell": 20
+  },
+  "steakMeal": {
+    "name": "牛排簡餐",
+    "desc": "賭場員工餐的牛排，意外地好吃。回復 55% 生命",
+    "color": "#a8442a",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "hp": 0.55
+    },
+    "field": true,
+    "battle": true,
+    "price": 60,
+    "sell": 20
+  },
+  "hotCocoa": {
+    "name": "熱可可",
+    "desc": "月台自動販賣機的熱可可，罐子燙手。回復 20% 生命",
+    "color": "#7a4a2a",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "hp": 0.2
+    },
+    "field": true,
+    "battle": true,
+    "price": 15,
+    "sell": 5
+  },
+  "lactoDrink": {
+    "name": "乳酸飲料",
+    "desc": "月台自動販賣機的乳酸飲料，酸酸甜甜。解除一個負面狀態（破綻、麻痺、破防、虛弱……；戰鬥中使用）",
+    "color": "#e8a0c0",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "cleanse": 1
+    },
+    "battle": true,
+    "price": 20,
+    "sell": 6
+  },
+  "colaCan": {
+    "name": "鋁罐可樂",
+    "desc": "月台自動販賣機的鋁罐可樂，冰得發麻。喝了之後 30 秒內，地圖探索的移動速度 ×1.5",
+    "color": "#c0392b",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "rush": 30
+    },
+    "field": true,
+    "price": 20,
+    "sell": 6
+  },
+  "snowPelt": {
+    "name": "熊的毛皮",
+    "desc": "熊身上掉下來的一塊毛皮，很暖。可以賣給商店。戰鬥中：披在身上（得到最大生命 15% 的護盾）",
+    "color": "#8a5a32",
+    "icon": "block",
+    "stack": 20,
+    "sell": 12,
+    "mat": true,
+    "use": {
+      "shield": 0.15
+    },
+    "battle": true
+  },
+  "oldTicket": {
+    "name": "舊車票",
+    "desc": "剪票機肚子裡掉出來的舊車票，日期是好幾圈以前。可以賣給商店。戰鬥中：在最近的敵人面前剪一下（牠露出破綻 1 回合）",
+    "color": "#d8c8a0",
+    "icon": "leaf",
+    "stack": 20,
+    "sell": 6,
+    "mat": true,
+    "use": {
+      "flaw": 1
+    },
+    "battle": true
+  },
+  "droneChip": {
+    "name": "無人機晶片",
+    "desc": "失控無人機掉下來的晶片。可以賣給商店。戰鬥中：丟到最近的敵人身上短路（牠的下一次行動被跳過）",
+    "color": "#3a8a6a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 12,
+    "mat": true,
+    "use": {
+      "stun": 1
+    },
+    "battle": true
+  },
+  "yakMeat": {
+    "name": "犛牛肉",
+    "desc": "針葉林的犛牛肉，很結實。帶去「暴風雪停的一晚」的酒吧可以燉成湯（這一趟最大生命、防禦提升）；也可以賣給商店",
+    "color": "#7a3a2a",
+    "icon": "meat",
+    "stack": 9,
+    "sell": 14,
+    "mat": true
+  },
+  "venison": {
+    "name": "馴鹿肉",
+    "desc": "瘦瘦的馴鹿肉。帶去「暴風雪停的一晚」的酒吧可以烤成鹿排（這一趟速度、攻擊提升）；也可以賣給商店",
+    "color": "#a8543a",
+    "icon": "meat",
+    "stack": 9,
+    "sell": 14,
+    "mat": true
+  },
+  "bearMeat": {
+    "name": "熊肉",
+    "desc": "針葉林的熊肉，聞起來很野。帶去「暴風雪停的一晚」的酒吧可以煮成火鍋（這一趟攻擊、防禦、生命都提升）；也可以賣給商店",
+    "color": "#5a2a1a",
+    "icon": "meat",
+    "stack": 9,
+    "sell": 18,
+    "mat": true
+  },
+  "exitStick": {
+    "name": "竹籤",
+    "desc": "夜市兌換處的竹籤，上面的字被手汗磨掉了。在過渡時空裡（或委託做完之後）使用：抽一支籤，去一個隨機的地方",
+    "color": "#c8a85a",
+    "icon": "leaf",
+    "stack": 9,
+    "field": true,
+    "exitTok": 1,
+    "sell": 2
+  },
+  "exitLantern": {
+    "name": "紙燈籠",
+    "desc": "夜市兌換處的紙燈籠，燈裡映著三個地方的影子。在過渡時空裡（或委託做完之後）使用：從三個附近的地方選一個去（執照 B 級以上才換得到）",
+    "color": "#e83a2a",
+    "icon": "drop",
+    "stack": 9,
+    "field": true,
+    "exitTok": 2,
+    "sell": 4
+  },
+  "exitMask": {
+    "name": "狐狸面具",
+    "desc": "夜市兌換處的狐狸面具，戴上就看得見附近所有的路。在過渡時空裡（或委託做完之後）使用：從附近所有的地方選一個去（執照 A 級以上才換得到）",
+    "color": "#f4f0e8",
+    "icon": "block",
+    "stack": 9,
+    "field": true,
+    "exitTok": 3,
+    "sell": 6
+  },
+  "exitGoldfish": {
+    "name": "金魚提燈",
+    "desc": "夜市兌換處最高級的獎品，金魚在燈裡游。在過渡時空裡（或委託做完之後）使用：去任何一個已經開放的時空（執照 S 級以上才換得到）",
+    "color": "#f4a01e",
+    "icon": "drop",
+    "stack": 9,
+    "field": true,
+    "exitTok": 4,
+    "sell": 10
+  },
+  "iceBell": {
+    "name": "冰鈴草",
+    "desc": "只在暴風雪最大的時候開花的藥草，花像一串冰做的小鈴鐺",
+    "color": "#a8d8f0",
+    "icon": "leaf",
+    "stack": 1,
+    "quest": true
+  },
+  "miraGoods": {
+    "name": "米拉的貨",
+    "desc": "一箱用列車上的報紙包著的貨，要在南月台交給買家",
+    "color": "#8a6a3a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "jellyPot": {
+    "name": "西瓜蟲們的果凍罐",
+    "desc": "比你還大的果凍罐，扛著走得很慢",
+    "color": "#e86a8a",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "grain": {
+    "name": "一粒糧食",
+    "desc": "比你的頭還大的穀粒",
+    "color": "#e8c87a",
+    "icon": "berry",
+    "stack": 9,
+    "quest": true
+  },
+  "cloudFluff": {
+    "name": "深海雲朵",
+    "desc": "雲端上的海洋最底層的雲朵。捏得動、Q 彈、有點涼。可以拿來補洞，也可以賣給商店。戰鬥中：捏一捏，冷靜下來（解除一個負面狀態）",
+    "color": "#e8f4ff",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 14,
+    "mat": true,
+    "use": {
+      "cleanse": 1
+    },
+    "battle": true
+  },
+  "divingCamera": {
+    "name": "潛水相機",
+    "desc": "雲朵做的防水殼裡裝著一台相機。這片海的魚抓不到，只拍得到",
+    "color": "#3a6a9a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "suture": {
+    "name": "完美的縫線",
+    "desc": "被完美縫合的病人身上掉下來的縫線，針腳整齊得嚇人。可以賣給商店。戰鬥中：縫一下傷口（回復 15% 生命）",
+    "color": "#9a7a8a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 14,
+    "mat": true,
+    "use": {
+      "hp": 0.15
+    },
+    "battle": true
+  },
+  "sedative": {
+    "name": "訂製的鎮靜針",
+    "desc": "精準到小數點第五位的鎮靜針。只適合那一位病人",
+    "color": "#2a8a7a",
+    "icon": "bottle",
+    "stack": 9,
+    "quest": true
+  },
+  "escapeRope": {
+    "name": "逃生繩",
+    "desc": "礦井看守老鐵賣的繩子。在魔法森林的礦井裡使用，直接拉回地面（用完就沒了）",
+    "color": "#c8b89a",
+    "icon": "bottle",
+    "stack": 5,
+    "sell": 8
+  },
+  "spiderLeg": {
+    "name": "跳蛛的腳",
+    "desc": "跳蛛掉下來的一隻腳，還會抽動。生態盒裡的幽靈螳螂最愛吃——在螳螂的盒子裡丟出去，牠會先去吃這個。也可以賣給商店。戰鬥中：丟向最近的敵人（14 傷害）",
+    "color": "#4a4a52",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 6,
+    "mat": true,
+    "bait": true,
+    "use": {
+      "hurt": 14
+    },
+    "battle": true
+  },
+  "honeydew": {
+    "name": "蚜蟲的蜜露",
+    "desc": "蚜蟲分泌的甜甜的蜜露。螞蟻搶著要，幽靈螳螂也會被甜味吸引——在螳螂的盒子裡丟出去，牠會先去舔這個。也可以賣給商店。戰鬥中：喝一口（回復 8% 生命）",
+    "color": "#c8e07a",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 5,
+    "mat": true,
+    "bait": true,
+    "use": {
+      "hp": 0.08
+    },
+    "battle": true
+  },
+  "glowCap": {
+    "name": "發光的蘑菇傘",
+    "desc": "礦洞裡發光蘑菇的傘蓋。拿在手上能照亮一小塊地方，也可以賣給商店。戰鬥中：照向最近的敵人（牠睜不開眼，虛弱 1 回合）",
+    "color": "#9ad8ff",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 14,
+    "mat": true,
+    "use": {
+      "weak": 1
+    },
+    "battle": true
+  },
+  "memoryToken": {
+    "name": "2016 年的回憶",
+    "desc": "黑市裡流通的童年回憶，摸起來是溫的。可以賣給商店。戰鬥中：握在手裡想起從前（回復 2 點行動點）",
+    "color": "#e8b84a",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 16,
+    "mat": true,
+    "use": {
+      "ap": 2
+    },
+    "battle": true
+  },
+  "bronzeFeather": {
+    "name": "青銅羽毛",
+    "desc": "斯廷法羅斯怪鳥的羽毛，邊緣利得可以削水果。可以賣給商店。戰鬥中：擲向最近的敵人（傷害 22）",
+    "color": "#b8863a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 22,
+    "mat": true,
+    "use": {
+      "hurt": 22
+    },
+    "battle": true
+  },
+  "pixelChip": {
+    "name": "像素碎片",
+    "desc": "像素敵機掉下來的一格方塊，摸起來是平的。可以賣給商店。戰鬥中：塞進最近的敵人身上（牠的防禦破了 1 回合）",
+    "color": "#e83a8a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 22,
+    "mat": true,
+    "use": {
+      "defDown": 1
+    },
+    "battle": true
+  },
+  "twinCrystal": {
+    "name": "孿神結晶",
+    "desc": "孿神星的地表長出來的結晶，紅色的核、綠色的光，成對地長在一起。（任務道具的材料）",
+    "color": "#2ec85a",
+    "icon": "block",
+    "stack": 5,
+    "quest": true
+  },
+  "amCan": {
+    "name": "罐頭",
+    "desc": "一個沒有標籤的罐頭。沒有開罐器——只能在紡紗機旁邊，直接用牙齒咬開它。（點一下使用；咬開會傷到嘴：理智值上限下降）",
+    "color": "#a8a8b0",
+    "icon": "block",
+    "stack": 9,
+    "quest": true,
+    "field": true
+  },
+  "amCryKori": {
+    "name": "柯莉的呼喊",
+    "desc": "「通了。這一次，通了。」——吃掉之後，這一輪冒險速度永久 +2（聽得見所有的鈴聲：先手更快）",
+    "color": "#7a5a8a",
+    "icon": "bottle",
+    "stack": 3,
+    "field": true,
+    "use": {
+      "perm": {
+        "spd": 2
+      }
+    }
+  },
+  "amCryDuo": {
+    "name": "老鐸的呼喊",
+    "desc": "「醒著。我醒著。」——吃掉之後，這一輪冒險生命上限永久 +12（不肯闔上的眼睛）",
+    "color": "#4a4a3a",
+    "icon": "bottle",
+    "stack": 3,
+    "field": true,
+    "use": {
+      "perm": {
+        "hp": 12
+      }
+    }
+  },
+  "amCrySera": {
+    "name": "瑟拉的呼喊",
+    "desc": "一首沒有聲音的歌——吃掉之後，這一輪冒險攻擊力永久 +3（唱完它）",
+    "color": "#a83a5a",
+    "icon": "bottle",
+    "stack": 3,
+    "field": true,
+    "use": {
+      "perm": {
+        "atk": 3
+      }
+    }
+  },
+  "modScatter": {
+    "name": "散射機槍",
+    "desc": "戰機的改裝零件：普攻改成扇形散射（每顆傷害稍低）。到機庫的戰機旁改裝。",
+    "color": "#ffb84a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "modCharge": {
+    "name": "充能加農砲",
+    "desc": "戰機的改裝零件：按住 Z 蓄力、放開發射大砲彈（傷害大幅提高）。到機庫的戰機旁改裝。",
+    "color": "#ff8a3a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "modField": {
+    "name": "力場產生儀",
+    "desc": "戰機的改裝零件：每 50 秒生出一個抵擋一次傷害的力場。到機庫的戰機旁改裝。",
+    "color": "#78dcff",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "modMissile": {
+    "name": "飛彈裝載箱",
+    "desc": "戰機的改裝零件：每 30 秒自動發射飛彈。到機庫的戰機旁改裝。",
+    "color": "#e8c84a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "modLaser": {
+    "name": "雷射艦炮",
+    "desc": "戰機的改裝零件：每 30 秒自動發射雷射。到機庫的戰機旁改裝。",
+    "color": "#ff3a78",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "modEngine": {
+    "name": "超加速引擎",
+    "desc": "戰機的改裝零件：使用駕駛員技能後，敵機子彈變慢。到機庫的戰機旁改裝。",
+    "color": "#8affc8",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "signalBeacon": {
+    "name": "信號標",
+    "desc": "米斯莉做的小信標。插在登陸點，戰機就能循著它回到基地。（任務道具）",
+    "color": "#3ab0e8",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "anemoneJelly": {
+    "name": "海葵的觸手凍",
+    "desc": "孿生海葵的觸手，軟軟涼涼的。可以賣給商店。",
+    "color": "#e86a9a",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 20,
+    "mat": true
+  },
+  "blindScale": {
+    "name": "盲鱗",
+    "desc": "盲蛇、延綿鱷身上的鱗片，沒有一點光澤。可以賣給商店。",
+    "color": "#3a8a4a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 26,
+    "mat": true
+  },
+  "solidOre": {
+    "name": "固方陣礦屑",
+    "desc": "白色礦石固方陣敲下來的碎塊。是孿神星原生物種的食物。可以賣給商店。",
+    "color": "#f0f0f0",
+    "icon": "block",
+    "stack": 20,
+    "sell": 34,
+    "mat": true
+  },
+  "solidCore": {
+    "name": "特殊的固方陣",
+    "desc": "水裡、洞穴裡才長得出來的固方陣，中心有一點紅光。原生物種的特別素材。可以賣給商店。",
+    "color": "#ffd0d0",
+    "icon": "block",
+    "stack": 10,
+    "sell": 90,
+    "mat": true
+  },
+  "relicRudder": {
+    "name": "遺留物・折斷的舵片",
+    "desc": "從水底、洞穴撈出來的舊飛行器零件。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
+    "color": "#8aa0b8",
+    "icon": "block",
+    "stack": 5,
+    "sell": 120,
+    "mat": true,
+    "relic": true
+  },
+  "relicTube": {
+    "name": "遺留物・乾涸的燃料管",
+    "desc": "管子裡還留著一點發甜的味道。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
+    "color": "#b89a6a",
+    "icon": "block",
+    "stack": 5,
+    "sell": 110,
+    "mat": true,
+    "relic": true
+  },
+  "relicPlate": {
+    "name": "遺留物・刻字的銘牌",
+    "desc": "字跡磨掉了大半，只剩下「……難行」兩個字。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
+    "color": "#c8c8d0",
+    "icon": "block",
+    "stack": 5,
+    "sell": 150,
+    "mat": true,
+    "relic": true
+  },
+  "relicCube": {
+    "name": "遺留物・會發熱的方塊",
+    "desc": "掌心大小的黑方塊，一直微微發熱。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
+    "color": "#c8142a",
+    "icon": "block",
+    "stack": 5,
+    "sell": 180,
+    "mat": true,
+    "relic": true
+  },
+  "shipLog": {
+    "name": "窒礙難行號的航行紀錄",
+    "desc": "修好的窒礙難行號吐出來的紀錄晶片。（任務道具；線索之後補）",
+    "color": "#e8d020",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "twinCore": {
+    "name": "孿神星核",
+    "desc": "孿神星最深處的一對星核。被原生物種守著。（任務道具的材料）",
+    "color": "#c8142a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "tomilPart": {
+    "name": "托密爾號的零件",
+    "desc": "死寂飛船托密爾號上拆下來的零件，表面黏著一點紫色的黏液。（任務道具的材料）",
+    "color": "#8a8a98",
+    "icon": "block",
+    "stack": 5,
+    "quest": true
+  },
+  "tomilCore": {
+    "name": "托密爾號的引擎核心",
+    "desc": "托密爾號的引擎室裡取出的核心，被變異千禧蟲的觸手纏過。（任務道具的材料）",
+    "color": "#e8d020",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "bugCode": {
+    "name": "除錯碼",
+    "desc": "機台裡撿到的三段亂碼，拼起來好像是某個指令",
+    "color": "#5aff9a",
+    "icon": "block",
+    "stack": 3,
+    "quest": true
+  },
+  "grapes": {
+    "name": "一串葡萄",
+    "desc": "東邊平原的葡萄藤上摘的，紫得發亮",
+    "color": "#6a2a7a",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  },
+  "figs": {
+    "name": "一籃無花果",
+    "desc": "市集攤位買的無花果，甜得黏手",
+    "color": "#8a4a8a",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  },
+  "wineJar": {
+    "name": "一罈葡萄酒",
+    "desc": "半人馬克洛斯珍藏的葡萄酒。打開蓋子就醉了一半",
+    "color": "#7a3a8a",
+    "icon": "bottle",
+    "stack": 1,
+    "quest": true
+  },
+  "wpFloat": {
+    "name": "借來的造型泳圈",
+    "desc": "一隻充氣火鶴泳圈。抱著它就能從海灘步道游進水上樂園",
+    "color": "#ff7ac8",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "wpGoggles": {
+    "name": "小朋友的蛙鏡",
+    "desc": "造浪池淺水區撈到的兒童蛙鏡，綁帶上寫著「小宇」",
+    "color": "#5ac8f0",
+    "icon": "drop",
+    "stack": 1,
+    "quest": true
+  },
+  "wpPouch": {
+    "name": "防水手機袋",
+    "desc": "入園廣場有人弄丟的防水手機袋，裡面的手機還在震動",
+    "color": "#3a8ad8",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "wpFries": {
+    "name": "被搶走的薯條",
+    "desc": "從海鷗嘴裡搶回來的薯條。少了三根",
+    "color": "#f2c200",
+    "icon": "meat",
+    "stack": 1,
+    "quest": true
+  },
+  "wpSurvey": {
+    "name": "填好的問卷",
+    "desc": "生復製藥的遊客滿意度問卷。最後幾題問得有點奇怪",
+    "color": "#e8f4f8",
+    "icon": "leaf",
+    "stack": 9,
+    "quest": true
+  },
+  "wpNessie": {
+    "name": "尼斯水怪造型泳圈",
+    "desc": "勇闖大浪的獎品：一隻縮小版的塑膠尼斯水怪泳圈。可以賣給商店，也可以抱回酒館當紀念",
+    "color": "#3ab86a",
+    "icon": "block",
+    "stack": 9,
+    "sell": 60,
+    "mat": true
+  },
+  "wpIceCream": {
+    "name": "消暑冰淇淋",
+    "desc": "水上樂園販賣部的冰淇淋，回復 30% 生命",
+    "color": "#ffb0d0",
+    "icon": "bottle",
+    "stack": 9,
+    "use": {
+      "hp": 0.3
+    },
+    "field": true,
+    "battle": true,
+    "price": 30,
+    "sell": 10
+  },
+  "oliveBranch": {
+    "name": "雅典娜的橄欖枝",
+    "desc": "供奉在雅典娜神殿裡的橄欖枝。拿在手上，好像有人在背後看著你",
+    "color": "#7a9a4a",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "joss": {
+    "name": "燒剩的紙錢",
+    "desc": "紙紮人身上掉下來的紙錢，邊緣燒焦了。可以賣給商店。戰鬥中：燒掉一張（回復 30% 魔力）",
+    "color": "#d8c890",
+    "icon": "block",
+    "stack": 20,
+    "sell": 22,
+    "mat": true,
+    "use": {
+      "mp": 0.3
+    },
+    "battle": true
+  },
+  "baguaMirror": {
+    "name": "八卦鏡",
+    "desc": "第七位道士留下的八卦鏡。照一下，能看見宅子裡本來看不見的東西（陰氣會上升）",
+    "color": "#c8a040",
+    "icon": "block",
+    "stack": 1,
+    "quest": true
+  },
+  "lilyPetal": {
+    "name": "彼岸花的花瓣",
+    "desc": "事務所外面彼岸花田的花瓣。據說能讓人想起已經忘記的事。可以賣給商店。戰鬥中：聞一下想起忘記的事（解除一個負面狀態、回復 10% 生命）",
+    "color": "#c40a1e",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 16,
+    "mat": true,
+    "use": {
+      "cleanse": 1,
+      "hp": 0.1
+    },
+    "battle": true
+  },
+  "ruinCore": {
+    "name": "古代機關的核心",
+    "desc": "古代守衛機關、巡弋機關裡拆下來的發光核心。朵拉想要，也可以賣給商店。戰鬥中：放出核心的能量（身邊 180 內的敵人各 16 傷害）",
+    "color": "#5ad0e0",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 18,
+    "mat": true,
+    "use": {
+      "blast": 16,
+      "radius": 180
+    },
+    "battle": true
+  },
+  "brassCog": {
+    "name": "黃銅齒輪",
+    "desc": "大型機械身上掉下來的齒輪，還在微微轉動。可以賣給商店。戰鬥中：彈向最近的敵人（傷害 24）",
+    "color": "#c8962a",
+    "icon": "block",
+    "stack": 20,
+    "sell": 22,
+    "mat": true,
+    "use": {
+      "hurt": 24
+    },
+    "battle": true
+  },
+  "clockPart": {
+    "name": "鐘樓的零件",
+    "desc": "停擺的鐘樓少掉的零件（主發條、擒縱輪、大齒輪）",
+    "color": "#e8c050",
+    "icon": "block",
+    "stack": 3,
+    "quest": true
+  },
+  "fishScale": {
+    "name": "會發光的鱗片",
+    "desc": "水族館裡掉下來的鱗片，在暗處會發出藍光。可以賣給商店。戰鬥中：舉起來晃一晃（敵人看得出神，虛弱 1 回合）",
+    "color": "#7ad8ff",
+    "icon": "berry",
+    "stack": 20,
+    "sell": 18,
+    "mat": true,
+    "use": {
+      "weak": 1
+    },
+    "battle": true
+  },
+  "weirdBerry": {
+    "name": "怪異樹莓",
+    "desc": "從草原果樹摘下、泛著紫光的樹莓。委託要交的東西",
+    "color": "#7a3fb0",
+    "icon": "berry",
+    "stack": 1,
+    "quest": true
+  }
+});
+RPG.Data.add("items.rarity", {
+  "common": {
+    "name": "普通",
+    "color": "#8a8478"
+  },
+  "rare": {
+    "name": "稀有",
+    "color": "#3d7fe0"
+  },
+  "epic": {
+    "name": "史詩",
+    "color": "#8a4fd1"
+  },
+  "legendary": {
+    "name": "傳說",
+    "color": "#e08a00"
+  },
+  "signature": {
+    "name": "專武",
+    "color": "#c8326a"
+  }
+});
+RPG.Data.add("items.list", {
+  "mosaCard": {
+    "id": "mosaCard",
+    "name": "滄龍名片",
+    "rarity": "signature",
+    "sig": "cangyou",
+    "desc": "一張被水泡軟的卡片，畫著一隻滄龍，背面用小孩的字寫著一個名字。生命 +20、攻擊 +4；幽靈虎鯨再吃 45 顆泡泡可以進化成幽靈滄龍（場上只能有一隻）",
+    "stats": {
+      "hp": 20,
+      "atk": 4
+    },
+    "source": "如此靜謐的蔚藍・原始水域（蒼幽限定）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"7\" width=\"24\" height=\"18\" rx=\"2\" fill=\"#e8f0f4\" stroke=\"#2a6a9a\" stroke-width=\"2\"/><path d=\"M7 19 Q12 13 18 16 Q22 18 26 14 L24 19 Q20 21 15 19 Q11 18 9 21 Z\" fill=\"#2a6a9a\"/><circle cx=\"22\" cy=\"15\" r=\"1\" fill=\"#fff\"/></svg>"
+  },
+  "mutantShell": {
+    "id": "mutantShell",
+    "name": "異變硬殼",
+    "rarity": "rare",
+    "desc": "變異發泡水母頭上剝下來的紅色硬殼，硬得連魔狼都咬不動。防禦 +6",
+    "stats": {
+      "df": 6
+    },
+    "source": "奇儂鎮・海上的變異發泡水母",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M4 22 Q4 6 16 6 Q28 6 28 22 L24 18 L21 23 L17 18 L14 23 L11 18 L8 23 Z\" fill=\"#9a1b2a\" stroke=\"#5a0a14\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"5\" cy=\"22\" r=\"2.6\" fill=\"#8fd6e8\"/><circle cx=\"27\" cy=\"22\" r=\"2.6\" fill=\"#8fd6e8\"/><path d=\"M10 11 Q16 8 22 11\" stroke=\"#d65a6a\" stroke-width=\"1.5\" fill=\"none\"/></svg>"
+  },
+  "fruitCake": {
+    "id": "fruitCake",
+    "name": "水果蛋糕",
+    "rarity": "common",
+    "desc": "微波爐把兩樣毫不相干的素材「烤」成了一塊水果蛋糕，聞起來很正常。生命 +18",
+    "stats": {
+      "hp": 18
+    },
+    "source": "美食研究所・手稿上的實驗意外",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M5 16 H27 V26 H5 Z\" fill=\"#f6e3c6\" stroke=\"#a8784e\" stroke-width=\"2\"/><path d=\"M5 16 Q16 10 27 16\" fill=\"#fff\" stroke=\"#a8784e\" stroke-width=\"2\"/><circle cx=\"11\" cy=\"12\" r=\"2.6\" fill=\"#e0524a\"/><circle cx=\"17\" cy=\"10\" r=\"2.6\" fill=\"#f2b81a\"/><circle cx=\"22\" cy=\"12\" r=\"2.6\" fill=\"#6abf5a\"/></svg>"
+  },
+  "mousseRazor": {
+    "id": "mousseRazor",
+    "name": "慕斯剃刀",
+    "rarity": "common",
+    "desc": "刀刃是凝固的巧克力慕斯，卻鋒利得能刮鬍子。攻擊 +4",
+    "stats": {
+      "atk": 4
+    },
+    "source": "美食研究所・手稿上的實驗意外",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M6 22 L22 6 L26 10 L10 26 Z\" fill=\"#7a4a2a\" stroke=\"#4a2a12\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M9 25 L5 27 L7 23\" fill=\"#c9cdd6\"/><path d=\"M14 18 L18 14\" stroke=\"#c99a6a\" stroke-width=\"2\"/></svg>"
+  },
+  "steelToy": {
+    "id": "steelToy",
+    "name": "鋼鐵玩具",
+    "rarity": "common",
+    "desc": "一隻實心鋼鐵做的玩具熊，抱著它很有安全感。防禦 +3",
+    "stats": {
+      "df": 3
+    },
+    "source": "美食研究所・手稿上的實驗意外",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"4\" fill=\"#9aa0aa\" stroke=\"#5a6070\" stroke-width=\"2\"/><circle cx=\"23\" cy=\"8\" r=\"4\" fill=\"#9aa0aa\" stroke=\"#5a6070\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"17\" r=\"10\" fill=\"#b8bec8\" stroke=\"#5a6070\" stroke-width=\"2\"/><circle cx=\"12.5\" cy=\"15\" r=\"1.6\" fill=\"#2a2e36\"/><circle cx=\"19.5\" cy=\"15\" r=\"1.6\" fill=\"#2a2e36\"/><ellipse cx=\"16\" cy=\"20\" rx=\"3\" ry=\"2\" fill=\"#5a6070\"/></svg>"
+  },
+  "cosmic42": {
+    "id": "cosmic42",
+    "name": "宇宙秘密 42 號",
+    "rarity": "rare",
+    "desc": "4 號素材加 2 號素材——微波爐吐出一顆裝著小宇宙的玻璃珠。使用投射技能時，額外射出一顆小星星打最近的敵人",
+    "source": "美食研究所・4 號＋2 號",
+    "star": {
+      "base": 6,
+      "range": 420
+    },
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#1a1d3a\" stroke=\"#5a6aa8\" stroke-width=\"2\"/><path d=\"M16 8 L18 14 L24 14 L19 18 L21 24 L16 20 L11 24 L13 18 L8 14 L14 14 Z\" fill=\"#f2d45a\"/><circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"#fff\"/><circle cx=\"23\" cy=\"22\" r=\"1\" fill=\"#fff\"/></svg>"
+  },
+  "hotdogDog": {
+    "id": "hotdogDog",
+    "name": "熱狗的狗",
+    "rarity": "rare",
+    "desc": "一隻夾在麵包裡的臘腸狗，搖著尾巴。召喚物受到攻擊時回復少量生命",
+    "source": "美食研究所・隨機配方的實驗意外",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M4 18 Q16 30 28 18 Q16 24 4 18 Z\" fill=\"#e8b46a\" stroke=\"#a8784e\" stroke-width=\"2\"/><rect x=\"7\" y=\"13\" width=\"18\" height=\"6\" rx=\"3\" fill=\"#b8562a\" stroke=\"#7a3412\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"12\" r=\"3\" fill=\"#b8562a\" stroke=\"#7a3412\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"11\" r=\"0.9\" fill=\"#1d1d1f\"/></svg>"
+  },
+  "mysteryMedal": {
+    "id": "mysteryMedal",
+    "name": "神秘勳章",
+    "rarity": "rare",
+    "desc": "沒人知道是頒給誰的勳章，戴上去就覺得自己做了什麼了不起的事。魔力 +15、速度 +1",
+    "stats": {
+      "mp": 15,
+      "spd": 1
+    },
+    "source": "美食研究所・隨機配方的實驗意外",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M11 3 L16 12 L21 3\" fill=\"none\" stroke=\"#3a6ad6\" stroke-width=\"4\"/><circle cx=\"16\" cy=\"20\" r=\"9\" fill=\"#f2c53a\" stroke=\"#a8781a\" stroke-width=\"2\"/><text x=\"16\" y=\"24\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#7a5a12\">?</text></svg>"
+  },
+  "fantasyFlask": {
+    "id": "fantasyFlask",
+    "name": "奇幻燒瓶",
+    "rarity": "epic",
+    "desc": "燒瓶裡的液體顏色一直在變，搖一搖會傳出歌聲。普攻傷害 ×1.25",
+    "source": "美食研究所・隨機配方的實驗意外",
+    "basicMult": 1.25,
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M12 3 H20 V11 L27 25 Q28 29 24 29 H8 Q4 29 5 25 L12 11 Z\" fill=\"#e8f2ff\" stroke=\"#5a4a8a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M7.5 22 L24.5 22 L26 26 Q26 27.5 24 27.5 H8 Q6 27.5 6.5 26 Z\" fill=\"#b07ae0\"/><circle cx=\"14\" cy=\"18\" r=\"1.5\" fill=\"#f2b81a\"/><circle cx=\"19\" cy=\"15\" r=\"1\" fill=\"#6ad6c8\"/></svg>"
+  },
+  "horrorGel": {
+    "id": "horrorGel",
+    "name": "恐怖黏液",
+    "rarity": "rare",
+    "desc": "彈跳噩夢留下的黏液，會黏住所有碰到它的東西。被攻擊時，攻擊者的速度 −1（每隻最多 −3）",
+    "source": "美食研究所・彈跳噩夢",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M5 22 Q5 8 16 8 Q27 8 27 22 Q24 27 21 23 Q18 29 15 23 Q11 28 9 23 Q6 26 5 22 Z\" fill=\"#c95a8a\" stroke=\"#7a2a52\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"15\" r=\"2\" fill=\"#fff\"/><circle cx=\"20\" cy=\"15\" r=\"2\" fill=\"#fff\"/><circle cx=\"12\" cy=\"15.5\" r=\"1\" fill=\"#1d1d1f\"/><circle cx=\"20\" cy=\"15.5\" r=\"1\" fill=\"#1d1d1f\"/></svg>"
+  },
+  "oilskin": {
+    "id": "oilskin",
+    "name": "漁夫的防水斗篷",
+    "rarity": "common",
+    "price": 140,
+    "shop": "fish",
+    "desc": "漁會特製、浸過魚油的厚斗篷。防禦 +3",
+    "stats": {
+      "df": 3
+    },
+    "source": "奇儂鎮・漁會",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 4 C10 4 8 8 8 12 L5 27 H27 L24 12 C24 8 22 4 16 4 Z\" fill=\"#3f6f8f\" stroke=\"#244a62\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M12 12 H20\" stroke=\"#cfe3ef\" stroke-width=\"2\"/></svg>"
+  },
+  "pickleJar": {
+    "id": "pickleJar",
+    "name": "商隊的醃漬罐",
+    "rarity": "common",
+    "price": 120,
+    "shop": "guild",
+    "desc": "商人公會送給護衛的醃漬蔬菜，吃了很有精神。生命 +15",
+    "stats": {
+      "hp": 15
+    },
+    "source": "奇儂鎮・商人公會",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"9\" y=\"5\" width=\"14\" height=\"5\" rx=\"1.5\" fill=\"#8a5a3a\"/><rect x=\"7\" y=\"10\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#b8d27a\" stroke=\"#5a7a2a\" stroke-width=\"2\"/><circle cx=\"13\" cy=\"18\" r=\"2.4\" fill=\"#6a9a3a\"/><circle cx=\"19\" cy=\"22\" r=\"2.4\" fill=\"#6a9a3a\"/></svg>"
+  },
+  "fangCharm": {
+    "id": "fangCharm",
+    "name": "魔狼牙護符",
+    "rarity": "common",
+    "price": 160,
+    "shop": "market",
+    "desc": "用魔狼的尖牙串成的護符。攻擊 +4",
+    "stats": {
+      "atk": 4
+    },
+    "source": "奇儂鎮・海上市集",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M5 8 Q16 16 27 8\" fill=\"none\" stroke=\"#8a6a3a\" stroke-width=\"2\"/><path d=\"M11 11 L13 24 L15 12 Z M17 12 L19 25 L21 11 Z\" fill=\"#efe6d2\" stroke=\"#7a6a52\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>"
+  },
+  "luckyShell": {
+    "id": "luckyShell",
+    "name": "異國的幸運貝殼",
+    "rarity": "common",
+    "price": 130,
+    "shop": "market",
+    "desc": "海上市集攤販說是遠方海域的幸運物。速度 +1",
+    "stats": {
+      "spd": 1
+    },
+    "source": "奇儂鎮・海上市集",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 27 L5 12 Q16 2 27 12 Z\" fill=\"#f4c6d8\" stroke=\"#b86a8a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M16 27 L11 9 M16 27 L16 6 M16 27 L21 9\" stroke=\"#b86a8a\" stroke-width=\"1.5\"/></svg>"
+  },
+  "boneBowtie": {
+    "id": "boneBowtie",
+    "name": "骷髏領結",
+    "rarity": "common",
+    "price": 140,
+    "shop": "buffet",
+    "desc": "旅館員工制服的領結，骨骨經理說「骨盆以上、頸椎以下」。防禦 +3",
+    "stats": {
+      "df": 3
+    },
+    "source": "永遠萬聖節旅館・自助餐廳",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M4 9 L14 16 L4 23 Z M28 9 L18 16 L28 23 Z\" fill=\"#1d1d24\" stroke=\"#7a3fb0\" stroke-width=\"2\" stroke-linejoin=\"round\"/><rect x=\"13\" y=\"12\" width=\"6\" height=\"8\" rx=\"2\" fill=\"#efe6d2\" stroke=\"#7a3fb0\" stroke-width=\"1.5\"/></svg>"
+  },
+  "pumpkinLantern": {
+    "id": "pumpkinLantern",
+    "name": "南瓜燈",
+    "rarity": "common",
+    "price": 150,
+    "shop": "buffet",
+    "desc": "永遠不會熄的南瓜燈，提著它膽子就大了。攻擊 +4",
+    "stats": {
+      "atk": 4
+    },
+    "source": "永遠萬聖節旅館・自助餐廳",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><ellipse cx=\"16\" cy=\"18\" rx=\"12\" ry=\"10\" fill=\"#e8781e\" stroke=\"#a84e10\" stroke-width=\"2\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"5\" fill=\"#4a7a2a\"/><path d=\"M9 16 L12 13 L14 16 Z M23 16 L20 13 L18 16 Z M10 21 H22 L16 25 Z\" fill=\"#ffe08a\"/></svg>"
+  },
+  "eternalSnow": {
+    "id": "eternalSnow",
+    "name": "化不掉的雪花",
+    "rarity": "common",
+    "price": 140,
+    "shop": "general",
+    "desc": "裝在小玻璃瓶裡的一片雪花，放在暖爐旁邊也不會融。握著它，腦袋會變得很清醒。魔力 +15",
+    "stats": {
+      "mp": 15
+    },
+    "source": "燈塔小鎮・雜貨店",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"8\" y=\"5\" width=\"16\" height=\"23\" rx=\"5\" fill=\"#e8f4fa\" stroke=\"#6a9ab8\" stroke-width=\"2\"/><g stroke=\"#4a8fb0\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M16 10 V23 M10.5 13 L21.5 20 M21.5 13 L10.5 20\"/></g></svg>"
+  },
+  "genius1": {
+    "id": "genius1",
+    "name": "天才的1%靈感",
+    "rarity": "legendary",
+    "desc": "天才是 1% 的靈感，加上 99% 的失敗。投射技能的射程 +30%；打中的敵人如果站在多出來的那段射程裡（比原本的射程還遠），受到的傷害 +50%",
+    "source": "美食研究所・神奇微波爐（沒有提示的配方）",
+    "reach": {
+      "mult": 1.3,
+      "far": 1.5
+    },
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 4 a8 8 0 0 0 -5 14 V22 H21 V18 a8 8 0 0 0 -5 -14 Z\" fill=\"#fff2a8\" stroke=\"#c98a1a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"23\" width=\"8\" height=\"4\" rx=\"1.5\" fill=\"#8a8478\"/><text x=\"16\" y=\"16\" text-anchor=\"middle\" font-size=\"7\" font-weight=\"900\" fill=\"#c98a1a\">1%</text></svg>"
+  },
+  "ruinCog": {
+    "id": "ruinCog",
+    "name": "古代齒輪護符",
+    "rarity": "rare",
+    "ruins": true,
+    "desc": "遺跡牆裡拆下來的小齒輪，到現在還在轉。防禦 +5、速度 +1",
+    "stats": {
+      "df": 5,
+      "spd": 1
+    },
+    "source": "古代遺跡科考隊・遺跡的寶箱",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"9\" fill=\"#b8ac94\" stroke=\"#5a5040\" stroke-width=\"2\"/><g fill=\"#b8ac94\" stroke=\"#5a5040\" stroke-width=\"1.5\"><rect x=\"14\" y=\"3\" width=\"4\" height=\"6\"/><rect x=\"14\" y=\"23\" width=\"4\" height=\"6\"/><rect x=\"3\" y=\"14\" width=\"6\" height=\"4\"/><rect x=\"23\" y=\"14\" width=\"6\" height=\"4\"/></g><circle cx=\"16\" cy=\"16\" r=\"3\" fill=\"#5ad0e0\"/></svg>"
+  },
+  "ruinCell": {
+    "id": "ruinCell",
+    "name": "古代能量電池",
+    "rarity": "rare",
+    "ruins": true,
+    "desc": "守衛機關用的能量電池，摸起來麻麻的。攻擊 +5、魔力 +10",
+    "stats": {
+      "atk": 5,
+      "mp": 10
+    },
+    "source": "古代遺跡科考隊・遺跡的寶箱",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"9\" y=\"7\" width=\"14\" height=\"21\" rx=\"3\" fill=\"#3a4a5a\" stroke=\"#1d1d1f\" stroke-width=\"2\"/><rect x=\"13\" y=\"4\" width=\"6\" height=\"4\" fill=\"#8a8478\"/><path d=\"M17 11 L12 19 H16 L14 25 L20 16 H16 Z\" fill=\"#5ad0e0\"/></svg>"
+  },
+  "ruinLens": {
+    "id": "ruinLens",
+    "name": "巡弋機關的透鏡",
+    "rarity": "epic",
+    "ruins": true,
+    "desc": "巡弋機關發射雷射用的紅色透鏡。投射技能的傷害 +15%",
+    "source": "古代遺跡科考隊・遺跡的寶箱",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M27 6 L5 16 L27 26 Z\" fill=\"#8a8e98\" stroke=\"#1d1d1f\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"13\" cy=\"16\" r=\"4\" fill=\"none\" stroke=\"#e8262c\" stroke-width=\"2.5\"/></svg>"
+  },
+  "vantaBlack": {
+    "id": "vantaBlack",
+    "name": "凡塔黑",
+    "rarity": "legendary",
+    "desc": "比黑色還黑的墨水，連光都逃不出去。使用近戰攻擊時，同時潑灑一團墨水：對附近的敵人造成中等傷害，並讓它們的速度 −1（每隻最多 −3）",
+    "source": "蒙德里安的理想國・十分恐怖的暗黑霸王龍之王",
+    "ink": {
+      "radius": 95,
+      "base": 14,
+      "melee": 220,
+      "maxSlow": 3
+    },
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 4 C10 13 7 17 7 21 a9 9 0 0 0 18 0 C25 17 22 13 16 4 Z\" fill=\"#050507\" stroke=\"#3a3a44\" stroke-width=\"2\"/><circle cx=\"12.5\" cy=\"20\" r=\"2\" fill=\"#2a2a34\"/></svg>"
+  },
+  "crown": {
+    "id": "crown",
+    "name": "輝煌之冠",
+    "rarity": "legendary",
+    "desc": "所有範圍技能都附帶一道擴散圓環：對範圍內的敵人造成傷害，並依造成的傷害回復自己的生命",
+    "source": "擊敗試煉 Boss「受難之日」",
+    "ring": {
+      "radius": 150,
+      "base": 12,
+      "healRatio": 0.5
+    },
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 4 L29 27 H3 Z\" fill=\"#f2c200\" stroke=\"#b8860b\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"16\" cy=\"19\" r=\"3.6\" fill=\"#e8262c\"/></svg>",
+    "// icon": "黃色三角形，中間一個紅點"
+  },
+  "lbPlushRobbie": {
+    "id": "lbPlushRobbie",
+    "name": "洛比玩偶",
+    "rarity": "legendary",
+    "plush": true,
+    "desc": "攝影棚販賣部的洛比玩偶，肚子裡塞得滿滿的。【不死之身】每次進入時空只有一次：生命歸零時「退化」——生命回到一半，這場戰鬥接下來造成的傷害 −15%。【養分】打倒敵人時回復 8% 最大生命",
+    "source": "洛比遊戲秀・頒獎典禮的紀念品",
+    "revive": 0.5,
+    "after": 0.85,
+    "feed": 0.08,
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"26\" r=\"4.5\" fill=\"#f8e060\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"16\" cy=\"18\" r=\"4.5\" fill=\"#f8e060\" stroke=\"#111\" stroke-width=\"1.6\"/><circle cx=\"16\" cy=\"18\" r=\"2\" fill=\"none\" stroke=\"#3a78e0\" stroke-width=\"1.4\"/><circle cx=\"16\" cy=\"9\" r=\"6\" fill=\"#f8e060\" stroke=\"#111\" stroke-width=\"1.6\"/><path d=\"M13 8 q1 -1.5 2 0 M17.5 8 q1 -1.5 2 0\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><path d=\"M14 11 q2 2.4 4 0 z\" fill=\"#3a78e0\" stroke=\"#111\" stroke-width=\"1\"/></svg>"
+  },
+  "lbPlushTolay": {
+    "id": "lbPlushTolay",
+    "name": "托萊玩偶",
+    "rarity": "legendary",
+    "plush": true,
+    "desc": "紅色圓臉的小火車玩偶，按肚子會「嗚嗚——」。【今天的目的地】每次輪到你，托萊抽一個車站：冠軍站（這回合造成的傷害 +50%）、糖果站（回復 12% 生命）、彩帶站（行動點 +1）、掌聲站（得到 15% 最大生命的護盾）、終點站（這回合造成的傷害 +90%，但受到的傷害 +30%）",
+    "source": "洛比遊戲秀・頒獎典禮的紀念品",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"15\" width=\"12\" height=\"9\" fill=\"#e8202a\" stroke=\"#8a0018\" stroke-width=\"1.5\"/><path d=\"M2 15 L9 10 L16 15 Z\" fill=\"#f8842a\" stroke=\"#8a0018\" stroke-width=\"1.2\"/><circle cx=\"6\" cy=\"25\" r=\"2.4\" fill=\"#f8ec20\" stroke=\"#111\"/><circle cx=\"12\" cy=\"25\" r=\"2.4\" fill=\"#f8ec20\" stroke=\"#111\"/><circle cx=\"22\" cy=\"18\" r=\"7.5\" fill=\"#8a0018\" stroke=\"#e8202a\" stroke-width=\"2\"/><path d=\"M18.5 16 q1.5 -1.5 3 0 M22.5 16 q1.5 -1.5 3 0\" stroke=\"#111\" stroke-width=\"1.2\" fill=\"none\"/><ellipse cx=\"22\" cy=\"20.5\" rx=\"2\" ry=\"1.6\" fill=\"#050505\"/><path d=\"M20 10 L22 5 L26 9\" stroke=\"#111\" stroke-width=\"1.4\" fill=\"none\"/></svg>",
+    "STATIONS": [
+      {
+        "k": "champ",
+        "n": "冠軍站",
+        "c": "#ffd84a"
+      },
+      {
+        "k": "candy",
+        "n": "糖果站",
+        "c": "#ff8ac8"
+      },
+      {
+        "k": "ribbon",
+        "n": "彩帶站",
+        "c": "#8ad4f0"
+      },
+      {
+        "k": "clap",
+        "n": "掌聲站",
+        "c": "#9ae89a"
+      },
+      {
+        "k": "end",
+        "n": "終點站",
+        "c": "#ff4a5a"
+      }
+    ]
+  },
+  "lbPlushGaard": {
+    "id": "lbPlushGaard",
+    "name": "蓋德玩偶",
+    "rarity": "legendary",
+    "plush": true,
+    "desc": "藍色三節的守衛玩偶，眼睛的地方被縫了一團黑線，嘴巴笑得很開。【聽得到】打過你的敵人會被記住 3 回合：你對牠造成的傷害 +35%。【三張嘴】每打中被記住的敵人第三下，三張嘴一起咬下去（追加一次中等傷害）",
+    "source": "洛比遊戲秀・頒獎典禮的紀念品",
+    "mark": 3,
+    "mult": 1.35,
+    "bite": 24,
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"20\" r=\"6\" fill=\"#1a9ae0\" stroke=\"#8ad4f0\" stroke-width=\"1.5\"/><circle cx=\"16\" cy=\"15\" r=\"6.5\" fill=\"#1a9ae0\" stroke=\"#8ad4f0\" stroke-width=\"1.5\"/><circle cx=\"23\" cy=\"10\" r=\"7\" fill=\"#1a9ae0\" stroke=\"#8ad4f0\" stroke-width=\"1.5\"/><path d=\"M19 7 l8 1 M19.5 9 l7 -1 M20 8 l6 0.5\" stroke=\"#111\" stroke-width=\"1.2\"/><path d=\"M18.5 12 q4.5 4 9 0 z\" fill=\"#111\"/></svg>"
+  },
+  "lbPlushDing": {
+    "id": "lbPlushDing",
+    "name": "小叮玩偶",
+    "rarity": "legendary",
+    "plush": true,
+    "desc": "頭上掛著鈴鐺的毛毛蟲玩偶，一隻眼睛綠、一隻眼睛藍。【叮叮叮！】每一回合第一次受到的傷害 −60%（小叮先看到了）。擋下來的時候鈴鐺響：下一次輪到你，行動點 +1",
+    "source": "洛比遊戲秀・頒獎典禮的紀念品",
+    "cut": 0.4,
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M6 26 q6 -8 12 -6\" stroke=\"#e8c84a\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"21\" cy=\"14\" r=\"7\" fill=\"#f8e060\" stroke=\"#111\" stroke-width=\"1.5\"/><circle cx=\"18.5\" cy=\"13\" r=\"1.8\" fill=\"#2aa84a\"/><circle cx=\"23.5\" cy=\"13\" r=\"1.8\" fill=\"#3a78e0\"/><path d=\"M19 4 h4 l1 4 h-6 z\" fill=\"#c8a020\" stroke=\"#111\" stroke-width=\"1\"/><circle cx=\"21\" cy=\"9\" r=\"1.2\" fill=\"#111\"/></svg>"
+  },
+  "lbPlushDoc": {
+    "id": "lbPlushDoc",
+    "name": "博士玩偶",
+    "rarity": "legendary",
+    "plush": true,
+    "desc": "十二格螢幕的綠色毛毛蟲玩偶，螢幕是刺繡的水果。【對對碰】連續兩次使用同一招＝配成一對：第二次的傷害 +60%，並退還 1 行動點。【！】同一招連續用到第三次，博士會生氣：那一招的傷害 −50%，然後重新開始配對",
+    "source": "洛比遊戲秀・頒獎典禮的紀念品",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"20\" height=\"16\" fill=\"#1e6a2e\" stroke=\"#0a2a12\" stroke-width=\"1.5\"/><g fill=\"#050806\" stroke=\"#3aff6a\" stroke-width=\"0.8\"><rect x=\"4.5\" y=\"9.5\" width=\"5\" height=\"6\"/><rect x=\"10.5\" y=\"9.5\" width=\"5\" height=\"6\"/><rect x=\"16.5\" y=\"9.5\" width=\"5\" height=\"6\"/><rect x=\"4.5\" y=\"16.5\" width=\"5\" height=\"6\"/><rect x=\"10.5\" y=\"16.5\" width=\"5\" height=\"6\"/><rect x=\"16.5\" y=\"16.5\" width=\"5\" height=\"6\"/></g><circle cx=\"7\" cy=\"12.5\" r=\"1.4\" fill=\"#e0302a\"/><path d=\"M19 11 v3\" stroke=\"#ff3c3c\" stroke-width=\"1.5\"/><rect x=\"23\" y=\"11\" width=\"7\" height=\"7\" fill=\"#2aa84a\" stroke=\"#0a5a1a\"/><path d=\"M23 11 l1.5 -3 l1.5 3 M27 11 l1.5 -3 l1.5 3\" fill=\"#2aa84a\" stroke=\"#0a5a1a\" stroke-width=\"0.8\"/><circle cx=\"25.2\" cy=\"14\" r=\"1\" fill=\"#fff\"/><circle cx=\"27.8\" cy=\"14\" r=\"1\" fill=\"#fff\"/></svg>"
+  },
+  "classicCards": {
+    "id": "classicCards",
+    "name": "經典紙牌",
+    "rarity": "common",
+    "casino": true,
+    "desc": "一副磨到發亮的紙牌，洗牌的聲音很好聽。速度 +1",
+    "stats": {
+      "spd": 1
+    },
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"7\" width=\"14\" height=\"20\" rx=\"2\" fill=\"#fffdf8\" stroke=\"#1d1d1f\" stroke-width=\"2\" transform=\"rotate(-12 13 17)\"/><rect x=\"12\" y=\"5\" width=\"14\" height=\"20\" rx=\"2\" fill=\"#fffdf8\" stroke=\"#1d1d1f\" stroke-width=\"2\"/><path d=\"M19 10 L22 14 L19 18 L16 14 Z\" fill=\"#c62828\"/></svg>"
+  },
+  "steelBall": {
+    "id": "steelBall",
+    "name": "小鋼珠",
+    "rarity": "common",
+    "casino": true,
+    "desc": "柏青哥滾到底的那一顆，被斯賓沃迪抓起來又放回去好幾次。攻擊 +2",
+    "stats": {
+      "atk": 2
+    },
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"10\" fill=\"#b8bec8\" stroke=\"#5a6070\" stroke-width=\"2\"/><circle cx=\"12.5\" cy=\"12.5\" r=\"3\" fill=\"#fff\"/></svg>"
+  },
+  "loadedDice": {
+    "id": "loadedDice",
+    "name": "灌鉛骰子",
+    "rarity": "rare",
+    "casino": true,
+    "desc": "一顆動過手腳的骰子，六點那面特別重。其他寶物「有機率」的效果，觸發機率 +5%",
+    "luck": 0.05,
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#fffdf8\" stroke=\"#1d1d1f\" stroke-width=\"2\"/><g fill=\"#1d1d1f\"><circle cx=\"11\" cy=\"11\" r=\"2\"/><circle cx=\"21\" cy=\"11\" r=\"2\"/><circle cx=\"11\" cy=\"16\" r=\"2\"/><circle cx=\"21\" cy=\"16\" r=\"2\"/><circle cx=\"11\" cy=\"21\" r=\"2\"/><circle cx=\"21\" cy=\"21\" r=\"2\"/></g><path d=\"M22 4 L28 4 L28 10\" fill=\"none\" stroke=\"#5a6070\" stroke-width=\"2\"/></svg>"
+  },
+  "betToken": {
+    "id": "betToken",
+    "name": "投注代幣",
+    "rarity": "rare",
+    "casino": true,
+    "desc": "一枚刻著斯賓沃迪笑臉的代幣。地圖上打贏戰鬥時，拿到的金幣 +10%",
+    "goldBonus": 0.1,
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#e8c050\" stroke=\"#8a5a10\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"16\" r=\"8\" fill=\"none\" stroke=\"#8a5a10\" stroke-width=\"1.5\"/><text x=\"16\" y=\"20.5\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a1a24\">7</text></svg>"
+  },
+  "specialWheel": {
+    "id": "specialWheel",
+    "name": "特別轉盤",
+    "rarity": "epic",
+    "casino": true,
+    "desc": "一個只有兩格的小轉盤：一格「再來一次」，一格什麼都沒寫。使用大招時，有 10% 機率返還 1 點行動點",
+    "chance": 0.1,
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"#1d1d22\" stroke=\"#e8c050\" stroke-width=\"2\"/><path d=\"M16 16 L16 4 A12 12 0 0 1 28 16 Z\" fill=\"#b81e28\"/><path d=\"M16 16 L28 16 A12 12 0 0 1 16 28 Z\" fill=\"#1d1d22\"/><path d=\"M16 16 L16 28 A12 12 0 0 1 4 16 Z\" fill=\"#b81e28\"/><circle cx=\"16\" cy=\"16\" r=\"3\" fill=\"#e8c050\"/></svg>"
+  },
+  "diceCup": {
+    "id": "diceCup",
+    "name": "古怪骰盅",
+    "rarity": "epic",
+    "casino": true,
+    "desc": "搖一搖會自己跳出骰子的骰盅。普攻時，有 15% 機率飛出一枚骰子砸向最近的敵人",
+    "chance": 0.15,
+    "die": {
+      "base": 10,
+      "range": 480
+    },
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M7 24 L10 8 L22 8 L25 24 Z\" fill=\"#a81e28\" stroke=\"#e8c050\" stroke-width=\"2\"/><rect x=\"18\" y=\"18\" width=\"9\" height=\"9\" rx=\"2\" fill=\"#fffdf8\" stroke=\"#1d1d1f\" stroke-width=\"1.5\"/><circle cx=\"22.5\" cy=\"22.5\" r=\"1.5\" fill=\"#c62828\"/></svg>"
+  },
+  "dealerRevolver": {
+    "id": "dealerRevolver",
+    "name": "莊家左輪",
+    "rarity": "legendary",
+    "casino": true,
+    "desc": "斯賓沃迪死亡輪盤中間的那把左輪。使用投射技能時，有 5% 機率額外射出一枚左輪子彈（大量傷害）",
+    "chance": 0.05,
+    "shot": {
+      "base": 34,
+      "range": 720
+    },
+    "source": "致命賭局・籌碼兌換櫃台",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"12\" y=\"11\" width=\"16\" height=\"5\" fill=\"#6a6e78\" stroke=\"#2a2a30\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"14\" r=\"5\" fill=\"#4a4e58\" stroke=\"#2a2a30\" stroke-width=\"1.5\"/><path d=\"M9 16 L5 27 L10 28 L13 18 Z\" fill=\"#6a3a1a\" stroke=\"#2a1a0a\" stroke-width=\"1.5\"/></svg>"
+  },
+  "cannonScatter": {
+    "id": "cannonScatter",
+    "name": "散射機槍手炮",
+    "rarity": "legendary",
+    "handCannon": true,
+    "chance": 0.5,
+    "pellet": {
+      "base": 7,
+      "range": 560,
+      "spread": 0.28
+    },
+    "desc": "戰機的散射機槍改造成的手炮。普攻時，有 50% 機率往攻擊方向射出三顆散射子彈。（手炮只能裝一個）",
+    "source": "#KN59810 機庫改造（打倒銀河大元帥後）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"13\" width=\"14\" height=\"8\" rx=\"2\" fill=\"#5a5a68\" stroke=\"#1d1d22\" stroke-width=\"2\"/><g fill=\"#ffb84a\"><circle cx=\"25\" cy=\"10\" r=\"2.5\"/><circle cx=\"27\" cy=\"17\" r=\"2.5\"/><circle cx=\"25\" cy=\"24\" r=\"2.5\"/></g></svg>"
+  },
+  "cannonCharge": {
+    "id": "cannonCharge",
+    "name": "充能加農手砲",
+    "rarity": "legendary",
+    "handCannon": true,
+    "every": 3,
+    "orb": {
+      "base": 16,
+      "range": 720
+    },
+    "desc": "戰機的充能加農砲改造成的手炮。每普攻 3 次，額外發射一顆能量彈打向最近的敵人。（手炮只能裝一個）",
+    "source": "#KN59810 機庫改造（打倒銀河大元帥後）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"12\" width=\"15\" height=\"9\" rx=\"2\" fill=\"#5a5a68\" stroke=\"#1d1d22\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"16.5\" r=\"6\" fill=\"#ff8a3a\" stroke=\"#8a3a10\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"16.5\" r=\"2.5\" fill=\"#fff4c8\"/></svg>"
+  },
+  "cannonMissile": {
+    "id": "cannonMissile",
+    "name": "飛彈手炮",
+    "rarity": "legendary",
+    "handCannon": true,
+    "salvo": {
+      "base": 10,
+      "dist": 320,
+      "radius": 150
+    },
+    "desc": "戰機的飛彈裝載箱改造成的手炮。使用大招時，對前方一段距離的圓形範圍射出飛彈（傷害稍低）。（手炮只能裝一個）",
+    "source": "#KN59810 機庫改造（打倒銀河大元帥後）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"14\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#5a5a68\" stroke=\"#1d1d22\" stroke-width=\"2\"/><path d=\"M17 12 L27 9 L25 15 Z M17 20 L27 23 L25 17 Z\" fill=\"#e8c84a\" stroke=\"#8a6a10\" stroke-width=\"1.5\"/></svg>"
+  },
+  "cannonLaser": {
+    "id": "cannonLaser",
+    "name": "雷射手炮",
+    "rarity": "legendary",
+    "handCannon": true,
+    "beam": {
+      "base": 18,
+      "length": 760,
+      "width": 50
+    },
+    "desc": "戰機的雷射艦炮改造成的手炮。使用大招時，往前方直線發射雷射。（手炮只能裝一個）",
+    "source": "#KN59810 機庫改造（打倒銀河大元帥後）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"13\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#5a5a68\" stroke=\"#1d1d22\" stroke-width=\"2\"/><rect x=\"16\" y=\"15\" width=\"13\" height=\"4\" fill=\"#ff3a78\"/><rect x=\"16\" y=\"16.2\" width=\"13\" height=\"1.6\" fill=\"#fff\"/></svg>"
+  }
+});
+RPG.Data.add("bestiary.name", {
+  "blockBeast": "色塊野獸",
+  "matrixNode": "能量矩陣"
+});
+RPG.Data.add("bestiary.desc", {
+  "dionysus": "酒神狄俄倪索斯。頭戴葡萄藤冠，走路永遠搖搖晃晃。打不倒——要贏祂，只能比祂先喝滿十杯。輸的人明天負責洗杯子。",
+  "pixelJet": "克亞貝魯巴斯諾裡的像素敵機。照著固定路線飛，子彈一排一排地撒下來。",
+  "galaxyMarshal": "傳說中的隱藏關卡「扭曲次元」的主人。彈幕密得像銀河，到最後乾脆整個畫面一起打下來。從來沒有人在射擊遊戲裡打贏過它——要等戰機全部墜落之後，才能在戰鬥裡跟它正面交手。　作戰基地真正的敵人：銀河大元帥的戰艦部隊為了圓盤能源（硬幣）四處掠奪，連托密爾號派出的求援船也被他擊落。",
+  "swKnight": "埃里托德分校的見習騎士。決鬥之前一定會先行禮、報上名號，說到一半常常咬到舌頭。劍法規矩，盾牌拿得比劍還穩。",
+  "amFan": "露天演唱會台下的觀眾。看不到臉——他們一直背對著你，面向舞台。燈亮的時候，他們會一起抬起頭。表演得好，他們會看得入迷；同一招看太多次，他們會開始噓。",
+  "lbRobbie": "洛比遊戲秀的主持人。被一座偽裝成攝影棚的收容設施用假的夢想養大：相信自己是全國最受歡迎的節目主持人、相信自己總有一天會羽化成美麗的蝴蝶。牠飛不起來，所以要吊著威亞。牠是不死之身——被打倒的時候會退化，然後從頭再來一次。",
+  "lbCannon": "洛比在天上衍生出來的毛毛蟲「大麻煩」。身上掛滿了警告標誌，兩側長著砲管。被丟到地上之後一步也走不動，只會一直射擊。",
+  "lbRedGuard": "洛比在天上衍生出來的「新守衛」。紅色的蓋德——這一隻，眼睛沒有被塗掉。",
+  "lbScorp": "洛比在天上衍生出來的「壞心眼」。長著像蠍尾一樣的毒刺。洛比只把牠當成武器，用完就丟到地上，牠在地上動也動不了。",
+  "lbSaw": "洛比在天上衍生出來的「轉不停」。一圈長著鋸齒的鏈條，皺著眉頭的小小的臉。洛比只把牠當成武器，用完就丟到地上。",
+  "amPuppet": "紡紗機用紡線做出來的人形。頭頂連著一根往上延伸、看不到盡頭的線。它被拉著走，被拉著打——它自己大概也不想。",
+  "amSpindle": "紡紗機體內一直在轉的紡錘。會把紡線射出來，纏住它看見的東西。",
+  "twinAnemone": "孿神星的孿生海葵。粉色的方塊身體、紅色的觸手，兩隻綠色的眼睛。寄生在盲蛇和延綿鱷身上，替牠們看、替牠們聽。先打倒牠，宿主就變得遲鈍。",
+  "twinSnake": "住在癸化鹼湖裡的盲蛇。沒有視力也沒有聽覺，全靠背上的孿生海葵告訴牠獵物在哪。",
+  "twinGator": "住在洞穴裡的延綿鱷。背上長滿尖刺，和盲蛇一樣沒有視力和聽覺，靠孿生海葵當感官。",
+  "twinGatorWing": "延綿鱷的特殊個體。體型大得多，背上長著翅膀，會展翼俯衝。",
+  "pixelGrunt": "像素小兵。走路的時候一格一格地跳，撞到人會發出「嗶」的聲音。",
+  "bronzeBird": "斯廷法羅斯的怪鳥。羽毛是青銅做的，會像箭一樣射出來。",
+  "centaur": "傳說的道路荒野裡的半人馬。手上永遠拿著酒壺，喝醉了就會衝過來踢人。",
+  "prideLion": "眾神考驗裡的獅子。牠說自己從來沒輸過——三個勇士都把牠打趴了，牠趴在地上還是說牠沒輸。全身像大理石一樣白，沒有臉。被說動搖之前，毛皮硬得像青銅。",
+  "paperMan": "李家大宅裡的紙紮人。臉上畫著笑，兩團胭脂紅得像血。子時抬著喜轎，平時在院子裡飄來飄去。",
+  "xiBone": "試煉 Boss「囍」的骨：王小妹的骨骸，披著紅紗，坐在子時的喜轎上。李家的小妹為了還二哥的債，被嫁去王家換聘金，在王家被家暴致死。娘家賣了她、婆家打死她，兩個家都不要她，所以她誰也不嫁——骨頭嫁給皮肉。",
+  "xiFlesh": "試煉 Boss「囍」的皮肉：王小妹的皮肉，從後門外的土丘裡爬出來。和骨同生共死：其中一個倒下，另一個會把它拉回來。",
+  "skyCatcher": "開船到雲端上的海洋盜採深海雲朵的人。深海的雲蓬鬆、乾淨，賣到別的時空可以做枕頭。",
+  "catcherBoss": "天空捕手的頭目霍克。扛著吸雲機，堅信這片海的雲都是他的。",
+  "stitched": "只是來看個小病，卻被「完美縫合」到停不下來的病人。多出來的手臂針腳整齊得嚇人。他們還記得自己是誰。",
+  "surgeonBoss": "有點偏執的急診室的首席外科醫師。技術無可挑剔，只是從不停手。每一針都精準到小數點第五位。",
+  "sporeMole": "被毒蘑菇寄生的鼴鼠。蘑菇借牠的身體在礦道裡四處散播孢子。",
+  "erod": "命運的見證者之一，為命運卡帶來考驗，自身也是考驗。四把武器換著拿：烈火權杖、湧泉聖杯、颶風寶劍、黃金戰槌——兜帽上的寶石是什麼顏色，下一招就是什麼。",
+  "chip1": "大莊家的拉霸機吐出來的白籌碼。面額最小，脾氣最急，一出來就往人身上撞。",
+  "chip5": "紅籌碼。撞一下就往後滾開，等你追上去再撞一下。",
+  "chip25": "綠籌碼。會先滾一段助跑，再整片撞過來。",
+  "chip100": "黑底金邊的籌碼，賭桌上最值錢的一枚。又硬又重，打倒它的人可以拿到二十萬。",
+  "piranha": "雨林水缸的食人魚。在缸裡看，是一群笑得很開心的孩子——只是牙齒太多了。",
+  "moray": "珊瑚礁的表演者。為了讓觀眾更興奮，牠在謝幕的時候咬了旁邊的神仙魚一口。觀眾鼓掌了。",
+  "leopardSeal": "寒帶水缸的豹斑海豹。在冰上曬太陽的樣子很可愛，所以沒有人注意到牠在數企鵝。",
+  "angler": "深海的鮟鱇。頭上的燈不是用來照路的，是用來讓人以為那裡有光。",
+  "wSardine": "原始水域的小魚。食物鏈的最底層——在這裡，每個人一開始都是牠們。",
+  "wIcefish": "寒帶水域的小魚，血是透明的。",
+  "wLantern": "深海的小魚。牠們發光，是為了找到彼此，也是為了被吃掉之前看清楚是誰。",
+  "wLoach": "沼澤的小魚，躲在泥巴裡。",
+  "wBarracuda": "大洋的捕食者。牠只看得見比自己小的東西。",
+  "wSeal": "寒帶的捕食者。在冰上很可愛，在水裡不是。",
+  "wViper": "深海的捕食者，牙長到闔不上嘴。",
+  "wGar": "沼澤的捕食者，長得像鱷魚的魚。",
+  "megalodon": "大洋的掠食者。在原始水域，沒有玻璃替你擋著。",
+  "livyatan": "寒帶的掠食者。一頭牙齒比人還長的古鯨。",
+  "dunkleosteus": "深海的掠食者。沒有牙，牠的頭骨本身就是剪刀。",
+  "deinosuchus": "沼澤的掠食者。牠等得比你久。",
+  "wGhostFish": "曾經跟著一個男孩游的幽靈魚。在原始的水裡，牠們也忘了自己是誰。",
+  "mosasaur": "滄游。蒼幽說牠是自己的驅動力——在沒有玻璃的水裡越沉越深，最後變成了最頂層的獵手：滄龍。",
+  "mosaFish": "被滄龍呼喊來的幽靈魚。牠們不攻擊，只是在滄龍身邊游——牠們是餌。",
+  "whiteShark": "上流沙龍的大白鯊，這個觀賞社會的上層階級之一。在缸外看，牠只是在吃魚；在缸裡看，牠是戴紅面具的劊子手，在觀眾面前一個一個處決綁在柱子上的人。",
+  "orcaStar": "餵食秀的明星。在大廳裡，牠是那個沒有臉的飼育員；在水缸裡往外看，牠是一隻虎鯨。牠不餓——牠只是喜歡被看著吃東西。",
+  "steamHound": "博覽會落選的展示品。設計圖上寫著「能聞出全國最香的煤」，結果只會追著有體溫的東西跑。",
+  "rivetTank": "為了「轟動全國的閱兵」做出來的砲車。閱兵取消了，它還在找可以射的東西。",
+  "automatonCrew": "伊卡洛斯號上的制動人偶船員。上一次鍊，就照著那一次的指令一直動下去——它們最後收到的指令是「起飛」。",
+  "icarus": "發明家蓋爾造的全機械蒸氣飛艇，名字取自那個飛得太高的少年。它沒有煞車——因為「發明是用來往上的」。越飛越高，往下掉的東西就越多。",
+  "steamGhost": "冷卻工廠的蒸氣管裡冒出來的幽靈。發明家協會說，那是一個沒有被做出來的點子。",
+  "ideaGhost": "所有被退件、被放棄、被說「做不出來」的點子聚在一起的樣子。它不恨誰，它只是很想被做出來。",
+  "hyphaBeast": "礦井第三層以下才看得到。在完全沒有光的地方長大，眼睛早就沒用了，靠菌絲感覺你的腳步。",
+  "sporeKing": "寄生在發光菇群上的巨大毒菇。把整片菇群的光吸走，用來長大自己。",
+  "looter": "趁比爾哈頓廣場的混亂，打算洗劫精品店的暴民。抗議喊的口號，他們一句也沒在聽。",
+  "instigator": "在廣場上煽動洗劫的人。手上拿著兩年前的購物收據，嘴裡說的卻跟那張收據一點關係也沒有。",
+  "eraAgent": "時代蓋世太保的臥底。混進黑市，記下每一個還在懷念過去的人。",
+  "eraCaptain": "時代蓋世太保的隊長。他的信念是「過去已經過去了」——說的時候，聲音有一點點抖。",
+  "grudge": "死者生前斷不開的怨念。沒有剪斷它，死者就沒辦法辦完輪迴的手續。",
+  "grudgeSpirit": "纏了一百年的怨念。早就忘了當初在恨什麼，只記得不能原諒。",
+  "slime": "奇儂鎮草原上最常見的魔物。會撞人，也會跳起來壓下來。其實沒什麼敵意，只是漫無目的地亂跳。",
+  "wolf": "成群行動的魔狼。看到人就會追，會繞到側面撲咬。",
+  "alphaWolf": "狼群的首領。會嚎叫叫來更多魔狼。",
+  "jelly": "海裡的水母。漁船最討厭的東西。",
+  "pirate": "搶劫漁船的海盜。",
+  "pirateGunner": "帶著火槍的海盜，喜歡保持距離開火。",
+  "pirateCaptain": "海盜船的船長。會叫手下跳上船。",
+  "ghostActor": "永遠萬聖節旅館的幽靈扮演者，喜歡躲在樓梯間嚇人。旅館的戰鬥是互相嚇唬。",
+  "werewolfActor": "滿月主題週的狼人扮演者。一戴上耳朵就忘了怎麼排隊。討厭蘑菇。",
+  "mummyActor": "把整棟樓的床單拆成繃帶的木乃伊扮演者。哭起來繃帶會濕掉。",
+  "zombieActor": "住在後院墓園的喪屍住戶。很餓，最愛髏髏的腦漿蛋糕。",
+  "bat": "吸血伯爵的眷屬。吱吱叫。",
+  "vampire": "302 號房的客人。三天不肯拉開窗簾，把送餐的服務生咬進房裡擦棺材。",
+  "samuraiArmor": "午夜嚇人比賽的黑馬選手：戴著頭盔、拿著刀的方塊。盔甲很硬。",
+  "greatWhite": "午夜嚇人比賽的熱門選手。會從地板裡衝出來。",
+  "reaper": "午夜嚇人比賽的衛冕選手，連贏了七千多年。",
+  "nightmare": "會動的布丁（史萊姆的變體）在微波爐裡變成的小 Boss。會噴泡泡糖。",
+  "pinkSlime": "彈跳噩夢噴出的泡泡糖，黏在地上鼓起來變成的史萊姆。",
+  "selfBlame": "信件夾帶的自責變成的煙霧。會喃喃自語：「都是我的錯」。",
+  "regret": "信件夾帶的悔恨。沉重的嘆息會壓上來。",
+  "longing": "寄不出去的思念。說話的聲音很遠很遠。",
+  "joy": "信件夾帶的快樂。又快又吵，但不太會傷人。",
+  "anxiety": "未來帳單上的焦慮。一直在催繳。",
+  "regretBig": "一封道歉信裡塞滿的悔恨，從信封裡湧了出來。",
+  "longingBig": "退件室裡找不到收件人的信，聚在一起的思念。",
+  "finalNotice": "繳不了的未來帳單黏在一起，變成的巨大催繳單。",
+  "mossSlime": "古代遺跡外的森林裡，長滿青苔的史萊姆。比草原上的兇。",
+  "forestWolf": "遺跡森林裡的狼。牙齒比魔狼更長。",
+  "blockBeast": "被看成野獸的色塊。外觀還是原本的色塊，但會撲過來。回答「像物品」通常就會乖乖回去。",
+  "blockBird": "專吃毛毛蟲的方塊鳥。翅膀是藍色的方塊，嘴是黃色的三角形。",
+  "rexBlock": "大家不再認為它是霸王龍之後，它只是一塊 3×5 的黑色方形。",
+  "rexDoubt": "還有人深信它是霸王龍，所以它是。但它自己也開始懷疑了。",
+  "rexKing": "所有人都深信不疑時的完全體。強度接近 S 級的受難之日。",
+  "blockBear": "燈塔小鎮森林裡的熊。冬天特別餓，看到人就會追過來，揮著熊掌拍人。",
+  "wildSlime": "奇儂鎮東邊草原深處的史萊姆。比鎮外的大一圈、兇得多，看到人就一路追過來。",
+  "wildSlimeKing": "草原史萊姆群的頭目。身上的綠色深得發黑，帶著兩隻跟班。",
+  "huntYak": "暴風雪停的那一晚，針葉林裡的犛牛。很硬、很慢，不太理人——除非你先動手。",
+  "huntReindeer": "針葉林裡的馴鹿。很快，人一靠近就跑，要從燈塔的光看準牠在哪裡。",
+  "huntBear": "針葉林裡的熊。和燈塔小鎮森林裡的熊是同一種，冬天一樣餓。",
+  "hwJazz": "1920 年萬聖節派對的主人。留聲機一直轉，這首歌永遠不會結束。",
+  "hwSlasher": "1985 年萬聖節派對的主人。從錄影帶裡走出來，倒帶、暫停、快轉都由它決定。",
+  "hwHost": "2077 年萬聖節派對的主持系統。當機了，派對時間被延長到無限。",
+  "hwBlank": "某一年——年份是「？？？？」——的派對主人。整層樓都是白色的，只有它是紅的。",
+  "blockBearMom": "睡在冰鈴草旁邊的熊媽媽，圍著一條紅圍巾。其實一直在替花擋風。",
+  "ticketBot": "離開崗位、在月台上遊蕩的剪票機。看到人就想剪票，不管你有沒有票。",
+  "dodger": "專挑列車經過月台時跳上跳下的逃票客。跑得很快，跳閘門跳得更快。",
+  "dodgerBoss": "逃票客的老大「跳閘的傑克」。口袋裡永遠有叮噹響的硬幣，小時候是車掌剪的第一百萬張票。",
+  "rogueDrone": "黑原市失控的巡邏無人機。會用警示雷射趕人——它以為自己在維持秩序。",
+  "tourNav": "以為自己是觀光巴士的計程車導航系統。很愛它的觀光客，愛到不讓他們下車。",
+  "jumpSpider": "生態盒裡的跳蛛。前面那對大眼睛看得很遠，一跳就是好幾個你那麼遠。",
+  "aphid": "葉子上的蚜蟲。軟軟綠綠的，會撞人，也會跳起來壓下來。",
+  "ruinGuard": "古代遺跡裡巡邏的守衛機關。拿著一把紅色矛頭的能量槌矛：刺、掃、衝鋒。核心是朵拉眼中「這輩子見過最漂亮的東西」。",
+  "ruinCruiser": "會飛的古代巡弋機關。不受柱子影響，喜歡保持距離射雷射；躲在柱子或矮牆後面擋得住。",
+  "matrixBoss": "古代遺跡寶庫的守護者・殲滅矩陣。",
+  "ongergon": "古代遺跡秘密寶庫裡的超古代兵器。雙肩是能量炮，手裡是能量雙刃長槍。很快、很會閃，正面的投射物會被旋轉的雙刃擋下；被它打到會露出破綻。撞上能量水晶會暈眩。",
+  "matrixNode": "殲滅矩陣的能量矩陣。",
+  "passion": "S 級試煉：受難之日。",
+  "cultist": "受難之日的信徒。",
+  "pope": "受難之日的教宗。"
+});
