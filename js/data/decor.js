@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261223214558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261224024536" });
 // 地圖的分層貼圖設定（使用者 12/23；機制在 js/decor.js）。一整個 JSON：
 //   themes：主題。grain＝顆粒（0～1 的淡度）、blot＝大塊深淺斑、edge＝牆邊陰影、ao＝擋路的東西下面的陰影、
 //           props＝地面小物 [種類, 比重, [顏色…], 大小, 一群幾個]、density＝每一格撒的機率、step＝格子大小（像素）、
@@ -8,6 +8,8 @@
 //     paper 紙屑、confetti 彩紙、drift 積雪、sparkle 閃光、prints 腳印、moss 苔蘚、root 樹根、shroom 小菇、shell 貝殼、ripple 波紋、
 //     scuff 刮痕、knot 木紋節、talisman 符紙、bone 骨頭、cable 電線、rune 符文、petal 花瓣、coral 珊瑚、pixel 像素、ash 灰燼
 //   空氣的種類：dust、leaf、petal、snow、bubble、ember、firefly、spark、ash、confetti
+//   objects：讓地圖上的物件更精美 [{ list: 地圖上的陣列名字, style: 樣式, alpha: 淡度 }]。樣式：roof 屋頂、rooftop 大樓頂樓、wood 木頭、crate 木箱、stone 石頭砌的、
+//     metal 金屬、fabric 布（棚子）、tent 三角形的帳篷、glass 玻璃／車子、bed 床、grave 墓碑、shade 只加光影；圓形的：canopy 樹冠、snowCanopy 積雪的樹冠、rock 石頭、ball 圓柱
 RPG.Data.add("decor", {
   "themes": {
     "meadow": { "grain": 0.12, "blot": 0.22, "density": 0.55, "step": 64, "ao": 0.16,
@@ -127,35 +129,35 @@ RPG.Data.add("decor", {
       "vignette": 0.12 }
   },
   "maps": {
-    "CI00001": { "theme": "town", "zones": [{ "x": 2340, "y": 0, "w": 900, "h": 4000, "props": [["tuft", 6, ["rgba(40,90,30,.55)", "rgba(60,110,40,.5)"], 1, 3], ["flower", 2, ["rgba(255,255,255,.9)", "rgba(255,215,90,.9)"], 1, 3], ["pebble", 1, ["rgba(150,145,135,.9)"]]], "density": 0.6 }] },
-    "CI00002": { "theme": "meadow" },
-    "HW01031": { "theme": "hotel" }, "HW01031/yard": { "theme": "graveyard" },
+    "CI00001": { "theme": "town", "objects": [{"list": "buildings", "style": "roof"}, {"list": "stalls", "style": "fabric"}, {"list": "trees", "style": "canopy"}, {"list": "rocks", "style": "rock"}], "zones": [{ "x": 2340, "y": 0, "w": 900, "h": 4000, "props": [["tuft", 6, ["rgba(40,90,30,.55)", "rgba(60,110,40,.5)"], 1, 3], ["flower", 2, ["rgba(255,255,255,.9)", "rgba(255,215,90,.9)"], 1, 3], ["pebble", 1, ["rgba(150,145,135,.9)"]]], "density": 0.6 }] },
+    "CI00002": { "theme": "meadow", "objects": [{"list": "solids", "style": "wood"}] },
+    "HW01031": { "theme": "hotel", "objects": [{"list": "tables", "style": "wood"}, {"list": "chairs", "style": "wood"}, {"list": "buffet", "style": "wood"}] }, "HW01031/yard": { "theme": "graveyard", "objects": [{"list": "trees", "style": "canopy"}] },
     "HW01032": { "theme": "party" },
-    "PK01031": { "theme": "meadow" },
-    "LB00042": { "theme": "tile" }, "LB00043": { "theme": "microwave" },
-    "RT00317": { "theme": "post" }, "RT00318": { "theme": "post" },
-    "RU20314": { "theme": "ruinsForest" }, "RU20314/ruins": { "theme": "ruins" },
+    "PK01031": { "theme": "meadow", "objects": [{"list": "solids", "style": "shade"}] },
+    "LB00042": { "theme": "tile", "objects": [{"list": "shelves", "style": "metal"}] }, "LB00043": { "theme": "microwave" },
+    "RT00317": { "theme": "post", "objects": [{"list": "pigeon", "style": "wood"}, {"list": "sort", "style": "wood"}, {"list": "parcels", "style": "shade"}] }, "RT00318": { "theme": "post" },
+    "RU20314": { "theme": "ruinsForest", "objects": [{"list": "tents", "style": "tent"}, {"list": "crates", "style": "crate"}, {"list": "pillars", "style": "ball"}, {"list": "forestTrees", "style": "canopy"}] }, "RU20314/ruins": { "theme": "ruins", "objects": [{"list": "solids", "style": "stone"}, {"list": "lowWalls", "style": "stone"}] },
     "MD01921": { "theme": "canvas" },
     "CO00756": { "theme": "clouds" },
-    "ER00119": { "theme": "tile" }, "ER00120": { "theme": "hospitalDark" },
-    "MM22330": { "theme": "forestNight" }, "MM22330/mine": { "theme": "mine" },
-    "BH03278": { "theme": "city" }, "BC00003": { "theme": "city" },
-    "CD02016": { "theme": "blackMarket" }, "NM00001": { "theme": "market" },
-    "MJ44444": { "theme": "lilies" },
-    "LI44444": { "theme": "chineseHorror" },
-    "LG00412": { "theme": "legendRoad" }, "LG00412/forge": { "theme": "forge" },
-    "KN59810": { "theme": "arcade" }, "KN59810/base": { "theme": "base" }, "KN59810/ship": { "theme": "base" }, "KN59810/tomil": { "theme": "base" },
+    "ER00119": { "theme": "tile", "objects": [{"list": "solids", "style": "shade"}] }, "ER00120": { "theme": "hospitalDark" },
+    "MM22330": { "theme": "forestNight", "objects": [{"list": "rocks", "style": "rock", "alpha": 0.7}] }, "MM22330/mine": { "theme": "mine" },
+    "BH03278": { "theme": "city", "objects": [{"list": "solids", "style": "rooftop"}, {"list": "barricades", "style": "metal"}] }, "BC00003": { "theme": "city", "objects": [{"list": "buildings", "style": "rooftop"}] },
+    "CD02016": { "theme": "blackMarket", "objects": [{"list": "stallsB", "style": "fabric"}] }, "NM00001": { "theme": "market" },
+    "MJ44444": { "theme": "lilies", "objects": [{"list": "solids", "style": "wood", "alpha": 0.8}] },
+    "LI44444": { "theme": "chineseHorror", "objects": [{"list": "walls", "style": "wood", "alpha": 0.8}] },
+    "LG00412": { "theme": "legendRoad", "objects": [{"list": "templeWalls", "style": "stone"}, {"list": "gateWalls", "style": "stone"}, {"list": "cols", "style": "ball"}] }, "LG00412/forge": { "theme": "forge", "objects": [{"list": "solids", "style": "metal"}] },
+    "KN59810": { "theme": "arcade" }, "KN59810/base": { "theme": "base", "objects": [{"list": "solids", "style": "metal"}] }, "KN59810/ship": { "theme": "base" }, "KN59810/tomil": { "theme": "base" },
     "KN59810/twin": { "theme": "alienCave" }, "KN59810/twincave1": { "theme": "alienCave" }, "KN59810/twincave2": { "theme": "alienCave" }, "KN59810/twincave3": { "theme": "alienCave" },
     "SW00003": { "theme": "school" }, "SW00003/arena": { "theme": "arena" },
     "AM06661": { "theme": "hate" },
-    "LB51726": { "theme": "studio" }, "LB51726/stage": { "theme": "studio" }, "LB51726/lounge": { "theme": "studio" }, "LB51726/lounge2": { "theme": "studio" }, "LB51726/lounge3": { "theme": "studio" }, "LB51726/lounge4": { "theme": "studio" }, "LB51726/final": { "theme": "studio" },
+    "LB51726": { "theme": "studio", "objects": [{"list": "solids", "style": "shade"}] }, "LB51726/stage": { "theme": "studio" }, "LB51726/lounge": { "theme": "studio" }, "LB51726/lounge2": { "theme": "studio" }, "LB51726/lounge3": { "theme": "studio" }, "LB51726/lounge4": { "theme": "studio" }, "LB51726/final": { "theme": "studio" },
     "LB51726/vent": { "theme": "backstage" }, "LB51726/vent1": { "theme": "backstage" }, "LB51726/backstage": { "theme": "backstage" }, "LB51726/back1": { "theme": "backstage" }, "LB51726/back2": { "theme": "backstage" }, "LB51726/back3": { "theme": "backstage" }, "LB51726/back4": { "theme": "backstage" }, "LB51726/storage": { "theme": "backstage" }, "LB51726/tolay": { "theme": "backstage" }, "LB51726/lab": { "theme": "hospitalDark" },
-    "SN00512": { "theme": "snow" }, "SN00512/lamp": { "theme": "wood" }, "SN00513": { "theme": "snow" },
-    "TR00088": { "theme": "platform" }, "TR00088/train": { "theme": "traincar" }, "TR00089": { "theme": "traincar" },
-    "KT33233": { "theme": "soil" }, "KT33235": { "theme": "giantRoom" },
-    "WP00716": { "theme": "city" }, "WP00716/beach": { "theme": "beach" }, "WP00716/park": { "theme": "meadow" }, "WP00716/plaza": { "theme": "city" }, "WP00716/staff": { "theme": "tile" },
+    "SN00512": { "theme": "snow", "objects": [{"list": "houses", "style": "roof", "alpha": 0.7}, {"list": "forestTrees", "style": "snowCanopy"}] }, "SN00512/lamp": { "theme": "wood", "objects": [{"list": "solids", "style": "wood"}] }, "SN00513": { "theme": "snow", "objects": [{"list": "solids", "style": "shade"}] },
+    "TR00088": { "theme": "platform", "objects": [{"list": "rails", "style": "metal"}, {"list": "gates", "style": "metal"}] }, "TR00088/train": { "theme": "traincar" }, "TR00089": { "theme": "traincar" },
+    "KT33233": { "theme": "soil", "objects": [{"list": "pebbles", "style": "rock"}, {"list": "twigs", "style": "wood"}] }, "KT33235": { "theme": "giantRoom" },
+    "WP00716": { "theme": "city", "objects": [{"list": "solids", "style": "glass", "alpha": 0.8}] }, "WP00716/beach": { "theme": "beach" }, "WP00716/park": { "theme": "meadow" }, "WP00716/plaza": { "theme": "city" }, "WP00716/staff": { "theme": "tile" },
     "WP00716/wave": { "theme": "pool" }, "WP00716/river": { "theme": "pool" }, "WP00716/slide": { "theme": "pool" }, "WP00716/pool": { "theme": "pool" },
-    "AQ00618": { "theme": "aquarium" }, "AQ00618/wild": { "theme": "aquarium" },
+    "AQ00618": { "theme": "aquarium", "objects": [{"list": "tanks", "style": "glass", "alpha": 0.5}, {"list": "pillars", "style": "stone"}, {"list": "solids", "style": "shade"}] }, "AQ00618/wild": { "theme": "aquarium" },
     "SP10101": null, "SP10101/cool": null
   }
 });

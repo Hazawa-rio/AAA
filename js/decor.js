@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/decor.js": "20261223214558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/decor.js": "20261224024536" });
 // 地圖的分層貼圖（使用者 12/23：用分層貼圖讓地圖更有細節，不影響玩法）
 //   只畫，不擋路、不能點、不影響任何判定。每張地圖套一個「主題」（設定在 js/data/decor.js），分四層：
 //   1. 質感（grain／blot）：整張地面蓋一層很淡的顆粒和大塊的深淺斑，讓平塗的顏色有材質感
@@ -61,6 +61,148 @@
   };
   // 每一種的動法：vx、vy（像素／秒）、搖擺
   const MOTION = { dust: [6, -4, 12], leaf: [26, 22, 18], petal: [20, 18, 14], snow: [8, 40, 10], bubble: [0, -26, 8], ember: [4, -30, 10], firefly: [0, 0, 22], spark: [0, 0, 6], ash: [10, 14, 8], confetti: [6, 30, 16] };
+
+  // ===== 地圖物件的細節（使用者 12/24：用分層貼圖讓地圖物件更精美）=====
+  //   疊在時空原本畫好的物件上（房子、桌子、樹、石頭、帳篷、墓碑……），只加紋理、光影、小細節，不改形狀
+  //   長方形 {x,y,w,h}：先裁切在物件範圍裡再畫；圓形 {x,y,r}：裁切成圓
+  const bevel = (c, o, lt = 0.22, dk = 0.22) => {
+    let g = c.createLinearGradient(o.x, o.y, o.x, o.y + o.h);
+    g.addColorStop(0, `rgba(255,255,255,${lt})`); g.addColorStop(0.18, "rgba(255,255,255,0)"); g.addColorStop(0.82, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${dk})`);
+    c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h);
+    g = c.createLinearGradient(o.x, 0, o.x + o.w, 0);
+    g.addColorStop(0, `rgba(255,255,255,${lt * 0.6})`); g.addColorStop(0.12, "rgba(255,255,255,0)"); g.addColorStop(0.88, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${dk * 0.8})`);
+    c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h);
+  };
+  const sphere = (c, o, lt = 0.3, dk = 0.3) => {
+    const g = c.createRadialGradient(o.x - o.r * 0.35, o.y - o.r * 0.4, o.r * 0.1, o.x, o.y, o.r * 1.05);
+    g.addColorStop(0, `rgba(255,255,255,${lt})`); g.addColorStop(0.45, "rgba(255,255,255,0)"); g.addColorStop(0.8, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${dk})`);
+    c.fillStyle = g; c.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+  };
+  const STYLES = {
+    // 屋頂：一排一排的瓦片、屋脊、左上亮右下暗
+    roof(c, o, r) {
+      const along = o.w >= o.h, n = along ? o.h : o.w, step = 9;
+      c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 1;
+      for (let d = step; d < n; d += step) {
+        c.beginPath();
+        if (along) { for (let x = o.x; x < o.x + o.w; x += 12) { c.moveTo(x, o.y + d); c.quadraticCurveTo(x + 6, o.y + d + 4, x + 12, o.y + d); } }
+        else { for (let y = o.y; y < o.y + o.h; y += 12) { c.moveTo(o.x + d, y); c.quadraticCurveTo(o.x + d + 4, y + 6, o.x + d, y + 12); } }
+        c.stroke();
+      }
+      c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 2; c.beginPath();
+      if (along) { c.moveTo(o.x + 4, o.y + o.h / 2); c.lineTo(o.x + o.w - 4, o.y + o.h / 2); } else { c.moveTo(o.x + o.w / 2, o.y + 4); c.lineTo(o.x + o.w / 2, o.y + o.h - 4); }
+      c.stroke();
+      if (o.w > 70 && o.h > 50 && r.k > 0.4) { const cx = o.x + o.w * (0.2 + r.k2 * 0.6), cy = o.y + o.h * 0.25; c.fillStyle = "rgba(90,60,50,.85)"; c.fillRect(cx - 6, cy - 6, 12, 12); c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(cx - 4, cy - 4, 8, 8); }      // 煙囪
+      bevel(c, o, 0.18, 0.25);
+    },
+    // 城市大樓的頂樓：女兒牆、冷氣機、通風口
+    rooftop(c, o, r) {
+      c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 4; c.strokeRect(o.x + 6, o.y + 6, o.w - 12, o.h - 12);
+      c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1; c.strokeRect(o.x + 9, o.y + 9, o.w - 18, o.h - 18);
+      const n = Math.min(6, Math.floor((o.w * o.h) / 9000) + 1);
+      for (let i = 0; i < n; i++) {
+        const x = o.x + 20 + r.f(i, 1) * Math.max(1, o.w - 60), y = o.y + 20 + r.f(i, 2) * Math.max(1, o.h - 50), big = r.f(i, 3) > 0.5;
+        c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(x + 3, y + 3, big ? 26 : 14, big ? 18 : 14);
+        c.fillStyle = "rgba(220,225,230,.55)"; c.fillRect(x, y, big ? 26 : 14, big ? 18 : 14);
+        c.strokeStyle = "rgba(0,0,0,.3)"; c.strokeRect(x, y, big ? 26 : 14, big ? 18 : 14);
+        if (big) { c.beginPath(); c.arc(x + 9, y + 9, 6, 0, TAU); c.stroke(); } else { c.beginPath(); c.moveTo(x + 3, y + 7); c.lineTo(x + 11, y + 7); c.stroke(); }
+      }
+      bevel(c, o, 0.12, 0.22);
+    },
+    // 木頭：木板的縫、木紋
+    wood(c, o, r) {
+      const along = o.w >= o.h, n = along ? o.h : o.w, step = Math.max(8, Math.min(16, n / 3));
+      c.strokeStyle = "rgba(40,20,5,.22)"; c.lineWidth = 1;
+      for (let d = step; d < n - 2; d += step) { c.beginPath(); if (along) { c.moveTo(o.x, o.y + d); c.lineTo(o.x + o.w, o.y + d); } else { c.moveTo(o.x + d, o.y); c.lineTo(o.x + d, o.y + o.h); } c.stroke(); }
+      c.strokeStyle = "rgba(40,20,5,.1)";
+      for (let i = 0; i < Math.min(8, (o.w * o.h) / 1500); i++) { const x = o.x + r.f(i, 4) * o.w, y = o.y + r.f(i, 5) * o.h; c.beginPath(); if (along) c.ellipse(x, y, 10 + r.f(i, 6) * 14, 2.2, 0, 0, TAU); else c.ellipse(x, y, 2.2, 10 + r.f(i, 6) * 14, 0, 0, TAU); c.stroke(); }
+      bevel(c, o, 0.22, 0.24);
+    },
+    // 木箱：木頭＋交叉的支架
+    crate(c, o, r) {
+      STYLES.wood(c, o, r);
+      c.strokeStyle = "rgba(40,20,5,.35)"; c.lineWidth = 3; c.strokeRect(o.x + 3, o.y + 3, o.w - 6, o.h - 6);
+      c.beginPath(); c.moveTo(o.x + 5, o.y + 5); c.lineTo(o.x + o.w - 5, o.y + o.h - 5); c.moveTo(o.x + o.w - 5, o.y + 5); c.lineTo(o.x + 5, o.y + o.h - 5); c.lineWidth = 2; c.stroke();
+    },
+    // 石頭砌的：交錯的石塊縫、斑點、一點苔蘚
+    stone(c, o, r) {
+      const bh = 14, bw = 26;
+      c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1;
+      for (let y = o.y, row = 0; y < o.y + o.h; y += bh, row++) {
+        c.beginPath(); c.moveTo(o.x, y); c.lineTo(o.x + o.w, y); c.stroke();
+        for (let x = o.x + (row % 2 ? bw / 2 : 0); x < o.x + o.w; x += bw) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, Math.min(y + bh, o.y + o.h)); c.stroke(); }
+      }
+      for (let i = 0; i < Math.min(14, (o.w * o.h) / 600); i++) { c.fillStyle = r.f(i, 7) > 0.5 ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.18)"; c.fillRect(o.x + r.f(i, 8) * o.w, o.y + r.f(i, 9) * o.h, 2, 2); }
+      if (r.k > 0.5) { c.fillStyle = "rgba(70,110,50,.35)"; c.beginPath(); c.ellipse(o.x + r.k2 * o.w, o.y + o.h - 4, 10, 4, 0, 0, TAU); c.fill(); }
+      bevel(c, o, 0.2, 0.26);
+    },
+    // 金屬：拉絲紋、四角的鉚釘
+    metal(c, o, r) {
+      c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 1;
+      for (let y = o.y + 2; y < o.y + o.h; y += 3) { c.beginPath(); c.moveTo(o.x, y); c.lineTo(o.x + o.w, y + (r.k - 0.5) * 2); c.stroke(); }
+      if (o.w > 20 && o.h > 20) for (const [x, y] of [[o.x + 5, o.y + 5], [o.x + o.w - 5, o.y + 5], [o.x + 5, o.y + o.h - 5], [o.x + o.w - 5, o.y + o.h - 5]]) { c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.arc(x + 0.6, y + 0.6, 2, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(x, y, 1.6, 0, TAU); c.fill(); }
+      const g = c.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h); g.addColorStop(0.3, "rgba(255,255,255,0)"); g.addColorStop(0.45, "rgba(255,255,255,.16)"); g.addColorStop(0.6, "rgba(255,255,255,0)");
+      c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h);
+      bevel(c, o, 0.25, 0.28);
+    },
+    // 布：帳篷、攤位的棚子——皺褶的明暗、下緣的波浪
+    fabric(c, o, r) {
+      const n = Math.max(2, Math.round(o.w / 22));
+      for (let i = 0; i < n; i++) { const x = o.x + (i * o.w) / n, g = c.createLinearGradient(x, 0, x + o.w / n, 0); g.addColorStop(0, "rgba(255,255,255,.14)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.16)"); c.fillStyle = g; c.fillRect(x, o.y, o.w / n + 1, o.h); }
+      c.fillStyle = "rgba(0,0,0,.18)"; for (let x = o.x; x < o.x + o.w; x += 12) { c.beginPath(); c.arc(x + 6, o.y + o.h, 6, Math.PI, 0); c.fill(); }
+      bevel(c, o, 0.16, 0.2);
+    },
+    // 玻璃、車子：斜斜的反光
+    glass(c, o, r) {
+      c.fillStyle = "rgba(255,255,255,.2)"; c.beginPath(); c.moveTo(o.x + o.w * 0.15, o.y); c.lineTo(o.x + o.w * 0.4, o.y); c.lineTo(o.x + o.w * 0.15, o.y + o.h); c.lineTo(o.x - o.w * 0.1, o.y + o.h); c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,255,255,.12)"; c.beginPath(); c.moveTo(o.x + o.w * 0.5, o.y); c.lineTo(o.x + o.w * 0.58, o.y); c.lineTo(o.x + o.w * 0.33, o.y + o.h); c.lineTo(o.x + o.w * 0.25, o.y + o.h); c.closePath(); c.fill();
+      bevel(c, o, 0.2, 0.25);
+    },
+    // 床、布面的家具：枕頭的亮面、被子的皺褶
+    bed(c, o, r) {
+      const along = o.w >= o.h;
+      c.fillStyle = "rgba(255,255,255,.35)"; if (along) c.fillRect(o.x + 4, o.y + 4, Math.min(22, o.w * 0.25), o.h - 8); else c.fillRect(o.x + 4, o.y + 4, o.w - 8, Math.min(22, o.h * 0.25));
+      c.strokeStyle = "rgba(0,0,0,.12)"; c.lineWidth = 1.2;
+      for (let i = 1; i < 4; i++) { c.beginPath(); if (along) { const x = o.x + o.w * (0.35 + i * 0.15); c.moveTo(x, o.y + 4); c.quadraticCurveTo(x + 6, o.y + o.h / 2, x, o.y + o.h - 4); } else { const y = o.y + o.h * (0.35 + i * 0.15); c.moveTo(o.x + 4, y); c.quadraticCurveTo(o.x + o.w / 2, y + 6, o.x + o.w - 4, y); } c.stroke(); }
+      bevel(c, o, 0.2, 0.2);
+    },
+    // 墓碑：石頭＋裂縫＋苔蘚
+    grave(c, o, r) {
+      STYLES.stone(c, o, r);
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1; c.beginPath(); let x = o.x + o.w * (0.3 + r.k * 0.4), y = o.y + 2; c.moveTo(x, y); for (let i = 0; i < 4; i++) { x += (r.f(i, 11) - 0.5) * 8; y += o.h / 6; c.lineTo(x, y); } c.stroke();
+    },
+    // 帳篷（畫成三角形的）：只在三角形裡畫布的皺褶，中間一道接縫
+    tent(c, o, r) {
+      c.beginPath(); c.moveTo(o.x + o.w / 2, o.y); c.lineTo(o.x + o.w, o.y + o.h); c.lineTo(o.x, o.y + o.h); c.closePath(); c.clip();
+      const g = c.createLinearGradient(o.x, 0, o.x + o.w, 0); g.addColorStop(0, "rgba(255,255,255,.18)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(0.52, "rgba(0,0,0,.14)"); g.addColorStop(1, "rgba(0,0,0,.26)");
+      c.fillStyle = g; c.fillRect(o.x, o.y, o.w, o.h);
+      c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 1;
+      for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(o.x + o.w / 2, o.y); c.lineTo(o.x + (i * o.w) / 5, o.y + o.h); c.stroke(); }
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(o.x + o.w / 2, o.y + o.h * 0.45); c.lineTo(o.x + o.w / 2, o.y + o.h); c.stroke();
+    },
+    // 只加光影（顏色複雜的物件）
+    shade(c, o) { bevel(c, o, 0.2, 0.25); },
+    // ===== 圓形 =====
+    // 樹冠：深淺不一的葉叢、左上的亮面、邊緣的陰影
+    canopy(c, o, r) {
+      for (let i = 0; i < 7; i++) { const a = r.f(i, 12) * TAU, d = o.r * (0.25 + r.f(i, 13) * 0.5), rr = o.r * (0.28 + r.f(i, 14) * 0.2); c.fillStyle = i % 2 ? "rgba(0,40,0,.16)" : "rgba(255,255,200,.13)"; c.beginPath(); c.arc(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, rr, 0, TAU); c.fill(); }
+      c.fillStyle = "rgba(0,30,0,.25)"; for (let i = 0; i < 10; i++) { const a = r.f(i, 15) * TAU, d = o.r * (0.2 + r.f(i, 16) * 0.7); c.beginPath(); c.ellipse(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 2.4, 1.4, a, 0, TAU); c.fill(); }
+      sphere(c, o, 0.22, 0.32);
+    },
+    // 有積雪的樹冠
+    snowCanopy(c, o, r) {
+      STYLES.canopy(c, o, r);
+      c.fillStyle = "rgba(255,255,255,.75)"; for (let i = 0; i < 4; i++) { const a = -2.2 + r.f(i, 17) * 1.4, d = o.r * (0.3 + r.f(i, 18) * 0.45); c.beginPath(); c.ellipse(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, o.r * 0.28, o.r * 0.16, a, 0, TAU); c.fill(); }
+    },
+    // 石頭（圓）：斑點、一道裂縫、亮面
+    rock(c, o, r) {
+      for (let i = 0; i < 8; i++) { const a = r.f(i, 19) * TAU, d = o.r * r.f(i, 20) * 0.8; c.fillStyle = r.f(i, 21) > 0.5 ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.2)"; c.fillRect(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 2, 2); }
+      c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1; c.beginPath(); c.moveTo(o.x - o.r * 0.4, o.y - o.r * 0.1); c.lineTo(o.x - o.r * 0.05, o.y + o.r * 0.1); c.lineTo(o.x + o.r * 0.3, o.y + o.r * 0.02); c.stroke();
+      sphere(c, o, 0.3, 0.3);
+    },
+    // 圓柱、圓形的東西：只加立體的光影
+    ball(c, o) { sphere(c, o, 0.28, 0.3); },
+  };
 
   // ===== 質感的圖樣（一個主題做一次）=====
   const patCache = {};
@@ -141,6 +283,19 @@
       }
     }
     const solids = th.ao ? (MAP.solids || []).filter((s) => s.w > 8 && s.h > 8 && s.w < W * 0.9) : [];
+    // 地圖物件的細節：設定裡 objects: [{ list: "buildings", style: "roof" }, …]（list 是地圖上的陣列名字）
+    const objs = [];
+    for (const od of th.objects || []) {
+      const arr = MAP[od.list]; if (!Array.isArray(arr) || !STYLES[od.style]) continue;
+      for (const o of arr) {
+        if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.y)) continue;
+        const isRect = Number.isFinite(o.w) && Number.isFinite(o.h) && o.w > 4 && o.h > 4, isCirc = !isRect && Number.isFinite(o.r) && o.r > 3;
+        if (!isRect && !isCirc) continue;
+        const seed = hash(opt.key + od.list + o.x + "," + o.y), rr = rng(seed), vals = Array.from({ length: 64 }, rr);
+        const rnd = { k: vals[0], k2: vals[1], f: (i, j) => vals[(i * 7 + j * 3) % 64] };
+        objs.push({ o, style: od.style, rnd, rect: isRect, alpha: od.alpha ?? 1 });
+      }
+    }
     const air = th.air ? Array.from({ length: th.air[1] || 30 }, () => ({ k: r(), x: r(), y: r(), sp: 0.6 + r() * 0.8, ph: r() * TAU })) : [];
 
     return {
@@ -186,6 +341,19 @@
         }
         ctx.restore();
       },
+      // 地圖物件的細節：疊在物件上（裁切在物件範圍裡）
+      objects(ctx, now, x0, y0, VW, VH) {
+        for (const it of objs) {
+          const o = it.o;
+          if (it.rect) { if (o.x > x0 + VW || o.x + o.w < x0 || o.y > y0 + VH || o.y + o.h < y0) continue; }
+          else if (o.x - o.r > x0 + VW || o.x + o.r < x0 || o.y - o.r > y0 + VH || o.y + o.r < y0) continue;
+          ctx.save();
+          ctx.beginPath(); if (it.rect) ctx.rect(o.x, o.y, o.w, o.h); else ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.clip();
+          if (it.alpha !== 1) ctx.globalAlpha = it.alpha;
+          try { STYLES[it.style](ctx, o, it.rnd); } catch (e) {}
+          ctx.restore();
+        }
+      },
       // 第 4 層：空氣（畫在玩家之下、時空自己的黑暗之下）
       air(ctx, now, x0, y0, VW, VH) {
         if (!air.length) return;
@@ -208,7 +376,7 @@
   }
 
   R.Decor = {
-    PROPS, AIR,
+    PROPS, AIR, STYLES,
     THEMES: {},          // 主題（在 js/data/decor.js 的 decor.themes）
     // 找這張地圖的設定：先找「代號/場景」，再找代號；設成 null＝不裝飾
     configFor(key) {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261223214558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261224024536" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1328,6 +1328,7 @@
       ctx.fillStyle = "#4f7f36"; ctx.beginPath(); ctx.arc(t.x - 10, t.y - 10, t.r * 0.7, 0, Math.PI * 2); ctx.fill();
       for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3, r = t.r * (0.35 + (i % 3) * 0.22); ctx.fillStyle = `rgba(170,90,230,${0.75 + 0.25 * Math.sin(now / 300 + i)})`; ctx.beginPath(); ctx.arc(t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, 4.5, 0, Math.PI * 2); ctx.fill(); }
     }
+    decor()?.objects(ctx, now, x0, y0, VW, VH);      // 分層貼圖：地圖物件的細節（房子、樹、石頭、桌子…）
     // 已經觸發的陷阱、可以撿的東西
     for (const t of MAP.traps) if (run.traps.includes(t.id)) { ctx.strokeStyle = "#6b5435"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y, 14, 0, Math.PI * 2); ctx.stroke(); for (let i = 0; i < 6; i++) { const a = i * 1.05; ctx.beginPath(); ctx.moveTo(t.x + Math.cos(a) * 8, t.y + Math.sin(a) * 8); ctx.lineTo(t.x + Math.cos(a) * 18, t.y + Math.sin(a) * 18); ctx.stroke(); } }
     for (const p of MAP.pickups) {
