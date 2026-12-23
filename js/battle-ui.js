@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224040241" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224041845" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -195,6 +195,7 @@
     const t = R.Profile.trip();
     if (!t.run) return;
     const u = B.player, run = t.run;
+    delete run.pendingBattle;          // 這場打完了（地圖不會再把你送回來）
     let msg;
     if (B.result === "fled") {
       // 撤退成功：保留生命，魔物還留在地圖上；回去後幾秒內不會再被撞到
@@ -296,6 +297,7 @@
     }
     run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now() };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）
     t.lastResult = msg;
+    if (chainNext) run.pendingBattle = chainNext.url;        // 連續戰鬥：下一場也要打完
     R.Profile.setTrip(t);
     if (chainNext) document.querySelectorAll("#result a.back").forEach((el) => { el.href = chainNext.url; el.textContent = `下一場：${chainNext.name}`; });
   }
