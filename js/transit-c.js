@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261224042140" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261224043158" });
 // C 圈附近的過渡時空（使用者 12/4 選的十個裡的九個；煎熬長廊在 js/maps/er00120.js）
 //   每個：一個固定入口（MAP.arrive）、幾個固定出口（MAP.exits：永遠通往同一個時空，每次開一半）、隨機出口的位置（MAP.randomSpots）
 //   出口什麼時候出現、能不能走進去：各自的 exitGate／exitReady（js/transit.js）
@@ -730,11 +730,19 @@
   }
 
   // ======================================================================
-  // 8. #LB00043 微波爐的內部（變體・錯亂）：轉盤一直轉（人跟著轉）；每次的規則不一樣；倒數到了「叮」＝被彈到隨機的出口
+  // 8. #LB00043 微波爐的內部（變體・錯亂；使用者 12/24 改：隨機出現一些神奇事件，在裡面生存）
+  //    轉盤一直轉（人跟著轉）。每隔幾秒冒出一個神奇事件（先有預告，再發生），可能好幾個疊在一起：
+  //      爆米花（地上的玉米粒鼓起來→爆開）、會跑的熱點、雞蛋爆炸（逃出圓圈）、叉子放電（直線的閃電）、
+  //      膨脹（變慢）、時間倒轉（回到 6 秒前的位置）、轉盤失控（反轉、變快）、杯麵漲水（轉盤外圈變成滾水）、
+  //      好東西：一碗熱湯（回血、金幣）
+  //    撐到倒數結束「叮」＝被彈到隨機的出口，撐過的事件越多拿越多金幣；生命掉到只剩 1＝被烤焦，提早被彈出去、沒有獎勵
+  //    每撐過一個事件，探索度 +4（js/transit.js 的 exploreScore 讀 tx.bonus）
   // ======================================================================
   {
-    const W = 1500, H = 1500, C = { x: 750, y: 750 }, RAD = 620, TIME = 90;
-    const RULES = { heat: "一切都會加熱：站著不動會被燙傷", grow: "一切都會膨脹：越待越大、越走越慢", rewind: "時間每 30 秒倒轉一次：回到 30 秒前的位置" };
+    const W = 1500, H = 1500, C = { x: 750, y: 750 }, RAD = 620, TIME = 90, GAP = [5, 8];
+    const NAME = { pop: "爆米花！", hot: "熱點在轉盤上亂跑", egg: "有一顆雞蛋越來越鼓……", fork: "叉子開始放電了！", grow: "一切都在膨脹：你變得好慢", rewind: "時間的指針抖了一下……", spin: "轉盤失控了！", soup: "杯麵的湯漲起來了：外圈是滾水", treat: "一碗熱湯出現在轉盤上" };
+    const rndIn = (r) => { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r; return { x: C.x + Math.cos(a) * d, y: C.y + Math.sin(a) * d }; };
+    const segDist = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)); return Math.hypot(p.x - a.x - dx * k, p.y - a.y - dy * k); };
     def("LB00043", {
       w: W, h: H, bgm: "sounds/microwave-run.mp3",
       arrive: { x: 1080, y: 750 },
@@ -742,34 +750,100 @@
       randomSpots: [{ x: 170, y: 750, label: "轉盤邊緣的一道光" }],
     }, (api) => {
       const S = state(api, "mw"), me = api.me;
-      if (!S.rule) { S.rule = ["heat", "grow", "rewind"][Math.floor(Math.random() * 3)]; S.t0 = Date.now(); api.save(); setTimeout(() => api.toast(`轉盤開始轉了。這次的規則——${RULES[S.rule]}（${TIME} 秒後「叮」）`), 900); }
-      let still = 0, lastX = me.x, lastY = me.y, hist = [], rewound = Math.floor((Date.now() - S.t0) / 30000), dinged = false;
+      if (!S.t0) { S.t0 = Date.now(); S.done = 0; api.save(); setTimeout(() => api.toast(`轉盤開始轉了。撐到「叮」（${TIME} 秒）——裡面會發生一些奇怪的事`), 900); }
+      const tx = (api.trip.tx = api.trip.tx || {});
+      let ev = [], next = 3, last = null, ang = 0, spinMul = 1, slow = 0, hurtCd = 0, over = false, hist = [];
+      const ow = (frac, why) => {
+        if (hurtCd > 0 || over) return; hurtCd = 0.5; hurt(api, frac, why);
+        if (api.run.hp <= 1) { over = true; api.toast("被烤焦了……微波爐把你彈了出去"); const L = exitsOf(api); const e = L.find((x) => x.random) || L[0]; if (e) setTimeout(() => R.Transit.go(api.trip, api.run, e.to), 1200); }
+      };
+      function start(k) {
+        const t = 0, e = { k, t };
+        if (k === "pop") e.pts = Array.from({ length: 7 }, () => ({ ...rndIn(RAD - 60), at: 1.2 + Math.random() * 2.5 })), e.dur = 4.6;
+        if (k === "hot") e.pts = Array.from({ length: 3 }, () => ({ ...rndIn(RAD - 120), a: Math.random() * 6.28 })), e.dur = 10;
+        if (k === "egg") { const p = rndIn(RAD - 200); e.x = p.x; e.y = p.y; e.dur = 4.2; e.boom = 3.2; e.r = 300; }
+        if (k === "fork") e.lines = Array.from({ length: 3 }, (_, i) => { const a = Math.random() * Math.PI; return { a: { x: C.x + Math.cos(a) * RAD, y: C.y + Math.sin(a) * RAD }, b: { x: C.x - Math.cos(a) * RAD, y: C.y - Math.sin(a) * RAD }, at: 1.4 + i * 1.6 }; }), e.dur = 6.4;
+        if (k === "grow") e.dur = 8;
+        if (k === "rewind") { e.dur = 6; e.from = { x: me.x, y: me.y }; }
+        if (k === "spin") e.dur = 8;
+        if (k === "soup") e.dur = 10;
+        if (k === "treat") { const p = rndIn(RAD - 100); e.x = p.x; e.y = p.y; e.dur = 9; }
+        ev.push(e); api.toast(NAME[k]);
+      }
       return {
         blocked(x, y, h) { return Math.hypot(x - C.x, y - C.y) > RAD - h; },
-        speedMul() { return S.rule === "grow" ? Math.max(0.45, 1 - (Date.now() - S.t0) / 1000 / TIME * 0.55) : 1; },
+        speedMul() { return slow > 0 ? 0.55 : 1; },
         update(dt) {
-          const t = Date.now(), el = (t - S.t0) / 1000;
+          const el = (Date.now() - S.t0) / 1000;
+          hurtCd -= dt; slow = 0; spinMul = 1;
           // 轉盤：人跟著轉
-          const a = Math.atan2(me.y - C.y, me.x - C.x), d = Math.hypot(me.x - C.x, me.y - C.y), na = a + dt * 0.18, nx = C.x + Math.cos(na) * d, ny = C.y + Math.sin(na) * d;
-          if (!api.blocked(nx, ny, me.half)) { me.x = nx; me.y = ny; }
-          if (S.rule === "heat") { const mv = Math.hypot(me.x - lastX, me.y - lastY); still = mv < 1.5 ? still + dt : 0; if (still > 2) { still = 0; hurt(api, 0.05, "好燙！站著不動會被燙傷"); } }
-          if (S.rule === "rewind") { hist.push({ t, x: me.x, y: me.y }); while (hist.length && hist[0].t < t - 31000) hist.shift(); const k = Math.floor(el / 30); if (k > rewound) { rewound = k; const p = hist.find((h) => h.t >= t - 30000); if (p) { me.x = p.x; me.y = p.y; me.target = null; api.toast("時間倒轉了——你回到了 30 秒前的位置"); } } }
-          lastX = me.x; lastY = me.y;
-          if (el >= TIME && !dinged) {
-            dinged = true; api.sfx("sounds/microwave-done.mp3");
-            const L = exitsOf(api); const e = L.find((x) => x.random) || L[Math.floor(Math.random() * L.length)];
-            api.toast("叮——！"); if (e) setTimeout(() => R.Transit.go(api.trip, api.run, e.to), 1200);
+          ang += dt * 0.18 * spinMul;
+          for (const e of ev) if (e.k === "spin") spinMul = -3.5;
+          { const a = Math.atan2(me.y - C.y, me.x - C.x), d = Math.hypot(me.x - C.x, me.y - C.y), na = a + dt * 0.18 * spinMul, nx = C.x + Math.cos(na) * d, ny = C.y + Math.sin(na) * d; if (!api.blocked(nx, ny, me.half)) { me.x = nx; me.y = ny; } }
+          hist.push({ t: el, x: me.x, y: me.y }); while (hist.length > 600) hist.shift();
+          if (over || el >= TIME) {
+            if (!over && !S.dinged) {
+              S.dinged = 1; over = true; api.sfx("sounds/microwave-done.mp3");
+              const g = 20 + S.done * 8; api.run.gold += g; api.renderHud(); api.save();
+              api.toast(`叮——！撐過了 ${S.done} 個事件，口袋裡多了 ${g} 金幣`);
+              const L = exitsOf(api); const e = L.find((x) => x.random) || L[Math.floor(Math.random() * L.length)];
+              if (e) setTimeout(() => R.Transit.go(api.trip, api.run, e.to), 1600);
+            }
+            return;
           }
+          // 新的事件（快結束時更密）
+          next -= dt;
+          if (next <= 0 && el < TIME - 4) {
+            const pool = ["pop", "hot", "egg", "fork", "grow", "rewind", "spin", "soup", "treat", "pop", "fork", "egg"].filter((k) => k !== last && !ev.some((e) => e.k === k));
+            last = pool[Math.floor(Math.random() * pool.length)]; start(last);
+            next = GAP[0] + Math.random() * (GAP[1] - GAP[0]) - Math.min(2.5, el / 40);
+          }
+          for (const e of ev) {
+            e.t += dt;
+            if (e.k === "pop") for (const p of e.pts) { if (!p.boom && e.t >= p.at) { p.boom = 1; if (Math.hypot(me.x - p.x, me.y - p.y) < 70) ow(0.06, "被爆開的爆米花打到了"); } }
+            if (e.k === "hot") for (const p of e.pts) { p.a += (Math.random() - 0.5) * dt * 3; const nx = p.x + Math.cos(p.a) * 140 * dt, ny = p.y + Math.sin(p.a) * 140 * dt; if (Math.hypot(nx - C.x, ny - C.y) < RAD - 90) { p.x = nx; p.y = ny; } else p.a += Math.PI; if (e.t > 1 && Math.hypot(me.x - p.x, me.y - p.y) < 80) ow(0.03, "踩到熱點，好燙！"); }
+            if (e.k === "egg" && !e.hit && e.t >= e.boom) { e.hit = 1; api.sfx("sounds/microwave-done.mp3"); if (Math.hypot(me.x - e.x, me.y - e.y) < e.r) ow(0.12, "雞蛋爆炸了！"); }
+            if (e.k === "fork") for (const L of e.lines) { if (e.t >= L.at && e.t < L.at + 0.5 && segDist(me, L.a, L.b) < 32) ow(0.08, "被叉子的電打到了"); }
+            if (e.k === "grow") slow = 1;
+            if (e.k === "rewind" && !e.hit && e.t >= e.dur - 0.05) { e.hit = 1; me.x = e.from.x; me.y = e.from.y; me.target = null; api.toast("時間倒轉了——你回到了 6 秒前的位置"); }
+            if (e.k === "soup" && e.t > 1.5 && Math.hypot(me.x - C.x, me.y - C.y) > RAD * 0.62) ow(0.03, "掉進滾燙的湯裡了！");
+            if (e.k === "treat" && !e.hit && Math.hypot(me.x - e.x, me.y - e.y) < 50) { e.hit = 1; api.heal(Math.round(api.maxHp() * 0.25), "喝了一碗熱湯"); api.run.gold += 10; api.renderHud(); }
+          }
+          const gone = ev.filter((e) => e.t >= e.dur);
+          if (gone.length) { S.done += gone.filter((e) => e.k !== "treat").length; tx.bonus = (tx.bonus || 0) + gone.filter((e) => e.k !== "treat").length * 4; api.save(); }
+          ev = ev.filter((e) => e.t < e.dur);
         },
         drawFloor(t, x0, y0) {
-          const c = api.ctx(), el = (Date.now() - S.t0) / 1000;
+          const c = api.ctx(), el = (Date.now() - S.t0) / 1000, soup = ev.find((e) => e.k === "soup");
           c.fillStyle = "#3a2010"; c.fillRect(x0, y0, 4000, 3000);
           const g = c.createRadialGradient(C.x, C.y, 50, C.x, C.y, RAD + 80); g.addColorStop(0, "#f8b048"); g.addColorStop(1, "#8a4a10"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-          c.save(); c.translate(C.x, C.y); c.rotate((t / 1000) * 0.18);
-          c.fillStyle = S.rule === "heat" ? `rgba(255,${120 - Math.min(80, el)},60,.9)` : "rgba(240,240,250,.85)"; c.beginPath(); c.arc(0, 0, RAD, 0, Math.PI * 2); c.fill();
+          c.save(); c.translate(C.x, C.y); c.rotate(ang);
+          c.fillStyle = "rgba(240,240,250,.85)"; c.beginPath(); c.arc(0, 0, RAD, 0, Math.PI * 2); c.fill();
           c.strokeStyle = "rgba(120,120,140,.5)"; c.lineWidth = 3; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 60); c.lineTo(0, RAD - 10); c.stroke(); }
           c.restore();
+          // 杯麵的湯：外圈先冒泡預告，再變成滾水
+          if (soup) { const k = Math.min(1, soup.t / 1.5); c.fillStyle = `rgba(210,120,40,${0.25 + 0.4 * k})`; c.beginPath(); c.arc(C.x, C.y, RAD, 0, Math.PI * 2); c.arc(C.x, C.y, RAD * 0.62, 0, Math.PI * 2, true); c.fill("evenodd");
+            for (let i = 0; i < 24; i++) { const a = i * 0.26 + t / 900, r = RAD * (0.66 + 0.3 * ((i * 37) % 10) / 10); c.fillStyle = "rgba(255,230,180,.6)"; c.beginPath(); c.arc(C.x + Math.cos(a) * r, C.y + Math.sin(a) * r, 5 + 3 * Math.sin(t / 150 + i), 0, Math.PI * 2); c.fill(); } }
           for (let i = 0; i < 10; i++) { const k = ((t / 3000 + i / 10) % 1); c.fillStyle = `rgba(255,255,255,${0.25 * (1 - k)})`; c.beginPath(); c.arc(200 + i * 110, 1300 - k * 1200, 16 + k * 20, 0, Math.PI * 2); c.fill(); }      // 水氣
+          for (const e of ev) {
+            if (e.k === "pop") for (const p of e.pts) {
+              if (!p.boom) { const k = e.t / p.at; c.strokeStyle = "rgba(220,60,40,.7)"; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.arc(p.x, p.y, 70, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); c.fillStyle = "rgba(220,60,40,.15)"; c.beginPath(); c.arc(p.x, p.y, 70 * k, 0, Math.PI * 2); c.fill(); c.fillStyle = "#e8b82a"; c.beginPath(); c.ellipse(p.x, p.y, 8 + 6 * k, 10 + 6 * k, 0, 0, Math.PI * 2); c.fill(); }
+              else { c.fillStyle = "#fff8e8"; for (let q = 0; q < 5; q++) { c.beginPath(); c.arc(p.x + Math.cos(q * 1.3) * 12, p.y + Math.sin(q * 1.3) * 10, 11, 0, Math.PI * 2); c.fill(); } }
+            }
+            if (e.k === "hot") for (const p of e.pts) { const gg = c.createRadialGradient(p.x, p.y, 4, p.x, p.y, 80); gg.addColorStop(0, `rgba(255,60,20,${e.t > 1 ? 0.75 : 0.3})`); gg.addColorStop(1, "rgba(255,60,20,0)"); c.fillStyle = gg; c.beginPath(); c.arc(p.x, p.y, 80, 0, Math.PI * 2); c.fill(); }
+            if (e.k === "egg") {
+              if (!e.hit) { const k = e.t / e.boom; c.strokeStyle = "rgba(220,60,40,.8)"; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.arc(e.x, e.y, e.r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); c.fillStyle = `rgba(220,60,40,${0.08 + 0.15 * k})`; c.beginPath(); c.arc(e.x, e.y, e.r, 0, Math.PI * 2); c.fill();
+                const sw = 1 + k * 0.8 + Math.sin(t / (90 - k * 60)) * 0.06 * k; c.fillStyle = "#f8f0e0"; c.strokeStyle = "#c8b89a"; c.lineWidth = 2; c.beginPath(); c.ellipse(e.x, e.y, 18 * sw, 24 * sw, 0, 0, Math.PI * 2); c.fill(); c.stroke(); }
+              else { const k = Math.min(1, (e.t - e.boom) / 0.6); c.fillStyle = `rgba(255,240,180,${0.7 * (1 - k)})`; c.beginPath(); c.arc(e.x, e.y, e.r * (0.3 + 0.7 * k), 0, Math.PI * 2); c.fill(); c.fillStyle = "#f8d84a"; c.beginPath(); c.arc(e.x, e.y, 22, 0, Math.PI * 2); c.fill(); }
+            }
+            if (e.k === "fork") for (const L of e.lines) {
+              if (e.t < L.at && e.t > L.at - 1.4) { c.strokeStyle = "rgba(120,180,255,.55)"; c.lineWidth = 2; c.setLineDash([8, 10]); c.beginPath(); c.moveTo(L.a.x, L.a.y); c.lineTo(L.b.x, L.b.y); c.stroke(); c.setLineDash([]); }
+              else if (e.t >= L.at && e.t < L.at + 0.5) { c.strokeStyle = "#e8f4ff"; c.lineWidth = 5; c.beginPath(); const n = 18; for (let q = 0; q <= n; q++) { const k = q / n, x = L.a.x + (L.b.x - L.a.x) * k + (q % n ? (Math.random() - 0.5) * 26 : 0), y = L.a.y + (L.b.y - L.a.y) * k + (q % n ? (Math.random() - 0.5) * 26 : 0); q ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); c.strokeStyle = "rgba(120,180,255,.5)"; c.lineWidth = 14; c.stroke(); }
+              for (const P of [L.a, L.b]) { if (e.t < L.at + 0.5 && e.t > L.at - 1.4) { c.fillStyle = "#9aa0aa"; c.fillRect(P.x - 4, P.y - 22, 8, 44); } }
+            }
+            if (e.k === "treat" && !e.hit) { c.fillStyle = "#e8e0d0"; c.beginPath(); c.ellipse(e.x, e.y, 30, 14, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#d8902a"; c.beginPath(); c.ellipse(e.x, e.y - 3, 24, 9, 0, 0, Math.PI * 2); c.fill(); for (let q = 0; q < 3; q++) { const k = ((t / 900 + q / 3) % 1); c.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; c.lineWidth = 2; c.beginPath(); c.moveTo(e.x - 10 + q * 10, e.y - 12 - k * 30); c.quadraticCurveTo(e.x - 4 + q * 10, e.y - 22 - k * 30, e.x - 10 + q * 10, e.y - 32 - k * 30); c.stroke(); } }
+          }
+          if (ev.some((e) => e.k === "rewind")) { const e = ev.find((x) => x.k === "rewind"); c.strokeStyle = "rgba(160,120,255,.7)"; c.lineWidth = 2; c.beginPath(); c.arc(e.from.x, e.from.y, 26 + Math.sin(t / 150) * 4, 0, Math.PI * 2); c.stroke(); }
           api.text(`${Math.max(0, Math.ceil(TIME - el))}`, C.x, C.y, "#3a2010", 40, 900);
         },
       };

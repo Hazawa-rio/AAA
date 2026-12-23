@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261224042140" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261224043158" });
 // 地圖的分層貼圖設定（使用者 12/23；機制在 js/decor.js）。一整個 JSON：
 //   themes：主題。grain＝顆粒（0～1 的淡度）、blot＝大塊深淺斑、edge＝牆邊陰影、ao＝擋路的東西下面的陰影、
 //           props＝地面小物 [種類, 比重, [顏色…], 大小, 一群幾個]、density＝每一格撒的機率、step＝格子大小（像素）、
@@ -131,6 +131,7 @@ RPG.Data.add("decor", {
   "maps": {
     "CI00001": { "theme": "town", "objects": [{"list": "buildings", "style": "roof"}, {"list": "stalls", "style": "fabric"}, {"list": "trees", "style": "canopy"}, {"list": "rocks", "style": "rock"}], "zones": [{ "x": 2340, "y": 0, "w": 900, "h": 4000, "props": [["tuft", 6, ["rgba(40,90,30,.55)", "rgba(60,110,40,.5)"], 1, 3], ["flower", 2, ["rgba(255,255,255,.9)", "rgba(255,215,90,.9)"], 1, 3], ["pebble", 1, ["rgba(150,145,135,.9)"]]], "density": 0.6 }] },
     "CI00002": { "theme": "meadow", "objects": [{"list": "solids", "style": "wood"}] },
+    "CI00001/east": { "theme": "meadow", "objects": [{"list": "solids", "style": "wood"}] },
     "HW01031": { "theme": "hotel", "objects": [{"list": "tables", "style": "wood"}, {"list": "chairs", "style": "wood"}, {"list": "buffet", "style": "wood"}] }, "HW01031/yard": { "theme": "graveyard", "objects": [{"list": "trees", "style": "canopy"}] },
     "HW01032": { "theme": "party" },
     "PK01031": { "theme": "meadow", "objects": [{"list": "solids", "style": "shade"}] },

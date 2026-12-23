@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261224042140" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261224043158" });
 // 時空網（使用者 12/4：依照簡單到困難、由內向外的網狀時空結構；遊戲流程改版的地圖資料）
 //   還沒接進遊戲流程：這份資料只決定「哪些時空之間可能有通道」。實際每次進入時空，開哪幾個通道、通往哪裡，之後照每一輪的種子隨機決定
 //   （使用者：不線性、帶隨機性，不會有永遠固定的出口到固定地點）
@@ -49,7 +49,7 @@
     window.RPG.Data.merge("transit.GA00001", {}),
     window.RPG.Data.merge("transit.NP12093", {}),
     // ---- 我多設計的串聯點：時空延伸、變體 ----
-    window.RPG.Data.merge("transit.CI00002", { spots: { CI00001: {} } }),
+    // #CI00002 奇儂鎮東邊的草原：使用者 12/24 改成奇儂鎮的一部分區域（js/worlds/ci00001.js），不再是過渡時空
     window.RPG.Data.merge("transit.HW01032", {}),
     window.RPG.Data.merge("transit.LB00043", { spots: { LB00042: {} } }),
     window.RPG.Data.merge("transit.SN00513", {}),
