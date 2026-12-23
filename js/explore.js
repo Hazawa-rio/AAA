@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261224041845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261224042140" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1773,6 +1773,7 @@
         const adv = R.Adventure.get(), n = CM.ofWorld(trip.world).filter((c) => !c.campaign && !c.retired && c.stages?.[0]?.npc && MAP.npcs?.some((m) => m.id === c.stages[0].npc) && CM.canAccept(c.id, trip.accepted, adv).ok).length;
         if (n) out.push(["委託", `這裡有 ${n} 張委託可以接（找頭上有委託單的人）`]);
       }
+      if (R.Transit?.exploreScore) out.push(["探索", `這裡的探索度 ${Math.min(100, R.Transit.exploreScore(trip))}`]);
       const k = R.Stars?.unwalkedFrom(trip.world) || 0;
       if (k) out.push(["星線", `這裡還有 ${k} 條沒走過的星線`]);
       const L = R.Adventure.license();
@@ -1802,7 +1803,7 @@
     $("#qCd").textContent = left > 0 ? `${Math.ceil(left)}s` : "";
     $("#qMask").style.height = `${(left / Q.cd) * 100}%`;
     $("#qBtn").classList.toggle("on", aiming || !!charging);
-    const key = `${run.hp}|${run.gold}|${JSON.stringify(trip.progress)}|${JSON.stringify(trip.qcount)}|${(trip.qdata && Object.values(trip.qdata).map((d) => `${(d.clues || []).filter((c) => c.found).length}.${d.delivered || 0}.${d.alt || ""}`).join()) || ""}`;
+    const key = `${run.hp}|${run.gold}|${R.Transit?.exploreScore?.(trip) || 0}|${JSON.stringify(trip.progress)}|${JSON.stringify(trip.qcount)}|${(trip.qdata && Object.values(trip.qdata).map((d) => `${(d.clues || []).filter((c) => c.found).length}.${d.delivered || 0}.${d.alt || ""}`).join()) || ""}`;
     if (frame.hudKey !== key) { frame.hudKey = key; renderHud(); }
   }
 

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lines.js": "20261224041845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lines.js": "20261224042140" });
 // 台詞資料（使用者 12/6：把內容抽成資料檔）
 //   台詞本身寫在 js/data/lines.js（一整個 JSON）：改字只要改那個檔案，不用動程式
 //   這個檔案只負責把資料放回去：

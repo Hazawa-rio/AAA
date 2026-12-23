@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261224041845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261224042140" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -9,11 +9,22 @@
 (function () {
   const R = (window.RPG = window.RPG || {});
   const RULE = { worldChance: 0.5, fixedOpen: 0.5, fixedMin: 2, random: 1, maxAccept: 3 };
+  // 探索度（使用者 12/24：出口不被委託綁著，但也不能什麼都沒做就草草離開；玩家自己不知道出口在哪裡、出來了沒）
+  //   在這個時空做的事累積成探索度；到門檻之前出口都不會出現（不提示、小地圖也不畫）
+  //   打贏一場戰鬥 WIN、第一次跟一個人說話 TALK、委託推進一個進度 STEP、走進地圖上一塊新的區域 CELL（地圖切成大約 CELLS 塊）
+  const EXPLORE = { need: 30, needTransit: 20, WIN: 10, TALK: 3, STEP: 8, CELL: 2, CELLS: 40 };
   const NO_ENTER = ["SW00003", "AM06661"];          // 出發前有特別步驟的時空（推薦信、警告）：先不從通道進去
   const RANKS = ["C", "B", "A", "S", "SS", "SSS"];
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const T = (R.Transit = {
-    RULE,
+    RULE, EXPLORE,
+    // 這個時空的探索度（tx＝trip.tx）
+    exploreScore(trip) {
+      const tx = trip.tx || {}, CM = R.Commissions;
+      let k = 0; for (const id of [...new Set([...(trip.accepted || []), ...(trip.done || [])])]) k += CM.progressOf(trip, id) || 0;
+      return (tx.wins || 0) * EXPLORE.WIN + (tx.talked || []).length * EXPLORE.TALK + k * EXPLORE.STEP + (tx.cells || []).length * EXPLORE.CELL;
+    },
+    explored(trip) { return this.exploreScore(trip) >= (this.isTransit(trip.world) ? EXPLORE.needTransit : EXPLORE.need); },
     node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
     isTransit(id) { return !!this.node(id); },
     // 能不能從通道進去：過渡時空要有地圖；委託時空要做好了、有地圖、不是戰役
@@ -258,6 +269,7 @@
       const key = (e) => e.to + "@" + Math.round(e.x);
       const visible = (e) => {
         if ((e.scene || null) !== (trip.scene || null)) return false;        // 出口只在擲出它的場景（子場景座標不同）
+        if (!T.explored(trip)) return false;                                 // 探索度還不夠：出口還沒出現
         if (transit) { if (Date.now() - (tx.t0 || 0) < (e.delay || 0) * 1000 && !tx.seen?.includes(key(e))) return false; return H().exitGate ? H().exitGate(e) !== false : true; }
         return Date.now() >= (e.at || 0);
       };
@@ -274,6 +286,9 @@
       }
       return {
         update() {
+          // 探索度：走進地圖上一塊新的區域
+          { const S = Math.max(300, Math.sqrt((MAP.w * MAP.h) / EXPLORE.CELLS)), key = `${trip.scene || ""}:${Math.floor(me.x / S)},${Math.floor(me.y / S)}`;
+            if (!(tx.cells || []).includes(key)) { tx.cells = [...(tx.cells || []), key]; api.save(); } }
           // 委託做完才有機會冒出出口（browse：至少接過一張而且都做完，或這裡已經沒有委託可以接）；意外跳級一進來就有
           // 使用者 12/24：出口不再看委託——一進委託時空就決定好（只在主場景擲；子場景的座標不一樣）
           if (!transit && !tx.rolled && !trip.scene) rollWorld();
@@ -317,10 +332,11 @@
           }
         },
         mini(dot, now) {
-          for (const e of tx.exits || []) if (visible(e)) dot(e.x, e.y, 4, e.random ? "#b060e0" : `rgba(58,138,216,${0.6 + 0.4 * Math.sin(now / 200)})`);
+          // 使用者 12/24：玩家自己不知道出口在哪裡、出來了沒——小地圖不畫出口
           if (trip.browse) { const L = offers(); for (const n of MAP.npcs || []) if (L.some((q) => q.stages[0].npc === n.id)) dot(n.x, n.y, 5, "#e8a020"); }
         },
         npcExtra(n) {
+          if (n?.id && !(tx.talked || []).includes(n.id)) { tx.talked = [...(tx.talked || []), n.id]; api.save(); }      // 探索度：第一次跟這個人說話
           const L = offersOf(n); if (!L.length) return "";
           return L.map((c) => `<div class="wx-qrow"><b>${api.esc(c.title)}</b><span>${api.esc(CM.WORLDS[c.world]?.rank || "")} 級・${api.esc(c.client || "")}</span><button type="button" class="primary" data-act="txTake" data-id="${c.id}" data-npc="${n.id}">接下委託</button></div>`).join("")
             + `<p class="tv-note">已接 ${trip.accepted.length} / ${RULE.maxAccept} 張。</p>`;

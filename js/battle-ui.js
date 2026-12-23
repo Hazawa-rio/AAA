@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224041845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224042140" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -232,6 +232,7 @@
         xpNote += `<span class="reward quest">${esc(g.text || "")}</span>`;
         if (g.ok) msg += `，得到寶物「${R.Items.get(ROOMDEF.treasure).name}」`;
       }
+      t.tx = t.tx || {}; t.tx.wins = (t.tx.wins || 0) + 1;        // 探索度（js/transit.js 的 EXPLORE）：在這個時空打贏一場
       // 執照經驗（使用者 12/24：鋌而走險也能讓執照快速提升）
       if (B.sync && R.LevelSync?.licenseFor && R.Adventure?.addLicense) {
         const wr = R.LevelSync.rankOf(t.world), lic = R.LevelSync.licenseFor(wr, R.Adventure.rank());
