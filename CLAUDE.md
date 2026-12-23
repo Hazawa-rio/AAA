@@ -8,7 +8,7 @@
 
 ## 溝通
 - 一律用**繁體中文**回覆，並寫出自己做了哪些**假設**。
-- 使用者自己上傳到 GitHub（GitHub Pages），Claude 不能 push。
+- 網站放在 GitHub Pages（倉庫 `Hazawa-rio/AAA`，分支 `main`）。使用者 12/23 同意：**Claude 改完直接推到 main**（工作複本 `/home/claude/aaa`，見交付流程）。
 
 ## 文本規則（最重要）
 - **不要替適格者（玩家角色）編個性台詞**：`barks`、`arrival`、`asks`、事件台詞只能用使用者提供的文本；沒有就留空（`lines: []`），並告訴使用者哪些事件等他填。
@@ -66,13 +66,16 @@
 - 沙盒連不到外部 CDN（PeerJS、Google Fonts），相關錯誤可以忽略。
 
 ## 交付流程
-每次改動程式後：
+每次改動程式後（使用者 12/23：改成直接推上 GitHub）：
 
 ```bash
-cd /home/claude/web-rpg && python3 tools/stamp_version.py && git add -A && git commit -qm "<訊息>" && rm -f ../web-rpg.zip && zip -qr ../web-rpg.zip . -x '.git/*' -x '.gitignore'
+cd /home/claude/web-rpg && python3 tools/stamp_version.py && git add -A && git commit -qm "<訊息>"
+cd /home/claude/web-rpg && tar --exclude=.git --exclude=.gitignore -cf - . | (cd /home/claude/aaa && tar -xf -)
+cd /home/claude/aaa && git add -A && git commit -qm "<訊息>" && git push origin main
 ```
 
+- `/home/claude/web-rpg` 是工作的地方，`/home/claude/aaa` 是 GitHub 倉庫的複本（沒有的話：`git clone https://github.com/Hazawa-rio/AAA /home/claude/aaa`）。推之前先 `git -C /home/claude/aaa pull` 一次，免得蓋掉使用者在 GitHub 網頁上的修改。
 - commit 訊息結尾附上系統提示要求的 Co-Authored-By／Claude-Session 行。
-- 把 `/home/claude/web-rpg.zip` 傳給使用者，並說明這次**新增了哪些檔案**（使用者整包覆蓋上傳）。
-- 只改 README 的設定筆記：commit 就好，不用重新打包。
-- `stamp_version.py` 會替所有檔案蓋同一個版本號；網頁發現檔案版本不一致會在最上方跳紅色提示（通常是漏傳檔案或瀏覽器快取）。
+- 回覆時說明這次**新增了哪些檔案**、改了什麼；不用再傳 zip（使用者要的時候再打包）。
+- 只改 README 的設定筆記：也一起推上去。
+- `stamp_version.py` 會替所有檔案蓋同一個版本號；網頁發現檔案版本不一致會在最上方跳紅色提示（通常是瀏覽器快取，Ctrl＋Shift＋R）。
