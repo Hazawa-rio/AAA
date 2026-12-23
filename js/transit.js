@@ -1,7 +1,7 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261224040241" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
-//   委託時空：委託做完之後，地圖上固定的位置有機會冒出通往過渡時空的出口（每個 50%，至少一個）；
-//            意外跳級（時空的等級比你的執照高）時，一進來就冒出來，可以提早逃走。出口出現時不做任何提示（使用者 12/6）
+//   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
+//            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
 //   過渡時空：一個固定入口（MAP.arrive）；固定出口每次開一半（至少 2 個），再加 1 個隨機出口（目的地每次不同）
 //            出口隨機出現：一個一個在不同的時間冒出來（過渡時空自己可以用 gate／ready 決定什麼時候出現、能不能走進去）
 //   走出口＝先把這一趟做完的委託結算（時空幣、經驗、執照），生命、金幣、行囊跟著帶到下一個時空，不回酒館
@@ -47,6 +47,7 @@
     // 走進出口：結算、設定下一趟、換頁
     go(trip, run, to) {
       if (this.leaving) return;          // 已經在走了（只走一次、只結算一次）
+      try { R.Stars?.travel(trip.world, to); } catch (e) { console.error(e); }      // 星空圖：這條星線走過了
       const CM = R.Commissions, P = R.Profile, s = this.settleHere(trip, run);
       const carry = { hp: run.hp, gold: run.gold, items: run.items, defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: run.drink || null, started: run.started || Date.now(), luckUntil: run.luckUntil, soup: run.soup };
       // 使用者 12/6：委託不預設接取——進到委託時空後，自己去找地圖上標記的委託人接（browse）
@@ -171,7 +172,6 @@
       T.arrive(here);
       let near = null, asked = 0, hinted = false;
       const W = R.Commissions.WORLDS[here];
-      const escape = () => { if (transit || !W) return false; const mine = RANKS.indexOf(R.Adventure.rank()), wr = RANKS.indexOf(W.rank); return wr > mine; };
       const allDone = () => trip.accepted.every((x) => trip.done.includes(x));
       // 從通道進來的委託時空（browse）：地圖上標記可以接的委託人，走過去談話接取（一次最多 RULE.maxAccept 張）
       const offers = () => {
@@ -234,7 +234,7 @@
         const fixedAt = spreadSpots(cands);
         tx.exits = pick.map((t, i) => {
           const sp = t.spots?.[here], at = sp ? { ...freeSpot(sp.x, sp.y), obj: sp.obj } : fixedAt[t.id];
-          return { to: t.id, x: at.x, y: at.y, label: t.name, hint: t.hint, obj: at.obj || t.obj, at: Date.now() + 600 + i * 900 };
+          return { to: t.id, x: at.x, y: at.y, label: t.name, hint: t.hint, obj: at.obj || t.obj, at: Date.now() + 600 + i * 900, scene: trip.scene || null };
         });
         tx.rolled = true; api.save();
         hinted = false;
@@ -250,12 +250,14 @@
         // 出口隨機出現：一個一個在不同的時間冒出來（第一個很快）
         const t0 = Date.now(), order = shuffle(open.map((_, i) => i));
         order.forEach((k, j) => { open[k].delay = MAP.noDelay ? 0 : j === 0 ? 2 + Math.random() * 4 : 8 + Math.random() * 30; });       // noDelay：時空自己決定出口什麼時候出現（例如列車停靠）
+        for (const e of open) e.scene = trip.scene || null;
         tx.exits = open; tx.t0 = t0; tx.rolled = true; api.save();
       }
       if (transit) rollTransit();
       const H = () => WH || {};
       const key = (e) => e.to + "@" + Math.round(e.x);
       const visible = (e) => {
+        if ((e.scene || null) !== (trip.scene || null)) return false;        // 出口只在擲出它的場景（子場景座標不同）
         if (transit) { if (Date.now() - (tx.t0 || 0) < (e.delay || 0) * 1000 && !tx.seen?.includes(key(e))) return false; return H().exitGate ? H().exitGate(e) !== false : true; }
         return Date.now() >= (e.at || 0);
       };
@@ -266,15 +268,15 @@
         if (!left.length) { api.setBusy(true); T.go(trip, run, e.to); return; }
         const dn = T.node(e.to), kind = dn ? (R.WorldNet.KIND[dn.kind]?.name || "過渡時空") : `${CM.WORLDS[e.to]?.rank || ""} 級委託時空`;
         api.openPanel(e.random ? "不知道通往哪裡的出口" : e.label || T.name(e.to), `<p class="wx-p">${e.random ? "這個出口和其他的不太一樣——看不清楚另一邊是哪裡。" : `通往 <b>${api.esc(T.code(e.to))} ${api.esc(T.name(e.to))}</b>（${api.esc(kind)}）。`}</p>
-          ${left.length ? `<p class="tv-note">還有 ${left.length} 張委託沒做完：走了就只照進度拿到一部分（之後這輪冒險還能再接）。</p>` : ""}
+          ${left.length ? `<p class="tv-note">還有 ${left.length} 張委託沒做完：沒做完的委託不會結算（之後這輪冒險還能再接）。</p>` : ""}
           <p class="tv-note">做完的委託會在這裡結算；生命、金幣、行囊都跟著你走。</p>
           <div class="tv-row"><button type="button" class="primary" data-act="txGo" data-to="${e.to}">走進去</button><button type="button" class="ghost" data-close>再想想</button></div>`);
       }
       return {
         update() {
           // 委託做完才有機會冒出出口（browse：至少接過一張而且都做完，或這裡已經沒有委託可以接）；意外跳級一進來就有
-          const doneHere = trip.browse ? allDone() && (trip.accepted.length > 0 || !hasOffers()) : allDone();
-          if (!transit && !tx.rolled && (doneHere || escape())) rollWorld();
+          // 使用者 12/24：出口不再看委託——一進委託時空就決定好（只在主場景擲；子場景的座標不一樣）
+          if (!transit && !tx.rolled && !trip.scene) rollWorld();
           const exits = tx.exits || [];
           // 使用者 12/6：出口出現時不做任何提示（聲音、文字都沒有），只記下已經出現過
           for (const e of exits) if (visible(e) && !(tx.seen || []).includes(key(e))) { tx.seen = [...(tx.seen || []), key(e)]; api.save(); }
@@ -324,10 +326,9 @@
             + `<p class="tv-note">已接 ${trip.accepted.length} / ${RULE.maxAccept} 張。</p>`;
         },
         click() { return false; },
-        // 夜市兌換處的「決定出口的道具」：過渡時空裡隨時能用；委託時空要等出口冒出來（委託做完）或意外跳級
+        // 夜市兌換處的「決定出口的道具」：隨時能用
         useItem(id, it) {
           if (!it?.exitTok) return false;
-          if (!transit && !tx.rolled) { api.toast("委託還沒做完，現在還走不了"); return "close"; }
           const near = shuffle(T.randomPool(here, [here]));
           if (it.exitTok === 1) { const to = near[0]; if (!to) { api.toast("籤上什麼也沒寫"); return "close"; } api.BAG.remove(run.items, id, 1); api.save(); api.toast(`抽到的籤：${T.code(to)}`); setTimeout(() => T.go(trip, run, to), 900); return "close"; }
           const all = it.exitTok >= 4 ? Object.keys(R.WorldNet.build().nodes).filter((x) => x !== here && T.playable(x)) : near;

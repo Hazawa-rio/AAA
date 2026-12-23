@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261224040241" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -647,8 +647,8 @@ try {
     renderPanel();
     panel.querySelector("[data-close]").focus();
   }
-  function closePanel() { panel.classList.add("hidden"); panelOpen = false; panelId = null; renderTop(); }
-  R._tavern = { open };                // 測試用：直接打開某個面板
+  function closePanel() { starView?.destroy(); starView = null; panel.classList.add("hidden"); panelOpen = false; panelId = null; renderTop(); }
+  R._tavern = { open, stars: () => starView };                // 測試用：直接打開某個面板
   panel.addEventListener("click", (e) => {
     if (e.target === panel || e.target.closest("[data-close]")) return closePanel();
     const b = e.target.closest("[data-act]");
@@ -670,7 +670,36 @@ try {
     "吧檯另一頭的位置？之後會有人來的，我先幫他留著。",
   ];
 
+  // ===== 星空圖（使用者 12/24）：沒接委託也能出發——從點亮的星挑一個時空，直接過去（到了再找委託人接委託）=====
+  let starSel = null, starView = null;
+  function starInfo() {
+    const ST = R.Stars, CM = R.Commissions, id = starSel, el = $("#starInfo"); if (!el) return;
+    const c = ST.count();
+    if (!id) { el.innerHTML = `<p class="tv-note" style="margin:0">點亮 ${c.lit} 顆星、走過 ${c.lines} 條星線。「？」是聽說過但還沒去過的地方。點一顆亮著的星，從那裡出發。越外圈越危險，回報也越大。</p>`; return; }
+    const n = ST.node(id), W = CM.WORLDS[id], k = starView?.states[id], rk = ST.rankOf(id), lic = R.Adventure.rank();
+    const up = CM.RANKS.indexOf(rk) - CM.RANKS.indexOf(lic);
+    const risk = up > 0 ? `<b style="color:#e8505a">比你的執照（${lic}）高 ${up} 級：敵人更強，回報也更多</b>` : `你的執照 ${lic}`;
+    if (k === "rumor") { el.innerHTML = `<p class="tv-note" style="margin:0"><b>？？？</b>　聽說那個方向有一個 ${rk} 級的地方。還沒有人走到過——要從附近的星找路過去。</p>`; return; }
+    const away = P.trip().status === "away", ok = ST.canDepart(id);
+    el.innerHTML = `<div class="dh"><b>${esc(n.code)}</b> ${esc(n.name)}<span class="muted">・${rk} 級${n.transit ? "・" + esc(R.WorldNet.KIND[n.kind]?.name || "過渡時空") : ""}</span></div>
+      <p class="tv-note" style="margin:4px 0">${esc(W?.summary || n.desc || "")}</p>
+      <p class="tv-note" style="margin:0 0 6px">${risk}・這裡還有 ${ST.unwalkedFrom(id)} 條沒走過的星線</p>
+      <div class="tv-row" style="margin:0">${ok ? `<button type="button" class="primary" data-act="starGo" data-w="${id}" ${away ? "disabled" : ""}>從這顆星出發</button>` : `<span class="tv-note" style="margin:0">${n.transit ? "過渡時空：只能從別的時空走過去" : W?.campaign ? "戰役：要在探索時發現" : "這裡還不能直接過去"}</span>`}</div>`;
+  }
+  function starPanel(body) {
+    starView?.destroy(); starView = null;
+    body.innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>門外是時空亂流。去過的地方，會在那張星空圖上亮起來——就算倒在半路，走過的路也不會忘。想去哪裡？</p></div>
+      <canvas id="starCanvas" style="width:100%;height:min(44vh,400px);display:block;border-radius:10px;background:#07061a"></canvas>
+      <div id="starInfo" class="depart" style="margin-top:8px"></div>
+      <p class="tv-note">適格者：<b>${esc(curChar().name)}</b>${P.drink() ? `・特調：${esc(P.bonusText(P.drink()))}` : ""}・也可以先到<button type="button" class="ghost small" data-act="toBoard">委託欄</button>接委託再出發</p>`;
+    requestAnimationFrame(() => {
+      const cv = $("#starCanvas"); if (!cv || !R.Stars) return;
+      starView = R.Stars.mount(cv, { sel: starSel, onPick(id) { starSel = id; starInfo(); } });
+      starInfo();
+    });
+  }
   function renderPanel() {
+    if (panelId !== "door" && starView) { starView.destroy(); starView = null; }
     const title = $("#tvPanelTitle"), body = $("#tvPanelBody");
     const name = esc(P.get()?.name || "旅人");
     if (panelId === "bartender") {
@@ -710,13 +739,9 @@ try {
     if (panelId === "door") {
       title.textContent = "出入口";
       const t = P.trip(), CM = R.Commissions;
-      if (!t.accepted.length) {
-        body.innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>門外是時空亂流。沒有委託在身就走出去，可是會迷路的——先到委託欄接下委託吧。</p></div>
-          <div class="tv-row"><button type="button" class="primary" data-act="toBoard">去看委託欄</button></div>`;
-        return;
-      }
+      if (!t.accepted.length) { starPanel(body); return; }
       const W = CM.WORLDS[CM.get(t.accepted[0]).world], dep = CM.canDepart(t.accepted), adv = R.Adventure.get();
-      body.innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>${dep.ok ? "要出發了？記住，接下的委託全部完成之前，門是不會帶你回來的。" : "額外的委託只是順便做的。再接一張正經的委託吧。"}</p></div>
+      body.innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>${dep.ok ? "要出發了？時空裡的酒館門隨時都能帶你回來——只是沒做完的委託不算數。" : "額外的委託只是順便做的。再接一張正經的委託吧。"}</p></div>
         <div class="depart" style="--wc:${W.color}">
           <div class="dh"><b>${W.code}</b> ${esc(W.name)}<span class="muted">${esc(W.level)}</span></div>
           <p>${esc(W.summary)}</p>
@@ -944,7 +969,7 @@ try {
       html += `<div class="tv-row" style="margin:0 0 6px;align-items:center"><span class="tv-note" style="margin:0">委託牆一次只貼出 ${BOARD_N} 個時空。</span>
         <button type="button" class="ghost small" data-act="boardRefresh" ${t.status === "plan" ? "" : "disabled"}>刷新委託牆</button>
         ${rank !== "C" ? `<label class="tv-note" style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" data-act="hideLow" ${hideLow() ? "checked" : ""}>隱藏低於 ${rank} 級的時空</label>` : ""}</div>
-        <p class="tv-note" style="margin:0 0 8px">委託牆只會貼出有 ${rank} 級執照接得到的委託的時空。</p>`;
+        <p class="tv-note" style="margin:0 0 8px">執照不限制能接哪張委託；比你的執照（${rank}）高的時空比較危險，回報也比較多。</p>`;
       html += `<div class="banners">${[...boardWorlds(), ...boardCampaigns()].map((wid) => [wid, CM.WORLDS[wid]]).map(([wid, W], i) => {
         const n = CM.ofWorld(wid).length, mine = t.accepted.filter((x) => CM.get(x).world === wid).length, camp = !!W.campaign;
         return `<button type="button" class="banner${W.ready === false ? " soon" : ""}${camp ? " campaign" : ""}" style="--wc:${W.color};--tilt:${tilt[i % tilt.length]}deg" data-act="wtab" data-w="${wid}" aria-label="${camp ? "戰役 " : ""}${W.code} ${esc(W.name)}">
@@ -962,9 +987,9 @@ try {
     }
     html += `<div class="tv-row" style="margin:0 0 10px"><button type="button" class="ghost" data-act="wtab" data-w="">← 回到委託牆</button></div>`;
     for (const [wid, W] of Object.entries(CM.WORLDS).filter(([wid]) => wid === boardWorld)) {
-      const rankOk = CM.rankOk(wid, rank), anyOk = CM.RANKS.indexOf(rank) >= CM.RANKS.indexOf(CM.minRank(wid));
+      const gap = CM.rankGap(wid, rank), rankOk = gap <= 0, anyOk = true;
       html += `<div class="world-h${anyOk ? "" : " locked"}" style="--wc:${W.color}"><i class="rk">${W.rank || "C"}</i><b>${W.code}</b> ${esc(W.name)}<span>${esc(W.level)}</span></div>
-        <p class="tv-note" style="margin:0 0 8px">${esc(W.summary)}${rankOk ? "" : anyOk ? `<br><b>大部分委託需要 ${W.rank} 級委託執照；標著 C 級的委託現在就能接</b>` : `<br><b>需要 ${W.rank} 級以上的委託執照</b>`}${W.ready === false ? `<br><b>這個時空還在準備中：目前只有委託單，暫時無法接取</b>` : ""}${wid === "SW00003" ? `<br><button type="button" class="ghost" data-act="letter">✉ 看看推薦信（預覽）</button>` : R.Factions?.DEFS[wid] ? `<br><button type="button" class="ghost" data-act="faction" data-w="${wid}">${esc(R.Factions.DEFS[wid].preview)}</button>` : ""}</p><div class="slips">`;
+        <p class="tv-note" style="margin:0 0 8px">${esc(W.summary)}${rankOk ? "" : anyOk ? `<br><b style="color:#c0303a">比你的執照高 ${gap} 級：敵人更強（食物鏈補正），回報也更多</b>` : ""}${W.ready === false ? `<br><b>這個時空還在準備中：目前只有委託單，暫時無法接取</b>` : ""}${wid === "SW00003" ? `<br><button type="button" class="ghost" data-act="letter">✉ 看看推薦信（預覽）</button>` : R.Factions?.DEFS[wid] ? `<br><button type="button" class="ghost" data-act="faction" data-w="${wid}">${esc(R.Factions.DEFS[wid].preview)}</button>` : ""}</p><div class="slips">`;
       // S 級時空（使用者 11/28）：不會立刻看到委託單——選完陣營（或進入時空）之後自動接下
       if (isS(wid)) { html += sEntryHtml(wid, W, t, rank, adv) + `</div>`; continue; }
       for (const c of CM.ofWorld(wid)) {
@@ -1072,7 +1097,6 @@ try {
     const CM = R.Commissions, RK = CM.RANKS, ri = RK.indexOf(rank);
     const ranks = CM.ofWorld(wid).map((c) => RK.indexOf(c.rank || CM.WORLDS[wid].rank || "C"));
     if (!ranks.length) return false;
-    if (Math.min(...ranks) > ri) return false;                 // 全部都比執照高：接不到
     if (hideLow() && ri > 0 && !ranks.includes(ri)) return false;   // 隱藏低於執照等級的時空
     return true;
   }
@@ -1195,6 +1219,13 @@ try {
       sDepartWorld = data.w;
       return act("depart");
     }
+    if (a === "starGo") {
+      // 從星空圖出發：沒有委託在身（到了再找委託人接）；S 級有陣營的時空照原本的流程表態、自動接
+      const w = data.w; if (!R.Stars?.canDepart(w) || P.trip().status === "away") return renderPanel();
+      if (isS(w)) return act("sGo", { w });
+      P.setTrip({ ...P.trip(), status: "plan", accepted: [] });
+      sDepartWorld = w; return act("depart");
+    }
     if (a === "depart") {
       // 走出酒館＝開始一輪冒險：生命、金幣、道具欄（20 格）都從這裡開始；特調在這時候喝下
       const t = P.trip(), sw = sDepartWorld; sDepartWorld = null;
@@ -1204,7 +1235,9 @@ try {
       const go = (scene, pos) => {
         // 金幣和行囊跟著這輪冒險；生命每次出發都是滿的
         const run = { hp: null, gold: adv.gold || 0, items: JSON.parse(JSON.stringify(adv.items || [])), defeated: [], picked: [], traps: [], pos: pos || null, cd: {}, drink: P.takeDrink(), started: Date.now() };
-        P.setTrip({ ...P.trip(), status: "away", done: [], progress: {}, qcount: {}, char: curChar().id, world, scene: scene || null, run });
+        // 整個重建這一趟（不要帶到上一趟的出口、失敗紀錄）；沒有委託在身＝browse：到了再找地圖上的委託人接
+        const acc = P.trip().accepted || [];
+        P.setTrip({ status: "away", accepted: acc, browse: !acc.length, free: !acc.length, transit: false, done: [], progress: {}, qcount: {}, qdata: {}, char: curChar().id, world, scene: scene || null, run });
         location.href = "world.html";
       };
       // 憎恨量身訂製：進入前的警告（可以開關和諧模式）
@@ -1413,6 +1446,7 @@ try {
     P.renameDialog($("#tvStage"), () => { panelOpen = false; renderTop(); });
   });
   R.VolumeUI?.mount($("#tvName"), { note: "收音機的 YouTube 音量請用播放器自己的音量鈕" });
+  $("#tvStars")?.addEventListener("click", () => { if (P.trip().status === "away" || P.trip().accepted?.length) { starSel = null; panelId = "door"; panelOpen = true; panel.classList.remove("hidden"); starPanel($("#tvPanelBody")); $("#tvPanelTitle").textContent = "星空圖"; } else open("door"); });
   $("#logoutBtn").addEventListener("click", () => {
     P.logout();
     $("#nameInput").value = ""; $("#nameErr").textContent = "";

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261224040241" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1011,7 +1011,8 @@
       return;
     }
     // 時空自己說「被卡住了可以先回去」（例如月台沒錢買周遊券）：沒完成的委託不算失敗，之後可以再接（進度從頭開始）
-    const stuck = left.length && HOOK.retreat?.();
+    // 使用者 12/24：更自由——酒館的門隨時能回去（沒做完的委託不算失敗，之後可以再接）
+    const stuck = left.length && (HOOK.retreat?.() || "不想做了也沒關係");
     if (stuck) {
       openPanel("酒館的門", `<p class="wx-p">門扉緊閉著……但門把動了一下。${esc(stuck)}，先回去也可以。</p>
         <p class="tv-note">還有 ${left.length} 張委託沒有完成（${left.map((id) => esc(CM.get(id).title)).join("、")}）：不算失敗，回酒館之後可以再接，但進度會從頭開始。金幣和行囊會跟著你回去。</p>
@@ -1757,7 +1758,24 @@
         : st?.type === "clues" ? `（${(trip.qdata?.[id]?.clues || []).filter((x) => x.found).length} / ${st.need}）`
         : st?.type === "carry" ? `（${trip.qdata?.[id]?.delivered || 0} / ${st.n}）${trip.qdata?.[id]?.alt ? "→ 改還給老伯恩" : ""}` : "";
       return `<li class="${done ? "done" : ""}"><b>${esc(c.title)}</b><span>${done ? "完成" : c.wip ? "玩法設計中" : esc(stText(id, st)) + cnt}</span></li>`;
-    }).join("");
+    }).join("") + goalsHtml();
+  }
+  // 使用者 12/24：不以委託為主，但隨時都要有目標——委託欄下面再列幾個「現在可以做的事」
+  //   （出口不提示：星線只給數量，不給位置）
+  function goalsHtml() {
+    const out = [];
+    try {
+      const left = trip.accepted.filter((x) => !trip.done.includes(x)).length;
+      if (!left && !trip.transit) {
+        const adv = R.Adventure.get(), n = CM.ofWorld(trip.world).filter((c) => !c.campaign && !c.retired && c.stages?.[0]?.npc && MAP.npcs?.some((m) => m.id === c.stages[0].npc) && CM.canAccept(c.id, trip.accepted, adv).ok).length;
+        if (n) out.push(["委託", `這裡有 ${n} 張委託可以接（找頭上有委託單的人）`]);
+      }
+      const k = R.Stars?.unwalkedFrom(trip.world) || 0;
+      if (k) out.push(["星線", `這裡還有 ${k} 條沒走過的星線`]);
+      const L = R.Adventure.license();
+      if (L.next) out.push(["執照", `${L.rank} → ${L.next}：還差 ${L.need - L.lxp} 執照經驗`]);
+    } catch (e) { console.error(e); }
+    return out.map(([t, x]) => `<li class="goal"><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("");
   }
   function renderHud() {
     const mh = maxHp();
@@ -1809,6 +1827,7 @@
   // 委託以外的探索（js/wander.js）：每一趟隨機挑幾個事件，在隨機的時間、隨機的地點冒出來
   if (API && R.WorldHooks?.[trip.world] && R.Wander && R.Wander.enabled(trip.world) && R.WanderPools?.[trip.scene ? `${trip.world}/${trip.scene}` : trip.world]) try { HOOK = R.Wander.mix(HOOK, R.Wander.make(API, R.WanderPools[trip.scene ? `${trip.world}/${trip.scene}` : trip.world])); } catch (e) { console.error(e); showError(`探索事件（${trip.world}）：${e?.message || e}`); }
   // 時空之間的通道（js/transit.js）：委託做完後冒出的出口、過渡時空的出口
+  try { R.Stars?.visit(trip.world); } catch (e) { console.error(e); }       // 星空圖：走進來就點亮這顆星（跨輪保留）
   if (API && R.Transit) try { HOOK = R.Transit.mix(HOOK, R.Transit.hook(API, HOOK)); } catch (e) { console.error(e); showError(`通道（${trip.world}）：${e?.message || e}`); }
   document.title = `${W0.code} ${W0.name}`;
   renderMute();

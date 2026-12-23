@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261224040241" });
 // 等級同步（使用者 12/6：「降低 C 到 SSS 之間被等級綁死」）
 //   地圖探索的戰鬥：敵人的強度照「玩家的等級」動態調整（多人＝取最高的那位），
 //   所以等級高的人回到前面的時空也不能輾壓；等級低的人跑到後面的時空，敵人也會照他的等級來——
@@ -13,7 +13,13 @@
   const RANKS = ["C", "B", "A", "S", "SS", "SSS"];
   const LS = (R.LevelSync = {
     DESIGN: { C: 5, B: 15, A: 25, S: 35, SS: 45, SSS: 55 },     // 每個時空等級的設計等級（暫定）
-    CHAIN: 0.15,                                                // 食物鏈：時空比執照每高一級，敵人的生命、傷害再 +15%（暫定）
+    CHAIN: 0.25,                                                // 食物鏈：時空比執照每高一級，敵人的生命、傷害再 +25%（暫定；12/24 從 15% 調高：越級要真的危險）
+    // 地圖戰鬥的經驗也同步（使用者 12/24：高風險高回報）：房間的經驗是照設計等級訂的，
+    //   換算成「在你的等級佔一級的多少」，再 ×（1 ＋ XP_RISK × 越級數）
+    XP_RISK: 0.5,
+    // 打贏地圖戰鬥的執照經驗（使用者 12/24：鋌而走險也能讓執照快速提升）：照時空等級給，越級 ×（1 ＋ LIC_RISK × 越級數）；
+    //   時空比執照低：只給 LIC_LOW 倍（魔物會重生，不能靠刷低級時空升執照）
+    LICENSE: { C: 10, B: 25, A: 60, S: 150, SS: 350, SSS: 800 }, LIC_RISK: 1, LIC_LOW: 0.2,
     MIN: 0.45, MAX: 3,
     // 時空的等級：委託時空看 WORLDS；過渡時空看在時空網的第幾圈
     rankOf(world) {
@@ -27,6 +33,14 @@
       const up = Math.max(0, RANKS.indexOf(worldRank) - Math.max(0, RANKS.indexOf(license || "C")));
       const chain = 1 + this.CHAIN * up, clamp = (v) => Math.max(this.MIN, Math.min(this.MAX, v));
       return { hp: clamp((outAt(level) / outAt(ld)) * chain), dmg: clamp((hpAt(level) / hpAt(ld)) * chain), level, design: ld, up, chain };
+    },
+    xpFor(base, m) {
+      const P = R.Progress; if (!P || !m) return base;
+      return Math.max(1, Math.round(base * (P.xpToNext(m.level) / P.xpToNext(m.design)) * (1 + this.XP_RISK * (m.up || 0))));
+    },
+    licenseFor(worldRank, license) {
+      const gap = RANKS.indexOf(worldRank) - RANKS.indexOf(license || "C"), base = this.LICENSE[worldRank] || 0;
+      return Math.round(gap >= 0 ? base * (1 + this.LIC_RISK * gap) : base * this.LIC_LOW);
     },
     // 這場戰鬥要不要同步、倍率多少（只有從地圖來的戰鬥；試煉、測試房不動）
     forBattle(B, trip) {

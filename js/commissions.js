@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261224040241" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -2321,6 +2321,12 @@
       store.set(a);
       return { before, after: a.rank, lxp: a.lxp, gained: license };
     },
+    // 打贏地圖戰鬥得到的執照經驗（使用者 12/24）
+    addLicense(n) {
+      const a = this.start(), before = rankOfXp(a.lxp || 0);
+      a.lxp = (a.lxp || 0) + Math.max(0, n | 0); a.rank = rankOfXp(a.lxp); store.set(a);
+      return { before, after: a.rank, lxp: a.lxp };
+    },
     end() { const a = this.get(); store.clear(); R.Progress?.clearAdventure(); return a; },
   };
 
@@ -2364,7 +2370,10 @@
     // 委託自己可以標 rank（例如 B 級時空裡的 C 級委託）；沒標就看時空的等級
     // 委託內容：flagContent＝{ 旗標: 換掉的內容 }（例如這輪冒險孵出了普羅米修斯小雞）
     contentOf(c, flags) { for (const [k, v] of Object.entries(c.flagContent || {})) if (flags?.[k]) return v; return c.content; },
-    rankOk(worldId, rank, c) { return RANKS.indexOf(rank) >= RANKS.indexOf((c && c.rank) || WORLDS[worldId].rank || "C"); },
+    // 使用者 12/24：執照不再限制能去哪、能接哪張委託（執照＝動態平衡：比你的執照高的時空，敵人有食物鏈補正，回報也比較多）
+    rankOk() { return true; },
+    // 委託比執照高幾級（給畫面顯示危險程度）
+    rankGap(worldId, rank, c) { return RANKS.indexOf((c && c.rank) || WORLDS[worldId].rank || "C") - RANKS.indexOf(rank); },
     minRank(worldId) { const rs = LIST.filter((c) => c.world === worldId).map((c) => c.rank || WORLDS[worldId].rank || "C"); return rs.sort((a, b) => RANKS.indexOf(a) - RANKS.indexOf(b))[0] || WORLDS[worldId].rank || "C"; },
     progressOf(trip, id) {
       const c = this.get(id), n = this.steps(c);

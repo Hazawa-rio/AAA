@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261224040241" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -135,8 +135,10 @@
       reward += `<span class="reward coin">獲得 ${ROOMDEF.coins} 時空幣（持有 ${c}）</span>`;
     }
     if (!ROOMDEF.xp) { xpNote = reward; return; }
-    const r = R.Progress.addXp(CH.id, ROOMDEF.xp);
-    xpNote = `獲得 ${ROOMDEF.xp} 經驗值` + (r.after > r.before ? `，升到 <b>Lv ${r.after}</b>！` : `（Lv ${r.after}）`) + reward;
+    // 地圖戰鬥：經驗跟著等級同步換算（越級的時空給更多）
+    const gain = B.sync && R.LevelSync?.xpFor ? R.LevelSync.xpFor(ROOMDEF.xp, B.sync) : ROOMDEF.xp;
+    const r = R.Progress.addXp(CH.id, gain);
+    xpNote = `獲得 ${gain} 經驗值` + (r.after > r.before ? `，升到 <b>Lv ${r.after}</b>！` : `（Lv ${r.after}）`) + reward;
   }
   const growBtn = $("#growBtn");
   if (growBtn) {
@@ -228,6 +230,11 @@
         const g = R.Items.give(t.char, ROOMDEF.treasure);
         xpNote += `<span class="reward quest">${esc(g.text || "")}</span>`;
         if (g.ok) msg += `，得到寶物「${R.Items.get(ROOMDEF.treasure).name}」`;
+      }
+      // 執照經驗（使用者 12/24：鋌而走險也能讓執照快速提升）
+      if (B.sync && R.LevelSync?.licenseFor && R.Adventure?.addLicense) {
+        const wr = R.LevelSync.rankOf(t.world), lic = R.LevelSync.licenseFor(wr, R.Adventure.rank());
+        if (lic > 0) { const rk = R.Adventure.addLicense(lic); xpNote += `<span class="reward">執照經驗 +${lic}${rk.after !== rk.before ? `，執照升到 <b>${rk.after}</b>！` : ""}</span>`; if (rk.after !== rk.before) msg += `，執照升到 ${rk.after}`; }
       }
       // 委託進度（討伐、護送、果樹的魔狼…）
       const qm = R.Commissions.onBattle(t, { result: "win", variant: ROOMDEF.variant, outside: QS.get("out") === "1", quest: QS.get("quest"), items: run.items });

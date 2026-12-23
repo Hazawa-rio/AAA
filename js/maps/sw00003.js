@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sw00003.js": "20261224024536" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sw00003.js": "20261224040241" });
 // 地圖：#SW00003 索德綜合學院（S 級）——五個場景（使用者 11/26 確認的平面配置）
 //   SW00003         學院都市：南＝大門（傳送門）→ 大道 → 中央競技場；西＝崙山、北＝紅蓮流、東＝埃里托德；紅蓮流東邊的北端高處＝聖堂
 //   SW00003/lunshan 崙山分校：竹林深山，沿著石台走（離開石台會迷路）；山泉從西側流下來
