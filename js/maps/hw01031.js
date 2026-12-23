@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hw01031.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hw01031.js": "20261207224901" });
 // 地圖：#HW01031 永遠萬聖節旅館（室內）
 // 1F：左邊是大廳（傳送門、紫色地毯、櫃台和公關），中間的走廊往上通到後院墓園的門、左牆是上 2F 的樓梯，右邊是自助餐廳
 // 後院墓園是另一個場景（HW01031/yard）
@@ -32,7 +32,7 @@
     indoor: true, scare: true, battleRoom: "scare",
     bgm: "sounds/bgm-hotel.mp3",
     w: 3060, h: 1920,
-    arrival: {"firsler": "喔？鬼屋一樣的東西，有好玩的嗎？", "vivilla": "這裡會有萬聖節蘑菇嗎？"},     // 這輪冒險第一次抵達時說的話
+    // 抵達台詞（arrival）在 js/data/lines.js
     rooms: ROOMS, counter: COUNTER, cabinet: CABINET, carpet: CARPET, tables: TABLES, chairs: CHAIRS, buffet: BUFFET,
     door: { x: 960, y: 190, w: 260, h: 60 },           // 往後院墓園
     stairs: { x: 852, y: 320, w: 68, h: 340 },          // 上 2F
@@ -47,21 +47,16 @@
     shops: [{ id: "buffet", name: "自助餐廳", keeper: "廚師髏髏", x: 2700, y: 1560, color: "#c0392b", greet: "要外帶嗎？本餐廳的料理保證嚇人，也保證好吃。" }],
     potions: ["pumpkinPie", "ghostSoda"],
     npcs: [
-      { id: "haihai", name: "骸骸", x: 300, y: 1040, zdy: 130, zr: 165, color: "#d9731e", quests: ["HW01031-02"],
-        asks: {"guan": [{"q": "今天是第幾年的萬聖節？我算算……卦象說，是永遠。", "a": "答對了！您是第一位答對的客人！請收下這顆南瓜糖，沒有過期，因為今天永遠是今天。"}], "hoffman": [{"q": "櫃台後面那個鑰匙櫃的鎖，是我見過最好的機關鎖之一。", "a": "嘻嘻，那是骨骨經理親手做的！他說骨頭最適合拿來做彈簧。"}], "firsler": [{"q": "你們都是死人骨頭嗎？！", "a": "是的，我們都是骷髏，但和幽靈認為自己是幽靈，殭屍認為自己是殭屍並不一樣！"}]},
-        lines: ["歡迎光臨永遠萬聖節旅館！請問今天是第幾年的萬聖節呢？", "您的房卡……咦，房卡又被木乃伊纏起來了。"] },
-      { id: "kuku", name: "骷骷", x: 560, y: 1040, zdy: 130, zr: 165, color: "#7a3fb0", quests: ["HW01031-04"],
-        asks: {"guan": [{"q": "你的笑聲裡有一股陰氣，不過是好的那種。", "a": "喀喀喀！好的陰氣！這句話可以印在宣傳單上嗎？"}], "hoffman": [{"q": "你的下顎關節磨損得很厲害，要不要我幫你上點油？", "a": "喀……喀喀？哎呀，原來是這個聲音！我一直以為是我的笑點太低了。"}]},
-        lines: ["喀喀喀！今晚的嚇人比賽，您報名了嗎？", "笑一個嘛！喀喀喀！"] },
-      { id: "gugu", name: "骨骨", x: 620, y: 1560, color: "#3a3a4a", quests: ["HW01031-01", "HW01031-05"],
-        asks: {"guan": [{"q": "經理，這間旅館的風水是我見過最陰的。恭喜。", "a": "感謝您的讚美。本館致力於維持最高品質的陰森。"}], "hoffman": [{"q": "樓梯間的幽靈扮演者，是你們特別安排的嗎？", "a": "是自發性的。他們很敬業，我們也不好意思叫他們下班。請小心別被嚇破膽。"}], "firsler": [{"q": "你都是個骷髏了還要穿西裝啊？", "a": "人總需要一套皮囊，但我既不是人，也沒有皮囊"}]},
-        lines: ["本館的領結規定是骨盆以上、頸椎以下。", "樓梯間的幽靈扮演者們很敬業，請小心別被嚇破膽。"] },
-      { id: "lolo", name: "髏髏", x: 2680, y: 1160, color: "#c0392b", quests: ["HW01031-06"],
-        asks: { guan: [{ q: "你的蛋糕裡有東西在看我。這是吉兆還是凶兆？", a: "是葡萄乾！……大概吧。骷髏沒有舌頭，我從來不知道我做的東西是什麼味道。" }], hoffman: [{ q: "這座烤箱的溫控壞了，偏了大概二十度。", a: "二十度！難怪我的舒芙蕾每次都尖叫著塌下去。……你說它們不該尖叫？" }] },
-        lines: ["今天的主菜是「看起來很可怕但其實很好吃」的燉菜！", "狼人吃到蘑菇又鬧了一場……我明明把蘑菇挑掉了。"] },
-      { id: "gege", name: "骼骼", x: 1600, y: 1420, color: "#4a8a6a", quests: ["HW01031-03"],
-        asks: {"guan": [{"q": "地板這麼亮，照得出人的氣色。你今天氣色不錯。", "a": "我沒有氣色。我是骷髏。……不過，謝謝。"}], "hoffman": [{"q": "拖把頭可以換成旋轉式的，省一半力氣。", "a": "旋轉式……你能做嗎？我拖了三百年的地，手臂骨都磨細了。"}], "vivilla": [{"q": "你喜歡蘑菇嗎？", "a": "我沒吃過，但狼人非常討厭吃蘑菇，只要在自助餐廳吃到就會大鬧一頓。"}]},
-        lines: ["地板要拖到能照出骨頭的程度。", "自助餐區的地板總是黏黏的。是史萊姆扮演者又來吃東西了吧。"] },
+      window.RPG.Data.merge("npc.hw01031.haihai", { id: "haihai", x: 300, y: 1040, zdy: 130, zr: 165, color: "#d9731e", quests: ["HW01031-02"],
+         }),
+      window.RPG.Data.merge("npc.hw01031.kuku", { id: "kuku", x: 560, y: 1040, zdy: 130, zr: 165, color: "#7a3fb0", quests: ["HW01031-04"],
+         }),
+      window.RPG.Data.merge("npc.hw01031.gugu", { id: "gugu", x: 620, y: 1560, color: "#3a3a4a", quests: ["HW01031-01", "HW01031-05"],
+         }),
+      window.RPG.Data.merge("npc.hw01031.lolo", { id: "lolo", x: 2680, y: 1160, color: "#c0392b", quests: ["HW01031-06"],
+         }),
+      window.RPG.Data.merge("npc.hw01031.gege", { id: "gege", x: 1600, y: 1420, color: "#4a8a6a", quests: ["HW01031-03"],
+         }),
     ],
   };
 

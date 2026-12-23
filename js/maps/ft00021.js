@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ft00021.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ft00021.js": "20261207224901" });
 // 地圖：#FT00021 命運的考驗（S 級・戰役）＝鐵與骨的大教堂
 // 一到這裡就直接開戰（js/worlds/ft00021.js）；打贏之後選一張特殊命運卡（js/tarot.js），再找厄羅德回報
 // 北：祭壇（命運的見證者・厄羅德）；中間：紅地毯；南：酒館的門
@@ -21,8 +21,8 @@
     shops: [], potions: [],
     enemies: [],
     npcs: [
-      { id: "erod", name: "命運的見證者・厄羅德", face: "厄", x: 900, y: 400, color: "#2a2a8a", quests: ["FT00021-01"],
-        lines: ["牌已經發下去了。翻開之後，它就是你的命運——包括背面。", "四把武器，我都放下了。……接下來替你作證的，是你自己。", "命運卡不會說謊。它只是從來不把話說完。"] },
+      window.RPG.Data.merge("npc.ft00021.erod", { id: "erod", face: "厄", x: 900, y: 400, color: "#2a2a8a", quests: ["FT00021-01"],
+         }),
     ],
   };
 })();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mm22330.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mm22330.js": "20261207224901" });
 // 地圖：#MM22330 或許是魔法森林（B 級時空）
 // 一座礦洞：礦脈裡長的是會發光的蘑菇。南邊是礦坑入口和精靈的蘑菇屋村，中間是發光的礦道，北邊是最深處的菇群（暗掉了）
 // 沒有菇光的地方伸手不見五指（只看得到自己身邊一小圈）
@@ -45,12 +45,12 @@
       { id: "m3", kind: "moles3", x: 1600, y: 500 },
     ],
     npcs: [
-      { id: "joe", name: "礦工・老喬", x: 520, y: 1880, color: "#7a5a3a", quests: ["MM22330-01"],
-        lines: ["這座礦洞挖不到礦石，只挖得到蘑菇。我挖了四十年，一顆礦石都沒看過。", "暗的地方別亂走。暗處的東西，看得到你，你看不到牠。"] },
-      { id: "tina", name: "菇類學者・蒂娜", x: 1300, y: 1960, color: "#c04a8a", quests: ["MM22330-02"],
-        lines: ["每一朵發光菇的顏色都不一樣，就像每個人的聲音都不一樣。", "孢子雨季是菇菇們的婚禮。……這樣說好像有點奇怪。"] },
-      { id: "xunxun", name: "精靈・蕈蕈", x: 920, y: 1720, color: "#4a9a6a", quests: ["MM22330-03"],
-        lines: ["蘑菇屋是活的。早上它會伸懶腰，門會變大一點點。", "人類說這裡是礦洞。我們說這裡是森林。也許都對。"] },
+      window.RPG.Data.merge("npc.mm22330.joe", { id: "joe", x: 520, y: 1880, color: "#7a5a3a", quests: ["MM22330-01"],
+         }),
+      window.RPG.Data.merge("npc.mm22330.tina", { id: "tina", x: 1300, y: 1960, color: "#c04a8a", quests: ["MM22330-02"],
+         }),
+      window.RPG.Data.merge("npc.mm22330.xunxun", { id: "xunxun", x: 920, y: 1720, color: "#4a9a6a", quests: ["MM22330-03"],
+         }),
     ],
   };
 })();

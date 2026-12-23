@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mj44444.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mj44444.js": "20261207224901" });
 // 地圖：#MJ44444 彼岸花盛開的事務所（B 級時空）
 // 北：事務所的辦理窗口（一號～五號）和公告欄；中：亡者的等候區、統計課；南：彼岸花田（傳送門）
 (function () {
@@ -49,14 +49,14 @@
       { id: "g2", kind: "grudges3", x: 1900, y: 1350 },
     ],
     npcs: [
-      { id: "si", name: "一號窗口・肆", x: 500, y: 380, color: "#8a1a2a", face: "肆", quests: ["MJ44444-01"],
-        lines: ["請抽號碼牌。依程序辦理。", "本所的輪迴率，一直維持在百分之百。"] },
-      { id: "zhou", name: "第 44444 號・周先生", x: 1060, y: 1000, color: "#6a6a7a", face: "周",
-        lines: ["我在這裡坐三天了。每個窗口都說，要先去別的窗口。", "……我口袋裡有一封信。我不想打開。"] },
-      { id: "ling", name: "剪線師・阿綾", x: 720, y: 1400, color: "#c40a1e", quests: ["MJ44444-02"],
-        lines: ["彼岸花開在亡者走過的路上。花開，葉就落；葉長，花就謝。花和葉，永遠見不到面。", "剪刀是用來剪怨的。緣，要用手解。"] },
-      { id: "lu", name: "統計課課長・陸", x: 2200, y: 900, color: "#4a4a6a", face: "陸", quests: ["MJ44444-03"],
-        lines: ["數字不會說謊。可是數字也不會說話。", "五百年來，輪迴率一直是百分之百。"] },
+      window.RPG.Data.merge("npc.mj44444.si", { id: "si", x: 500, y: 380, color: "#8a1a2a", face: "肆", quests: ["MJ44444-01"],
+         }),
+      window.RPG.Data.merge("npc.mj44444.zhou", { id: "zhou", x: 1060, y: 1000, color: "#6a6a7a", face: "周",
+         }),
+      window.RPG.Data.merge("npc.mj44444.ling", { id: "ling", x: 720, y: 1400, color: "#c40a1e", quests: ["MJ44444-02"],
+         }),
+      window.RPG.Data.merge("npc.mj44444.lu", { id: "lu", x: 2200, y: 900, color: "#4a4a6a", face: "陸", quests: ["MJ44444-03"],
+         }),
     ],
   };
 })();

@@ -302,3 +302,25 @@ button.small { padding: 4px 10px; font-size: 12px; }
 .prof-wrap:hover .pub, .prof-wrap:focus .pub { display: none; }
 .prof-wrap:hover .hid, .prof-wrap:focus .hid { display: block; }
 /* build */ :root { --build-css-tavern-css: "20261123215910"; }
+/* 角色標籤：定位／攻擊距離／傷害方式 */
+.ps-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
+.ps-chip { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.ps-chip.range { background: var(--c); color: #fff; }
+/* build */ :root { --build-css-tavern-css: "20261128021316"; }
+
+/* #LB51726 洛比遊戲秀的參加券（委託板上取代 S 級入口卡） */
+.lb-ticket { display: flex; margin: 8px 0 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(40,20,60,.22); font-family: inherit; }
+.lb-t-main { flex: 1; display: flex; gap: 14px; align-items: center; padding: 14px 16px; background:
+  repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 14px, rgba(255,255,255,0) 14px 28px), linear-gradient(120deg, #3a68c8, #5a3aa8 55%, #c8424a); color: #fff; position: relative; }
+.lb-t-main::after { content: ""; position: absolute; right: -1px; top: 8px; bottom: 8px; border-right: 4px dotted #fdf6e4; }
+.lb-t-rob { flex: 0 0 auto; background: rgba(255,255,255,.14); border-radius: 50%; padding: 4px 8px; }
+.lb-t-kicker { white-space: nowrap; font-size: 11px; letter-spacing: .18em; font-weight: 900; color: #ffe08a; }
+.lb-t-title { white-space: nowrap; font-size: 28px; font-weight: 900; line-height: 1.15; color: #f8e060; text-shadow: 3px 3px 0 #1a1a2a; letter-spacing: .04em; }
+.lb-t-sub { font-size: 15px; font-weight: 800; margin-top: 4px; }
+.lb-t-sub b { color: #ffe08a; }
+.lb-t-fine { font-size: 10px; opacity: .75; margin-top: 8px; line-height: 1.5; }
+.lb-t-stub button { white-space: nowrap; }
+.lb-t-stub { flex: 0 0 116px; background: #fdf6e4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 10px; color: #2a2238; text-align: center; }
+.lb-t-no { font-size: 11px; font-weight: 800; color: #8a7a6a; } .lb-t-no b { font-size: 18px; color: #c8424a; letter-spacing: .06em; }
+@media (max-width: 560px) { .lb-ticket { flex-direction: column; } .lb-t-main::after { display: none; } .lb-t-stub { flex-basis: auto; flex-direction: row; } .lb-t-title { font-size: 24px; } }
+/* build */ :root { --build-css-tavern-css: "20261207224901"; }

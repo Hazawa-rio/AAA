@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sp10101-cool.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sp10101-cool.js": "20261207224901" });
 // 地圖：#SP10101 遞廻齒輪鑲嵌之國・下層的冷卻工廠
 // 上層所有的機器都靠這裡送上去的冷卻水撐著。西邊是冷卻水槽和主泵，中間是分流閥，北牆是送往上層各區的出水口
 // 東邊是主排氣塔；四周的排氣口連著整座城的蒸氣管（蒸氣幽靈在這些口之間跳來跳去）
@@ -42,11 +42,10 @@
       { id: "spc-e3", kind: "ghosts", x: 800, y: 260 },
     ],
     npcs: [
-      { id: "foreman", name: "冷卻工廠的工頭・老閥", ...{ x: 560, y: 1440 }, color: "#3a6a8a",
-        lines: ["主泵要有人一直搖著才會轉起來。搖滿了，冷卻水就會照分流閥的方向跑。", "分流閥點一下就換一邊。水往哪裡流，地上的管子會告訴你。", "排氣口裡的那些東西？它們會偷轉我的分流閥。煩死了。"],
-        asks: { hoffman: [{ q: "這座工廠，是誰設計的？", a: "很久以前一個姓奧本的老師傅。聽說他設計完這裡就不見了。……你認識他？" }] } },
-      { id: "stoker", name: "鍋爐工・小炭", ...{ x: 1700, y: 1000 }, color: "#6a4a3a",
-        lines: ["上面的人只看得到機器，看不到我們。", "那艘伊卡洛斯號起飛的時候，把繫留塔的冷卻管一起扯斷了。"] },
+      window.RPG.Data.merge("npc.sp10101-cool.foreman", { id: "foreman", ...{ x: 560, y: 1440 }, color: "#3a6a8a",
+         }),
+      window.RPG.Data.merge("npc.sp10101-cool.stoker", { id: "stoker", ...{ x: 1700, y: 1000 }, color: "#6a4a3a",
+         }),
     ],
   };
 })();

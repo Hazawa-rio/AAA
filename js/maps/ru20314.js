@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ru20314.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ru20314.js": "20261207224901" });
 // 地圖：#RU20314 古代遺跡科考隊（B 級時空）
 // 南：森林外的草地（傳送門，C 級委託在這裡調查魔物痕跡）
 // 中：森林中央的科考隊營地；北：古代遺跡的石門（遺跡內部還在準備中）
@@ -36,7 +36,7 @@
   const PILLARS = [{ x: 1280, y: 220, r: 34 }, { x: 1920, y: 220, r: 34 }, { x: 1250, y: 470, r: 30 }, { x: 1950, y: 470, r: 30 }];
 
   R.MAPS.RU20314 = {
-    barks: { gate: { ilshu: "有種不妙的預感阿..." } },             // 找到隱藏的石門開關
+    // 事件台詞（barks）在 js/data/lines.js
     indoor: true, battleRoom: "ruinsWild", forest: true,
     bgm: "sounds/bgm-chinon.mp3",            // 暫用（還沒有遺跡的 BGM）
     w: W, h: H, meadowY: MEADOW_Y,
@@ -74,18 +74,14 @@
       { id: "rock", x: 2840, y: 2400, title: "被推開的大石頭", text: "一塊比人還高的石頭被推開了好幾步，地上留下兩條平行的溝。" },
     ],
     npcs: [
-      { id: "grace", name: "葛瑞絲", x: 1600, y: 1270, color: "#6a7a3a", quests: ["RU20314-01", "RU20314-02"],
-        asks: { guan: [{ q: "這座森林的氣，全都往北邊那扇門流過去。", a: "……你也感覺到了？我們的指北針每天中午都會偏三度，偏向石門。" }], hoffman: [{ q: "石門的鉸鏈在哪裡？我沒看到任何鉸鏈。", a: "沒有鉸鏈。沒有縫。我們甚至不確定它是「門」，只是大家都這麼叫。" }] },
-        lines: ["科考隊的第一條規則：不要一個人進森林。第二條：真的要進，也要帶三支鉛筆。", "石門後面有聲音。很規律的聲音，像是有東西在走路。"] },
-      { id: "sylas", name: "賽勒斯", x: 1880, y: 1290, color: "#3a6a8a", quests: ["RU20314-03"],
-        asks: { guan: [{ q: "你的地圖上，遺跡那一格是空白的。", a: "因為我畫不出來。每次畫到石門，筆就斷。這是第十七支了。" }], hoffman: [{ q: "你的比例尺用錯了。這張地圖北邊被壓縮了一成。", a: "……我以為是森林在長大。原來是我的問題？還是森林的問題？" }] },
-        lines: ["整座森林我都畫完了，除了石門後面。", "要是能進去，我想畫下遺跡裡的每一條走廊。"] },
-      { id: "dora", name: "朵拉", x: 1600, y: 1440, color: "#8a4a2a", quests: ["RU20314-04"],
-        asks: { guan: [{ q: "你看機械的眼神，比看人溫柔。", a: "機械不會說謊。……人偶爾也不會，但很少。" }], hoffman: [{ q: "那台守衛機關的關節，用的是三重棘輪？", a: "你也看出來了？！你是哪個學派的？我們可以聊一整晚。" }] },
-        lines: ["我剛從城裡拿工具回來。遺跡裡的機關，是我這輩子見過最漂亮的東西。", "「別打壞了」——我知道這句話很難做到。"] },
-      { id: "nova", name: "諾娃", x: 1380, y: 1400, color: "#8a5a7a", quests: ["RU20314-05"],
-        asks: { guan: [{ q: "你的報告裡，受傷的人比你說出口的多一個。", a: "……那個人是我。我不想寫自己。" }], hoffman: [{ q: "你的報告夾裡，有一份古代機械的草圖。畫得很好。", a: "那是朵拉畫的，她回城裡去拿工具了。她說遺跡的守衛是「無價的研究材料」。我說它是「會開火的東西」。" }] },
-        lines: ["每一次受傷，我都會寫進報告裡。報告已經很厚了。", "皮普最後一次無線電，說他聽到石門在「呼吸」。"] },
+      window.RPG.Data.merge("npc.ru20314.grace", { id: "grace", x: 1600, y: 1270, color: "#6a7a3a", quests: ["RU20314-01", "RU20314-02"],
+         }),
+      window.RPG.Data.merge("npc.ru20314.sylas", { id: "sylas", x: 1880, y: 1290, color: "#3a6a8a", quests: ["RU20314-03"],
+         }),
+      window.RPG.Data.merge("npc.ru20314.dora", { id: "dora", x: 1600, y: 1440, color: "#8a4a2a", quests: ["RU20314-04"],
+         }),
+      window.RPG.Data.merge("npc.ru20314.nova", { id: "nova", x: 1380, y: 1400, color: "#8a5a7a", quests: ["RU20314-05"],
+         }),
     ],
   };
 })();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/lg00412-forge.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/lg00412-forge.js": "20261207224901" });
 // 地圖：#LG00412-2 赫菲斯托斯的鍛造場（傳說的道路的裏時空；完成傳說的道路全部的委託才打得開）
 // 火山肚子裡的鍛造場：北邊中間是鐵砧（赫菲斯托斯），西北是熔爐和風箱，東北是淬火的水槽，南半邊是礦坑（有會噴發的熔岩口）
 (function () {
@@ -28,8 +28,8 @@
     enemyWander: 110, enemySpeed: 40,
     enemies: [],
     npcs: [
-      { id: "hephaestus", name: "鍛造之神・赫菲斯托斯", x: 1200, y: 360, color: "#c8641a", face: "赫",
-        lines: ["……又是一個從上面掉下來的。", "要武器？自己動手。風箱、礦坑、淬火槽都在那裡。神不幫懶人打鐵。"] },
+      window.RPG.Data.merge("npc.lg00412-forge.hephaestus", { id: "hephaestus", x: 1200, y: 360, color: "#c8641a", face: "赫",
+         }),
     ],
   };
 })();

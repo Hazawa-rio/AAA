@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261207224901" });
 // 角色：彌華姬（卡池角色・若色組組長・毒）
 // 三代目若色組組長。男扮女裝隱藏自己是被肅清的初代組長長子的身分；唯一信任的是親手「培養」的人造人最高顧問・渡冥隱子（簡介是使用者寫的）
 // 中毒（這個角色帶進來的狀態）：每層每回合扣「姬的最大生命 × 1.2%」，最多 50 層；被中毒的單位在自己的回合開始時扣血，之後少 1 層
-// 被動「殘忍手段」：對生命低於 50% 的敵人傷害 +30%（中毒的傷害也算）
+// 被動「殘忍手段」：對生命低於 50% 的敵人傷害 +30%（中毒的傷害不算）
 // 普攻「射出毒針」：揮動鐵扇，扇形射出三根毒針（傷害很低，每根打中＋1 層中毒）
 // Q「致命飛羽」：丟出鐵扇，轉著飛到指定的終點；碰到敵人或牆就停下，原地旋轉後向四周射出一圈毒針（2 層中毒，同一個目標只算一次）
 //   強化 1：鴆羽飄然（環狀毒針→毒霧：沒有傷害，＋3 層）／暗烏低飛（射程變長、飛行傷害變高，飛行中打中＋2 層）
@@ -47,12 +47,12 @@
   }
   // 中毒每回合扣的血（姬的最大生命 × 每層% × 層數；生命低於一半再 +30%）
   function tickAmount(b, e, n) {
-    const pl = b.player, k = low(e) ? 1 + C.passive.bonus : 1;
-    return Math.max(1, Math.round(n * PZ.per * pl.maxHp * k));
+    const pl = b.player;      // 殘忍手段不加成中毒（持續傷害留給之後的獨有玩法）
+    return Math.max(1, Math.round(n * PZ.per * pl.maxHp));
   }
   // 剩下的中毒全部扣完一共會扣多少（每回合少 PZ.decay 層；不消退的話當作每回合少 1 層來算）
-  function remaining(b, e) {
-    let n = e.state.poison || 0, sum = 0;
+  function remaining(b, e, cap = Infinity) {
+    let n = Math.min(cap, e.state.poison || 0), sum = 0;
     const d = Math.max(1, PZ.decay);
     while (n > 0) { sum += n; n -= d; }
     return sum * PZ.per * b.player.maxHp;
@@ -62,7 +62,7 @@
     if (!e.alive || e.state.invuln) return 0;
     e.hp = Math.max(0, e.hp - amount);
     b.say(text);
-    b.emit({ type: "damage", unit: e, amount, boosted: low(e), delay });
+    b.emit({ type: "damage", unit: e, amount, boosted: false, delay });
     if (e.def.ai && e.alive) R.AI[e.def.ai]?.onHurt?.(b, e);
     if (e.hp <= 0 && e.def.noDeath) return amount;
     if (!e.alive) b.onDeath(e);
@@ -74,7 +74,7 @@
     const amt = tickAmount(b, e, n);
     e.state.poison = Math.max(0, n - PZ.decay);
     b.emit({ type: "mhBubble", x: e.x, y: e.y, r: e.r });
-    poisonHurt(b, e, amt, `${e.name} 中毒發作（${n} 層），受到 ${amt} 點傷害${low(e) ? "（殘忍手段）" : ""}`);
+    poisonHurt(b, e, amt, `${e.name} 中毒發作（${n} 層），受到 ${amt} 點傷害`);
   }
 
   // ===== 路徑 =====
@@ -98,41 +98,20 @@
   }
   const inR = (e, x, y, r) => R.dist(e.x, e.y, x, y) <= r + e.r;
 
-  const C = {
-    id: "miyahime",
-    name: "彌華姬",
-    letter: "彌",
+  const C = window.RPG.Data.merge("char.miyahime", {
     color: COL,
-    role: "遠程・毒（組長）",
-    gacha: true,
-    profile: "三代目若色組組長，心狠手辣、不擇手段的人。因為身形矮小、聲音中性，透過男扮女裝隱藏自己作為遭到肅清的初代組長長子的身分。善於使用陰險的手段，他的扇子能夠無限地藏入暗器。在人前十分虛偽，實際上從未信任任何人，唯一信任的對象是親自「培養」的人造人最高顧問・渡冥隱子。",
-    desc: "三代目若色組組長。用藏著暗器的鐵扇讓敵人層層中毒，召喚顧問渡冥隱子噴出毒霧；對生命低於一半的敵人格外殘忍。",
-    style: { role: "遠程・毒（組長）", text: "讓敵人一層一層中毒（最多 50 層）：中毒的敵人每回合扣「姬的最大生命 × 層數 × 1.2%」。毒針、致命飛羽、顧問的毒霧都會疊毒；彌生艷華瞄準所有中毒的敵人，蓄力一回合後射出淬毒苦無。對生命低於一半的敵人傷害 +30%。" },
-    stats: { hp: 70, mp: 40, atk: 14, df: 2, spd: 13, ap: 6 },      // 暫定
-    growth: { hp: 4, mp: 1, atk: 0.8, df: 0.25, spd: 0.1 },
-    mpRegen: 0,
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 100,
       // 探索技能：射出毒針，迷暈遊蕩的魔物一段時間（不能觸發機關、陷阱）
-      q: { name: "暗殺技術", type: "dart", sound: SND.needle, cd: 20, range: 420, speed: 1100, stun: 6, desc: "朝指定方向射出毒針：射中的魔物會暈眩一段時間（暈著的魔物碰到也不會開戰，可以從旁邊溜過去）；毒針沒辦法觸發機關" },
+      q: { sound: SND.needle },
     },
-    // 個性台詞（使用者提供；lines 是空的就不會說話）
-    barks: {
-      needle: { chance: 0.3, lines: [] },
-      fan: { chance: 0.5, lines: [] },
-      advisor: { chance: 0.7, lines: [] },
-      ult: { chance: 0.95, lines: [] },
-      release: { chance: 0.95, lines: [] },
-      hurt: { chance: 0.3, lines: [] },
-    },
-    basic: "needle",
-    ultimate: "yayoi",
-    hud: { left: "plume", center: "yayoi", right: "river" },
+    hud: {},
 
     passive: {
-      name: "殘忍手段",
-      desc: "對生命低於 50% 的敵人造成的傷害 +30%（中毒每回合扣的血也算）",
-      bonus: 0.3,
       status(b, u) {
         const n = b.targetsFor(u).filter((e) => e.alive && !e.npc && low(e)).length;
         return { text: n ? `${n} 個敵人生命低於一半・傷害 +${Math.round(C.passive.bonus * 100)}%` : "沒有生命低於一半的敵人", on: n > 0 };
@@ -140,41 +119,9 @@
     },
 
     upgrades: {
-      q: {
-        skill: "plume",
-        tiers: [
-          [
-            { id: "mist", name: "鴆羽飄然", desc: "旋轉爆發的環狀毒針改成一團範圍更大的毒霧：沒有傷害，但範圍裡的敵人＋3 層中毒" },
-            { id: "low", name: "暗烏低飛", desc: "射程 ×1.4、鐵扇飛行時打中的傷害變高，而且飛行中打中的敵人＋2 層中毒" },
-          ],
-          [
-            { id: "brew", name: "特調劇毒", desc: "旋轉爆發施加的中毒層數 +1" },
-            { id: "pierce", name: "無孔不入", desc: "旋轉爆發可以穿過牆（貨架、柱子後面的敵人也打得到）" },
-          ],
-        ],
-      },
-      e: {
-        skill: "river",
-        tiers: [
-          [
-            { id: "yomi", name: "駛向黃泉", desc: "毒霧不會立刻消失：姬揮動扇子，把毒霧搧到更遠的地方，沿路的敵人也會被緩速、中毒" },
-            { id: "guard", name: "護衛組長", desc: "毒霧會把敵人擊退" },
-          ],
-          [
-            { id: "punish", name: "無禮懲戒", desc: "毒霧施加的中毒層數 +1" },
-            { id: "loyal", name: "效忠之心", desc: "使用時回復一點生命（最大生命的 8%）" },
-          ],
-        ],
-      },
-      w: {
-        skill: "yayoi",
-        tiers: [
-          [
-            { id: "sparrow", name: "啼哭之雀", desc: "瞄準的回合從扇子中抽出一把太刀蓄力；蓄力完以最近的中毒敵人為方向，揮出一道大範圍的新月形劍氣：範圍裡的敵人都會被砍，中毒的敵人會被清除中毒，並一口氣結算剩下中毒傷害的 1.2 倍" },
-            { id: "dark", name: "黑冥散華", desc: "蓄力完畢時顧問出現在姬的身後，放出和苦無一樣多的毒霧，讓姬跟著苦無一起搧出去（每團毒霧：範圍內＋2 層中毒）" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     // ===== 殘忍手段：生命低於一半的敵人傷害 +30% =====
@@ -189,32 +136,11 @@
       if (unit === u && u.alive && u.state.yayoi) C.skills.yayoi.release(b, u);
     },
 
-    tune: [
-      ["中毒 每層（姬最大生命的比例）", "char", "poisonPer", 0, 0.05, 0.001],
-      ["中毒 最多層數", "char", "poisonMax", 5, 99, 1],
-      ["中毒 每回合消退層數", "char", "poisonDecay", 0, 5, 1],
-      ["殘忍手段 增傷", "passive", "bonus", 0, 1, 0.05],
-      ["射出毒針 每根", "needle", "base", 0, 20, 1],
-      ["射出毒針 射程", "needle", "range", 100, 600, 10],
-      ["致命飛羽 射程", "plume", "range", 120, 600, 10],
-      ["致命飛羽 飛行傷害", "plume", "base", 0, 30, 1],
-      ["致命飛羽 環狀毒針傷害", "plume", "ring", 0, 20, 1],
-      ["致命飛羽 爆發範圍", "plume", "ringR", 40, 260, 5],
-      ["向冥之河 毒霧距離", "river", "radius", 80, 400, 10],
-      ["向冥之河 中毒層數", "river", "stacks", 0, 10, 1],
-      ["彌生艷華 苦無傷害", "yayoi", "base", 0, 60, 1],
-      ["彌生艷華 瞄準範圍", "yayoi", "range", 200, 800, 10],
-      ["啼哭之雀 劍氣基礎", "yayoi", "slash", 0, 80, 1],
-      ["啼哭之雀 結算倍率", "yayoi", "settle", 0, 3, 0.05],
-    ],
 
     skills: {
       // ---------- 普攻 射出毒針 ----------
       needle: {
-        name: "射出毒針", slot: "普攻", key: "a", sound: SND.needle,
-        tags: ["projectile"],
-        ap: 1, range: 320, base: 3, half: 10, speed: 1000, stacks: 1,
-        desc: "揮動鐵扇，扇形射出三根毒針：傷害很低，但每根打中的毒針都讓敵人＋1 層中毒（中毒每回合扣血，最多疊 50 層）",
+           sound: SND.needle,
         get projectileSpeed() { return this.speed; },
         paths(b, u, arg) {
           const d = dirOf(u, arg);
@@ -255,10 +181,7 @@
 
       // ---------- Q 致命飛羽 ----------
       plume: {
-        name: "致命飛羽", slot: "Q", key: "q", sound: SND.fan,
-        tags: ["projectile", "area"],
-        ap: 1, cooldown: 2, range: 300, base: 6, lowBase: 11, ring: 3, ringR: 110, stacks: 2, lowStacks: 2, mistR: 140, mistStacks: 3, speed: 520, spin: 0.35,
-        desc: "丟出鐵扇，轉著飛到終點；碰到敵人或牆就停下，原地旋轉後向四周射出一圈毒針（範圍裡的敵人＋2 層中毒，同一個目標只算一次）",
+           sound: SND.fan,
         get projectileSpeed() { return this.speed; },
         rng(u) { return this.range * (R.upHas(upg(u), "low") ? 1.4 : 1); },
         // 鐵扇的路線：往終點飛，第一個碰到的敵人或牆就停
@@ -314,10 +237,7 @@
 
       // ---------- E 向冥之河 ----------
       river: {
-        name: "向冥之河", slot: "E", key: "e", sound: SND.mist,
-        tags: ["area"],
-        ap: 1, cooldown: 3, radius: 210, half: 34, stacks: 2, slow: 0.5, knock: 90, far: 260, farR: 80, heal: 0.08,
-        desc: "在身邊召喚顧問渡冥隱子，朝前方噴出一口毒霧：霧裡的敵人緩速 1 回合、＋2 層中毒；然後毒霧和顧問一起消失",
+           sound: SND.mist,
         spot(u, d) { return { x: u.x + d.dx * (u.r + 30), y: u.y + d.dy * (u.r + 30) }; },
         cone(u, d) { const o = this.spot(u, d); return { shape: "sector", x: o.x, y: o.y, ang: d.ang, half: this.half * DEG, radius: this.radius }; },
         // 駛向黃泉：毒霧被搧到遠處（從扇形的尖端再往前 far）
@@ -352,7 +272,7 @@
           u.facing = d.ang;
           b.setCooldown(u, "river", this.cooldown);
           b.say(`${u.name}「向冥之河」——最高顧問・渡冥隱子出現在身旁，朝前方噴出毒霧`);
-          b.bark(u, "advisor");
+          b.emit({ type: "bark", unit: u, key: "advisor", replyAt: { x: o.x, y: o.y } });
           b.emit({ type: "sfx", sound: this.sound, delay: T0 });
           b.emit({ type: "mhAdvisor", x: o.x, y: o.y, ang: d.ang, dur: 1.3 });
           b.emit({ type: "mhCone", x: o.x, y: o.y, ang: d.ang, half: this.half * DEG, r: this.radius, dur: 1.0, delay: T0 });
@@ -382,11 +302,7 @@
 
       // ---------- W 彌生艷華 ----------
       yayoi: {
-        name: "彌生艷華", slot: "W", key: "w", ultimate: true, sound: SND.draw,
-        tags: ["projectile"],
-        ap: 2, charge: 5, range: 460, max: 5, base: 13, stacks: 1, step: 0.16, speed: 900,
-        slash: 22, slashR: 340, settle: 1.2, mistR: 80, mistStacks: 2,
-        desc: "瞄準大範圍裡所有中毒的敵人，蓄力一回合；下一次輪到自己時連續揮扇射出淬毒苦無（最多 5 發，打中＋1 層中毒）",
+            sound: SND.draw,
         mode(u) { return upg(u).w1 || "base"; },
         marks(b, u) { return b.targetsFor(u).filter((e) => e.alive && e.state.poison > 0 && R.dist(e.x, e.y, u.x, u.y) <= this.range + e.r); },
         status(b, u) {
@@ -449,11 +365,6 @@
           }
           b.lockUntil = now() + (last + 0.6) * 1000;
         },
-        // 啼哭之雀（使用者 11/23 修正）：以「最近的中毒目標」當方向，揮出一道大範圍的新月形斬擊（不是只砍那一個）
-        //   新月裡的敵人都會被砍（基礎傷害）；只有中毒的敵人才會一口氣結算剩下的中毒（高傷害）
-        //   形狀照使用者的圖１：斜斜的一彎新月，靠近姬的一端在身邊、另一端甩到遠方；劍氣是毒骷髏的浮世繪（圖３）
-        //   劍氣算揮砍，不受掩體影響（和扇形一樣）
-        crR: 330, crThick: 130, crNear: 290, crTilt: -0.5,
         bladeHits(b, u, ang) {
           const G = crescent(u.x, u.y, ang, this);
           return b.targetsFor(u).filter((e) => e.alive && inCrescent(G, e));
@@ -473,8 +384,8 @@
             b.damage(u, e, this.slash, 1, "（劍氣）");
             b.hitDelay = 0;
             if (!e.alive || !(e.state.poison > 0)) continue;
-            const n = e.state.poison, raw = remaining(b, e) * this.settle * (low(e) ? 1 + C.passive.bonus : 1), amt = Math.max(1, Math.round(raw));
-            e.state.poison = 0;
+            const have = e.state.poison, n = Math.min(this.settleMax, have), raw = remaining(b, e, n) * this.settle, amt = Math.max(1, Math.round(raw));
+            e.state.poison = have - n;       // 一次只能結算 settleMax 層，多的留著
             b.emit({ type: "mhBubble", x: e.x, y: e.y, r: e.r + 10, big: true, delay: at + 0.1 });
             b.emit({ type: "mhSkullBite", x: e.x, y: e.y, delay: at + 0.05 });
             poisonHurt(b, e, amt, `${e.name} 的 ${n} 層中毒被劍氣一口氣結算：${amt} 點傷害`, at + 0.2);
@@ -697,7 +608,7 @@
       }
       ctx.restore();
     },
-  };
+  });
   const OWN_FX = {
     mhSwing: () => 320, mhNeedle: (ev) => ev.dur * 1000 + 150, mhFan: (ev) => (ev.dur + ev.spin) * 1000 + 200, mhRing: () => 520,
     mhMist: (ev) => ev.dur * 1000, mhDrift: (ev) => ev.dur * 1000, mhCone: (ev) => ev.dur * 1000, mhAdvisor: (ev) => ev.dur * 1000,

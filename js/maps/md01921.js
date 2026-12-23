@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/md01921.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/md01921.js": "20261207224901" });
 // 地圖：#MD01921 蒙德里安的理想國（B 級時空，使用者畫的地圖）
 // 一大片由黑色粗線分隔的紅、黃、藍、白色塊。黑線是路；每一塊色塊都是一位藝術家的家，也是他的名字（n×m 的 o 色方形）
 // 座標：照使用者的圖（約 770 × 665）放大 4 倍
@@ -31,8 +31,8 @@
   const ctr = (b, dy = 0) => ({ x: Math.round(b.x + b.w / 2), y: Math.round(b.y + b.h / 2 + dy) });
 
   R.MAPS.MD01921 = {
-    arrival: { cangyou: "這個地方真奇怪呢..." },                    // 這輪冒險第一次抵達時說的話
-    barks: { pondFish: { cangyou: "這也是魚嗎？" } },                // 在黃色水面釣到方塊魚
+    // 抵達台詞（arrival）在 js/data/lines.js
+    // 事件台詞（barks）在 js/data/lines.js
     indoor: true, battleRoom: "canvas", canvasWorld: true,
     bgm: "sounds/bgm-mondrian.mp3",
     w: 3080, h: 2680,
@@ -50,26 +50,22 @@
     portal: { x: 760, y: 2560 },
     zone: { dy: 62, r: 46 },
     npcs: [
-      { id: "tower", name: byId("tower").name, ...ctr(byId("tower"), 120), color: "#e8262c", quests: ["MD01921-01"],
-        asks: { guan: [{ q: "隔壁那塊黑色方形，你們都說它是霸王龍。它自己怎麼說？", a: "它什麼都沒說。它只是一塊方形。……可是大家都說它是霸王龍，那它一定是。對吧？" }], hoffman: [{ q: "你們每個人的名字，就是你們的尺寸和顏色？", a: "沒錯。我是 3×4 的紅色方形。複雜的名字會擋住畫布，我們不需要。" }] },
-        lines: ["我的鄰居是一頭霸王龍。至少，大家都這麼說。", "把它塗掉？不行。這張畫少了任何一塊，就不是理想國了。"] },
-      { id: "tiny", name: byId("tiny").name, ...ctr(byId("tiny"), 50), color: "#8a8a8a", quests: ["MD01921-03"],
-        asks: { guan: [{ q: "這麼小的畫布，你的氣卻很大。", a: "因為我站在路口。所有的黑線都從我旁邊經過。" }], hoffman: [{ q: "黑線能自己移動？這不符合任何力學。", a: "它不是移動。它是「爬」。……它覺得自己是一條毛毛蟲。" }] },
-        lines: ["黑線是我們的路。少了一條，就有人回不了家。", "我是整個理想國最小的一塊。所以我最清楚每一條線在哪裡。"] },
-      { id: "mansion", name: byId("mansion").name, ...ctr(byId("mansion")), color: "#c8a800", quests: ["MD01921-02"],
-        asks: { guan: [{ q: "你家的格局方正，是好宅。", a: "看吧！是豪宅！你看出來了！" }], hoffman: [{ q: "這個空間的比例是黃金比例的近似值。", a: "我就說我住在豪宅裡！" }] },
-        lines: ["歡迎來到我的豪宅。……不要理會門口那塊「小心落石」的牌子。", "隔壁那個說我住在山洞。他自己才住在山洞。"] },
-      { id: "redWide", name: BLOCKS[5].name, ...ctr(BLOCKS[5]), color: "#e8262c", quests: ["MD01921-04"],
-        asks: { guan: [{ q: "你右手邊那條縫，氣是往外漏的。", a: "對吧！是漏的！每天晚上都有一點白色流出來，流到我的腳邊。" }], hoffman: [{ q: "那條縫寬八個像素，上下四百四十八個像素。", a: "……你連這個都量了？那你一定補得好。" }] },
-        lines: ["我右邊那條縫，一直在溢出白色。白色是畫布的底，不該露出來的。", "黑色不夠了。理想國裡的黑色，全都被畫成了線、被野獸們穿在身上。"] },
-      { id: "cave", name: byId("cave").name, ...ctr(byId("cave")), color: "#8a8a8a", quests: ["MD01921-02"],
-        lines: ["隔壁那位住在山洞裡。我每天早上都聽到回音。", "霸王龍？是啊，大家都知道那塊黑色方形是霸王龍。"] },
-      { id: "blueA", name: BLOCKS[38].name, ...ctr(BLOCKS[38]), color: "#1a3ae8",
-        lines: ["藍色的畫布很適合發呆。", "霸王龍昨晚又吼了。也可能只是風吹過黑線的聲音。"] },
-      { id: "whiteTall", name: BLOCKS[43].name, ...ctr(BLOCKS[43]), color: "#8a8a8a",
-        lines: ["我住在最右邊。從我這裡看得到霸王龍的尾巴。", "也許它沒有尾巴。也許是我想像出來的。"] },
-      { id: "redLow", name: BLOCKS[30].name, ...ctr(BLOCKS[30]), color: "#e8262c",
-        lines: ["我是紅色的，所以我很勇敢。……但我還是不敢靠近那頭霸王龍。", "紅色和黑色站在一起，看起來就像霸王龍的嘴，不是嗎？"] },
+      window.RPG.Data.merge("npc.md01921.tower", { id: "tower", name: byId("tower").name, ...ctr(byId("tower"), 120), color: "#e8262c", quests: ["MD01921-01"],
+         }),
+      window.RPG.Data.merge("npc.md01921.tiny", { id: "tiny", name: byId("tiny").name, ...ctr(byId("tiny"), 50), color: "#8a8a8a", quests: ["MD01921-03"],
+         }),
+      window.RPG.Data.merge("npc.md01921.mansion", { id: "mansion", name: byId("mansion").name, ...ctr(byId("mansion")), color: "#c8a800", quests: ["MD01921-02"],
+         }),
+      window.RPG.Data.merge("npc.md01921.redWide", { id: "redWide", name: BLOCKS[5].name, ...ctr(BLOCKS[5]), color: "#e8262c", quests: ["MD01921-04"],
+         }),
+      window.RPG.Data.merge("npc.md01921.cave", { id: "cave", name: byId("cave").name, ...ctr(byId("cave")), color: "#8a8a8a", quests: ["MD01921-02"],
+         }),
+      window.RPG.Data.merge("npc.md01921.blueA", { id: "blueA", name: BLOCKS[38].name, ...ctr(BLOCKS[38]), color: "#1a3ae8",
+         }),
+      window.RPG.Data.merge("npc.md01921.whiteTall", { id: "whiteTall", name: BLOCKS[43].name, ...ctr(BLOCKS[43]), color: "#8a8a8a",
+         }),
+      window.RPG.Data.merge("npc.md01921.redLow", { id: "redLow", name: BLOCKS[30].name, ...ctr(BLOCKS[30]), color: "#e8262c",
+         }),
     ],
   };
   R.MAPS.MD01921.block = byId;

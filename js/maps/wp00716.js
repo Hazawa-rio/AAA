@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wp00716.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wp00716.js": "20261207224901" });
 // 地圖：#WP00716 多利島主題公園（A 級；第一個「先抵達委託區域」的時空）
 // 傳送門固定在停車場。停車場往北＝入園廣場、往東＝員工通道、往西＝海灘步道；三條路都能進到水上樂園（委託人都在裡面）
 //   入園廣場：買票（或幫失物招領找東西換一條手環）→ 閘門
@@ -43,9 +43,9 @@
     potions: ["wpIceCream", "potionHp", "potionMp"],
     arrival: null,
     npcs: [
-      { id: "wpKeeper", name: "停車場管理員・老陳", x: 880, y: 1240, color: "#5a6a7a",
-        lines: ["往北是入園廣場，正門要買票。往東是員工通道，往西是海灘步道——這兩邊不是給遊客走的，但每年都有人想從那裡溜進去。", "這座島上的車位永遠是滿的。可是園區裡的人，好像從來沒有這麼多。", "接駁車？那是載住宿的客人去度假村的。你有加購住宿嗎？"] },
-      { id: "wpDriver", name: "找不到車的阿伯", face: "伯", x: 1520, y: 1180, color: "#8a5a3a", lines: ["我的車呢……我記得停在一台黃色的車旁邊……還是白色的？"] },
+      window.RPG.Data.merge("npc.wp00716.wpKeeper", { id: "wpKeeper", x: 880, y: 1240, color: "#5a6a7a",
+         }),
+      window.RPG.Data.merge("npc.wp00716.wpDriver", { id: "wpDriver", face: "伯", x: 1520, y: 1180, color: "#8a5a3a" }),
     ],
   };
 
@@ -70,9 +70,9 @@
     shops: [{ id: "wpSouvenir", name: "多利島紀念品店", keeper: "店員・小蘭", x: 1600, y: 560, color: "#e84a8a", greet: "歡迎光臨！尼斯水怪鑰匙圈賣完了，下次請早！冰淇淋和藥水還有喔。" }],
     potions: ["wpIceCream", "potionHp", "potionMp"],
     npcs: [
-      { id: "wpTicket", name: "售票員・阿綺", x: 600, y: 470, zdy: 70, color: "#3ab86a", lines: ["一日券，一位 150 金幣。手環戴好，閘門才會開喔。"] },
-      { id: "wpLost", name: "失物招領・桂姨", x: 300, y: 1000, color: "#8a6a9a", lines: ["每天都有人來問東西掉在哪裡。昨天是一隻假牙，前天是一個前男友。"] },
-      { id: "wpResort", name: "度假村服務台・艾琳", x: 1650, y: 1060, zdy: 70, color: "#c8a040", lines: ["多利島度假村，住宿和 outlet 的加購都在這裡辦理。"] },
+      window.RPG.Data.merge("npc.wp00716.wpTicket", { id: "wpTicket", x: 600, y: 470, zdy: 70, color: "#3ab86a" }),
+      window.RPG.Data.merge("npc.wp00716.wpLost", { id: "wpLost", x: 300, y: 1000, color: "#8a6a9a" }),
+      window.RPG.Data.merge("npc.wp00716.wpResort", { id: "wpResort", x: 1650, y: 1060, zdy: 70, color: "#c8a040" }),
     ],
   };
 
@@ -104,7 +104,7 @@
     from: { parking: { x: 160, y: 670 }, park: { x: 2010, y: 170 } },
     portal: null, shops: [], potions: [],
     npcs: [
-      { id: "wpCleaner", name: "清潔阿姨・秀蓮", x: 700, y: 1180, color: "#7a8a5a", lines: ["這條通道我掃了二十年，從來沒看過地下室的門開過。……什麼地下室？我什麼都沒說。"] },
+      window.RPG.Data.merge("npc.wp00716.wpCleaner", { id: "wpCleaner", x: 700, y: 1180, color: "#7a8a5a" }),
     ],
   };
 
@@ -126,8 +126,8 @@
     portal: null,
     shops: [], potions: [],
     npcs: [
-      { id: "wpRental", name: "泳圈出租・阿姐", x: 520, y: 860, color: "#ff7ac8", lines: ["火鶴、甜甜圈、獨角獸，什麼造型都有。租一個 60 金幣，抱著就能游過潟湖。"] },
-      { id: "wpKid", name: "哭哭的小孩", face: "童", x: 900, y: 1100, color: "#3a8ad8", lines: ["嗚嗚……海鷗……我的薯條……"] },
+      window.RPG.Data.merge("npc.wp00716.wpRental", { id: "wpRental", x: 520, y: 860, color: "#ff7ac8" }),
+      window.RPG.Data.merge("npc.wp00716.wpKid", { id: "wpKid", face: "童", x: 900, y: 1100, color: "#3a8ad8" }),
     ],
   };
 
@@ -157,10 +157,10 @@
     shops: [{ id: "wpSnack", name: "樂園販賣部", keeper: "店員・阿丹", x: 1930, y: 1040, color: "#e88a3a", greet: "熱狗、薯條、冰淇淋——藥水？我們這裡什麼都賣。排隊喔！" }],
     potions: ["wpIceCream", "potionHp", "potionMp"],
     npcs: [
-      { id: "xiaorui", name: "志願者・小芮", x: 1300, y: 520, color: "#e84a8a", quests: ["WP00716-01"],
-        lines: ["我是樂園的志願者。每天在這裡發問卷、幫忙、泡水，就有錢拿——很好的打工吧？", "這裡的水很特別。泡久了，身體會變得很輕。"] },
-      { id: "wpWorker", name: "排隊的上班族", face: "班", x: 2240, y: 1150, color: "#5a6a8a", lines: ["我只請了半天假……這隊伍怎麼一動也不動……"] },
-      { id: "wpGuide", name: "園區導覽員・小柚", x: 1200, y: 960, color: "#3ab86a", lines: ["往北是造浪池區、往東北是漂漂河區、往東是滑水道區、往西是水池區。更衣室在西北邊，換上泳裝再玩比較舒服喔！"] },
+      window.RPG.Data.merge("npc.wp00716.xiaorui", { id: "xiaorui", x: 1300, y: 520, color: "#e84a8a", quests: ["WP00716-01"],
+         }),
+      window.RPG.Data.merge("npc.wp00716.wpWorker", { id: "wpWorker", face: "班", x: 2240, y: 1150, color: "#5a6a8a" }),
+      window.RPG.Data.merge("npc.wp00716.wpGuide", { id: "wpGuide", x: 1200, y: 960, color: "#3ab86a" }),
     ],
   };
 
@@ -183,7 +183,7 @@
     from: { park: { x: 1600, y: 2440 }, beach: { x: 3020, y: 180 } },
     portal: null, shops: [], potions: [],
     npcs: [
-      { id: "wpLifeguard", name: "救生員・阿浪", x: 1600, y: 2260, color: "#e84a4a", lines: ["造浪池的深水區有尼斯水怪。塑膠的。它會捲起很大的浪——那是設計好的，放心。"] },
+      window.RPG.Data.merge("npc.wp00716.wpLifeguard", { id: "wpLifeguard", x: 1600, y: 2260, color: "#e84a4a" }),
     ],
   };
 
@@ -202,7 +202,7 @@
     from: { park: { x: 160, y: 2050 } },
     portal: null, shops: [], potions: [],
     npcs: [
-      { id: "wpRiverGuard", name: "救生員・小潮", x: 1500, y: 2060, color: "#e84a4a", lines: ["漂漂河一圈要漂二十分鐘。有人一漂就是一整天，叫都叫不醒。"] },
+      window.RPG.Data.merge("npc.wp00716.wpRiverGuard", { id: "wpRiverGuard", x: 1500, y: 2060, color: "#e84a4a" }),
     ],
   };
 
@@ -225,9 +225,9 @@
     from: { park: { x: 160, y: 1010 } },
     portal: null, shops: [], potions: [],
     npcs: [
-      { id: "haige", name: "志願者・海哥", x: 1080, y: 820, color: "#e88a3a", quests: ["WP00716-03"],
-        lines: ["很好！今天的水流也很有精神！", "我在這裡當志願者三個月了！皮膚曬得越黑，身體越輕！"] },
-      { id: "wpStudent", name: "高中生・阿哲", x: 1520, y: 820, color: "#3ab86a", lines: ["這座塔我滑過一百次了。要比嗎？"] },
+      window.RPG.Data.merge("npc.wp00716.haige", { id: "haige", x: 1080, y: 820, color: "#e88a3a", quests: ["WP00716-03"],
+         }),
+      window.RPG.Data.merge("npc.wp00716.wpStudent", { id: "wpStudent", x: 1520, y: 820, color: "#3ab86a" }),
     ],
   };
 
@@ -247,11 +247,11 @@
     from: { park: { x: 2440, y: 1010 } },
     portal: null, shops: [], potions: [],
     npcs: [
-      { id: "ajing", name: "志願者・阿淨", x: 460, y: 990, color: "#2a8aa8", quests: ["WP00716-02"],
-        lines: ["一天驗三十次水。手指頭都被試紙染成彩虹色了。", "水質就是一切。……上面的人是這樣說的。"] },
-      { id: "wpLounger", name: "躺椅上的阿伯", face: "伯", x: 1500, y: 960, color: "#8a6a4a", lines: ["年輕人，這裡的太陽曬起來特別舒服。曬著曬著，就忘記自己幾歲了。"] },
-      { id: "wpMom", name: "兒童池邊的媽媽", face: "媽", x: 960, y: 1380, color: "#c0507a", lines: ["小宇的蛙鏡掉進造浪池了，他哭得好傷心……"] },
-      { id: "wpGunHost", name: "水槍大戰主持・阿翔", x: 1760, y: 1080, color: "#2a8ad8", lines: ["水槍大戰！搶中間的旗子、帶回自己的基地！只能用水槍和水球喔！"] },
+      window.RPG.Data.merge("npc.wp00716.ajing", { id: "ajing", x: 460, y: 990, color: "#2a8aa8", quests: ["WP00716-02"],
+         }),
+      window.RPG.Data.merge("npc.wp00716.wpLounger", { id: "wpLounger", face: "伯", x: 1500, y: 960, color: "#8a6a4a" }),
+      window.RPG.Data.merge("npc.wp00716.wpMom", { id: "wpMom", face: "媽", x: 960, y: 1380, color: "#c0507a" }),
+      window.RPG.Data.merge("npc.wp00716.wpGunHost", { id: "wpGunHost", x: 1760, y: 1080, color: "#2a8ad8" }),
     ],
   };
 })();

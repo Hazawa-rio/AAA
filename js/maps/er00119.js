@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00119.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00119.js": "20261207224901" });
 // 地圖：#ER00119 有點偏執的急診室（B 級時空）
 // 南：掛號大廳（傳送門、福利社）；中：急診病床區（擺著奇怪角度的病床）；東北：手術室；西：地下病房（被完美縫合的病人）
 (function () {
@@ -43,14 +43,14 @@
       { id: "s3", kind: "stitched3", x: 2240, y: 300 },
     ],
     npcs: [
-      { id: "anna", name: "護理師・安娜", x: 910, y: 1430, color: "#d86a8a", quests: ["ER00119-01"],
-        lines: ["掛號請抽號碼牌。號碼牌也是訂製的，請稍候三到五個工作天。……開玩笑的。", "這裡的醫生技術都很好。好到停不下來。"] },
-      { id: "colin", name: "實習醫生・柯林", x: 1240, y: 1220, color: "#4a8ac8", quests: ["ER00119-02"],
-        lines: ["我縫的第一針，被首席醫師拆掉重縫了十一次。", "地下病房那幾位……我每天都去跟他們說話。他們還記得自己的名字。"] },
-      { id: "wei", name: "總務主任・魏先生", x: 1500, y: 1500, color: "#8a6a3a", quests: ["ER00119-03"],
-        lines: ["病床的角度是精算過的。風水也是一種科學。……大概。", "你站的位置不太好，往左邊挪三公分。對，完美。"] },
-      { id: "doc", name: "主治醫師・精準", x: 2000, y: 1100, color: "#2a8a7a",
-        lines: ["你的步伐不太對稱。要不要順便做個檢查？", "感冒？完美的療程是二十一天，一天都不能少。", "差不多？在這裡沒有「差不多」這個詞。"] },
+      window.RPG.Data.merge("npc.er00119.anna", { id: "anna", x: 910, y: 1430, color: "#d86a8a", quests: ["ER00119-01"],
+         }),
+      window.RPG.Data.merge("npc.er00119.colin", { id: "colin", x: 1240, y: 1220, color: "#4a8ac8", quests: ["ER00119-02"],
+         }),
+      window.RPG.Data.merge("npc.er00119.wei", { id: "wei", x: 1500, y: 1500, color: "#8a6a3a", quests: ["ER00119-03"],
+         }),
+      window.RPG.Data.merge("npc.er00119.doc", { id: "doc", x: 2000, y: 1100, color: "#2a8a7a",
+         }),
     ],
   };
 })();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261206180851" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261207224901" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：委託做完之後，地圖上固定的位置有機會冒出通往過渡時空的出口（每個 50%，至少一個）；
 //            意外跳級（時空的等級比你的執照高）時，一進來就冒出來，可以提早逃走。出口出現時不做任何提示（使用者 12/6）

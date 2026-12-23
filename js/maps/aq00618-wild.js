@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/aq00618-wild.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/aq00618-wild.js": "20261207224901" });
 // 地圖：#AQ00618 如此靜謐的蔚藍・水族館的外面＝未文明化的原始水域（場景 "wild"）
 // 看起來一樣是一座大型水族館（大水缸的玻璃、名牌），可是這裡沒有觀眾，只有食物鏈
 // 照使用者的草圖：上＝深海、左＝寒帶、中＝大洋、右＝沼澤，下面是從水族館走出來的玻璃迴廊（安全）
@@ -57,8 +57,8 @@
     wolf: { aggro: 240, speed: 125, leash: 480, packs: { barracudas: 2, seals: 2, vipers: 2, gars: 2, megalodon: 1, livyatan: 1, dunkleosteus: 1, deinosuchus: 1, mosasaur: 1 }, howl: "sounds/cangyou-whale.mp3" },
     enemies,
     npcs: [
-      { id: "wildGuide", name: "迴廊盡頭的導覽員", face: "導", x: 2120, y: 3400, color: "#4a8ab8",
-        lines: ["這裡是水族館的外面。……看起來也是一座水族館，對吧？只是這裡的玻璃，不是給人看的。", "外面有外面的規矩：先吃小的，才能吃大的。還是一條小魚的時候，別去招惹掠食者。", "大洋、深海、寒帶、沼澤，每一片水都有一隻最大的。四隻都倒下的時候，這裡就會換一個頂點。"] },
+      window.RPG.Data.merge("npc.aq00618-wild.wildGuide", { id: "wildGuide", face: "導", x: 2120, y: 3400, color: "#4a8ab8",
+         }),
       ...(CANGYOU ? [CY] : []),
     ],
   };

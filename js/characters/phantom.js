@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261207224901" });
 // 角色：魅影（卡池角色・怪盜・近戰突進）
 // 本名不詳，以「魅影」為代號的怪盜。利用穿梭時空的能力來往各個時空盜竊（簡介是使用者寫的）
 // 被動「掠奪本能」：每件寶物（寶物欄）讓造成的傷害 +6%；無法接受任何來自隊友給予的道具（連線時：隊友不能從背包給她東西）
@@ -39,81 +39,27 @@
   const alliesOf = (b, u) => b.units.filter((x) => x.alive && x !== u && (x.team === "player" || x.team === "ally" || x.summon));
   const isPlayerChar = (x) => x.team === "player" && x.def?.skills && x.def.hud;
 
-  const C = {
-    id: "phantom",
-    name: "魅影",
-    letter: "影",
+  const C = window.RPG.Data.merge("char.phantom", {
     color: COL,
-    role: "近戰・怪盜（寶物）",
-    gacha: true,
-    noGifts: true,            // 掠奪本能：不接受隊友給的道具（連線時背包「給予」要擋掉）
-    profile: "本名不詳，以魅影為代號的怪盜，利用穿梭時空的能力來往各個時空盜竊，在許多時空掀起軒然大波。對她而言，這只是在實現作為寶物獵人對珍寶進行狩獵的生物本能，並沒有任何的過錯，而是沒有本事把握住自己珍貴事物的人應該負被盜竊的責任。",
-    desc: "以魅影為代號的怪盜。寶物越多傷害越高；用勾爪把自己拉到敵人或牆邊、對敵人寄出犯罪預告，最後甩動披風隱身突進，一邊斬擊一邊噴出財寶。",
-    style: { role: "近戰・怪盜（寶物）", text: "寶物越多越強的怪盜：每件寶物讓傷害 +6%，夜幕降臨的追擊次數也照寶物數量算。怪盜勾爪把自己拉到敵人身邊、或拉到牆邊脫身；魅影敬上的預告信讓敵人受到的傷害變多。不接受隊友給的道具——想要的東西，她自己偷。" },
-    stats: { hp: 84, mp: 40, atk: 15, df: 3, spd: 12, ap: 6 },      // 暫定
-    growth: { hp: 4, mp: 1, atk: 0.9, df: 0.3, spd: 0.1 },
-    mpRegen: 0,
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 110,
       // 探索技能：射出勾爪把自己拉過去（可以越過矮牆）
-      q: { name: "怪盜勾爪", type: "jet", sound: SND.hook, cd: 18, dist: 200, desc: "朝指定方向射出勾爪，把自己拉過去（可以越過矮牆）" },
+      q: { sound: SND.hook },
     },
-    // 個性台詞（使用者提供；lines 是空的就不會說話）
-    barks: {
-      stab: { chance: 0.3, lines: [] },
-      hook: { chance: 0.5, lines: [] },
-      steal: { chance: 1, lines: [] },
-      notice: { chance: 0.7, lines: [] },
-      ult: { chance: 0.95, lines: [] },
-      hurt: { chance: 0.3, lines: [] },
-    },
-    basic: "stab",
-    ultimate: "nightfall",
-    hud: { left: "grapple", center: "nightfall", right: "notice" },
+    hud: {},
 
     passive: {
-      name: "掠奪本能",
-      desc: "每件寶物（寶物欄）讓造成的傷害 +6%（最多 6 件＝+36%）。無法接受任何來自隊友給予的道具",
-      per: 0.06,
       status(b, u) { const n = loot(u); return { text: `寶物 ${n} 件・傷害 +${Math.round(n * C.passive.per * 100)}%`, on: n > 0 }; },
     },
 
     upgrades: {
-      q: {
-        skill: "grapple",
-        tiers: [
-          [
-            { id: "longline", name: "長索", desc: "怪盜勾爪的射程 ×1.4" },
-            { id: "pick", name: "順手牽羊", desc: "勾到敵人時順手摸走它的東西：那個敵人虛弱 1 回合（造成的傷害 ×0.75）" },
-          ],
-          [
-            { id: "kick", name: "飛身踢", desc: "被勾爪拉到敵人身邊時，順勢把它踢開" },
-            { id: "spare", name: "游刃有餘", desc: "勾爪勾到東西（敵人、隊友、場景）時，退還 1 行動點" },
-          ],
-        ],
-      },
-      e: {
-        skill: "notice",
-        tiers: [
-          [
-            { id: "twin", name: "雙重預告", desc: "多射出一張預告信，寄給離第一個目標最近的另一個敵人" },
-            { id: "declare", name: "宣戰", desc: "預告持續 2 回合，被預告的敵人受到的傷害 ×1.35（原本 ×1.25）" },
-          ],
-          [
-            { id: "panic", name: "恐慌", desc: "被預告的敵人下一回合少 1 行動點" },
-            { id: "done", name: "預告達成", desc: "被預告的敵人倒下時，大招充能 +2，在自己的回合還會退還 1 行動點" },
-          ],
-        ],
-      },
-      w: {
-        skill: "nightfall",
-        tiers: [
-          [
-            { id: "spoils", name: "豐厚戰果", desc: "甩動披風隱形後不突進，而是向一個方向再次甩動披風，財寶像海浪一樣持續潑灑出去——寶物越多灑得越久；所有財寶只打中一個目標時，有對單補正傷害（×1.6）" },
-            { id: "dawn", name: "清晨終幕", desc: "隱身連斬（1＋寶物數，最多 7 次），每一斬都穿越目標、沿路炸開名字煙火 P・H・A・N・T・O・M（第幾斬就放幾朵）；最後一斬一定是 M：更大的煙火、更高的傷害" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     // ===== 掠奪本能：寶物越多傷害越高 =====
@@ -144,32 +90,11 @@
     // 隱身中（大招的披風）：畫面不畫自己
     hideUnit(b, u, t) { return u === b.player && C._hide && t < C._hide.until && t > C._hide.from; },
 
-    tune: [
-      ["掠奪本能 每件寶物增傷", "passive", "per", 0, 0.2, 0.01],
-      ["匕首刺擊 基礎", "stab", "base", 0, 40, 1],
-      ["匕首刺擊 長度", "stab", "length", 60, 240, 5],
-      ["怪盜勾爪 射程", "grapple", "range", 120, 600, 10],
-      ["怪盜勾爪 勾到敵人的傷害", "grapple", "base", 0, 30, 1],
-      ["魅影敬上 基礎", "notice", "base", 0, 30, 1],
-      ["魅影敬上 預告倍率", "notice", "mark", 1, 2, 0.05],
-      ["夜幕降臨 X 斬擊 基礎", "nightfall", "base", 0, 60, 1],
-      ["夜幕降臨 追擊 基礎", "nightfall", "chase", 0, 40, 1],
-      ["夜幕降臨 噴出財寶 基礎", "nightfall", "spray", 0, 30, 1],
-      ["豐厚戰果 每枚財寶", "nightfall", "coin", 0, 20, 1],
-      ["豐厚戰果 每件寶物多灑幾秒", "nightfall", "wavePer", 0, 1, 0.05],
-      ["清晨終幕 每一斬", "nightfall", "dawnSlash", 0, 30, 1],
-      ["清晨終幕 沿路煙火", "nightfall", "dawnBlast", 0, 20, 1],
-      ["清晨終幕 最後的 M 斬擊", "nightfall", "finalBase", 0, 60, 1],
-      ["清晨終幕 M 煙火", "nightfall", "finalBlast", 0, 40, 1],
-    ],
 
     skills: {
       // ---------- 普攻 匕首刺擊 ----------
       stab: {
-        name: "匕首刺擊", slot: "普攻", key: "a", sound: SND.stab,
-        tags: ["melee"],
-        ap: 1, length: 115, width: 46, base: 12,
-        desc: "用短刀向前突刺，打到前方細長範圍裡的敵人",
+           sound: SND.stab,
         shape(u, arg) { const d = dirOf(u, arg); return { shape: "rect", x: u.x + d.dx * u.r * 0.4, y: u.y + d.dy * u.r * 0.4, ang: d.ang, length: this.length, width: this.width }; },
         status() { return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.length + 10, free: true } }; },
         predict(b, u, arg) {
@@ -193,10 +118,7 @@
 
       // ---------- Q 怪盜勾爪（偷到技能時：放一次偷來的技能） ----------
       grapple: {
-        name: "怪盜勾爪", slot: "Q", key: "q", sound: SND.hook,
-        tags: ["melee"],
-        ap: 1, cooldown: 2, range: 300, base: 6, kick: 80,
-        desc: "朝一個方向射出勾爪：勾到敵人或地圖場景（障礙物、場地邊緣）就把自己拉過去；勾到隊友可以偷走對方的一個小技能，下一次按 Q 不花行動點地放一次",
+           sound: SND.hook,
         rng(u) { return this.range * (R.upHas(upg(u), "longline") ? 1.4 : 1); },
         // 偷來的技能（{ charId, id }）
         stolen(u) { const s = u.state.stolen; const sk = s && R.CHARACTERS[s.charId]?.skills?.[s.id]; return sk || null; },
@@ -248,7 +170,7 @@
           b.emit({ type: "sfx", sound: this.sound });
           b.emit({ type: "myHook", x1: from.x, y1: from.y, x2: p.tip.x, y2: p.tip.y, back: !p.kind });
           if (!p.kind) { b.say(`${u.name} 射出勾爪——什麼都沒勾到`); return; }
-          b.bark(u, "hook", 0.2);
+          b.bark(u, p.kind === "wall" ? "hookAway" : p.kind === "ally" ? "hookAlly" : "hookHit", 0.2);
           if (p.kind) b.emit({ type: "sfx", sound: SND.tighten });                 // 勾到了：拉緊繩索
           if (R.dist(from.x, from.y, p.stop.x, p.stop.y) > 4) { u.x = p.stop.x; u.y = p.stop.y; b.emit({ type: "leap", unit: u, from, to: { ...p.stop }, duration: 0.25 }); b.emit({ type: "move", unit: u }); }
           if (R.upHas(upg(u), "spare")) { u.ap += 1; b.emit({ type: "buff", unit: u, text: "游刃有餘 +1", color: COL }); }
@@ -290,10 +212,7 @@
 
       // ---------- E 魅影敬上 ----------
       notice: {
-        name: "魅影敬上", slot: "E", key: "e", sound: SND.card,
-        tags: ["projectile"],
-        ap: 1, cooldown: 2, range: 440, base: 5, mark: 1.25, speed: 900,
-        desc: "射出一張犯罪預告信，打中的第一個單位——敵人：被預告 1 回合（受到的所有攻擊傷害 ×1.25）；隊友：被預告而防備魅影，移動範圍 ×1.35",
+           sound: SND.card,
         get projectileSpeed() { return this.speed; },
         first(b, u, d, from, skip) {
           let hit = null, t = b.rayCover(from.x, from.y, d.dx, d.dy, this.range, "shot");      // 預告信＝投射物：撞到掩體（高、矮）就停
@@ -361,12 +280,7 @@
 
       // ---------- W 夜幕降臨 ----------
       nightfall: {
-        name: "夜幕降臨", slot: "W", key: "w", ultimate: true, sound: SND.slash,
-        tags: ["melee", "area"],
-        ap: 2, charge: 5, range: 380, base: 18, chase: 9, spray: 5, sprayR: 120, step: 0.2,
-        coin: 5, coinHalf: 22, coinRange: 360, coinSpeed: 520, solo: 1.6, waveBase: 0.8, wavePer: 0.35, waveRate: 7,
-        dawnStep: 0.32, dawnReach: 120, dawnSlash: 6, dawnBlast: 2, dawnBlastPer: 0.5, dawnR: 60, finalBase: 12, finalPer: 3, finalBlast: 8, finalBlastPer: 1, finalR: 120,
-        desc: "甩動披風隱藏自己，突進到一個敵人身邊揮出 X 形斬擊；有幾件寶物就追擊幾次，每一斬都向周圍噴出財寶，打到旁邊的敵人",
+            sound: SND.slash,
         mode(u) { return upg(u).w1 || "base"; },
         status(b, u) {
           const lb = { base: this.name, spoils: "豐厚戰果", dawn: "清晨終幕" }[this.mode(u)];
@@ -441,6 +355,7 @@
           b.emit({ type: "leap", unit: u, from, to: { ...to }, duration: 0.3 });
           b.emit({ type: "move", unit: u });
           let tgt = e, t0 = 0.55;
+          b.bark(u, "ultHit", t0);
           for (let i = 0; i <= n; i++) {
             if (!tgt.alive) {
               // 目標倒下：換最近的敵人
@@ -650,7 +565,7 @@
       ctx.fillRect(p.x - 8, y - 6, 16, 12); ctx.strokeRect(p.x - 8, y - 6, 16, 12);
       ctx.restore();
     },
-  };
+  });
   // 魅影標誌（使用者的圖１）：上面一片尖角的葉子形狀，下面一顆圓點、兩道彎彎的眼睛和一個大大的笑——畫成地上的印記
   function drawMark(ctx, x, y, R0, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55);

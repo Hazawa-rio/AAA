@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261207224901" });
 // 角色：瑪莉卡（索德綜合學院埃里托德分校的優秀畢業生，用蛇腹劍）
 // 魔力角色：只有在「燃火狀態」下，普攻和所有技能才會花魔力
 // 被動「烈火之舞」：燃火狀態下，所有攻擊都會在攻擊範圍留下火焰；敵人在火焰裡移動、或回合開始時站在火焰裡，就會被燒傷（傷害隨攻擊力提高）
@@ -26,85 +26,27 @@
   // 連續揮打：甩鞭聲和揮刀聲交替（蛇腹劍甩出去像鞭子、收回來是劍刃），每一下的間隔對上動畫
   const lashSounds = (b, n, gap = 0.26) => { for (let i = 0; i < n; i++) b.emit({ type: "sfx", sound: i % 2 ? SLASH : WHIP, delay: i * gap }); };
 
-  const C = {
-    id: "marika",
-    name: "瑪莉卡",
-    letter: "瑪",
-    color: "#d8402a",
-    role: "中距離・蛇腹劍",
-    gacha: true,
-    profile: "索德綜合學院埃里托德分校的優秀畢業生，有些過度熱情，喜歡熱血沸騰的感覺，不拘小節性格奔放的學姊，用大開大合的動作甩動蛇腹劍，當她的劍燃起烈火後她會更加興奮，像是舞動一樣的揮動劍刃。",
-    desc: "用蛇腹劍的學姊。細長的鞭打一次打兩下、把遠處的敵人勾到面前；花魔力燃起火焰之後，所有攻擊都會留下燒傷敵人的火焰，普攻變成一次打四下的「火舌折磨」。",
+  const C = window.RPG.Data.merge("char.marika", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "中距離・蛇腹劍（魔力）", text: "大開大合甩動蛇腹劍的學姊。平常一鞭打兩下，還能把遠處的敵人勾到面前；燃起火焰之後，每一擊都在地上留下燒傷敵人的火焰，普攻變成四連的「火舌折磨」，但每一招都要花魔力。越打越熱，也越燒魔力。" },
-    stats: { hp: 82, mp: 100, atk: 16, df: 4, spd: 11, ap: 6 },     // 暫定
-    growth: { hp: 3.5, mp: 3, atk: 0.9, df: 0.3, spd: 0.1 },
-    mpRegen: 0.25,                     // 每次輪到自己時回復最大魔力的 25%
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 190,
       // 探索技能：伸出燃燒的蛇腹劍，在遠處點燃一簇火，把附近的魔物嚇跑（也能點燃機關）
-      q: { name: "遠距離點火", type: "ignite", scareSay: "退縮可是我們學院的禁忌！", sound: WHIP, fireSound: FIRE, cd: 25, range: 360, radius: 70, scare: 110, duration: 8, desc: "伸出燃燒的蛇腹劍，在遠處點燃一簇火（8 秒）：附近的魔物會被嚇跑，一陣子不敢追人" },
+      q: { sound: WHIP, fireSound: FIRE },
     },
-    // 個性台詞（使用者提供）
-    barks: {
-      whip: { chance: 0.3, lines: ["接招！"] },
-      ignite: { chance: 0.85, lines: ["燃起來了啊！"] },
-      extend: { chance: 0.75, lines: ["還沒有結束！"] },
-      fireWhip: { chance: 0.4, lines: ["哈哈！熱血沸騰的感覺啊！"] },
-      grab: { chance: 0.6, lines: ["給我過來吧！"] },
-      grabHeavy: { chance: 0.8, lines: ["被擋開了？"] },
-      out: { chance: 0.85, lines: ["我的烈火可還沒燒完！"] },
-      ult: { chance: 0.95, lines: ["感受吧！埃里托德蛇腹劍派的最終奧義！烈火蠑螈－薩拉曼達！"] },
-      hurt: { chance: 0.3, lines: ["有意思...！"] },
-      burn: { chance: 0.3, lines: ["這會很燙的！"] },
-    },
-    basic: "whip",
-    ultimate: "salamander",
-    hud: { left: "grab", center: "salamander", right: "ignite" },
+    hud: {},
 
     passive: {
-      name: "烈火之舞",
-      desc: "燃火狀態下，所有攻擊都會在攻擊範圍留下火焰：敵人在火焰裡移動、或回合開始時站在火焰裡就會被燒傷（傷害隨攻擊力提高）",
-      base: 5, radius: 62, turns: 2,
       status(b, u) { const n = u.state.fireTurns || 0; return { text: n > 0 ? `燃火中（還有 ${n} 回合）` : "沒有燃火", on: n > 0 }; },
     },
 
     upgrades: {
-      q: {
-        skill: "grab",
-        tiers: [
-          [
-            { id: "bind", name: "鎖鏈纏身", desc: "被抓取勾過來的敵人麻痺 1 回合（移動距離變短）" },
-            { id: "longChain", name: "延伸鏈節", desc: "抓取的距離 ×1.35" },
-          ],
-          [
-            { id: "spinPull", name: "迴旋收劍", desc: "抓取把敵人勾過來之後，順勢在身邊甩一圈（打到身邊所有敵人）" },
-            { id: "hotHook", name: "熾熱勾爪", desc: "燃火狀態下，抓取的整條路線都會留下火焰" },
-          ],
-        ],
-      },
-      e: {
-        skill: "ignite",
-        tiers: [
-          [
-            { id: "wildfire", name: "燎原", desc: "烈火之舞留下的火焰範圍 ×1.4" },
-            { id: "embers", name: "餘燼", desc: "烈火之舞留下的火焰多燒 1 回合" },
-          ],
-          [
-            { id: "frenzy", name: "狂熱", desc: "燃火狀態下，造成的傷害 ×1.15" },
-            { id: "steady", name: "穩定燃燒", desc: "燃火狀態下，普攻和技能消耗的魔力 −40%" },
-          ],
-        ],
-      },
-      w: {
-        skill: "salamander",
-        tiers: [
-          [
-            { id: "dozen", name: "愈加炙熱", desc: "薩拉曼達揮鞭的次數從 8 下變成 12 下（每下傷害稍低）" },
-            { id: "stage", name: "炙熱燃焰", desc: "薩拉曼達改成指定一個敵人：用蛇腹劍綁住它，瑪莉卡起跳、在空中甩著它旋轉，再把它像火球一樣砸回原位——對它造成大量傷害，周圍的敵人也被波及，留下一大片火焰" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     // ===== 燃火：花魔力 =====
@@ -149,31 +91,11 @@
     },
     outgoingMult(b, src) { return ablaze(src) && R.upHas(upg(src), "frenzy") ? { mult: 1.15, note: "（狂熱）" } : null; },
 
-    tune: [
-      ["每回合回復魔力（比例）", "char", "mpRegen", 0, 1, 0.05],
-      ["烈火之舞 火焰傷害", "passive", "base", 1, 30, 1],
-      ["烈火之舞 火焰半徑", "passive", "radius", 20, 160, 2],
-      ["鞭打 距離", "whip", "radius", 80, 400, 10],
-      ["鞭打 每下基礎", "whip", "base", 0, 30, 0.5],
-      ["鞭打 攻擊力加成", "whip", "atkScale", 0, 1, 0.01],
-      ["火舌折磨 每下基礎", "whip", "fireBase", 0, 30, 0.5],
-      ["火舌折磨 攻擊力加成", "whip", "fireScale", 0, 1, 0.01],
-      ["火舌折磨 魔力", "whip", "mp", 0, 40, 1],
-      ["抓取 距離", "grab", "range", 100, 600, 10],
-      ["燃起火焰 魔力", "ignite", "mp", 0, 80, 1],
-      ["燃起火焰 回合", "ignite", "turns", 1, 6, 1],
-      ["薩拉曼達 每下基礎", "salamander", "base", 0, 20, 0.5],
-      ["薩拉曼達 攻擊力加成", "salamander", "atkScale", 0, 1, 0.01],
-    ],
 
     skills: {
       // ---------- 普攻 鞭打（燃火：火舌折磨） ----------
       whip: {
-        name: "鞭打", slot: "普攻", key: "a", sound: WHIP, fireSound: FIRE,
-        tags: ["melee"],
-        ap: 1, radius: 210, halfDeg: 13, base: 3, atkScale: 0.24, hits: 2,       // 每下基礎＝base＋攻擊力×atkScale（初始打史萊姆每下約 6）
-        fireName: "火舌折磨", fireRadius: 240, fireHalfDeg: 30, fireBase: 2.6, fireScale: 0.21, fireHits: 4, mp: 8,   // 火舌折磨每下約 5
-        desc: "甩動蛇腹劍，打到細長扇形範圍裡的敵人兩次。燃火狀態下變成「火舌折磨」：範圍更大，一次揮打四次（消耗魔力）",
+           sound: WHIP, fireSound: FIRE,
         lit(b, u) { return ablaze(u) && u.mp >= C.fireCost(u, this.mp); },
         shape(b, u, arg) {
           const d = dirOf(u, arg), f = this.lit(b, u);
@@ -212,10 +134,7 @@
 
       // ---------- Q 抓取 ----------
       grab: {
-        name: "抓取", slot: "Q", key: "q", sound: WHIP,
-        tags: ["melee"],
-        ap: 1, cooldown: 2, range: 380, width: 36, base: 6, mp: 8,
-        desc: "伸長蛇腹劍，把直線上第一個敵人勾到自己面前（Boss 太重勾不動，只會受傷）",
+           sound: WHIP,
         rng(u) { return this.range * (R.upHas(upg(u), "longChain") ? 1.35 : 1); },
         path(b, u, arg) {
           const d = dirOf(u, arg), L = this.rng(u);
@@ -263,10 +182,7 @@
 
       // ---------- E 燃起火焰 ----------
       ignite: {
-        name: "燃起火焰", slot: "E", key: "e", sound: FIRE,
-        tags: ["buff"],
-        ap: 1, mp: 30, extendMp: 20, turns: 3,
-        desc: "消耗魔力，讓蛇腹劍燃起烈火，進入燃火狀態（3 回合）；燃火中再用一次＝延長燃火的回合。燃火時普攻和所有技能都會消耗魔力，普攻變成「火舌折磨」",
+           sound: FIRE,
         status(b, u) {
           const ext = ablaze(u), mp = ext ? C.fireCost(u, this.extendMp) : this.mp;
           if (u.mp < mp) return { ready: false, cost: this.ap, mp, label: ext ? "延續火焰" : this.name, note: `${mp} MP`, reason: "魔力不足" };
@@ -288,15 +204,10 @@
 
       // ---------- W 薩拉曼達 ----------
       salamander: {
-        name: "薩拉曼達", slot: "W", key: "w", ultimate: true, sound: WHIP, fireSound: FIRE,
-        tags: ["area", "melee"],
-        // 每下傷害＝base＋攻擊力×atkScale（多段攻擊的基礎值太小時，攻擊力幾乎沒影響，所以讓攻擊力直接加進基礎值）
-        // 初始攻擊 16、打防禦 2 的敵人：每下約 5；十二連鞭每下約 4
-        ap: 2, charge: 5, dist: 160, radius: 130, base: 3, atkScale: 0.19, hits: 8, dozenBase: 2.4, dozenScale: 0.15, mp: 20,
-        desc: "對前方的圓形範圍連續揮鞭八下",
+            sound: WHIP, fireSound: FIRE,
         n(u) { return upg(u).w1 === "dozen" ? 12 : this.hits; },
         // 炙熱燃焰：綁住一個敵人、甩上天、砸回原位
-        blaze: { range: 340, splash: 150, mult: 1.25, splashMult: 0.45, air: 1.5 },
+        blaze: {},
         isBlaze(u) { return upg(u).w1 === "stage"; },
         circle(u, arg) { const d = dirOf(u, arg); return { shape: "circle", x: u.x + d.dx * this.dist, y: u.y + d.dy * this.dist, radius: this.radius, ang: d.ang }; },
         status(b, u) {
@@ -359,7 +270,7 @@
         },
       },
     },
-  };
+  });
 
   // 炙熱燃焰的畫面：蛇腹劍綁住敵人 → 在空中繞著瑪莉卡轉圈（拖著火尾）→ 像火球一樣砸回原位
   C.fxEvents = Object.assign(C.fxEvents || {}, { mkBlaze: (ev) => ev.air * 1000 + 700 });

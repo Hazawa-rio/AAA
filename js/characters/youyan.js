@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261207224901" });
 // 角色：悠魘（洋紅色的「悠」，卡池角色）
 // 表面上：來自■■■■的魔法少女，和使魔咕哩咕妞簽了契約，用魔法守護愛與正義
 // 隱藏簡介（酒館名牌架滑鼠移到簡介上才看得到）：鮫島事件時空的少女，人格被那裡的「異常現象」吃掉，成了高危異常現象的容器
@@ -47,74 +47,21 @@
   const WING = { S: "☂", a: "♋", m: "❍", e: "♏", j: "🙰", i: "♓", J: "☺", k: "🙵", n: "■", " ": " " };
   const wing = (str) => [...str].map((c) => (WING[c] ? WING[c] + "\uFE0E" : c)).join("");      // \uFE0E：用文字樣式（黑白），不要彩色表情符號
 
-  const C = {
-    id: "youyan",
-    name: "悠魘",
-    letter: "悠",
+  const C = window.RPG.Data.merge("char.youyan", {
     color: PINK,
-    role: "中距離・魔法少女（魔力）",
-    gacha: true,
-    profile: "來自■■■■的魔法少女！和使魔咕哩咕妞簽訂契約後使用神奇的魔法守護愛與正義！",
-    // 名牌架上，滑鼠移到簡介上才會出現（黑底紅字）
-    profileHidden: "來自鮫島事件時空的少女，位於那裏的「異常現象」吃掉了她的人格，她成了某個高危異常現象的容器，她的認知被修改成了一位魔法少女，咕哩咕妞並不需要寄生在人類身上生存，只是對於一位為了虛假的幻象活著的人，感到有趣而已",
-    desc: "揮動法杖的魔法少女。法陣困住敵人再噴出光束、湊滿三顆魔法結晶一起射擊；普攻也要花魔力，不夠就用生命支付。大招吸取敵人的生命變身成「魘」，所有技能大幅強化，但只能用生命支付、無法回復。",
-    style: { role: "中距離・魔法少女（魔力）", text: "用法陣把敵人關起來、等光束噴發的魔法少女。法陣裡的敵人走不出來，但我方也打不到裡面，要算好時機；魔法結晶湊滿三顆就一起射出。魔力不夠時會用生命支付。大招吸取敵人的生命變身，變身後的技能強得多，代價是只能用生命、無法回復。" },
-    stats: { hp: 70, mp: 70, atk: 15, df: 2, spd: 11, ap: 6 },      // 暫定（使用者 11/22：魔力調低，更常用生命支付）
-    growth: { hp: 3.4, mp: 2.2, atk: 0.9, df: 0.25, spd: 0.1 },
-    mpRegen: 0.25,
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定（使用者 11/22：魔力調低，更常用生命支付）
+    growth: {},
     field: {
-      basicRange: 120,
       // 探索技能：使魔咕哩咕妞在耳邊說話，察覺附近的魔物和陷阱
-      q: { name: "使魔的耳語", type: "sense", sound: SND.magic, cd: 25, charge: 1, radius: 480, yes: "（咕哩咕妞在耳邊竊笑）", no: "（咕哩咕妞安靜了下來）", desc: "使魔咕哩咕妞在耳邊說話，察覺周遭有沒有陷阱或魔物" },
+      q: { sound: SND.magic },
     },
-    // 個性台詞（使用者提供）：每個事件的 lines，chance＝說出來的機率。lines 空著＝不說話
-    barks: {
-      staff: { chance: 0.3, lines: ["我會打敗你！"] },
-      circle: { chance: 0.7, lines: ["這就是愛的力量！"] },
-      trapped: { chance: 0.5, lines: ["這就是身為邪惡的存在的下場！"] },
-      circleBreak: { chance: 0.8, lines: ["這是沒用的，趕緊投降吧！"] },
-      beam: { chance: 0.7, lines: ["這招如何啊！"] },
-      shots: { chance: 0.6, lines: ["發射！"] },
-      devote: { chance: 0.4, lines: ["為了世界的和平，這樣的犧牲我也在所不惜！"] },
-      hurt: { chance: 0.3, lines: ["哎呀!"] },
-      // 變身：先說一串亂碼，馬賽克蓋上來時，台詞也跟著變成「■■■■■■■■」
-      // （chance 大於 1＝一定說，而且蓋得掉 2.5 秒內的上一句）
-      dream: { chance: 1, lines: ["％何＊儺＠考！皆"] },
-      // 變身詠唱（夢想變身／咕哩咕妞強化：每 3 點大招充能唸一段）
-      chant3: { chance: 1, lines: ["我見到了你啊，咕哩咕妞，守護世界一直以來都是我的夢想"] },          // 雙子座
-      chant6: { chance: 1, lines: ["老師，謝謝你一直以來的關心...我是魔法少女悠魘，我已經不是以前的我了"] },   // 處女座
-      chant9: { chance: 1, lines: ["俊也，我會記得你對我的所有付出，照著你的心意射擊的！"] },            // 射手座
-      chant12: { chance: 1, lines: ["泳池邊緣的泡沫...這間學校，我還能記得多少呢..."] },               // 雙魚座
-      // 咕哩咕妞強化：第二輪（開始被侵蝕）
-      chant3_2: { chance: 1, lines: ["我見到了你啊，咕哩咕妞，咕哩咕妞一直以來都是我的夢想"] },
-      chant6_2: { chance: 1, lines: ["老師，謝謝你一直以來的關■...我是魔法少女悠魘，我已經不是以前的■了"] },
-      chant9_2: { chance: 1, lines: ["俊也，我會記得你對我的所■付出，照著咕哩咕妞的心意射■的！"] },
-      chant12_2: { chance: 1, lines: ["泳池邊緣的泡沫...泡沫...這間學校，我還能記得多少■..."] },
-      // 咕哩咕妞強化：第三輪（幾乎被吃光）
-      chant3_3: { chance: 1, lines: ["我見到了你啊，咕哩咕妞，咕哩咕妞咕哩咕妞咕哩咕妞是我的夢想"] },
-      chant6_3: { chance: 1, lines: ["老■，謝■你一直以來的■■...我是咕哩咕妞，我已經不是■■■■了"] },
-      chant9_3: { chance: 1, lines: ["俊■，％何＊儺＠考■■■...咕哩咕妞的心意！"] },
-      chant12_3: { chance: 1, lines: ["泡沫泡沫泡沫泡沫...這間學校...■■■■■■■■"] },
-      dreamMosaic: { chance: 1.01, lines: ["■■■■■■■■"] },
-      morph: { chance: 1.02, lines: ["擊潰邪惡的存在...僅此而已..."] },
-      revert: { chance: 1.03, lines: ["哎呀...我恍神了..."] },
-      yanStaff: { chance: 0.3, lines: ["受死吧"] },
-      yanCircle: { chance: 0.7, lines: ["即便如此，這也是正義之舉。"] },
-      yanTrapped: { chance: 0.5, lines: ["看阿，我是正義...是愛與正義的化身。"] },
-      yanCircleBreak: { chance: 0.8, lines: ["別想掙扎！"] },
-      yanBeam: { chance: 0.7, lines: ["感受到了吧，愛和友情噴發的力量！"] },
-      yanShots: { chance: 0.6, lines: ["迸發...為正義犧牲吧！"] },
-      noHeal: { chance: 0.6, lines: ["我...我正在成為一位英雄...這就足夠了..."] },
-      yanHurt: { chance: 0.3, lines: ["我從來不會畏懼...因為我要守護這個世界！"] },
-    },
-    basic: "staff",
-    ultimate: "dream",
-    hud: { left: "circle", center: "dream", right: "crystal" },
+    hud: {},
 
     passive: {
       get name() { return yan(R.getBattle?.()?.player) ? "人格抽離" : "為愛奉獻"; },
-      desc: "普攻也花魔力；魔力不夠時用同樣多的生命支付（最多用到剩一半生命）。變身成魘之後：只用生命支付、無法回復生命，生命耗盡就變回一半生命的悠",
-      floor: 0.5,                      // 為愛奉獻：用生命支付時，最多用到剩下這個比例
       status(b, u) {
         if (yan(u)) return { text: "魘：只用生命支付・無法回復生命・生命耗盡變回悠", on: true };
         return { text: `魔力不夠時用生命支付（最多用到剩 ${Math.round(this.floor * 100)}%）`, on: u.mp < 10 };
@@ -122,55 +69,11 @@
     },
 
     upgrades: {
-      q: {
-        skill: "circle",
-        tiers: [
-          [
-            { id: "sturdy", name: "加固法陣", desc: "法陣的耐久 ×1.6" },
-            { id: "wide", name: "擴大法陣", desc: "法陣的半徑 ×1.25" },
-          ],
-          [
-            { id: "burst", name: "聖光爆發", desc: "法陣噴出的光束傷害 ×1.35" },
-            { id: "chain", name: "反撲法陣", desc: "法陣被打壞時，噴出的光束不會變弱" },
-          ],
-        ],
-      },
-      e: {
-        skill: "crystal",
-        tiers: [
-          [
-            { id: "sharp", name: "鋒利結晶", desc: "結晶射擊的傷害 ×1.3" },
-            { id: "twin", name: "雙生結晶", desc: "每次做出兩顆結晶" },
-          ],
-          [
-            { id: "spread", name: "分散射擊", desc: "星星（肉團）打中時炸開，打到周圍的敵人" },
-            { id: "pierceStar", name: "貫穿之星", desc: "星星（肉團）穿過路上所有的敵人" },
-          ],
-        ],
-      },
-      w: {
-        skill: "dream",
-        tiers: [
-          [
-            { id: "guri", name: "咕哩咕妞", desc: "大招要充能三輪（36 次）才能放——前兩輪充滿了也沒有效果，大招會慢慢由夢想變身被侵蝕成咕哩咕妞。吸完血不會變成魘，而是變成巨大的咕哩咕妞（不可操作）。動畫結束後消耗所有生命，對全地圖的敵人造成巨大傷害，然後變回悠" },
-            { id: "mine", name: "我的夢想", desc: "變身後再被粉紅色的星星罩住，變成在兩個樣子之間閃爍的型態（其實還是魘）；每次用技能，身邊都會炸開一圈粉紅星星，打到周圍的敵人" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
-    tune: [
-      ["每回合回復魔力（比例）", "char", "mpRegen", 0, 1, 0.05],
-      ["為愛奉獻 生命下限（比例）", "passive", "floor", 0, 0.9, 0.05],
-      ["揮動法杖 魔力", "staff", "mp", 0, 30, 1],
-      ["揮動法杖 每下基礎", "staff", "base", 0, 30, 0.5],
-      ["魔導法陣 魔力", "circle", "mp", 0, 80, 1],
-      ["魔導法陣 半徑", "circle", "radius", 50, 250, 5],
-      ["魔導法陣 光束基礎", "circle", "beam", 1, 60, 1],
-      ["魔法結晶 魔力", "crystal", "mp", 0, 60, 1],
-      ["魔法結晶 每顆基礎", "crystal", "base", 1, 40, 1],
-      ["夢想變身 每下吸取基礎", "dream", "base", 1, 30, 1],
-    ],
 
     // ===== 型態、支付 =====
     // ===== 大招充能：夢想變身 12（十二星座）、咕哩咕妞 36（三輪） =====
@@ -303,12 +206,7 @@
     skills: {
       // ---------- 普攻 揮動法杖（魘：人格抽離） ----------
       staff: {
-        name: "揮動法杖", yanName: "人格抽離", slot: "普攻", key: "a", sound: SND.staff, magicSound: SND.magic,
-        tags: ["melee"],
-        ap: 1, mp: 5, yanHp: 4, radius: 120, halfDeg: 50, base: 2, atkScale: 0.24,      // 悠比較弱、魘比較強（拉開兩個型態的差距）
-        yanRadius: 150, yanHalfDeg: 65, yanBase: 6, yanScale: 0.65,
-        desc: "揮動法杖，打到前方短距離扇形裡的敵人（也要花魔力；魘：人格抽離，範圍更大、傷害更高，花生命）。身邊有三顆結晶時，改成消耗三顆結晶射出一顆星星（魘：一顆長著眼睛的肉團）",
-        starRange: 560, starWidth: 34, starBlast: 90,
+            sound: SND.staff, magicSound: SND.magic,
         full(u) { return (u.state.crystals || 0) >= C.skills.crystal.need; },
         starBase(u) { const K = C.skills.crystal, y = yan(u); return 3 * (y ? K.yanBase + u.atk * K.yanScale : K.base + u.atk * K.atkScale) * (R.upHas(upg(u), "sharp") ? 1.3 : 1); },
         starPath(b, u, arg) {
@@ -373,10 +271,7 @@
 
       // ---------- Q 魔導法陣（魘：血肉囚牢） ----------
       circle: {
-        name: "魔導法陣", yanName: "血肉囚牢", slot: "Q", key: "q", sound: SND.magic,
-        tags: ["area"],
-        ap: 1, mp: 25, yanHp: 14, cooldown: 3, range: 380, radius: 110, yanRadius: 140, hp: 30, yanHpWall: 50, beam: 14, yanBeam: 34,
-        desc: "在指定位置創造法陣：整個被關在裡面的敵人走不出去，但我方也打不到裡面的敵人（攻擊會打在法陣上）。下次輪到自己時，法陣向上噴出光束；法陣被打壞會提早噴出較弱的光束",
+            sound: SND.magic,
         r(u) { return (yan(u) ? this.yanRadius : this.radius) * (R.upHas(upg(u), "wide") ? 1.25 : 1); },
         status(b, u) {
           const c = C.cost(b, u, this.mp, this.yanHp), cd = u.cd.circle || 0, label = yan(u) ? this.yanName : this.name;
@@ -405,10 +300,7 @@
       // ---------- E 魔法結晶（魘：詭異血繭） ----------
       // 使用者 11/22：結晶不會自己瞄準；做出來繞在身邊（最多三顆），滿三顆時普攻消耗掉射出一顆星星（魘：長眼睛的肉團）
       crystal: {
-        name: "魔法結晶", yanName: "詭異血繭", slot: "E", key: "e", sound: SND.magic,
-        tags: [],
-        ap: 1, mp: 15, yanHp: 8, base: 5, atkScale: 0.16, yanBase: 15, yanScale: 0.5, need: 3,          // 星星＝三顆的份量：悠約 18、魘約 54
-        desc: "做出一顆魔法結晶繞在身邊（最多三顆）。滿三顆時，普攻會消耗掉三顆，射出一顆星星（魘：詭異血繭，射出一顆長著眼睛的肉團，傷害更高）",
+            sound: SND.magic,
         status(b, u) {
           const c = C.cost(b, u, this.mp, this.yanHp), n = u.state.crystals || 0, label = yan(u) ? this.yanName : this.name;
           if (n >= this.need) return { ready: false, cost: this.ap, mp: c.mp, label, note: `${n}/${this.need}`, reason: "結晶已經滿了——用普攻射出去" };
@@ -429,10 +321,7 @@
 
       // ---------- W 夢想變身（隱藏名：攝食至死） ----------
       dream: {
-        name: "夢想變身", hiddenName: "攝食至死", slot: "W", key: "w", ultimate: true, sound: SND.tentacle,
-        tags: ["melee"],
-        ap: 2, charge: 12, range: 380, base: 4, atkScale: 0.22, ticks: 10, gain: 0.6,   // 使用者 11/22 下修：吸取的傷害和回復都變少
-        desc: "伸出觸手吸取指定的敵人：回復造成傷害的六成生命，回到滿血或回復了一半生命就變身成「魘」（所有技能換成隱藏名、大幅強化；只用生命支付、無法回復；生命耗盡變回悠：生命補滿，但這場戰鬥的最大生命少掉 25%）。魘型態不能使用；一場戰鬥最多變身三次。充能每 3 次唸一段變身詠唱",
+             sound: SND.tentacle,
         status(b, u) {
           if (yan(u)) return { ready: false, cost: this.ap, label: this.hiddenName, note: "魘", reason: "魘型態不能使用大招" };
           if ((u.state.dreamUses || 0) >= 3) return { ready: false, cost: this.ap, label: this.name, note: "3/3", reason: "夢想變身一場最多用三次" };
@@ -723,7 +612,7 @@
         }
       }
     },
-  };
+  });
 
   // ---------- 畫圖 ----------
   function star(ctx, x, y, r, col) {

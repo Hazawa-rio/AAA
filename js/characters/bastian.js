@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261207224901" });
 // 角色：巴斯提安（近戰・塔盾）
 // 一座已經陷落的城的守門人，背著比門板還寬的塔盾和一把短矛
 // 被動「不退之門」：面向的正前方（±60°）受到的傷害 ×0.65；擋下來的傷害累積成「壓力」（上限 60）
@@ -45,82 +45,26 @@
     return true;
   }
 
-  const C = {
-    id: "bastian",
-    name: "巴斯提安",
-    letter: "巴",
-    color: "#9a6a2a",
-    role: "近戰・塔盾",
-    gacha: true,
-    profile: "一座已經不存在的城的守門人。城早就陷落了，他卻還背著那面比門板還寬的塔盾到處走，說只要盾還在，門就還在。話很少，習慣站在所有人的前面。",
-    desc: "背著塔盾的守門人。正面挨打只受六成傷害，擋下來的傷害累積成壓力；舉盾衝鋒撞開敵人、把盾插在地上轉身面對危險，最後把累積的壓力一口氣砸回去。",
-    style: { role: "近戰・塔盾（壓力）", text: "正面挨打只受六成傷害的守門人，擋下來的傷害會累積成「壓力」。盾擊和破城衝鋒把敵人推開、撞開；立盾讓他轉身面對危險、獲得護盾。壓力夠多時，「城門崩落」把盾砸向地面，把挨過的打一次奉還給身邊所有敵人。往後退會把背露出來。" },
-    stats: { hp: 118, mp: 40, atk: 14, df: 7, spd: 9, ap: 6 },     // 暫定
-    growth: { hp: 5, mp: 1, atk: 0.8, df: 0.5, spd: 0.08 },
-    mpRegen: 0,
+  const C = window.RPG.Data.merge("char.bastian", {
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 120,
       // 探索技能：舉盾往前衝一小段（可以跨過矮牆）
-      q: { name: "舉盾衝刺", type: "jet", sound: SND.charge, cd: 20, dist: 160, desc: "舉起塔盾往前衝一小段距離（可以跨過矮牆）" },
+      q: { sound: SND.charge },
     },
-    // 個性台詞（使用者提供；lines 是空的就不會說話）
-    barks: {
-      bash: { chance: 0.3, lines: [] },
-      charge: { chance: 0.6, lines: [] },
-      chargeHeavy: { chance: 0.8, lines: [] },
-      brace: { chance: 0.7, lines: [] },
-      guard: { chance: 0.25, lines: [] },
-      back: { chance: 0.6, lines: [] },
-      ult: { chance: 0.95, lines: [] },
-      hurt: { chance: 0.3, lines: [] },
-    },
-    basic: "bash",
-    ultimate: "gatefall",
-    hud: { left: "charge", center: "gatefall", right: "brace" },
+    hud: {},
 
     passive: {
-      name: "不退之門",
-      desc: "面向的正前方（左右各 60°）受到的傷害 ×0.65，擋下來的傷害累積成「壓力」（上限 60）。面向＝最後一次移動或出招的方向。立盾的時候正面 ×0.4",
-      half: 60, mult: 0.65, braceMult: 0.4, cap: 60,
       status(b, u) { const p = u.state.pressure || 0; return { text: `壓力 ${p} / ${C.passive.cap}${braced(b, u) ? "・立盾中" : ""}`, on: p > 0 }; },
     },
 
     upgrades: {
-      q: {
-        skill: "charge",
-        tiers: [
-          [
-            { id: "ram", name: "破城槌", desc: "破城衝鋒的距離 ×1.4" },
-            { id: "bulldoze", name: "推土前進", desc: "破城衝鋒撞到敵人後不停下，推著它一起衝到底（Boss 除外）" },
-          ],
-          [
-            { id: "daze", name: "震懾", desc: "被破城衝鋒撞到的敵人破防 1 回合（防禦 ×0.6）" },
-            { id: "momentum", name: "趁勢", desc: "破城衝鋒撞到敵人時，退還 1 行動點" },
-          ],
-        ],
-      },
-      e: {
-        skill: "brace",
-        tiers: [
-          [
-            { id: "plate", name: "重甲", desc: "立盾給的護盾 ×1.5" },
-            { id: "spikes", name: "盾面倒刺", desc: "立盾中，從正面打中自己的敵人受到反刺傷害" },
-          ],
-          [
-            { id: "allround", name: "全向警戒", desc: "立盾中，所有方向都算正面" },
-            { id: "rampart", name: "穩如城牆", desc: "立盾時解除 1 個負面狀態，並獲得 8 點壓力" },
-          ],
-        ],
-      },
-      w: {
-        skill: "gatefall",
-        tiers: [
-          [
-            { id: "gate", name: "我即城門", desc: "城門崩落時，在面前立起一道血量很高的單向掩體（3 回合）：從正面來的衝刺、投射物、移動和攻擊都會被擋下；從後方發動的技能可以穿過" },
-            { id: "ridge", name: "城牆塌陷", desc: "城門崩落時砸出一道突出地面的鋒利岩脊，一路刺向全場攻擊力最高的敵人，路上的敵人也會被刺到" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     // ===== 不退之門：正面減傷、累積壓力 =====
@@ -192,28 +136,11 @@
       b.say(`${e.name} 被城門擋住了`);
     },
 
-    tune: [
-      ["不退之門 正面倍率", "passive", "mult", 0.1, 1, 0.05],
-      ["不退之門 立盾倍率", "passive", "braceMult", 0.1, 1, 0.05],
-      ["不退之門 正面角度（單邊）", "passive", "half", 20, 180, 5],
-      ["壓力上限", "passive", "cap", 10, 200, 5],
-      ["盾擊 基礎", "bash", "base", 0, 40, 1],
-      ["盾擊 推開距離", "bash", "push", 0, 200, 5],
-      ["破城衝鋒 距離", "charge", "dist", 80, 500, 10],
-      ["破城衝鋒 基礎", "charge", "base", 0, 40, 1],
-      ["立盾 護盾（防禦倍數）", "brace", "dfScale", 0, 6, 0.1],
-      ["城門崩落 基礎", "gatefall", "base", 0, 60, 1],
-      ["城門崩落 壓力轉傷害", "gatefall", "perPressure", 0, 2, 0.05],
-      ["城門崩落 半徑", "gatefall", "radius", 60, 400, 10],
-    ],
 
     skills: {
       // ---------- 普攻 盾擊 ----------
       bash: {
-        name: "盾擊", slot: "普攻", key: "a", sound: SND.bash,
-        tags: ["melee"],
-        ap: 1, length: 120, width: 120, base: 13, push: 45,
-        desc: "用塔盾往前砸，打到前方短矩形裡的敵人，並把它們往後推",
+           sound: SND.bash,
         shape(u, arg) { const d = dirOf(u, arg); return { shape: "rect", x: u.x + d.dx * u.r * 0.5, y: u.y + d.dy * u.r * 0.5, ang: d.ang, length: this.length, width: this.width }; },
         status() { return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.length + 10, free: true } }; },
         predict(b, u, arg) {
@@ -237,10 +164,7 @@
 
       // ---------- Q 破城衝鋒 ----------
       charge: {
-        name: "破城衝鋒", slot: "Q", key: "q", sound: SND.charge,
-        tags: ["melee"],
-        ap: 1, cooldown: 2, dist: 240, base: 15, knock: 90,
-        desc: "舉盾往指定方向衝，撞到第一個敵人就停下來，把它撞開（Boss 太重撞不動，只會受傷）",
+           sound: SND.charge,
         rng(u) { return this.dist * (R.upHas(upg(u), "ram") ? 1.4 : 1); },
         path(b, u, arg) {
           const d = dirOf(u, arg), L = this.rng(u), wall = b.rayCover(u.x, u.y, d.dx, d.dy, L, "dash", u.r * 0.85);     // 衝鋒＝直線位移：碰到掩體就停
@@ -290,12 +214,8 @@
 
       // ---------- E 立盾 ----------
       brace: {
-        name: "立盾", slot: "E", key: "e", sound: SND.plant,
-        tags: ["shield"],
-        ap: 1, cooldown: 1, dfScale: 2.2,
-        tauntR: 280,                       // 命路「大膽迎戰」：嘲諷前方扇形（半徑；角度同正面格擋）
+           sound: SND.plant,
         tauntHits(b, u, d) { const sec = { x: u.x, y: u.y, ang: d.ang, half: C.passive.half * DEG, radius: this.tauntR }; return b.targetsFor(u).filter((e) => e.alive && R.geo.inSector(e.x, e.y, sec, e.r)); },
-        desc: "把塔盾插在指定的方向（轉身面向那裡），獲得護盾（防禦 × 2.2）；到下一回合之前，正面受到的傷害 ×0.4",
         amount(u) { return Math.round(u.df * this.dfScale * (R.upHas(upg(u), "plate") ? 1.5 : 1)); },
         status(b, u) {
           const cd = u.cd.brace || 0;
@@ -337,10 +257,7 @@
 
       // ---------- W 城門崩落 ----------
       gatefall: {
-        name: "城門崩落", slot: "W", key: "w", ultimate: true, sound: SND.quake,
-        tags: ["area", "melee"],
-        ap: 2, charge: 5, base: 16, perPressure: 0.55, radius: 170, knock: 70,
-        desc: "把塔盾高高舉起砸向地面，釋放所有壓力：身邊一圈的敵人受到傷害（基礎＋壓力 × 0.55）、被震開，下一回合少 1 行動點",
+            sound: SND.quake,
         rad(u) { return this.radius; },
         power(u) { return this.base + (u.state.pressure || 0) * this.perPressure; },
         status(b, u) {
@@ -381,16 +298,12 @@
           if (upg(u).w1 === "gate") this.raiseGate(b, u);
           if (upg(u).w1 === "ridge") this.ridge(b, u, base);
         },
-        // 我即城門：面前立起一道單向掩體
-        gateHp: 60, gateHpScale: 1.6, gateTurns: 3, gateHalf: 130,
         raiseGate(b, u) {
           const a = u.facing, d = u.r + 46, hp = Math.round(this.gateHp + u.maxHp * this.gateHpScale);
           u.state.gate = { x: u.x + Math.cos(a) * d, y: u.y + Math.sin(a) * d, ang: a, half: this.gateHalf, hp, maxHp: hp, until: b.round + this.gateTurns, born: performance.now() };
           b.say(`${u.name}：「我即城門」——面前立起了一道城門（${hp}）`);
           b.emit({ type: "bsGateRise", x: u.state.gate.x, y: u.state.gate.y, ang: a, half: this.gateHalf, delay: 0.45 });
         },
-        // 城牆塌陷：岩脊刺向全場攻擊力最高的敵人
-        ridgeSpeed: 650, ridgeWidth: 46, ridgeMult: 0.7,
         ridge(b, u, power) {
           const foes = b.targetsFor(u).filter((e) => e.alive);
           if (!foes.length) return;
@@ -527,7 +440,7 @@
       }
       ctx.restore();
     },
-  };
+  });
 
   R.CHARACTERS[C.id] = C;
 })();

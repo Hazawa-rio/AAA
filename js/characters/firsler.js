@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261207224901" });
 // 角色：弗爾斯勒
 // 每個技能提供：
 //   status(battle, unit) → { ready, cost, label, note, reason, aim }
@@ -39,109 +39,39 @@
   const alongSeg = (b, ax, ay, bx, by, width) =>
     b.enemies().filter((e) => R.geo.pointSeg(e.x, e.y, ax, ay, bx, by) <= e.r + width / 2 && b.seen({ x: ax, y: ay }, e));
 
-  const C = {
-    id: "firsler",
-    name: "弗爾斯勒",
-    color: "#c2477a",
-    profile: "外型嬌小的少女，透過菸斗吐出特殊的煙霧並加以操縱，個性傲慢任性，態度相當輕蔑，似乎甚麼都看不起，擅長暗殺，喜歡在煙霧中戲耍對手。",
-    desc: "用煙霧配合弩箭的遠程角色。箭穿過煙霧會變強，累積行動後能把所有煙霧化成尖刺一次射出。",
+  const C = window.RPG.Data.merge("char.firsler", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "遠程・弩箭與煙霧", text: "先放煙霧、再從遠處射箭的狙擊手。箭矢穿過煙霧會分裂或貫穿，煙霧裡的她也更難被打中；行動累積夠了，就把場上所有煙霧化成尖刺一口氣射出。擅長拉開距離、用煙霧控制戰場。" },
-    stats: { hp: 75, mp: 0, atk: 16, df: 5, spd: 12, ap: 6 },
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {},
     // 每升一級增加的數值（暫定）
-    growth: { hp: 3.5, mp: 2, atk: 0.9, df: 0.3, spd: 0.1 },
+    growth: {},
     // 地圖探索：普攻距離、Q（以秒冷卻）
     field: {
-      basicRange: 80,
-      q: { name: "射出箭矢", type: "arrow", sound: "sounds/firsler-load.mp3", cd: 30, range: 720, speed: 900, desc: "朝指定方向射出箭矢，射中遠處的魔物就以迎戰開始戰鬥（之後也能觸發機關）" },
+      q: {},
     },
-    basic: "kick",
-    ultimate: "burst",
     // HUD 位置：左小圈 / 中間大圈 / 右小圈
-    hud: { left: "load", center: "burst", right: "smoke" },
+    hud: {},
 
     // 被動：站在煙霧團裡時隱蔽，受到攻擊有一定機率打空
     passive: {
-      name: "隱於霧中",
-      desc: "站在煙霧團中時進入隱蔽狀態，受到攻擊時 50% 判定為打空",
-      chance: 0.5,
-      evadeText: "隱於霧中，攻擊打空了！",
-      evadeLabel: "隱蔽",
       active(b, u) { return inSmoke(b, u.x, u.y); },
       evade(b, u) { return this.active(b, u) ? this.chance : 0; },
       status(b, u) { return this.active(b, u) ? { text: "隱蔽中", on: true } : { text: "未隱蔽", on: false }; },
     },
 
     // 個性台詞：不會每次都跳（chance 是出現機率）
-    barks: {
-      shoot: { chance: 0.35, lines: ["哈哈，這下如何？"] },
-      split: { chance: 0.7, lines: ["買一送一再送一！"] },
-      pierce: { chance: 0.7, lines: ["哇阿，這一發可不得了阿。"] },
-      smoke: { chance: 0.35, lines: ["哈阿（吐煙）"] },
-      heal: { chance: 0.3, lines: ["感覺不錯。"] },
-      ult: { chance: 0.7, lines: ["看老娘這招！"] },
-      finale: { chance: 0.85, lines: ["老娘這就送你們上西天！"] },
-    },
+    // 戰鬥台詞（barks）在 js/data/lines.js 的 battle（js/lines.js 會放回這裡）
 
     // ===== 技能強化樹 =====
     // E、Q 各能強化兩次：第一次強化技能本身，第二次強化附加效果；W 一次。每次二選一
     upgrades: {
-      q: {
-        skill: "load",
-        tiers: [
-          [
-            { id: "split", name: "分裂箭矢", desc: "箭矢穿過煙霧後，分裂成三支箭矢（每支都有煙霧加成）。同時命中同一個目標時合成一擊，每多中一支傷害再 +25%" },
-            { id: "pierce", name: "穿雲之箭", desc: "箭矢穿過煙霧後獲得穿透，路線上的敵人全部命中，傷害提高到 ×2（特效更華麗）" },
-          ],
-          [
-            { id: "guerrilla", name: "游擊作戰", desc: "射出箭矢後，下一個行動的速度 ×1.5（移動範圍變大）" },
-            { id: "snipe", name: "遠處狙擊", desc: "上膛後沒有移動就射箭時，射程 ×1.5" },
-          ],
-        ],
-      },
-      e: {
-        skill: "smoke",
-        tiers: [
-          [
-            { id: "mend", name: "煙霾填補", desc: "自己站在煙霧內行動時，每次行動回復少量生命" },
-            { id: "plague", name: "慘白瘟疫", desc: "敵人在煙霧內行動時，每次行動都會受到傷害" },
-          ],
-          [
-            { id: "plume", name: "裊裊之煙", desc: "煙霧團上限 +1" },
-            { id: "linger", name: "餘煙不息", desc: "煙霧持續回合 +1" },
-          ],
-        ],
-      },
-      w: {
-        skill: "burst",
-        tiers: [
-          [
-            { id: "dance", name: "迷煙亂舞", desc: "尖刺射程增加；撞到牆壁會反彈（沒有反彈預覽線），每次反彈多分裂出兩支不反彈的尖刺並延長射程，延長量逐次減少，最多反彈 3 次" },
-            { id: "finale", name: "看老娘結束這一切", desc: "所有尖刺飛到自己面前，依尖刺數量射出一發極為強力的穿透飛箭" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
-    // 數值調整面板：[標籤, 技能 id 或 "passive", 欄位, 最小, 最大, 間距]
-    tune: [
-      ["隱蔽 打空機率", "passive", "chance", 0, 1, 0.05],
-      ["箭 射程", "load", "range", 150, 800, 10],
-      ["上膛 冷卻（次行動）", "load", "cooldown", 0, 8, 1],
-      ["分裂箭矢 分裂角度（°）", "load", "splitDeg", 3, 45, 1],
-      ["分裂箭矢 每多中一支加成", "load", "splitStack", 0, 1, 0.05],
-      ["穿雲之箭 傷害倍率", "load", "pierceMult", 1, 4, 0.1],
-      ["游擊作戰 速度倍率", "load", "guerrillaMult", 1, 3, 0.1],
-      ["遠處狙擊 射程倍率", "load", "snipeMult", 1, 3, 0.1],
-      ["煙霧 施放距離", "smoke", "range", 60, 400, 10],
-      ["煙霧 半徑", "smoke", "radius", 20, 140, 5],
-      ["煙霾填補 每次回血", "smoke", "mendHeal", 0, 20, 1],
-      ["慘白瘟疫 基礎傷害", "smoke", "plagueBase", 1, 30, 1],
-      ["大招 行動點", "burst", "ap", 0, 6, 1],
-      ["大招 尖刺寬度", "burst", "spikeWidth", 4, 60, 2],
-      ["迷煙亂舞 延伸射程", "burst", "danceExtra", 0, 600, 10],
-      ["看老娘 每根尖刺傷害", "burst", "finalePerSpike", 1, 60, 1],
-    ],
 
     init(b, u) {
       u.state.loaded = false;
@@ -192,9 +122,6 @@
     skills: {
       // ---------- 普攻 ----------
       kick: {
-        name: "踢腿", slot: "普攻", key: "a", sound: "sounds/firsler-kick.mp3",
-        ap: 1, base: 10, range: 70, size: 56,
-        desc: "朝前方踢出，打到面前一小塊方形範圍內的敵人，造成 10 × 攻擊力% 傷害。點敵人直接踢，按 A 可以朝任何方向踢",
         status(b, u) {
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.range, free: true } };
         },
@@ -231,17 +158,6 @@
 
       // ---------- Q 上膛 ----------
       load: {
-        name: "上膛", slot: "Q", key: "q", sound: "sounds/firsler-load.mp3",
-        tags: ["projectile"],
-        ap: 1,
-        base: 16, range: 420, smokeMult: 1.5,
-        projectileSpeed: 900,               // 箭的飛行速度（畫面與敵人反應時間用）
-        cooldown: 2,                        // 暫定：射箭後的冷卻（行動次數）
-        // 強化數值（暫定）
-        splitDeg: 15, pierceMult: 2, guerrillaMult: 1.5, snipeMult: 1.5,
-        splitStack: 0.25,
-        coldMult: 1.2,                      // 命路「霧中冷箭」                   // 分裂箭：同一個目標每多中一支，總傷害再 +25%
-        desc: "花 1 點上膛。上膛後沒移動可以免費射箭，移動過要 1 點。箭 16 × 攻擊力%，穿過煙霧 ×1.5（不疊加）。射箭後冷卻",
         status(b, u) {
           if (u.state.loaded) {
             const moved = movedSinceLoad(u);
@@ -360,12 +276,6 @@
 
       // ---------- E 煙霧吐出 ----------
       smoke: {
-        name: "煙霧吐出", slot: "E", key: "e", sound: "sounds/firsler-smoke.mp3",
-        tags: ["area"],
-        ap: 1, range: 160, radius: 60,      // 暫定：施放距離、煙霧大小
-        duration: 3, max: 3, cooldown: 4,
-        mendHeal: 4, plagueBase: 6,         // 強化數值（暫定）
-        desc: "在身邊放一團煙霧，放下後持續 3 回合，最多 3 團。冷卻 4 次行動",
         maxFor(u) { return this.max + (R.upHas(upg(u), "plume") ? 1 : 0); },
         durationFor(u) { return this.duration + (R.upHas(upg(u), "linger") ? 1 : 0); },
         status(b, u) {
@@ -400,27 +310,12 @@
 
       // ---------- W 大招 煙霧爆發 ----------
       burst: {
-        name: "煙霧爆發", slot: "W", key: "w", sound: "sounds/firsler-burst.mp3",
-        tags: ["projectile"],
-        ultimate: true,
-        ap: 2,                              // 暫定：原本沒有指定行動點消耗
-        charge: 7, range: 520, base: 15, spikeWidth: 18,
-        projectileSpeed: 1100,
-        // 強化數值（暫定）
-        danceExtra: 260,                    // 迷煙亂舞：尖刺穿過目標點後再飛多遠
-        danceBounceExt: [220, 150, 80],     // 每次反彈延長的射程（逐次減少）
-        danceSideDeg: 22,                   // 反彈時分裂出的兩支尖刺的角度
-        finalePerSpike: 22,                 // 看老娘結束這一切：每根尖刺給飛箭的基礎傷害
-        finaleWidth: 40,
-        desc: "需要累積 7 次行動且場上有煙霧。所有煙霧化成尖刺射向指定點，穿透敵人。每命中一根尖刺造成 15 × 攻擊力%，被幾根打中就乘幾倍",
         status(b, u) {
           if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
           if (!smokes(b).length) return { ready: false, cost: this.ap, label: this.name, note: "沒有煙霧", reason: "場上至少要有一團煙霧" };
           const preview = upg(u).w1 === "finale" ? "finale" : "spikes";
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "point", range: this.range, radius: 14, preview } };
         },
-        // 每根尖刺：points（折線）、hits、delayDist（從開始到出發飛了多遠，用來排動畫）
-        litMult: 1.5,                       // 命路「引信箭」：點燃的煙霧
         litW(z) { return z.lit ? this.litMult : 1; },
         spikes(b, u, arg) {
           if (!(R.dist(u.x, u.y, arg.x, arg.y) <= this.range + 0.5)) err("太遠了");
@@ -530,7 +425,7 @@
         },
       },
     },
-  };
+  });
 
   function movedSinceLoad(u) {
     const p = u.state.loadPos;

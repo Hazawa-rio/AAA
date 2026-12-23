@@ -63,6 +63,15 @@ body.world-page #fit { margin: 0 auto; }
 .dlg-note { position: absolute; left: 84px; bottom: 4px; margin: 0; font-size: 11px; color: #8a7a5a; }
 .dlg-next { position: absolute; right: 96px; bottom: 8px; font-size: 12px; color: #c2477a; animation: dlgBlink 1s infinite; }
 @keyframes dlgBlink { 50% { opacity: .3; } }
+/* 差分立繪：對話框右側（站在框裡、頭超出框的上緣）；有立繪時選項往左讓開 */
+.dlg-portrait { position: absolute; right: 14px; bottom: 0; height: 250px; max-width: 190px; object-fit: contain; object-position: bottom; pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); animation: dlgPop .18s ease-out; }
+@keyframes dlgPop { from { transform: translateY(8px) scale(.96); opacity: .4; } }
+.dlg-box.pf { padding-right: 210px; }
+.dlg-box.pf .dlg-next { right: 210px; }
+.dlg-opts.pf { right: 210px; }
+@media (max-width: 700px) { .dlg-portrait { height: 160px; max-width: 120px; } .dlg-box.pf { padding-right: 130px; } .dlg-box.pf .dlg-next, .dlg-opts.pf { right: 130px; } }
+.lb-portrait { float: right; height: 150px; margin: -6px 0 6px 12px; }
 .dlg-opts { position: absolute; right: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
   max-width: min(520px, 70%); max-height: 430px; overflow: auto; padding: 2px; }
 .dlg-opts:empty { display: none; }
@@ -159,4 +168,27 @@ body.world-page #fit { margin: 0 auto; }
 .lab-pc .pc-grid b { color: #d6ffe4; }
 .lab-pc .pc-pick { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
 .lab-pc select { background: #0f1a14; color: #d6ffe4; border: 1px solid #3a6a4a; font: inherit; padding: 2px 6px; }
-/* build */ :root { --build-css-world-css: "20261123215910"; }
+/* build */ :root { --build-css-world-css: "20261128021316"; }
+
+/* #LB51726 後台：躡手躡腳的按鈕、帶回來的資料 */
+.lb-sneak { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; padding: 8px 16px; border-radius: 999px; border: 2px solid #8ad4f0; background: rgba(10,20,30,.82); color: #cfeaf6; font-weight: 900; font-size: 14px; cursor: pointer; }
+.lb-sneak.on { background: #1a9ae0; color: #fff; }
+.lb-doc { background: #f4ead0; color: #2a2218; border-radius: 6px; padding: 12px 16px; font-family: "Courier New", monospace, sans-serif; box-shadow: inset 0 0 0 1px #d8c8a0; }
+.lb-doc p { margin: 6px 0; line-height: 1.6; }
+/* build */ :root { --build-css-world-css: "20261129044240"; }
+.lb-sneak.lb-throw { bottom: 62px; border-color: #ffd84a; color: #ffe8a8; }
+.lb-sneak.lb-throw.on { background: #c8a020; color: #fff; }
+/* build */ :root { --build-css-world-css: "20261129082929"; }
+/* #LB51726 頒獎典禮：挑一個紀念品 */
+.lb-plush-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.lb-plush-list .lb-plush { display: grid; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; padding: 6px 10px; }
+.lb-plush .lb-plush-ic { grid-row: span 2; width: 36px; height: 36px; }
+.lb-plush .lb-plush-ic svg { width: 36px; height: 36px; }
+.lb-plush b { color: #e08a00; }
+.lb-plush small { font-size: 11px; line-height: 1.45; opacity: .85; }
+/* build */ :root { --build-css-world-css: "20261129083700"; }
+/* 小地圖收起來（使用者 11/29） */
+#mini.collapsed { display: none; }
+.mini-btn { position: absolute; right: 12px; bottom: 268px; z-index: 4; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 2px solid rgba(255,250,240,.9); background: rgba(30,30,40,.8); color: #fffdf8; cursor: pointer; }
+.mini-btn.collapsed { bottom: 12px; }
+/* build */ :root { --build-css-world-css: "20261207224901"; }

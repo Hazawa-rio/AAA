@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261207224901" });
 // 角色：伊爾舒
 // 被動「直面心魔」：場上會有一隻只有伊爾舒打得到的心魔（1 血、不會自己動）。
 // 打倒心魔獲得一層陰霾（最多 5 層），然後在地圖上隨機的位置再出現一隻。
@@ -31,30 +31,20 @@
   const free = (b, who, ignore, x, y, r) => (b.walkOk ? b.walkOk(who, x, y) : true) &&
     !b.units.some((o) => o !== who && !ignore.includes(o) && o.alive && !o.cage && R.dist(o.x, o.y, x, y) < o.r + r);
 
-  const C = {
-    id: "ilshu",
-    name: "伊爾舒",
-    color: "#4b3f8f",
-    profile: "看著心事重重的女劍士，某段放不下的過往是她深埋心中的心魔，精神有些不穩定，有時會喃喃自語，只有舞劍時能稍微感到平靜。",
-    desc: "與心魔共存的劍士。擊破心魔累積陰霾強化劍技，也能把心魔拉過來撞擊敵人，或直接引爆。",
+  const C = window.RPG.Data.merge("char.ilshu", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "近戰・劍士", text: "與心魔共存的劍士，貼身連斬是她的本行。擊破心魔累積陰霾，陰霾越多、第三斬越重；心魔本身也是武器——拉過來撞擊敵人，或乾脆引爆。越打越兇的前線角色。" },
-    stats: { hp: 100, mp: 0, atk: 18, df: 7, spd: 9, ap: 6 },          // 暫定
-    growth: { hp: 4.5, mp: 2, atk: 0.9, df: 0.45, spd: 0.08 },      // 每升一級（暫定）
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {}, // 每升一級（暫定）
     // 地圖探索：普攻距離、Q（以秒冷卻）
     field: {
-      basicRange: 150,
-      q: { name: "疑心病", type: "sense", sound: "sounds/ilshu-demon.mp3", cd: 25, charge: 1.2, radius: 520, yes: "我感到有些不適", no: "看來是想多了", desc: "蓄力一下，感測周遭有沒有陷阱或魔物" },
+      q: {},
     },
-    basic: "thrust",
-    ultimate: "ult",
-    hud: { left: "trial", center: "ult", right: "karma" },
+    hud: {},
 
     passive: {
-      name: "直面心魔",
-      desc: "場上會出現一隻 1 血、不會移動、只有伊爾舒能攻擊的心魔。擊殺心魔獲得一層陰霾（最多 5 層），並在地圖上隨機再出現一隻",
-      maxGloom: 5,
-      sound: "sounds/ilshu-demon.mp3",              // 心魔被擊殺、被引爆
       status(b, u) { return { text: `陰霾 ${u.state.gloom} / ${this.maxGloom}`, on: u.state.gloom > 0, gloom: u.state.gloom }; },
       spawnAt(b, u, x, y) {   // 指定位置生成心魔（教學用）
         const d = b.spawnSpecial("enemy", "demon", DEMON, x, y, { demon: true, owner: u });
@@ -76,53 +66,13 @@
     },
 
     // 個性台詞：不會每次都跳（chance 是出現機率）
-    barks: {
-      demonKill: { chance: 0.3, lines: ["一個又一個，最終纏上我的身上..."] },
-      trial: { chance: 0.4, lines: ["糾纏著我的痛苦，永恆不變的..."] },
-      heavy: { chance: 0.6, lines: ["即使沒有意義，依舊在殺死無法逃避的命運..."] },
-      karma: { chance: 0.5, lines: ["業障終究由我承擔..."] },
-      ult: { chance: 0.7, lines: ["某天，我會跨越這一切..."] },
-      third: { chance: 0.9, lines: ["此時此刻，這份痛苦停止了一瞬"] },
-      guiltThird: { chance: 0.9, lines: ["共舞吧，這份我的痛苦。"] },
-    },
+    // 戰鬥台詞（barks）在 js/data/lines.js 的 battle（js/lines.js 會放回這裡）
 
     // ===== 技能強化樹 =====
     upgrades: {
-      q: {
-        skill: "trial",
-        tiers: [
-          [
-            { id: "reverse", name: "逆行試煉", desc: "不再把心魔拉過來，改成伊爾舒衝向心魔（最遠 320），停在心魔旁邊，路上的敵人受到撞擊傷害" },
-            { id: "heavy", name: "千鈞試煉", desc: "心魔最遠飛 480，撞到第一個敵人就停下並把它擊退；飛得越遠傷害越高（每 100 距離 +40%）" },
-          ],
-          [
-            { id: "cycle", name: "循環試煉", desc: "試煉後在起點留下殘影，下一個敵人回合開始時爆炸（範圍 80、10 基礎傷害）" },
-            { id: "burden", name: "沉重試煉", desc: "被試煉撞到的敵人，下一次輪到它時行動點 −1" },
-          ],
-        ],
-      },
-      e: {
-        skill: "karma",
-        tiers: [
-          [
-            { id: "abyss", name: "深淵業障", desc: "引爆時消耗所有陰霾，每層爆炸半徑 +18、傷害 +20%" },
-            { id: "repay", name: "償還", desc: "引爆的心魔也會給 1 層陰霾，但爆炸傷害 ×0.7" },
-          ],
-          [
-            { id: "mark", name: "業障纏身", desc: "被炸到的敵人到下一回合結束前，受到伊爾舒的傷害 ×1.25" },
-            { id: "penance", name: "懺悔", desc: "每炸到一個敵人回復 5 點生命" },
-          ],
-        ],
-      },
-      w: {
-        skill: "ult",
-        tiers: [
-          [
-            { id: "chain", name: "斬斷枷鎖", desc: "陰霾 3 層以上就能打出第三斬，只消耗 3 層" },
-            { id: "guilt", name: "負罪前行", desc: "心魔移動到伊爾舒正對面、剛好在斬擊範圍外的位置，朝伊爾舒的方向揮出同樣的大招（黑色斬擊）。場上要有心魔" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     init(b, u) {
@@ -152,43 +102,10 @@
       return null;
     },
 
-    tune: [
-      ["陰霾 上限", "passive", "maxGloom", 1, 10, 1],
-      ["突刺 基礎傷害", "thrust", "base", 1, 40, 1],
-      ["突刺 距離", "thrust", "range", 60, 300, 10],
-      ["突刺 每層陰霾增傷", "thrust", "gloomBonus", 0, 0.3, 0.01],
-      ["試煉 拉動距離", "trial", "pull", 50, 500, 10],
-      ["試煉 撞擊傷害", "trial", "base", 1, 40, 1],
-      ["試煉 冷卻（次行動）", "trial", "cooldown", 0, 8, 1],
-      ["逆行試煉 衝刺距離", "trial", "dashMax", 100, 600, 10],
-      ["千鈞試煉 飛行距離", "trial", "heavyPull", 100, 800, 10],
-      ["千鈞試煉 每距離增傷", "trial", "heavyPerDist", 0, 0.01, 0.0005],
-      ["千鈞試煉 擊退距離", "trial", "heavyKnock", 0, 200, 10],
-      ["循環試煉 殘影範圍", "trial", "echoRadius", 30, 200, 5],
-      ["循環試煉 殘影傷害", "trial", "echoBase", 1, 40, 1],
-      ["業障 爆炸半徑", "karma", "radius", 40, 250, 5],
-      ["業障 基礎傷害", "karma", "base", 1, 50, 1],
-      ["業障 冷卻（次行動）", "karma", "cooldown", 0, 8, 1],
-      ["深淵業障 每層半徑", "karma", "abyssRadius", 0, 50, 1],
-      ["深淵業障 每層增傷", "karma", "abyssDmg", 0, 0.6, 0.05],
-      ["償還 傷害倍率", "karma", "repayMult", 0.2, 1, 0.05],
-      ["業障纏身 增傷倍率", "karma", "markMult", 1, 2, 0.05],
-      ["懺悔 每個敵人回血", "karma", "penanceHeal", 0, 20, 1],
-      ["大招 半徑", "ult", "radius", 80, 320, 10],
-      ["大招 扇形半角（°）", "ult", "halfDeg", 15, 90, 5],
-      ["大招 第二斬每層陰霾增傷", "ult", "gloomBonus", 0, 0.4, 0.01],
-      ["大招 充能（次行動）", "ult", "charge", 1, 12, 1],
-      ["大招 第三斬基礎傷害", "ult", "thirdBase", 1, 60, 1],
-      ["斬斷枷鎖 第三斬門檻", "ult", "chainCost", 1, 5, 1],
-    ],
 
     skills: {
       // ---------- 普攻 長劍突刺 ----------
       thrust: {
-        name: "長劍突刺", slot: "普攻", key: "a", sound: "sounds/ilshu-thrust.mp3",
-        tags: ["melee"],
-        ap: 1, base: 12, range: 150, halfDeg: 9, gloomBonus: 0.08,
-        desc: "指向敵人，朝那個方向刺出細長的扇形，範圍內都會被打到。每層陰霾 +8% 傷害",
         status(b, u) {
           return { ready: true, cost: this.ap, label: this.name,
             aim: { type: "enemy", range: this.range, free: true, sector: { radius: this.range, half: this.halfDeg * DEG } } };
@@ -218,14 +135,6 @@
 
       // ---------- Q 試煉 ----------
       trial: {
-        name: "試煉", slot: "Q", key: "q",
-        tags: ["summon"],
-        ap: 1, pull: 220, base: 12, cooldown: 2, projectileSpeed: 600,
-        // 強化數值（暫定）
-        dashMax: 320,                       // 逆行試煉：衝刺最遠距離
-        heavyPull: 480, heavyPerDist: 0.004, heavyKnock: 90,   // 千鈞試煉
-        echoRadius: 80, echoBase: 10,       // 循環試煉：殘影
-        desc: "讓心魔朝自己飛過來一段距離，路上撞到的敵人受到傷害",
         status(b, u) {
           const cd = u.cd.trial || 0;
           if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
@@ -320,12 +229,6 @@
 
       // ---------- E 業障 ----------
       karma: {
-        name: "業障", slot: "E", key: "e",
-        tags: ["area", "summon"],
-        ap: 1, radius: 110, base: 20, cooldown: 3,
-        // 強化數值（暫定）
-        abyssRadius: 18, abyssDmg: 0.2, repayMult: 0.7, markMult: 1.25, penanceHeal: 5,
-        desc: "引爆目前的心魔，對周圍的敵人造成傷害。這樣消滅的心魔不會給陰霾",
         status(b, u) {
           const cd = u.cd.karma || 0;
           if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
@@ -367,13 +270,7 @@
 
       // ---------- W 大招 走出陰影 ----------
       ult: {
-        name: "走出陰影", slot: "W", key: "w", ultimate: true,
-        tags: ["melee"],
-        ap: 2, charge: 6, radius: 170, halfDeg: 50, base: 18, gloomBonus: 0.15,
-        thirdBase: 24,                     // 陰霾滿層時的第三斬（暫定）
-        chainCost: 3,                      // 斬斷枷鎖：幾層陰霾就能第三斬（只消耗這麼多）
-        sounds: { slash: "sounds/ilshu-slash.mp3", strong: "sounds/ilshu-slash-strong.mp3" },
-        desc: "朝指定方向揮出寬扇形的二連斬，第二斬每層陰霾 +15% 傷害。陰霾滿層時消耗所有陰霾，額外打出強力的第三斬",
+        sounds: {},
         status(b, u) {
           if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
           return { ready: true, cost: this.ap, label: this.name,
@@ -454,7 +351,7 @@
         },
       },
     },
-  };
+  });
 
   R.CHARACTERS[C.id] = C;
 })();

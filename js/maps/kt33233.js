@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kt33233.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kt33233.js": "20261207224901" });
 // 地圖：#KT33233 巨人的生態盒（C 級時空）
 // 兩個並排的巨大生態盒，中間隔著一道玻璃牆，牆上有一個剛好讓你鑽過去的小洞
 // 左盒：西瓜蟲的家、螞蟻窩、糧倉（邪惡大魔王・長頸鹿鉅鍬形蟲睡在糧倉上面）
@@ -23,14 +23,9 @@
   const TWIGS = [{ x: 520, y: 1260, w: 520, h: 34, a: 0 }, { x: 1700, y: 900, w: 34, h: 300 }, { x: 2300, y: 1150, w: 460, h: 30 }, { x: 160, y: 760, w: 380, h: 30 }];
   R.MAPS.KT33233 = {
     indoor: true, battleRoom: "soil", vivarium: true,
-    arrival: { ilshu: "周圍好大...", vivilla: "這裡的土...很適合種蘑菇...", marika: "那裏有個無比巨大的怪獸！", cangyou: "這裡的環境...怎麼那麼大..." },
+    // 抵達台詞（arrival）在 js/data/lines.js
     // 事件台詞：kingHit＝被大魔王攻擊；kingChase＝大魔王衝過來；jelly＝偷吃巨大果凍；jellySee＝第一次看到巨大果凍
-    barks: {
-      kingHit: { firsler: "可惡！老娘一定會讓你們這些臭蟲付出代價！", ilshu: "嗚...衣服被勾破了...", marika: "再來！" },
-      kingChase: { vivilla: "別過來別過來別過來我錯了行吧！！！" },
-      jelly: { vivilla: "沒什麼味道呢..." },
-      jellySee: { cangyou: "哇...好香啊" },
-    },
+    // 事件台詞（barks）在 js/data/lines.js
     bgm: "sounds/bgm-chinon.mp3",            // 暫用（還沒有生態盒的 BGM）
     w: W, h: H, left: LEFT, right: RIGHT, hole: HOLE,
     walk: [LEFT, RIGHT, HOLE, TAR, MAN, VENT, RAMP],
@@ -71,19 +66,16 @@
       { id: "sp3", kind: "spiders", x: 1300, y: 2200 },
     ],
     npcs: [
-      { id: "roundy", name: "西瓜蟲・圓圓", x: 420, y: 1560, color: "#5a6a7a", quests: ["KT33233-01"],
-        asks: { cangyou: [{ q: "和那樣的東西生活在一起...真可怕啊...", a: "也不是過的那麼差啦...我們能偷吃到的很多東西都是多虧了這裏的大魔王。" }], firsler: [{ q: "喔喔！足球是吧！", a: "我的殼很硬...踢上去小心受傷..." }], guan: [{ q: "你緊張的時候，會縮成一顆球。", a: "……被你看出來了。現在我也有點想縮起來。" }], hoffman: [{ q: "你的殼一共有幾節？十三？", a: "十三節！你是第一個數對的。大家都以為是十二，因為最後一節藏在屁股底下。" }] },
-        lines: ["我們的果凍罐被搬到隔壁的盒子了。那是我們整個冬天的食物。", "隔壁住著恐怖的大魔王。牠的角比我們全家加起來還長。", "大魔王一共有四隻。老一輩的說，我們這些小蟲生下來，就是要和命運戰鬥的。……我只是想吃果凍而已。"] },
-      { id: "antCap", name: "螞蟻小隊長", x: 1000, y: 1660, color: "#7a2a1a", quests: ["KT33233-02"],
-        asks: { marika: [{ q: "我要打翻他！", a: "大魔王恐怕會先把你撞飛呢...就和我們滿腔熱血的隊員一樣" }], guan: [{ q: "你的隊員都很信任你。", a: "因為我從不讓任何一隻螞蟻落單。……除了現在。糧倉那邊，我不敢派任何一隻過去。" }], hoffman: [{ q: "每一粒穀子的重量是你的四十倍？", a: "四十二倍。我們訓練有素。但我們跑不快——跑得快的是你。" }] },
-        lines: ["邪惡大魔王睡在我們的糧倉上面。牠每隔一陣子就會翻身。", "翻身的時候牠會睜開眼睛。那時候千萬不要在牠旁邊。", "我們不是在搬穀子。我們是在和命運戰鬥。……每一粒都是。"] },
-      { id: "snail", name: "蝸牛", x: 1200, y: 980, color: "#8a6a3a",
-        asks: { vivilla: [{ q: "土的底下有著怎樣的菌絲呢...", a: "巨人使用的是秀珍菇的菌瓶呢" }], firsler: [{ q: "這樣的洞老娘一箭就射穿了！", a: "這是巨人使用的塑膠...說大話還是有點限度吧..." }] },
-        lines: ["牆上那個洞，是我花了三年磨出來的。……開玩笑的，是巨人的鉛筆戳的。", "隔壁那顆果凍，大到吃一輩子都吃不完。可是大魔王會聽到你咬的聲音。", "四個盒子，四隻大魔王。螞蟻說那是四張命運的牌。我爬得慢，所以我只負責看。"] },
-      { id: "ladyMom", name: "瓢蟲媽媽・七星", x: 2860, y: 1640, color: "#c8282c", quests: ["KT33233-03"],
-        lines: ["南邊那個盒子的蓋子沒蓋好。我的孩子小星就是從那條縫掉下去的。", "這裡的每一隻蟲都在和命運戰鬥。今天輪到我們家了。"] },
-      { id: "goldie", name: "金龜子・阿金", x: 760, y: 1840, color: "#3a8a5a", quests: ["KT33233-04"],
-        lines: ["那個透氣孔底下是狡猾大魔王的家。牠不出來，牠在土裡等。", "蛛絲纏住的不是我弟弟，是命運。……好啦，也是我弟弟。"] },
+      window.RPG.Data.merge("npc.kt33233.roundy", { id: "roundy", x: 420, y: 1560, color: "#5a6a7a", quests: ["KT33233-01"],
+         }),
+      window.RPG.Data.merge("npc.kt33233.antCap", { id: "antCap", x: 1000, y: 1660, color: "#7a2a1a", quests: ["KT33233-02"],
+         }),
+      window.RPG.Data.merge("npc.kt33233.snail", { id: "snail", x: 1200, y: 980, color: "#8a6a3a",
+         }),
+      window.RPG.Data.merge("npc.kt33233.ladyMom", { id: "ladyMom", x: 2860, y: 1640, color: "#c8282c", quests: ["KT33233-03"],
+         }),
+      window.RPG.Data.merge("npc.kt33233.goldie", { id: "goldie", x: 760, y: 1840, color: "#3a8a5a", quests: ["KT33233-04"],
+         }),
     ],
   };
 })();

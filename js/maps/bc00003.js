@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/bc00003.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/bc00003.js": "20261207224901" });
 // 地圖：#BC00003 黑原市（C 級時空）
 // 棋盤狀的街道：中間一條東西向的大道（上面有一座天橋），南邊是廣場（酒館的門、飛天車的停機坪）
 // 委託要用的飛天車（最多七人；多人時指名一位駕駛）停在廣場上：坐上去可以飛過大樓
@@ -21,11 +21,8 @@
 
   R.MAPS.BC00003 = {
     indoor: true, battleRoom: "city", city: true,
-    arrival: { firsler: "嗚哇，會飛的車", ilshu: "好熱鬧阿...感覺不賴...", vivilla: "這裡我有點喜歡...", cangyou: "大城市...好久沒來過這樣的地方了..." },                          // 這輪冒險第一次抵達時說的話
-    barks: {
-      board: { firsler: "阿哈哈，飛起來了飛起來了！", ilshu: "飛到天上原來是這種感覺嗎？", vivilla: "太高了不行不行放我下來...", marika: "喔喔！像是騎著獅鷲的感覺！", cangyou: "我可以開嗎？" },
-      taxi: { marika: "直接撞上去！沒問題的吧！" },          // 開飛天車追上無人計程車的時候
-    },       // 坐上飛天車時說的話
+    // 抵達台詞（arrival）在 js/data/lines.js
+    // 事件台詞（barks）在 js/data/lines.js
     bgm: "sounds/bgm-lab.mp3",               // 暫用（還沒有黑原市的 BGM）
     w: W, h: H, avenue: AVENUE, plaza: PLAZA, xs: XS, ys: YS,
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
@@ -49,14 +46,12 @@
       { id: "d4", kind: "drones", x: 1200, y: 1250 },
     ],
     npcs: [
-      { id: "oda", name: "小田", x: 1070, y: 2010, color: "#3a5a8a", quests: ["BC00003-01"],
-        asks: { guan: [{ q: "你的工作證背面，寫著一行字。", a: "「不要相信任何會自己決定路線的東西」。……是前輩寫的。他現在在天上，不是那個意思，他在飛天車的維修部。" }], hoffman: [{ q: "這座城市的導航系統，是用什麼地圖資料訓練的？", a: "觀光局的導覽手冊。……我現在知道為什麼了。" }] },
-        lines: ["交通局的實習生第一天就遇到這種事。我想回學校。", "那台計程車在天上繞了三天，乘客說風景很好，可是他們想回家。"] },
-      { id: "su", name: "蘇", x: 2840, y: 1110, color: "#2f8f6a", quests: ["BC00003-02"],
-        asks: { guan: [{ q: "你店裡的貨架，排得像一張八卦圖。", a: "那是無人機的停靠格！……現在全空了，它們都躲在天橋底下。" }], hoffman: [{ q: "「避開人群」的參數，閾值設成了兩公尺？", a: "原本是兩公尺。有人改成了兩百公尺。……整條街都是人群。" }] },
-        lines: ["送貨無人機被設定成「避開人群」——結果它們連我都避開。", "天橋底下擠了一整群，像一窩怕生的鴿子。"] },
-      { id: "walker", name: "路人", x: 1700, y: 2240, color: "#6a6e7a",
-        lines: ["紅綠燈現在會跟你說「請稍候，正在思考」。", "上禮拜我的外送被無人機送到了月球……好吧，是送到了「月球大樓」，但我住在「月亮大樓」。"] },
+      window.RPG.Data.merge("npc.bc00003.oda", { id: "oda", x: 1070, y: 2010, color: "#3a5a8a", quests: ["BC00003-01"],
+         }),
+      window.RPG.Data.merge("npc.bc00003.su", { id: "su", x: 2840, y: 1110, color: "#2f8f6a", quests: ["BC00003-02"],
+         }),
+      window.RPG.Data.merge("npc.bc00003.walker", { id: "walker", x: 1700, y: 2240, color: "#6a6e7a",
+         }),
     ],
   };
 })();

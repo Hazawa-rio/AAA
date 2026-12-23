@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/guan.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/guan.js": "20261207224901" });
 // 角色：觀知命（卜卦人）
 // 吉位／兇位是場上的區域（zones 的 lucky / unlucky）。從吉位打兇位的敵人傷害更高
 // 魔力角色：趨吉避凶、陰陽兩和、乾坤挪移花魔力；被動「天明道法」：給護盾時魔力夠就消耗雙倍魔力，護盾 ×1.5
@@ -18,84 +18,31 @@
     return { dx: (t.x - u.x) / L, dy: (t.y - u.y) / L, ang: Math.atan2(t.y - u.y, t.x - u.x) };
   };
 
-  const C = {
-    id: "guan",
-    name: "觀知命",
-    letter: "觀",
-    color: "#2f6fd6",
-    role: "輔助・卜卦",
-    gacha: true,
-    profile: "本名乾默存，是一位巧算天機的卜卦人，瞇瞇眼、看不清眼底的神色。常年與邪祟打交道，又算得清自己的命路，自負到近乎瘋魔——篤信天地間的吉凶禍福全在他的掌握之中，會不問意願地替旁人卜算命數，滔滔不絕地拋出一堆聽不懂的術語，彷彿世間萬物的生死都早被他看透、也不值一提",
-    desc: "卜卦人（魔力角色）。能把戰場分成吉位和兇位，從吉位攻擊兇位的敵人傷害更高；替自己和隊友卜吉卦加護盾、替敵人卜兇卦讓他們虛弱。魔力夠的時候，給護盾會消耗雙倍魔力，讓護盾更多。",
+  const C = window.RPG.Data.merge("char.guan", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "輔助・卜卦（魔力）", text: "用卦象改寫戰場的卜卦人。常年行走在邪祟之間，又算得清自己的命路，自負近乎瘋魔——把場地分成吉位和兇位，從吉位打兇位傷害更高；吉卦替自己和隊友加護盾、去除負面狀態，兇卦讓敵人虛弱。魔力充足時護盾加倍，越穩越強。" },
-    stats: { hp: 72, mp: 100, atk: 14, df: 5, spd: 10, ap: 6 },      // 暫定
-    growth: { hp: 3.3, mp: 3, atk: 0.8, df: 0.3, spd: 0.1 },
-    mpRegen: 0.3,                      // 每次輪到自己時回復最大魔力的 30%
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 90,
-      q: { name: "趨吉避凶", type: "luck", sound: "sounds/guan-chime.mp3", cd: 40, duration: 60,
-        desc: "占卜一個吉卦，一段時間內好事比較容易發生、壞事比較不容易發生（目前只有旅館樓梯口：被嚇到的機率減半）" },
+      q: {},
     },
-    basic: "talisman",
-    ultimate: "array",
-    hud: { left: "omen", center: "array", right: "yinyang" },
+    hud: {},
     // 個性台詞（自負近乎瘋魔的卜卦人，滿口術語，笑裡藏著一點不正常）
-    barks: {
-      omen: { chance: 0.5, lines: ["卦象已成，吉凶自明——我說是吉，便是吉。", "乾為天，坤為地——你們的命，早被我算得透透的了。", "不用謝，這種小卦，我閉著眼都卜得出來。"] },
-      yinyang: { chance: 0.5, lines: ["陰陽兩儀，各安其位——我劃下的界，鬼神都繞著走。", "此處為吉，彼處為兇。站錯了位置，可別怪我沒提醒你。"] },
-      talisman: { chance: 0.15, lines: ["急急如律令！", "金剛護體——不是給我自己的，我的命，早算得比誰都穩。"] },
-      ult: { chance: 0.8, lines: ["乾坤挪移，天命在我！", "太極生兩儀，兩儀生四象——看清楚了，這就是我的命運，也是你們的。"] },
-      hurt: { chance: 0.25, lines: ["……這一卦，我算漏了？不、不可能——", "呵……連我都算漏的劫，算你們走運。"] },
-      healOther: { chance: 0.5, lines: ["你的面相帶吉，再撐一下——反正我說你死不了，你就死不了。"] },
-    },
+    // 戰鬥台詞（barks）在 js/data/lines.js 的 battle（js/lines.js 會放回這裡）
 
     // 天明道法：給護盾的時候，只要魔力足夠，就消耗雙倍魔力（多付一份），護盾 ×1.5
     //   金剛咒符本身不花魔力：給隊友護盾時多付 talismanMp
     passive: {
-      name: "天明道法",
-      desc: "給予護盾時，只要魔力足夠，就會消耗雙倍魔力，讓給予的護盾 ×1.5（金剛咒符不花魔力，給護盾時改成消耗 6 點）",
-      mult: 1.5, talismanMp: 6,
       status(b, u) { const need = Math.min(C.skills.omen.mp * 2, C.skills.array.mp * 2); const on = u.mp >= need; return { text: on ? `魔力足夠：護盾 ×${this.mult}（消耗雙倍魔力）` : "魔力不足：護盾不加成", on }; },
     },
 
     // ===== 技能強化樹 =====
     upgrades: {
-      q: {
-        skill: "omen",
-        tiers: [
-          [
-            { id: "luckyAura", name: "大吉之勢", desc: "身上有吉卦護盾時，造成的傷害 ×1.2" },
-            { id: "doomOmen", name: "大凶之兆", desc: "被卜了兇卦的敵人使用指向攻擊時，有 40% 機率方向偏掉" },
-          ],
-          [
-            { id: "fortune", name: "好運到來", desc: "趨吉避凶額外再去除 1 個負面狀態" },
-            { id: "calamity", name: "大難臨頭", desc: "趨吉避凶的範圍 ×1.4" },
-          ],
-        ],
-      },
-      e: {
-        skill: "yinyang",
-        tiers: [
-          [
-            { id: "double", name: "好事成雙", desc: "在吉位內行動時，回復 5% 最大生命" },
-            { id: "jinx", name: "噩運連連", desc: "整隻都在兇位範圍內的敵人（試煉 Boss 除外）輪到時會被禁錮、跳過行動；但吉凶位只持續 1 回合" },
-          ],
-          [
-            { id: "fullLuck", name: "滿運天", desc: "吉位打兇位的增傷從 ×1.35 提高到 ×1.7" },
-            { id: "greatEvil", name: "大惡天", desc: "吉位和兇位的範圍 ×1.35" },
-          ],
-        ],
-      },
-      w: {
-        skill: "array",
-        tiers: [
-          [
-            { id: "bless", name: "天仙賜福", desc: "乾坤挪移：陣法內的我方解除所有負面狀態" },
-            { id: "calamityGod", name: "難神降禍", desc: "乾坤挪移會消耗掉吉位和兇位，陰陽陣持續轉動 2 回合，敵人在陣裡輪到時受到傷害" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
     // 敵人的指向攻擊偏掉（大凶之兆）
     deflect(b, e) {
@@ -139,32 +86,10 @@
     // 我方（自己＋召喚物、馬車）
     friends(b, u) { return [u, ...b.allies()]; },
 
-    tune: [
-      ["天明道法 護盾倍率", "passive", "mult", 1, 3, 0.1],
-      ["每回合回復魔力（比例）", "char", "mpRegen", 0, 1, 0.05],
-      ["趨吉避凶 魔力", "omen", "mp", 0, 60, 1],
-      ["陰陽兩和 魔力", "yinyang", "mp", 0, 60, 1],
-      ["乾坤挪移 魔力", "array", "mp", 0, 100, 1],
-      ["金剛咒符 射程", "talisman", "range", 100, 600, 10],
-      ["金剛咒符 傷害", "talisman", "base", 1, 30, 1],
-      ["金剛咒符 隊友護盾", "talisman", "shield", 0, 30, 1],
-      ["趨吉避凶 半徑", "omen", "radius", 60, 400, 10],
-      ["趨吉避凶 護盾", "omen", "shield", 0, 40, 1],
-      ["趨吉避凶 虛弱倍率", "omen", "weakMult", 0.1, 1, 0.05],
-      ["陰陽兩和 吉位半徑", "yinyang", "luckyR", 40, 250, 5],
-      ["陰陽兩和 兇位距離", "yinyang", "dist", 100, 500, 10],
-      ["陰陽兩和 增傷", "yinyang", "bonus", 1, 3, 0.05],
-      ["乾坤挪移 大吉護盾", "array", "shield", 0, 80, 1],
-      ["乾坤挪移 大兇虛弱倍率", "array", "weakMult", 0.1, 1, 0.05],
-    ],
 
     skills: {
       // ---------- 普攻 金剛咒符 ----------
       talisman: {
-        name: "金剛咒符", slot: "普攻", key: "a", sound: "sounds/vivilla-throw.mp3",
-        tags: ["projectile", "shield"],
-        ap: 1, range: 320, base: 7, shield: 8, projectileSpeed: 800,
-        desc: "射出一張射程中等的符咒，打到第一個敵人（傷害不高）。打到隊友會給少量護盾（不能給自己）",
         status(b, u) { return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.range, free: true } }; },
         path(b, u, arg) {
           const d = dirOf(u, arg);
@@ -197,10 +122,6 @@
 
       // ---------- Q 趨吉避凶 ----------
       omen: {
-        name: "趨吉避凶", slot: "Q", key: "q", sound: "sounds/guan-chime.mp3",
-        tags: ["area", "shield"],
-        ap: 1, mp: 15, cooldown: 2, radius: 170, shield: 10, cleanseBonus: 0.6, weakMult: 0.75,
-        desc: "替範圍內的自己和隊友卜吉卦：給護盾，同時去除 1 個負面狀態（去除成功護盾更多）；替範圍內的敵人卜兇卦：虛弱（造成的傷害降低）",
         status(b, u) {
           const cd = u.cd.omen || 0;
           if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
@@ -232,11 +153,7 @@
 
       // ---------- E 陰陽兩和 ----------
       yinyang: {
-        name: "陰陽兩和", slot: "E", key: "e", sound: "sounds/guan-chime.mp3",
-        tags: ["area"],
-        ap: 1, mp: 15, cooldown: 3, luckyR: 110, unluckyR: 100, dist: 270, turns: 2, bonus: 1.35, bonusHigh: 1.7,
         size(u) { return R.upHas(upg(u), "greatEvil") ? 1.35 : 1; },
-        desc: "自己周圍變成吉位，前方固定距離的地方變成兇位（持續 2 回合）。從吉位攻擊兇位的敵人傷害增加",
         status(b, u) {
           const cd = u.cd.yinyang || 0;
           if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
@@ -274,10 +191,6 @@
 
       // ---------- W 乾坤挪移 ----------
       array: {
-        name: "乾坤挪移", slot: "W", key: "w", ultimate: true, sound: "sounds/guan-chime.mp3",
-        tags: ["area", "shield"],
-        ap: 2, mp: 40, charge: 5, shield: 24, weakMult: 0.55, weakRounds: 2, fieldBase: 9,
-        desc: "以吉位和兇位連線的最遠距離為直徑，旋轉畫出一個陰陽陣：陣裡的我方得到大吉（較多護盾），敵人得到大兇（額外虛弱）。要先有吉位和兇位",
         circle(b, u) {
           const L = zonesOf(b, "lucky").find((z) => z.owner === u), U = zonesOf(b, "unlucky").find((z) => z.owner === u);
           if (!L || !U) return null;
@@ -320,7 +233,7 @@
         },
       },
     },
-  };
+  });
 
   R.CHARACTERS[C.id] = C;
 })();

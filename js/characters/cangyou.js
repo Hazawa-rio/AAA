@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261207224901" });
 // 角色：蒼幽（神秘的少年，似乎來自某個水族館，和幽靈一樣的魚兒作伴）
 // 魔力角色。方塊比較小（和霍夫曼相反）：身體的判定也比較小，比較難被打中
 // 被動「安慰劑」：泡泡被魚群吃掉時，自己少量回血
@@ -6,7 +6,7 @@
 // Q「召喚魚群」：左右各召喚一隻幽靈魚（召喚物，會被打死）。魚有自己的回合（排在蒼幽後面），吃掉身邊的泡泡、找敵人撞過去；
 //   吃 15 顆泡泡進化成幽靈墨魚（多了遠距離噴墨：麻痺），再吃 15 顆變成幽靈虎鯨（傷害變高，噴墨變成衝刺啃咬）
 //   魚群已經在場上時再用一次＝「魚群出擊」：魚群立刻行動一次
-// E「海馬先生」：丟出海馬先生，跟著自己或指定的隊友，每次輪到蒼幽時吐泡泡給護盾
+// E「海馬先生」：丟出海馬先生，跟著自己或指定的隊友，每次輪到蒼幽時在周圍吐一圈泡泡
 // W「蝠鱝夫人」：向前丟出大蝠鱝，撞擊路上的敵人，飛到底向周圍噴射泡泡
 // 數值都是暫定；個性台詞之後由使用者提供
 (function () {
@@ -37,48 +37,20 @@
   const hasCard = (u) => (u.items || []).includes("mosaCard");
   const fishOf = (u) => (u.state.fish || []).filter((f) => f.alive);
 
-  const C = {
-    id: "cangyou",
-    name: "蒼幽",
-    letter: "蒼",
-    color: "#1f3a8a",
-    role: "遠距離・召喚",
-    gacha: true,
-    drawScale: 0.8,                    // 方塊比較小
-    bodyScale: 0.78,                   // 判定也比較小：比較難被打中
-    profile: "神秘的少年，似乎來自某個水族館，和幽靈一樣的魚兒作伴，明明是血氣方剛的年紀卻沒什麼精神氣色，但一些外在的刺激可以激活他的動力。",
-    desc: "和幽靈魚作伴的少年。丟出的泡泡打中會破裂、沒打中會留在場上；幽靈魚會吃掉泡泡、撞擊敵人，吃夠了會進化成墨魚、虎鯨。海馬先生每回合吐泡泡給護盾。身體比較小，比較難被打中。",
+  const C = window.RPG.Data.merge("char.cangyou", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "遠程・召喚（魔力）", text: "和幽靈魚並肩作戰的少年。泡泡打中就破裂，打不中就留在場上，讓幽靈魚吃掉、一路進化成墨魚和虎鯨；海馬先生替自己或隊友補護盾。身體小、不容易被打中，但魚群被打散就得重新養。" },
-    stats: { hp: 70, mp: 110, atk: 13, df: 3, spd: 12, ap: 6 },     // 暫定
-    growth: { hp: 3, mp: 3.5, atk: 0.8, df: 0.25, spd: 0.1 },
-    mpRegen: 0.25,
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 260,
       // 探索技能：放出小魚去探路，附近的魔物會跟著小魚走一段距離
-      q: { name: "放小魚探路", type: "lure", lureSay: "帶著他們走吧...小魚兒...", sound: SND.bubble, cd: 30, range: 520, speed: 170, radius: 210, follow: 420, linger: 2.5, desc: "朝指定方向放出一隻幽靈小魚。小魚附近的魔物會被吸引，跟著小魚走一段距離（之後一陣子不會追人）" },
+      q: { sound: SND.bubble },
     },
-    // 個性台詞（使用者提供）
-    barks: {
-      foam: { chance: 0.3, lines: ["來吧～來吧～"] },
-      school: { chance: 0.85, lines: ["一起上吧...小魚們。"] },
-      evolve1: { chance: 0.9, lines: ["快快長大～"] },
-      evolve2: { chance: 1, lines: ["好像...有趣起來了！"] },
-      fishDie: { chance: 0.8, lines: ["阿...結束了嗎？"] },
-      seahorseSelf: { chance: 0.85, lines: ["請...請保護我..."] },
-      seahorseAlly: { chance: 0.85, lines: ["跟...跟上他吧..."] },
-      ult: { chance: 0.95, lines: ["別想傷害...我的夥伴...！"] },
-      hurt: { chance: 0.35, lines: ["好痛！"] },
-      placebo: { chance: 0.25, lines: ["總感覺心神安定阿..."] },
-    },
-    basic: "foam",
-    ultimate: "manta",
-    hud: { left: "school", center: "manta", right: "seahorse" },
+    hud: {},
 
     passive: {
-      name: "安慰劑",
-      desc: "泡泡被魚群吃掉時，自己回復少量生命（每顆 1）",
-      heal: 1,
       status(b, u) {
         const fish = fishOf(u);
         return { text: fish.length ? fish.map((f) => `${STAGES[f.stage].name} ${f.eaten}`).join("、") : "還沒有魚群", on: fish.length > 0 };
@@ -86,61 +58,19 @@
     },
 
     upgrades: {
-      q: {
-        skill: "school",
-        tiers: [
-          [
-            { id: "glutton", name: "貪吃魚群", desc: "進化需要的泡泡變少：10 顆變墨魚、20 顆變虎鯨" },
-            { id: "trio", name: "第三條魚", desc: "召喚魚群時多一隻幽靈魚（在身後）" },
-          ],
-          [
-            { id: "fangs", name: "幽靈之牙", desc: "魚群造成的傷害 ×1.3" },
-            { id: "sugar", name: "糖衣安慰劑", desc: "安慰劑：每顆泡泡回復 2 生命" },
-          ],
-        ],
-      },
-      e: {
-        skill: "seahorse",
-        tiers: [
-          [
-            { id: "thick", name: "厚實泡泡", desc: "海馬先生給的護盾 ×1.5" },
-            { id: "spit", name: "多吐一點", desc: "海馬先生吐護盾時，也朝最近的敵人吐 3 顆泡泡" },
-          ],
-          [
-            { id: "loyal", name: "忠實的海馬", desc: "海馬先生多待 2 回合" },
-            { id: "soothe", name: "泡泡浴", desc: "海馬先生吐護盾時，也回復 3 生命" },
-          ],
-        ],
-      },
-      w: {
-        skill: "manta",
-        tiers: [
-          [
-            { id: "parade", name: "靜謐遊行", desc: "蝠鱝夫人放出去以後會一直往前游（留下一串泡泡），方向跟著滑鼠轉。碰到幽靈魚，魚會加入遊行一起游，游的距離也變長；遊行的魚越多，撞到敵人的傷害越高；可以繞回來連續撞同一個敵人（每 0.5 秒一次）" },
-            { id: "shelter", name: "溫柔庇護", desc: "照原本的放法丟出蝠鱝夫人；路上和落點附近的幽靈魚受到庇護，造成的傷害 ×1.5（2 回合）" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
-    tune: [
-      ["每回合回復魔力（比例）", "char", "mpRegen", 0, 1, 0.05],
-      ["安慰劑 每顆回復", "passive", "heal", 0, 10, 1],
-      ["泡沫散射 距離", "foam", "range", 100, 500, 10],
-      ["泡沫散射 每顆傷害", "foam", "base", 1, 20, 1],
-      ["泡沫散射 泡泡數", "foam", "count", 1, 15, 1],
-      ["召喚魚群 魔力", "school", "mp", 0, 80, 1],
-      ["海馬先生 護盾", "seahorse", "shield", 1, 40, 1],
-      ["蝠鱝夫人 撞擊傷害", "manta", "base", 1, 40, 1],
-    ],
 
     // ===== 泡泡 =====
     // 場上的泡泡用 b.zones（type: "bubble"），蒼幽的回合數到了就破掉
     bubbles(b) { return b.zones.filter((z) => z.type === "bubble"); },
-    dropBubble(b, u, x, y, delay = 0) {
+    dropBubble(b, u, x, y, delay = 0, heal = 0) {
       const A = b.cfg.arena;
       x = Math.max(16, Math.min(A.w - 16, x)); y = Math.max(16, Math.min(A.h - 16, y));
-      b.zones.push({ id: "bb" + Math.random().toString(36).slice(2, 7), type: "bubble", owner: u, x, y, r: 14, base: 3, turnsLeft: 3, born: now() + delay * 1000 });
+      b.zones.push({ id: "bb" + Math.random().toString(36).slice(2, 7), type: "bubble", owner: u, x, y, r: 14, base: 3, turnsLeft: 3, heal, born: now() + delay * 1000 });
       const all = this.bubbles(b);
       if (all.length > 40) b.zones = b.zones.filter((z) => z !== all[0]);   // 最多 40 顆：最舊的先破
     },
@@ -150,8 +80,12 @@
       for (const s of list) {
         let hit = null, t = b.rayCover(s.x, s.y, s.dx, s.dy, s.len, "shot");      // 投射物：撞到掩體就停在前面
         for (const e of b.targetsFor(u)) { const h = R.geo.rayCircle(s.x, s.y, s.dx, s.dy, e.x, e.y, e.r + 8); if (h !== null && h >= 0 && h < t) { hit = e; t = h; } }
-        out.push({ x1: s.x, y1: s.y, x2: s.x + s.dx * t, y2: s.y + s.dy * t, pop: !!hit });
-        if (hit) b.damage(u, hit, base, 1, note);
+        // 直接射到自己的召喚物（幽靈魚）身上：泡泡破掉，替牠回少量血（比敵人更近才算）
+        let friend = null;
+        for (const f of fishOf(u)) { if (!f.alive || f.hp >= f.maxHp) continue; const h = R.geo.rayCircle(s.x, s.y, s.dx, s.dy, f.x, f.y, f.r + 8); if (h !== null && h >= 0 && h < t) { friend = f; t = h; hit = null; } }
+        out.push({ x1: s.x, y1: s.y, x2: s.x + s.dx * t, y2: s.y + s.dy * t, pop: !!(hit || friend) });
+        if (friend) b.heal(friend, Math.max(2, Math.round(friend.maxHp * this.fishHeal)), "（泡泡打在幽靈魚身上）");
+        else if (hit) b.damage(u, hit, base, 1, note);
         else this.dropBubble(b, u, s.x + s.dx * t, s.y + s.dy * t, delay + 0.35);
       }
       b.emit({ type: "bubbles", list: out, delay });
@@ -275,6 +209,7 @@
       if (f.kind !== "ghostFish") return;
       const u = b.player, i = fishOf(u).indexOf(f);
       if (f.cd > 0) f.cd--;
+      { const loss = Math.max(1, Math.round(f.maxHp * this.fishDecay)); if (f.hp > 1) { f.hp = Math.max(1, f.hp - loss); b.emit({ type: "buff", unit: f, text: `損耗 -${loss}`, color: "#6a7a9a" }); } }
       // 命路「海底巡迴」：魚群只在蒼幽身邊繞圈（不去追敵人），順路吃掉身邊的泡泡
       if (R.upHas(upg(u), "cy_patrol")) { this.orbit(b, u); f.ap = 0; return; }
       for (let guard = 0; guard < 8 && f.alive && f.ap > 0; guard++) {
@@ -287,8 +222,6 @@
       }
       f.ap = 0;
     },
-    // 海底巡迴：魚群排成一圈繞著蒼幽
-    orbitR: 70,
     orbit(b, u) {
       const fs = fishOf(u), base = (b.round || 0) * 0.9;
       fs.forEach((f, i) => {
@@ -327,23 +260,35 @@
     },
 
     // ===== 海馬先生 =====
+    // 在 t 的周圍吐一圈泡泡（魚群的食物、踩到會破；強化「療癒的泡泡」：我方碰到會回少量血）
+    seahorseBubbles(b, u, t) {
+      const sk = this.skills.seahorse, up = upg(u), n = sk.bubbles + (R.upHas(up, "thick") ? 2 : 0), heal = R.upHas(up, "spit") ? sk.touchHeal : 0;
+      const r = (t.r || 20) + 46, a0 = (b.round || 0) * 0.7;
+      b.emit({ type: "seaPuff", unit: t });
+      for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI * 2; this.dropBubble(b, u, t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, 0.15 + i * 0.08, heal); }
+      b.say(`海馬先生在 ${t === u ? u.name : t.name} 的周圍吐出了 ${n} 顆泡泡`);
+    },
+    // 我方（蒼幽、隊友）碰到會回血的泡泡：泡泡破掉、回少量血（魚群吃掉的不算）
+    touchHeal(b, u) {
+      for (const z of this.bubbles(b)) {
+        if (!(z.heal > 0) || z.born > now()) continue;
+        const who = [b.player, ...b.allies().filter((a) => a.kind !== "ghostFish")].find((a) => a.alive && a.hp < a.maxHp && R.dist(a.x, a.y, z.x, z.y) <= z.r + a.r);
+        if (!who) continue;
+        b.zones = b.zones.filter((x) => x !== z);
+        b.emit({ type: "bubbles", list: [{ x1: z.x, y1: z.y, x2: z.x, y2: z.y, pop: true }] });
+        b.heal(who, z.heal, "（海馬先生的泡泡）");
+      }
+    },
+    onAction(b, u) { if (u === b.player) this.touchHeal(b, u); },
     onTurnStart(b, unit) {
       if (unit !== b.player) return;
       const h = unit.state.seahorse;
       if (!h) return;
       const t = h.follow?.alive ? h.follow : unit;
       const sk = this.skills.seahorse, up = upg(unit);
-      const amt = Math.round((sk.shield + unit.atk * 0.3) * (R.upHas(up, "thick") ? 1.5 : 1));
-      b.emit({ type: "seaPuff", unit: t });
-      b.addShield(t, amt, "（海馬先生吐的泡泡）");
+      this.seahorseBubbles(b, unit, t);
       if (R.upHas(up, "soothe")) b.heal(t, 3, "（泡泡浴）");
-      if (R.upHas(up, "spit")) {
-        const e = b.targetsFor(unit).filter((x) => x.alive).sort((a, c) => R.dist(a.x, a.y, t.x, t.y) - R.dist(c.x, c.y, t.x, t.y))[0];
-        if (e) {
-          const a = Math.atan2(e.y - t.y, e.x - t.x);
-          this.shootBubbles(b, unit, [-0.12, 0, 0.12].map((o) => ({ x: t.x, y: t.y, dx: Math.cos(a + o), dy: Math.sin(a + o), len: 300 })), 3, "（海馬先生的泡泡）");
-        }
-      }
+      this.touchHeal(b, unit);
       h.turns--;
       if (h.turns <= 0) { unit.state.seahorse = null; b.say("海馬先生游走了"); }
     },
@@ -351,12 +296,8 @@
     skills: {
       // ---------- 普攻 泡沫散射 ----------
       foam: {
-        name: "泡沫散射", slot: "普攻", key: "a", sound: SND.bubble,
-        tags: ["projectile"],
-        ap: 1, range: 270, halfDeg: 16, count: 7, base: 3,
-        jetBase: 5, jetWidth: 26, jetMp: 4, jetNear: 160,   // 命路「海底巡迴」：身邊每條魚多一道水柱，每條魚普攻多花 4 魔力
+           sound: SND.bubble,
         jetFish(b, u) { return R.upHas(upg(u), "cy_patrol") ? fishOf(u).filter((f) => R.dist(f.x, f.y, u.x, u.y) <= this.jetNear + f.r) : []; },
-        desc: "朝前方細長扇形丟出 7 顆泡泡。泡泡打中敵人會破裂造成傷害，沒打中會留在場上（敵人走過會踩破；幽靈魚會吃掉）",
         rays(u, arg) {
           const d = dirOf(u, arg), n = this.count, half = this.halfDeg * DEG, out = [];
           for (let i = 0; i < n; i++) {
@@ -402,10 +343,7 @@
 
       // ---------- Q 召喚魚群 ----------
       school: {
-        name: "召喚魚群", slot: "Q", key: "q", sound: SND.bubble,
-        tags: ["summon"],
-        ap: 1, mp: 20, cooldown: 2,
-        desc: "在左右兩邊各召喚一隻幽靈魚（召喚物，會被攻擊，被打死就要重養）。魚有自己的回合（排在蒼幽後面，小魚 2 行動點）：吃掉身邊的泡泡、找敵人撞過去；吃 15 顆進化成幽靈墨魚（3 行動點，遠距離噴墨麻痺），再吃 15 顆變成幽靈虎鯨（4 行動點，傷害更高，衝刺啃咬）。一回合只會進化一階。魚群沒有全滅時再用＝只補小魚補滿；魚群全員都在＝「魚群出擊」：每隻魚馬上做兩個動作",
+           sound: SND.bubble,
         slots(u) { return R.upHas(upg(u), "trio") ? 3 : 2; },
         status(b, u) {
           const cd = u.cd.school || 0, n = fishOf(u).length, label = n >= this.slots(u) ? "魚群出擊" : n ? "補充小魚" : this.name;
@@ -431,10 +369,7 @@
 
       // ---------- E 海馬先生 ----------
       seahorse: {
-        name: "海馬先生", slot: "E", key: "e", sound: SND.bubble,
-        tags: ["summon", "shield"],
-        ap: 1, mp: 25, cooldown: 3, range: 320, shield: 8, turns: 4,
-        desc: "丟出海馬先生，跟著自己（或點選範圍內的隊友），每次輪到蒼幽時吐泡泡給護盾（持續 4 回合）",
+           sound: SND.bubble,
         pick(b, u, arg) {
           const near = Number.isFinite(arg?.x) ? b.allies().filter((a) => a.alive && R.dist(a.x, a.y, arg.x, arg.y) <= a.r + 30 && R.dist(a.x, a.y, u.x, u.y) <= this.range)[0] : null;
           return near || u;
@@ -455,19 +390,13 @@
           b.say(`${u.name} 丟出了海馬先生${t === u ? "" : `，跟著 ${t.name}`}`);
           b.bark(u, t === u ? "seahorseSelf" : "seahorseAlly");
           // 丟出去的時候先吐一次
-          const amt = Math.round((this.shield + u.atk * 0.3) * (R.upHas(upg(u), "thick") ? 1.5 : 1));
-          b.emit({ type: "seaPuff", unit: t });
-          b.addShield(t, amt, "（海馬先生吐的泡泡）");
+          C.seahorseBubbles(b, u, t);
         },
       },
 
       // ---------- W 蝠鱝夫人 ----------
       manta: {
-        name: "蝠鱝夫人", slot: "W", key: "w", ultimate: true, sound: SND.bubble,
-        tags: ["summon", "projectile", "area"],
-        paradeLen: 640, paradePerFish: 220, paradeGap: 0.5,   // 靜謐遊行：游的距離、每隻魚加多少、同一個敵人隔多久可以再撞一次（使用者 11/22：加長、可以連續撞）
-        ap: 2, mp: 35, charge: 5, range: 380, width: 116, base: 12, spray: 12, sprayLen: 160, sprayBase: 3,
-        desc: "向前方丟出一隻大蝠鱝（寬 116），撞擊路上的敵人，飛到底時向周圍噴射 12 顆泡泡（打中破裂，沒打中留在場上）",
+            sound: SND.bubble,
         path(u, arg, b) { const d = dirOf(u, arg), z = { x: u.x + d.dx * this.range, y: u.y + d.dy * this.range }, c = b ? b.clipLine(u, z) : z; return { d, x2: c.x, y2: c.y }; },     // 蝠鱝＝直線：碰到掩體就停在前面
         status(b, u) {
           if (u.charge < this.charge) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
@@ -509,7 +438,8 @@
             // 撞到敵人：魚越多越痛；同一個敵人可以連續撞（每 paradeGap 秒一次，使用者 11/22）
             for (const e of b.targetsFor(u)) if (e.alive && tn - (P.hit.get(e.id) ?? -1e9) >= sk.paradeGap * 1000 && R.dist(e.x, e.y, P.x, P.y) <= sk.width / 2 + e.r) {
               P.hit.set(e.id, tn); P.hits++;
-              b.damage(u, e, sk.base * (1 + 0.35 * P.fish.length), 1, `（靜謐遊行・魚群 ${P.fish.length}）`);
+              const pw = P.fish.reduce((a, f) => a + [1, 1.6, 2.4, 3.4][f.stage || 0], 0);      // 魚的階段越高，遊行越痛
+              b.damage(u, e, sk.base * (1 + 0.35 * pw), 1, `（靜謐遊行・魚群 ${P.fish.length} 隻，階段加成 ${pw.toFixed(1)}）`);
               b.emit({ type: "fishRam", x: e.x, y: e.y });
             }
             if (P.left <= 0 || P.x < 10 || P.x > W - 10 || P.y < 10 || P.y > Hh - 10) return end();
@@ -532,8 +462,6 @@
           };
           tick();
         },
-        // ----- 溫柔庇護（使用者 11/22：改回原本的放法）：照一般的蝠鱝夫人丟出去；路上和落點附近的幽靈魚傷害提高 -----
-        shelterMult: 1.5, shelterTurns: 2,
         shelterFish(b, u, p) { return fishOf(u).filter((f) => R.geo.pointSeg(f.x, f.y, u.x, u.y, p.x2, p.y2) <= this.width / 2 + f.r || R.dist(f.x, f.y, p.x2, p.y2) <= this.sprayLen + f.r); },
         use(b, u, arg) {
           if (upg(u).w1 === "parade") return this.parade(b, u, arg);
@@ -658,7 +586,7 @@
         drawSeahorse(ctx, p.x + (fo.r || 20) + 14, p.y - (fo.r || 20) - 6 + Math.sin(t / 300) * 4, t);
       }
     },
-  };
+  });
 
   // ---------- 畫圖 ----------
   function drawBubble(ctx, x, y, r, t) {

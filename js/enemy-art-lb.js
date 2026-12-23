@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-lb.js": "20261206180851" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-lb.js": "20261207224901" });
 // #LB51726 洛比遊戲秀・最後一個遊戲的戰鬥造型和背景（使用者 11/29 的圖）
 //   lbRobbie：羽化失敗的蝴蝶（js/lb51726-art.js 的 moth），背上勾著威亞（從天花板垂下來的鋼索）；摔暈時躺在地上
 //   lbCannon 大麻煩：灰色的四節，上面三節各有一個標誌（藍底白色驚嘆號、紅色禁止、黃色警告三角形）和兩側的砲管，最下面是臉（黑色的眼睛、張開的嘴）

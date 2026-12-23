@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/cd02016.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/cd02016.js": "20261207224901" });
 // 地圖：#CD02016 童年時的黑市（B 級時空）
 // 巷子底的鐵門後面：中央是回憶的攤位，北邊是倉庫（一整面牆的玻璃罐，裝著 2016 年的童年），東邊是倉庫後門
 (function () {
@@ -56,16 +56,16 @@
       { id: "a2", kind: "agents3", x: 2150, y: 300 },
     ],
     npcs: [
-      { id: "akai", name: "老顧客・阿凱", x: 760, y: 1620, color: "#4a6a9a", quests: ["CD02016-01"],
-        lines: ["我每個禮拜來買一點 2016 年。不多，一點點就好。", "懷念有什麼錯？……在這個時空，懷念就是錯。"] },
-      { id: "feng", name: "倉庫管理員・小楓", x: 1200, y: 420, color: "#5a9a8a", quests: ["CD02016-02"],
-        lines: ["每一罐童年，都只適合一個人。", "罐子會越放越淡。所以要趕快交到主人手上。"] },
-      { id: "gui", name: "最老的攤販・桂婆婆", x: 1310, y: 1080, color: "#a85a3a", quests: ["CD02016-03"],
-        lines: ["汽水糖要不要？一顆就能想起一整個夏天。", "孩子，懷念不是想回去。懷念是知道那時候的自己，過得很好。"] },
-      { id: "s1", name: "新來的・阿哲", x: 1060, y: 1440, color: "#6a8aaa", lines: ["我第一次來這種地方。心跳好快。", "這裡的空氣，聞起來像暑假。"] },
-      { id: "s2", name: "新來的・小米", x: 1420, y: 1440, color: "#c87aa8", lines: ["我想買一罐史萊姆的回憶！失敗的那種也可以。", "我媽說懷念過去的人沒出息。可是她自己也在懷念。"] },
-      { id: "s3", name: "新來的・王先生", x: 1780, y: 1080, color: "#5a5a6a", lines: ["您好。我也是……懷念過去的人。", "這裡的交易都是怎麼進行的呢？請說得詳細一點。"] },
-      { id: "s4", name: "新來的・莉莉", x: 620, y: 1080, color: "#d8a04a", lines: ["我好想再聽一次那首片頭曲。", "你也是 2016 年長大的嗎？"] },
+      window.RPG.Data.merge("npc.cd02016.akai", { id: "akai", x: 760, y: 1620, color: "#4a6a9a", quests: ["CD02016-01"],
+         }),
+      window.RPG.Data.merge("npc.cd02016.feng", { id: "feng", x: 1200, y: 420, color: "#5a9a8a", quests: ["CD02016-02"],
+         }),
+      window.RPG.Data.merge("npc.cd02016.gui", { id: "gui", x: 1310, y: 1080, color: "#a85a3a", quests: ["CD02016-03"],
+         }),
+      window.RPG.Data.merge("npc.cd02016.s1", { id: "s1", x: 1060, y: 1440, color: "#6a8aaa" }),
+      window.RPG.Data.merge("npc.cd02016.s2", { id: "s2", x: 1420, y: 1440, color: "#c87aa8" }),
+      window.RPG.Data.merge("npc.cd02016.s3", { id: "s3", x: 1780, y: 1080, color: "#5a5a6a" }),
+      window.RPG.Data.merge("npc.cd02016.s4", { id: "s4", x: 620, y: 1080, color: "#d8a04a" }),
     ],
   };
 })();

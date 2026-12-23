@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/li44444.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/li44444.js": "20261207224901" });
 // 地圖：#LI44444 李家大宅（A 級時空）
 // 中式大宅：南邊是大門和街（傳送門、李守仁、老師傅、唱童謠的孩子、紙紮店），進門是前院（喜轎繞圈的地方）
 // 正中是正廳（供桌、李先生）；東邊廚房（太太）；西邊二房（二哥，門口掛著簾子）；西北是繡樓（大哥從窗戶摔下來的地方）
@@ -86,12 +86,12 @@
       { id: "p4", kind: "papers", x: 450, y: 1480 },
     ],
     npcs: [
-      { id: "lishouren", name: "遠房表親・李守仁", x: 760, y: 2180, color: "#5a4a3a", quests: ["LI44444-01"],
-        lines: ["我姓李，可是跟裡面那家人不熟。……真的不熟。", "大門我可以幫你開。進去以後，千萬照門上的規矩做。……大部分的規矩。"] },
-      { id: "master", name: "鎮上的老師傅", x: 1700, y: 2190, color: "#3a3a2a", face: "師", quests: ["LI44444-02"],
-        lines: ["我送過六個人進去。前五個是道士，第六個是我師兄。", "子時一到，嗩吶就響。你聽不見，可是狗會叫。"] },
-      { id: "child", name: "唱童謠的孩子", x: 1440, y: 2170, color: "#6a6a7a", face: "孩", quests: ["LI44444-03"],
-        lines: ["子時莫叩門呀……", "……", "你也是來玩的嗎？"] },
+      window.RPG.Data.merge("npc.li44444.lishouren", { id: "lishouren", x: 760, y: 2180, color: "#5a4a3a", quests: ["LI44444-01"],
+         }),
+      window.RPG.Data.merge("npc.li44444.master", { id: "master", x: 1700, y: 2190, color: "#3a3a2a", face: "師", quests: ["LI44444-02"],
+         }),
+      window.RPG.Data.merge("npc.li44444.child", { id: "child", x: 1440, y: 2170, color: "#6a6a7a", face: "孩", quests: ["LI44444-03"],
+         }),
     ],
     // 童謠（孩子們一直在唱）
     rhyme: ["子時莫叩門呀　李先生掛裡頭呀", "太太不愛他呀　廚房裡紅花開呀", "二房莫揭簾呀　李大哥在一樓呀", "二哥窟窿大呀　小妹葬了外邊呀", "好慘呀　好冤呀　好恨阿　好苦啊"],

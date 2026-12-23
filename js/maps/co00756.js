@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/co00756.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/co00756.js": "20261207224901" });
 // 地圖：#CO00756 雲端上的海洋（B 級時空）
 // 上面是雲做的港口（酒館的門、潛水用品店），往下是天空色的海：沒有水的阻力，但會浮起來、要換氣
 // 中層有可以捏的雲床、能換氣的空氣雲；最底下是深海雲層（破洞、天空捕手的吸雲管）
@@ -36,12 +36,12 @@
       { id: "c3", kind: "catchers3", x: 2500, y: 1700 },
     ],
     npcs: [
-      { id: "langhua", name: "浪花", x: 1000, y: 330, color: "#4a9ad8", quests: ["CO00756-01"],
-        lines: ["雲朵最底層一破洞，下面的世界就會下大雨。我們修補工就是這片海的屋頂工人。", "雲很好捏。捏久了，手會有點涼涼的。"] },
-      { id: "laohe", name: "老賀", x: 2000, y: 340, color: "#3a5a7a", quests: ["CO00756-02"],
-        lines: ["這片海的魚，我一條都沒抓到過。網子會穿過去，魚鉤會被吐出來。我是漁夫，我只是喜歡看。", "最近那群天空捕手開船來，用管子吸深海的雲。雲是魚的食物，也是下面世界的屋頂。"] },
-      { id: "xiaocheng", name: "小澄", x: 1250, y: 380, color: "#d8884a", quests: ["CO00756-03"],
-        lines: ["抓不到的魚，至少拍得到。我在做一本這片海的魚類圖鑑。", "稀有的魚很怕人。不要追，停下來等牠。"] },
+      window.RPG.Data.merge("npc.co00756.langhua", { id: "langhua", x: 1000, y: 330, color: "#4a9ad8", quests: ["CO00756-01"],
+         }),
+      window.RPG.Data.merge("npc.co00756.laohe", { id: "laohe", x: 2000, y: 340, color: "#3a5a7a", quests: ["CO00756-02"],
+         }),
+      window.RPG.Data.merge("npc.co00756.xiaocheng", { id: "xiaocheng", x: 1250, y: 380, color: "#d8884a", quests: ["CO00756-03"],
+         }),
     ],
   };
 })();

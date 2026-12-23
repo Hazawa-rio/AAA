@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261123215910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261207224901" });
 // 角色：霍夫曼（怪鼠機關屋的主人）
 // 被動「時間壓縮」：回合結束時消耗所有剩下的行動點存起來（最多 5）；滿了也照樣消耗
 // 大招「壓縮加速機」：把存起來的行動點換回來，展開齒輪領域，普攻變成在領域裡直線來回撞擊
@@ -25,82 +25,29 @@
     return { x: p.x, y: p.y };
   }
 
-  const C = {
-    id: "hoffman",
-    name: "霍夫曼",
-    letter: "霍",
-    color: "#a8784e",
-    drawScale: 1.22,
-    role: "近戰・機關",
-    gacha: true,
-    profile: "怪鼠機關屋的主人，沉著冷靜經驗老道，帶著許多特製的發明，其中最強悍的技術便是時空緻密技術，能夠壓縮自己的時間實現超高速行動。",
-    desc: "機關屋的主人。回合結束時把剩下的行動點壓縮存起來，用壓縮加速機一口氣換回來，在齒輪領域裡以亞光速來回撞擊。",
+  const C = window.RPG.Data.merge("char.hoffman", {
     // 戰鬥風格：酒館名牌架上顯示
-    style: { role: "突進・時間壓縮", text: "把時間壓縮來用的機關屋主人。回合結束時把沒用完的行動點存起來，用壓縮加速機一口氣換回來，在齒輪領域裡以亞光速來回撞擊。方塊大、容易被打中，要算好爆發的時機。" },
-    stats: { hp: 95, mp: 0, atk: 16, df: 8, spd: 9, ap: 6 },          // 暫定
-    growth: { hp: 4.2, mp: 2, atk: 0.85, df: 0.45, spd: 0.08 },
+    // 標籤（酒館的名牌顯示）：定位／攻擊距離／傷害方式
+    labels: {},
+    style: {},
+    stats: {}, // 暫定
+    growth: {},
     field: {
-      basicRange: 90,
-      q: { name: "噴氣裝置", type: "jet", sound: "sounds/hoffman-jet.mp3", cd: 20, dist: 170,
-        desc: "朝指定方向短距離噴射位移，可以跨過特定的矮牆" },
+      q: {},
     },
-    basic: "wrench",
-    ultimate: "compress",
-    hud: { left: "jet", center: "compress", right: "gear" },
+    hud: {},
     // 個性台詞（沉著、老練的發明家）
-    barks: {
-      jet: { chance: 0.35, lines: ["壓力正常。", "噴嘴角度，沒問題。"] },
-      gear: { chance: 0.35, lines: ["去吧。記得回來。", "第三號齒輪，出發。"] },
-      compress: { chance: 0.6, lines: ["多出來的時間，我收下了。", "不急。時間這種東西，存著總有用處。"] },
-      ult: { chance: 0.8, lines: ["時空緻密，啟動。", "接下來的幾秒鐘——由我說了算。"] },
-      dash: { chance: 0.12, lines: ["太慢了。", "跟上。"] },
-      hurt: { chance: 0.25, lines: ["嗯，外殼還撐得住。", "記下來，下次加厚。"] },
-    },
+    // 戰鬥台詞（barks）在 js/data/lines.js 的 battle（js/lines.js 會放回這裡）
     // 強化直接加的數值
-    upgradeStats: { heavy: { df: 7 } },
+    upgradeStats: { heavy: {} },
     // ===== 技能強化樹 =====
     upgrades: {
-      q: {
-        skill: "jet",
-        tiers: [
-          [
-            { id: "steam", name: "灼熱蒸汽", desc: "噴氣位移時噴出蒸氣，路線附近的敵人受到傷害" },
-            { id: "pump", name: "時間泵動", desc: "有壓縮的時間時，消耗 1 層讓噴射距離 ×1.6，而且可以跳出聖牢籠" },
-          ],
-          [
-            { id: "light", name: "輕量設施", desc: "噴氣裝置冷卻 −1" },
-            { id: "heavy", name: "重型設施", desc: "防禦 +7" },
-          ],
-        ],
-      },
-      e: {
-        skill: "gear",
-        tiers: [
-          [
-            { id: "spin", name: "持續運轉", desc: "飛盤飛回來時，把回程打到的敵人擊退一小段距離" },
-            { id: "hard", name: "堅硬齒輪", desc: "飛盤不再飛回來，但傷害 ×1.6" },
-          ],
-          [
-            { id: "jetDisc", name: "蒸氣噴射", desc: "飛盤射程 ×1.35" },
-            { id: "steel", name: "鋼鐵改造", desc: "飛盤變大（打擊範圍 ×1.6）" },
-          ],
-        ],
-      },
-      w: {
-        skill: "compress",
-        tiers: [
-          [
-            { id: "shuttle", name: "超壓縮穿梭", desc: "領域 ×1.3。左右兩邊的邊緣出現 0.77 秒前和 0.66 秒後的霍夫曼，跟著一起移動，亞光速撞擊時一起撞（傷害 ×0.6），和領域一起消失" },
-            { id: "suppress", name: "超光速制壓", desc: "大招不再能亞光速撞擊：在領域內高速移動，把領域外一定範圍的敵人吸進領域，接著躍起下砸，消耗所有行動點，每點都增加傷害" },
-          ],
-        ],
-      },
+      q: {},
+      e: {},
+      w: {},
     },
 
     passive: {
-      name: "時間壓縮",
-      desc: "回合結束後消耗所有剩下的行動點存起來（最多存 5 點；存滿了也照樣消耗）",
-      max: 5,
       status(b, u) { const n = u.state.stored || 0; return { text: `已壓縮 ${n} / ${this.max}`, on: n > 0 }; },
     },
     init(b, u) { u.state.stored = 0; u.state.spinGears = []; },
@@ -163,25 +110,10 @@
       b.emit({ type: "zoneExpire", zones: [] });
     },
 
-    tune: [
-      ["時間壓縮 上限", "passive", "max", 1, 10, 1],
-      ["變形扳手 半徑", "wrench", "radius", 40, 200, 5],
-      ["變形扳手 傷害", "wrench", "base", 1, 40, 1],
-      ["亞光速撞擊 傷害", "wrench", "dashBase", 1, 40, 1],
-      ["噴氣裝置 距離", "jet", "dash", 50, 400, 10],
-      ["齒輪飛盤 射程", "gear", "range", 100, 600, 10],
-      ["齒輪飛盤 傷害", "gear", "base", 1, 40, 1],
-      ["齒輪飛盤 停留（秒）", "gear", "hover", 0, 4, 0.1],
-      ["壓縮加速機 領域半徑", "compress", "radius", 100, 500, 10],
-    ],
 
     skills: {
       // ---------- 普攻 變形扳手（領域中：亞光速撞擊） ----------
       wrench: {
-        name: "變形扳手", slot: "普攻", key: "a", sound: "sounds/hoffman-wrench.mp3", dashSound: "sounds/hoffman-jet.mp3",
-        tags: ["melee"],
-        ap: 1, radius: 95, halfDeg: 50, base: 12, dashBase: 14, dashWidth: 50,
-        desc: "朝前方揮動扳手，打到小範圍扇形內的敵人。壓縮加速機的領域中變成「亞光速撞擊」：直線撞到領域邊緣，路上的敵人都會被撞到",
         status(b, u) {
           if (domainOf(b, u) && upg(u).w1 !== "suppress") return { ready: true, cost: this.ap, label: "亞光速撞擊", note: "領域中", aim: { type: "direction" } };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.radius, free: true, sector: { radius: this.radius, half: this.halfDeg * DEG } } };
@@ -247,14 +179,10 @@
 
       // ---------- Q 噴氣裝置 ----------
       jet: {
-        name: "噴氣裝置", slot: "Q", key: "q", sound: "sounds/hoffman-jet.mp3",
-        tags: [],
-        ap: 1, cooldown: 2, dash: 170, steamBase: 8, steamWidth: 90,
         // 命路「擠壓時間」：多花 1 點行動點、多存 1 層；「避險噴發」：應急使用時多付的那一倍變成 1 層
         cd(u) { return this.cooldown - (R.upHas(upg(u), "light") ? 1 : 0); },
         pumped(u) { return R.upHas(upg(u), "pump") && (u.state.stored || 0) >= 1; },
         len(u) { return this.dash * (this.pumped(u) ? 1.6 : 1); },
-        desc: "距離不遠的噴射位移，可以直接越過擋路的單位",
         status(b, u) {
           const cd = u.cd.jet || 0;
           if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
@@ -296,13 +224,8 @@
 
       // ---------- E 齒輪飛盤 ----------
       gear: {
-        name: "齒輪飛盤", slot: "E", key: "e", sound: "sounds/hoffman-gear.mp3",
-        tags: ["projectile"],
-        ap: 1, cooldown: 2, range: 340, width: 40, base: 10, speed: 760, hover: 1.4, knock: 45,
-        keepR: 64, keepBase: 7,             // 命路「轉速維持」：留在場上的齒輪（半徑、每次傷害）
         rng(u) { return this.range * (R.upHas(upg(u), "jetDisc") ? 1.35 : 1); },
         wid(u) { return this.width * (R.upHas(upg(u), "steel") ? 1.6 : 1); },
-        desc: "射出齒輪飛盤，飛到底停一下再直線飛回手上，去程和回程路上的敵人都會被打到。飛盤在外面時移動，可以改變回程的路線",
         status(b, u) {
           const cd = u.cd.gear || 0;
           if (u.state.disc) return { ready: false, cost: this.ap, label: this.name, note: "飛行中", reason: "飛盤還沒回來" };
@@ -385,11 +308,7 @@
 
       // ---------- W 壓縮加速機 ----------
       compress: {
-        name: "壓縮加速機", slot: "W", key: "w", ultimate: true, sound: "sounds/hoffman-gear.mp3",
-        tags: ["area", "buff"],
-        ap: 4, charge: 6, radius: 260, pullRange: 170, slamBase: 6, slamPerAp: 3,
         rad(u) { return this.radius * (upg(u).w1 === "shuttle" ? 1.3 : 1); },
-        desc: "消耗 4 點行動點和時間壓縮存下的點數，存下多少就加回多少行動點，並以自己為中心展開藍色的齒輪領域：普攻變成「亞光速撞擊」。行動點用光或回合結束時領域消失",
         status(b, u) {
           if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
           if (domainOf(b, u)) return { ready: false, cost: this.ap, label: this.name, note: "領域中", reason: "領域已經展開了" };
@@ -488,7 +407,7 @@
       if (u.ap <= 0 && b.phase === "player") { this.onTurnEnd(b, u); b.nextTurn(); }
       else b.emit();
     },
-  };
+  });
 
   R.CHARACTERS[C.id] = C;
 })();
