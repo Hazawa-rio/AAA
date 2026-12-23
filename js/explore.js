@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261207224901" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261223214558" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1256,6 +1256,15 @@
     ctx.beginPath(); ctx.moveTo(x, y - 60 + bob); ctx.lineTo(x + 12, y - 76 + bob); ctx.lineTo(x, y - 92 + bob); ctx.lineTo(x - 12, y - 76 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
     text("!", x, y - 76 + bob, "#5a3a00", 14, 900);
   }
+  // 分層貼圖：第一次畫地圖時才建立（這時候時空的程式都準備好了）；localStorage「rpg.decor」=「0」可以關掉
+  let DEC;
+  function decor() {
+    if (DEC !== undefined) return DEC;
+    let off = false; try { off = localStorage.getItem("rpg.decor") === "0"; } catch (e) {}
+    const avoid = [...(MAP.npcs || []), ...(MAP.exits || []), ...(MAP.pickups || []), ...(MAP.shops || []), ...(MAP.traps || []), ...(MAP.randomSpots || []), MAP.portal, MAP.arrive];
+    DEC = off ? null : R.Decor?.setup({ key: trip.scene ? `${trip.world}/${trip.scene}` : trip.world, MAP, blocked, avoid }) || null;
+    return DEC;
+  }
   function drawMap(now) {
     const x0 = cam.x, y0 = cam.y;
     ctx.save(); ctx.translate(-x0, -y0);
@@ -1292,6 +1301,8 @@
     ctx.fillStyle = "#5a3a22"; ctx.fillRect(MAP.wallX - 12, MAP.gate.y1 - 20, MAP.wallW + 24, 20); ctx.fillRect(MAP.wallX - 12, MAP.gate.y2, MAP.wallW + 24, 20);
     text("東門", MAP.wallX + 20, MAP.gate.y1 - 34, "#3a2a1a", 14, 900);
     }
+    // 分層貼圖（js/decor.js、js/data/decor.js）：質感、牆邊陰影、地面小物——只畫，不影響玩法
+    decor()?.under(ctx, now, x0, y0, VW, VH);
     // 建築、攤位
     for (const b of MAP.buildings) {
       if (b.x > x0 + VW || b.x + b.w < x0 || b.y > y0 + VH || b.y + b.h < y0) continue;
@@ -1457,10 +1468,12 @@
       ctx.beginPath(); ctx.ellipse(0, -5, 5.5, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
+    decor()?.air(ctx, now, x0, y0, VW, VH);        // 空氣裡飄的東西（在玩家和時空自己的黑暗之下）
     HOOK.draw?.(now);
     // 玩家
     drawMe(now);
     HOOK.drawTop?.(now);
+    decor()?.over(ctx, now, x0, y0, VW, VH);       // 畫面四周微微變暗
     // Q 瞄準
     if (aiming && mouse) {
       ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(29,29,31,.5)"; ctx.lineWidth = 2;
