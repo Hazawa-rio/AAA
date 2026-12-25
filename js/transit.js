@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226050755" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226051227" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -69,14 +69,14 @@
       return { text: st.coins || st.xp || st.license ? `上一個時空的委託結算：${CM.rewardText(st)}${up}` : "", rank: rk };
     },
     // 走進出口：結算、設定下一趟、換頁
-    go(trip, run, to) {
+    go(trip, run, to, opts = {}) {          // opts.accepted：帶著已經接下的委託過去（例如時空驛站的委託欄）
       if (this.leaving) return;          // 已經在走了（只走一次、只結算一次）
       try { R.Stars?.travel(trip.world, to); } catch (e) { console.error(e); }      // 星空圖：這條星線走過了
       try { R.Bounty?.onLeave?.(trip); } catch (e) { console.error(e); }          // 任務「完成幾個時空的正規化後離開」（js/bounty.js）
       const CM = R.Commissions, P = R.Profile, s = this.settleHere(trip, run);
       const carry = { hp: run.hp, gold: run.gold, items: run.items, defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: run.drink || null, started: run.started || Date.now(), luckUntil: run.luckUntil, soup: run.soup, fullHeal: run.fullHeal || undefined };
       // 使用者 12/6：委託不預設接取——進到委託時空後，自己去找地圖上標記的委託人接（browse）
-      const next = { status: "away", transit: this.isTransit(to), free: !this.isTransit(to), browse: !this.isTransit(to), accepted: [], done: [], progress: {}, qcount: {}, qdata: {}, char: trip.char, scene: null, world: to, run: carry, lastResult: s.text || undefined };
+      const acc = opts.accepted || [], next = { status: "away", transit: this.isTransit(to), free: !this.isTransit(to) && !acc.length, browse: !this.isTransit(to) && !acc.length, accepted: acc.slice(), done: [], progress: {}, qcount: {}, qdata: {}, char: trip.char, scene: null, world: to, run: carry, lastResult: s.text || undefined };
       P.setTrip(next); this.leaving = true;
       try { sessionStorage.setItem("rpg.tunnel", to); } catch (e) { /* 忽略 */ }
       this.tunnel("in", () => { location.href = "world.html"; });

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/plats.js": "20261226050755" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/plats.js": "20261226051227" });
 // 地圖：#PLATS 無人家具城（使用者 12/25，A 級；格局類似大型自助家具賣場）
 //   一條單向的參觀路線（地上有黃色箭頭）：
 //     正門大廳（南）→ 西邊的走道往北 → 展示區上排（客廳、書房、臥室、衣櫃收納，往東）→ 東邊轉彎 → 展示區下排（兒童房、廚房、浴室、餐桌區，往西）

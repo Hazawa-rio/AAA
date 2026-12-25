@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261226050755" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261226051227" });
 // #ST00001 時空驛站（過渡時空；使用者 12/26）：地圖在 js/maps/st00001.js，懸賞、任務在 js/bounty.js，台詞在 js/data/stations.js
 //   委託欄：每次來隨機挑三個有委託的時空，分別掛在北牆的三扇出發門上——選一扇門出發＝出口（沒有別的出口）
 //   懸賞板：隨機懸賞特定時空的 Boss、特定時空的物品；接下之後完成，回到驛站（或永® 休息站代收）領賞
@@ -9,7 +9,7 @@
   const MAP = R.MAPS.ST00001;
   if (!MAP) return;
   MAP.normalized = () => true;                       // 出口由委託欄決定，不用累積正規化進度
-  MAP.normalizeText = () => "北牆的三扇門通往委託欄上的三個時空。懸賞板、任務欄、吧檯都可以看看";
+  MAP.normalizeText = () => "委託欄和酒館的一樣：接下委託，從那個時空的門出發。懸賞板、任務欄、吧檯也可以看看";
   const D = () => R.Data.get("stations");
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -19,7 +19,7 @@
     const ctx = api.ctx(), S = D().station, BO = R.Bounty, CM = R.Commissions;
     // 這一次來的委託欄、懸賞單、任務（重新整理不變）
     if (!run.st) {
-      const ws = Object.keys(CM?.WORLDS || {}).filter((w) => R.Transit?.playable(w) && CM.ofWorld(w).some((c) => !c.campaign && !c.retired));
+      const ws = Object.keys(CM?.WORLDS || {}).filter((w) => R.Transit?.playable(w) && !["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"].includes(w) && CM.ofWorld(w).some((c) => !c.campaign && !c.retired));
       run.st = { worlds: shuffle(ws).slice(0, 3), posted: BO?.genBounties(D().bounty.post) || [], quests: BO?.genQuests(D().quests.post) || [] };
       save();
     }
@@ -31,12 +31,50 @@
     let leaving = false;
     function go(i) {
       const w = st.worlds[i]; if (!w || leaving) return;
-      leaving = true; api.closePanel?.(); toast(`推開第 ${i + 1} 號門——通往 ${W(w).code || ""} ${W(w).name || w}`);
-      setTimeout(() => R.Transit.go(trip, run, w), 900);
+      const acc = W(w).rank === "S" && !W(w).campaign ? CM.ofWorld(w).filter((c) => !c.retired && !c.campaign && !c.extra && CM.rankOk(w, R.Adventure?.license?.().rank || "C", c) && CM.canAccept(c.id, [], R.Adventure?.get()).ok).map((c) => c.id) : (st.acc || []).filter((x) => CM.get(x)?.world === w);
+      leaving = true; api.closePanel?.(); toast(`推開第 ${i + 1} 號門——通往 ${W(w).code || ""} ${W(w).name || w}${acc.length ? `（帶著 ${acc.length} 張委託）` : ""}`);
+      setTimeout(() => R.Transit.go(trip, run, w, { accepted: acc }), 900);
     }
+    // 委託欄（使用者 12/26：照搬酒館的時空委託欄，用一樣的方式出發）：三個時空的直幅 → 點進去看委託單、接下 → 從那扇門出發（帶著接下的委託）
+    const SPECIAL = ["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"];      // 出發前有特別步驟的時空（門票、陣營、推薦信、警告）：不貼在驛站
+    st.acc = st.acc || [];
+    let boardWorld = null, slipMsg = "";
+    const isS = (w) => W(w).rank === "S" && !W(w).campaign;
+    const rankNow = () => R.Adventure?.license?.().rank || "C";
+    const sList = (w) => { const adv = R.Adventure?.get(); return CM.ofWorld(w).filter((c) => !c.retired && !c.campaign && !c.extra && CM.rankOk(w, rankNow(), c) && CM.canAccept(c.id, [], adv).ok).map((c) => c.id); };
     function board(text) {
-      const rows = st.worlds.map((w, i) => { const n = CM.ofWorld(w).filter((c) => !c.campaign && !c.retired).length; return `<span class="st-card" style="border-color:${W(w).color || "#8a5a2a"}"><b>第 ${i + 1} 號門：${esc(W(w).code || "")} ${esc(W(w).name || w)}</b><span class="st-body"><small>${esc(W(w).rank || "")} 級｜${n} 張委託｜${esc((W(w).summary || "").slice(0, 60))}…</small></span>${btn("stGo", "從這扇門出發", ` data-id="${i}"`)}</span>`; }).join("");
-      api.dlg(S.board.name, NPC("board"), `<span class="st-wrap">${esc(text || S.board.greet)}<span class="st-cards">${rows}</span></span>`, close, "", true);
+      if (text) slipMsg = text;
+      const adv = R.Adventure?.get(), tilt = [-1.6, 1.1, -0.8];
+      let html = `<p class="tv-note" style="margin:0 0 10px">${esc(S.board.greet)}接下委託後從那個時空的門出發，就會帶著委託抵達；也可以不接委託直接出發。</p>`;
+      if (slipMsg) html += `<p class="tv-err" role="alert">${esc(slipMsg)}</p>`;
+      if (!boardWorld) {
+        html += `<div class="banners">${st.worlds.map((wid, i) => { const Wd = W(wid), n = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign).length, mine = st.acc.filter((x) => CM.get(x)?.world === wid).length;
+          return `<button type="button" class="banner" style="--wc:${Wd.color};--tilt:${tilt[i % 3]}deg" data-act="stWtab" data-w="${wid}"><span class="pin" aria-hidden="true"></span><b class="code">${Wd.code}</b><strong>${esc(Wd.name)}</strong><span class="meta"><i class="rk">${Wd.rank || "C"}</i>${esc(Wd.level || "")}</span><span class="intro">${esc(Wd.summary || "")}</span><span class="foot">第 ${i + 1} 號門・${n} 張委託${mine ? `・已接 ${mine} 張` : ""}</span></button>`; }).join("")}</div>`;
+      } else {
+        const wid = boardWorld, Wd = W(wid), gi = st.worlds.indexOf(wid), gap = CM.rankGap?.(wid, rankNow()) || 0;
+        html += `<div class="tv-row" style="margin:0 0 10px"><button type="button" class="ghost" data-act="stWtab" data-w="">← 回到委託欄</button></div>`;
+        html += `<div class="world-h" style="--wc:${Wd.color}"><i class="rk">${Wd.rank || "C"}</i><b>${Wd.code}</b> ${esc(Wd.name)}<span>${esc(Wd.level || "")}</span></div><p class="tv-note" style="margin:0 0 8px">${esc(Wd.summary || "")}${gap > 0 ? `<br><b style="color:#c0303a">比你的執照高 ${gap} 級：敵人更強（食物鏈補正），回報也更多</b>` : ""}</p>`;
+        if (isS(wid)) {
+          const L = sList(wid);
+          html += `<p class="tv-note">S 級時空不貼委託單：從門出發時，這個時空裡你能接的委託會自動接下（目前 ${L.length} 張）。</p>`;
+        } else {
+          for (const c of CM.ofWorld(wid).filter((x) => !x.retired && !x.campaign)) {
+            const on = st.acc.includes(c.id), cleared = adv?.done?.includes(c.id), chk = on ? { ok: true } : CM.canAccept(c.id, st.acc, adv), conf = (c.conflicts || []).map((x) => CM.get(x)?.title).filter(Boolean);
+            html += `<article class="slip${on ? " taken" : ""}${c.shady ? " shady" : ""}${cleared ? " cleared" : ""}" style="--wc:${Wd.color}">
+              <header><span class="stamp">${Wd.code}</span><span class="wn">${esc(Wd.name)}</span>${on ? '<span class="got">已接下</span>' : cleared ? '<span class="got done">本輪已完成</span>' : ""}</header>
+              <h3>${esc(c.title)}</h3>
+              <dl><dt>委託人</dt><dd>${esc(c.client)}<small>${esc(c.clientNote || "")}</small></dd>
+                <dt>委託內容</dt><dd>${esc(CM.contentOf(c, adv?.flags))}</dd>
+                <dt>報酬</dt><dd class="rw">${esc(CM.rewardText(c.reward))}<small>分 ${CM.steps(c)} 個進度${c.extra ? "・額外委託不能單獨接取" : ""}</small></dd></dl>
+              <footer><span class="tags">${(c.tags || []).map((x) => `<i>${esc(x)}</i>`).join("")}</span>
+                ${on ? `<button type="button" class="ghost" data-act="stDrop" data-id="${c.id}">取消</button>` : `<button type="button" class="primary" data-act="stAcc" data-id="${c.id}" ${chk.ok ? "" : `disabled title="${esc(chk.why || "")}"`}>接下委託</button>`}</footer>
+              ${conf.length ? `<p class="conf">不能和「${conf.map(esc).join("」「")}」同時接取</p>` : ""}</article>`;
+          }
+        }
+        const mine = st.acc.filter((x) => CM.get(x)?.world === wid).length;
+        html += `<div class="tv-row" style="margin-top:12px">${btn("stGo", isS(wid) ? `從第 ${gi + 1} 號門出發（自動接下委託）` : mine ? `從第 ${gi + 1} 號門出發（帶著 ${mine} 張委託）` : `從第 ${gi + 1} 號門出發（不接委託）`, ` data-id="${gi}"`)}</div>`;
+      }
+      api.openPanel("時空委託欄", html);
     }
     function bounty(text) {
       api.dlg(S.bounty.name, NPC("bounty"), `<span class="st-wrap">${esc(text || S.bounty.greet)}${BO ? BO.cardsHtml({ posted: st.posted, quests: [], run, esc, quests: false }) : ""}</span>`, close, "", true);
@@ -72,7 +110,9 @@
         ctx.fillStyle = w ? col : "#5a4a3a"; ctx.fillRect(g.x - g.w / 2 + 10, g.y - g.h + 14, g.w - 20, 38);
         api.text(w ? (W(w).name || w) : "（沒有委託）", g.x, g.y - g.h + 33, "#fff8e8", W(w).name?.length > 6 ? 12 : 15, 900);
         api.text(`${g.i + 1}`, g.x, g.y - 30, "#f4d890", 26, 900);
-        if (near && w) api.text("點門出發 ▲", g.x, g.y + 22, "#f4d890", 13, 900);
+        const k = (st.acc || []).filter((x) => CM.get(x)?.world === w).length;
+        if (k) api.text(`已接 ${k} 張委託`, g.x, g.y - 62, "#fff8e8", 13, 900);
+        if (near && w) api.text("點門看委託、出發 ▲", g.x, g.y + 22, "#f4d890", 13, 900);
       }
       // 吧檯
       const B = MAP.bar; ctx.fillStyle = "#3a2214"; ctx.fillRect(B.x, B.y - 90, B.w, 80);
@@ -98,7 +138,7 @@
       drawFloor, drawNpc,
       talk(n) {
         if (n.id === "bartender") { bar(); return true; }
-        if (n.id === "board") { board(); return true; }
+        if (n.id === "board") { boardWorld = null; slipMsg = ""; board(); return true; }
         if (n.id === "bounty") { lastPanel = "bounty"; bounty(); return true; }
         if (n.id === "quest") { lastPanel = "quest"; quests(); return true; }
         if (n.id.startsWith("traveler")) { api.dlg(n.name, { name: n.name, face: n.face, color: n.color }, pick(S.travelers)); return true; }
@@ -106,12 +146,18 @@
       },
       click(p) {
         const g = gateAt(p);
-        if (g) { api.goTo({ x: g.x, y: g.y + 50 }, { type: "hook", reach: 70, fn: () => { const w = st.worlds[g.i]; if (!w) return toast("這扇門今天沒有委託。"); api.dlg(`第 ${g.i + 1} 號門`, NPC("board"), `<span class="st-wrap">門上掛著委託單：<b>${esc(W(w).code || "")} ${esc(W(w).name || w)}</b>（${esc(W(w).rank || "")} 級）<br><small>${esc(W(w).summary || "")}</small></span>`, btn("stGo", "推門出發", ` data-id="${g.i}"`) + close, "", true); } }); return true; }
+        if (g) { api.goTo({ x: g.x, y: g.y + 50 }, { type: "hook", reach: 70, fn: () => { const w = st.worlds[g.i]; if (!w) return toast("這扇門今天沒有委託。"); boardWorld = w; slipMsg = ""; board(); } }); return true; }
         return false;
       },
       act(a, b) {
         const id = b?.dataset?.id;
         if (a === "stGo") { go(Number(id)); return true; }
+        if (a === "stWtab") { boardWorld = b.dataset.w || null; slipMsg = ""; board(); return true; }
+        if (a === "stAcc" || a === "stDrop") {
+          if (a === "stAcc") { const c = CM.get(id), ok = CM.canAccept(id, st.acc, R.Adventure?.get()); if (!ok.ok) { board(ok.why); return true; } const other = st.acc.filter((x) => CM.get(x)?.world !== c.world).length; st.acc = st.acc.filter((x) => CM.get(x)?.world === c.world); st.acc.push(id); slipMsg = other ? `一次只能帶一個時空的委託出發：已取消其他時空的 ${other} 張` : ""; }
+          else { st.acc = st.acc.filter((x) => x !== id); slipMsg = ""; }
+          save(); board(); return true;
+        }
         if (a === "stTake") { const r = BO.accept(st.posted.find((x) => x.id === id)); bounty(r.text); return true; }
         if (a === "stTurn") { const r = BO.turnIn(id, run, api.CH.id, 0); save(); api.renderHud(); bounty(r.text); return true; }
         if (a === "stQTake") { const r = BO.acceptQuest(st.quests.find((x) => x.id === id)); quests(r.text); return true; }
