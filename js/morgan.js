@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226022446" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226022717" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -8,7 +8,7 @@
 //     突然後撤：要嘛撲過來，要嘛直接拔槍轉回遠距離
 //   第二階段（生命 50%）：用槍點燃雪茄抽一口（回 15%）、行動點 +2、拿出第二把槍（子彈更多、炸藥更多）
 //   打贏：他不會被逮捕，放話後交出斷牙項鍊逃走（js/worlds/wl35471.js）
-//   畫法照使用者的設計圖（shots/ref-sj/morgan.png）：方塊上寫「獠」、狼耳、黑色平頂帽＋紅帽帶、往左伸出的狼吻、紅底綠斑的圍巾、灰色短刀；斷掉的犬齒掛在脖子上
+//   畫法照使用者的設計圖（shots/ref-sj/morgan.png）：方塊上寫「獠」、狼耳、黑色平頂帽＋紅帽帶、往左伸出的狼尾巴、紅底綠斑的圍巾、灰色短刀；斷掉的犬齒掛在脖子上
 (function () {
   const R = (window.RPG = window.RPG || {});
   const D = R.Data?.get("wildland");
@@ -309,48 +309,97 @@
     EA.wlMorgan.top = 70;
   }
 
-  // 傑德本人（戰鬥、地圖共用）：s≈方塊半邊
+  // 傑德本人（戰鬥、地圖共用）：s≈方塊半邊（使用者 12/26：狼耳、側戴罩住一隻耳朵的帽子、尾巴、圍巾分層、精緻點）
+  //   圖層（由下往上）：影子 → 尾巴 → 露出來的右耳 → 方塊＋「獠」 → 圍巾（後片 → 前片 → 結和垂下的兩條）→ 斷牙項鍊 → 側戴的帽子（罩住左耳）→ 武器 → 雪茄
+  const FUR = { dark: "#4a3222", mid: "#7a5a42", light: "#9c7c5c", tip: "#e8d8c0", inner: "#d8b49a" };
+  function strands(c, pts, col, w = 1.6) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; for (const [x1, y1, x2, y2] of pts) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); } c.lineCap = "butt"; }
+  function tail(c, s, now) {
+    c.save(); c.translate(-s * 0.55, s * 0.32); c.rotate(Math.sin(now / 420) * 0.07);
+    const path = (k) => { c.beginPath(); c.moveTo(0, -s * 0.2 * k); c.bezierCurveTo(-s * 0.3, -s * 0.48 * k, -s * 0.78, -s * 0.66 * k, -s * 1.05, -s * 0.56 * k); c.quadraticCurveTo(-s * 1.22, -s * 0.44 * k, -s * 1.02, -s * 0.28 * k); c.bezierCurveTo(-s * 0.72, -s * 0.06 * k, -s * 0.36, s * 0.17 * k, 0, s * 0.2 * k); c.closePath(); };
+    path(1); c.fillStyle = FUR.dark; c.fill();
+    c.save(); c.translate(-s * 0.03, -s * 0.02); c.scale(0.96, 0.82); path(1); c.fillStyle = FUR.mid; c.fill(); c.restore();
+    c.save(); path(1); c.clip();
+    c.fillStyle = FUR.light; c.beginPath(); c.ellipse(-s * 0.55, -s * 0.36, s * 0.5, s * 0.1, -0.25, 0, Math.PI * 2); c.fill();      // 上緣的亮毛
+    c.fillStyle = FUR.tip; c.beginPath(); c.ellipse(-s * 1.1, -s * 0.42, s * 0.24, s * 0.28, 0, 0, Math.PI * 2); c.fill();          // 尾巴尖的淺色
+    c.restore();
+    path(1); c.strokeStyle = FUR.dark; c.lineWidth = 2.2; c.stroke();
+    strands(c, [[-s * 0.3, -s * 0.33, -s * 0.42, -s * 0.44], [-s * 0.55, -s * 0.47, -s * 0.66, -s * 0.6], [-s * 0.8, -s * 0.56, -s * 0.9, -s * 0.68], [-s * 0.4, s * 0.02, -s * 0.52, s * 0.0], [-s * 0.7, -s * 0.12, -s * 0.82, -s * 0.15]], FUR.dark, 1.4);
+    strands(c, [[-s * 1.12, -s * 0.5, -s * 1.24, -s * 0.56], [-s * 1.1, -s * 0.36, -s * 1.22, -s * 0.34]], "#b8a890", 1.4);
+    c.restore();
+  }
+  function ear(c, s) {
+    // 露在帽子外面的右耳：外層深毛、內層淺色、耳尖的毛
+    c.save(); c.translate(s * 0.5, -s * 0.8); c.rotate(0.22); c.scale(1.3, 1.3);
+    c.beginPath(); c.moveTo(-s * 0.3, s * 0.05); c.quadraticCurveTo(-s * 0.22, -s * 0.5, s * 0.02, -s * 0.78); c.quadraticCurveTo(s * 0.2, -s * 0.45, s * 0.3, s * 0.08); c.closePath();
+    c.fillStyle = FUR.mid; c.fill(); c.strokeStyle = FUR.dark; c.lineWidth = 2.4; c.stroke();
+    c.beginPath(); c.moveTo(-s * 0.16, s * 0.02); c.quadraticCurveTo(-s * 0.1, -s * 0.36, s * 0.02, -s * 0.56); c.quadraticCurveTo(s * 0.1, -s * 0.32, s * 0.16, s * 0.04); c.closePath();
+    c.fillStyle = FUR.inner; c.fill();
+    strands(c, [[0, -s * 0.74, -s * 0.06, -s * 0.92], [s * 0.04, -s * 0.72, s * 0.12, -s * 0.88], [-s * 0.2, -s * 0.3, -s * 0.32, -s * 0.36], [s * 0.22, -s * 0.24, s * 0.34, -s * 0.28]], FUR.dark, 1.6);
+    strands(c, [[-s * 0.06, -s * 0.12, -s * 0.02, -s * 0.3], [s * 0.06, -s * 0.1, s * 0.03, -s * 0.26]], "#f4e4d4", 1.3);
+    c.restore();
+  }
+  function patch(c, x, y, s, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = "#f0e0b0"; c.beginPath(); c.roundRect(-s * 0.13, -s * 0.11, s * 0.26, s * 0.22, s * 0.04); c.fill(); c.fillStyle = "#1e4a22"; c.beginPath(); c.roundRect(-s * 0.08, -s * 0.065, s * 0.16, s * 0.13, s * 0.02); c.fill(); c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(-s * 0.08, -s * 0.065, s * 0.16, s * 0.035); c.restore(); }
+  function scarf(c, s, now) {
+    const sway = Math.sin(now / 500) * s * 0.03;
+    // 後片（比較暗、比方塊寬一點）
+    c.fillStyle = "#5e0a12"; c.beginPath(); c.moveTo(-s * 0.86, s * 0.34); c.quadraticCurveTo(0, s * 0.24, s * 0.88, s * 0.3); c.lineTo(s * 0.9, s * 0.86); c.quadraticCurveTo(0, s * 0.98, -s * 0.8, s * 0.92); c.closePath(); c.fill();
+    // 前片：上緣捲起來的弧線、皺褶
+    c.fillStyle = "#8a1018"; c.beginPath(); c.moveTo(-s * 0.82, s * 0.4); c.quadraticCurveTo(-s * 0.1, s * 0.58, s * 0.66, s * 0.36); c.lineTo(s * 0.72, s * 0.82); c.quadraticCurveTo(-s * 0.05, s * 0.96, -s * 0.74, s * 0.86); c.closePath(); c.fill();
+    c.strokeStyle = "#c02a36"; c.lineWidth = 2; c.beginPath(); c.moveTo(-s * 0.8, s * 0.42); c.quadraticCurveTo(-s * 0.1, s * 0.6, s * 0.64, s * 0.38); c.stroke();          // 上緣的亮邊
+    c.strokeStyle = "#5e0a12"; c.lineWidth = 1.6; for (const [a, b2] of [[-0.5, 0.62], [-0.05, 0.66], [0.38, 0.58]]) { c.beginPath(); c.moveTo(s * a, s * b2); c.quadraticCurveTo(s * (a + 0.08), s * (b2 + 0.12), s * (a + 0.02), s * (b2 + 0.24)); c.stroke(); }
+    patch(c, -s * 0.55, s * 0.72, s, -0.1); patch(c, -s * 0.18, s * 0.78, s, 0.08); patch(c, s * 0.22, s * 0.7, s, -0.05);
+    // 結（右邊）和垂下來的兩條
+    c.save(); c.translate(s * 0.66, s * 0.48);
+    for (const [dx, len, rot, dk] of [[s * 0.02, s * 0.62, 0.25, "#6e0c14"], [s * 0.12, s * 0.5, -0.12, "#8a1018"]]) {
+      c.save(); c.rotate(rot); c.fillStyle = dk; c.beginPath(); c.moveTo(dx - s * 0.1, 0); c.lineTo(dx + s * 0.1, 0); c.lineTo(dx + s * 0.12 + sway, len); c.lineTo(dx + s * 0.04 + sway, len - s * 0.06); c.lineTo(dx - s * 0.02 + sway, len); c.lineTo(dx - s * 0.12 + sway, len - s * 0.04); c.closePath(); c.fill();
+      patch(c, dx + sway * 0.6, len * 0.55, s * 0.8, 0.05); c.restore();
+    }
+    c.fillStyle = "#a01822"; c.beginPath(); c.ellipse(0, 0, s * 0.16, s * 0.13, 0.3, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#5e0a12"; c.lineWidth = 1.6; c.stroke();
+    c.restore();
+  }
+  function necklace(c, s) {
+    c.strokeStyle = "#4a2a14"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-s * 0.42, s * 0.36); c.quadraticCurveTo(-s * 0.05, s * 0.66, s * 0.4, s * 0.34); c.stroke();
+    c.fillStyle = "#6a4422"; c.beginPath(); c.arc(-s * 0.02, s * 0.53, s * 0.045, 0, Math.PI * 2); c.fill();
+    // 斷掉的犬齒：上端是斜斜的斷口
+    c.fillStyle = "#f4ecd8"; c.strokeStyle = "#3a2a1a"; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(-s * 0.12, s * 0.55); c.lineTo(s * 0.06, s * 0.51); c.lineTo(s * 0.09, s * 0.6); c.lineTo(-s * 0.02, s * 0.95); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "#b8a888"; c.lineWidth = 1; c.beginPath(); c.moveTo(-s * 0.05, s * 0.6); c.lineTo(-s * 0.02, s * 0.76); c.stroke();
+  }
+  function hatOn(c, s) {
+    // 側戴：往左歪、壓低，左邊的帽冠鼓起一塊（罩住左耳）
+    c.save(); c.translate(-s * 0.22, -s * 0.86); c.rotate(-0.3);
+    c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(s * 0.06, s * 0.1, s * 0.98, s * 0.2, 0, 0, Math.PI * 2); c.fill();         // 帽沿在方塊上的影子
+    c.fillStyle = "#0b0b10"; c.beginPath(); c.ellipse(0, s * 0.03, s * 1.02, s * 0.22, 0, 0, Math.PI * 2); c.fill();                       // 帽沿下面
+    c.fillStyle = "#1e1e26"; c.beginPath(); c.ellipse(0, 0, s * 1.0, s * 0.19, 0, Math.PI, Math.PI * 2); c.fill();                        // 帽沿上面
+    c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, s * 0.92, s * 0.15, 0, Math.PI * 1.1, Math.PI * 1.75); c.stroke();
+    const g = c.createLinearGradient(-s * 0.55, 0, s * 0.55, 0); g.addColorStop(0, "#2a2a34"); g.addColorStop(1, "#121218");
+    c.fillStyle = g; c.beginPath(); c.moveTo(-s * 0.56, 0); c.quadraticCurveTo(-s * 0.72, -s * 0.28, -s * 0.48, -s * 0.5); c.lineTo(s * 0.48, -s * 0.46); c.lineTo(s * 0.52, 0); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.moveTo(-s * 0.46, -s * 0.48); c.lineTo(s * 0.46, -s * 0.45); c.lineTo(s * 0.44, -s * 0.38); c.lineTo(-s * 0.48, -s * 0.41); c.closePath(); c.fill();       // 平頂的亮面
+    c.fillStyle = "#8a1018"; c.beginPath(); c.moveTo(-s * 0.6, -s * 0.06); c.quadraticCurveTo(-s * 0.66, -s * 0.13, -s * 0.62, -s * 0.2); c.lineTo(s * 0.52, -s * 0.18); c.lineTo(s * 0.53, -s * 0.05); c.closePath(); c.fill();
+    c.fillStyle = "#c02a36"; c.fillRect(-s * 0.55, -s * 0.19, s * 1.06, s * 0.035);
+    c.restore();
+  }
   function drawMorgan(c, x, y, s, st = {}, now = 0, alive = true) {
     const hurt = st.hurtAt ? Math.max(0, 1 - (now - st.hurtAt) / 300) : 0;
     c.save(); c.translate(x + (hurt ? Math.sin(now / 20) * 3 * hurt : 0), y);
-    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(0, s * 1.05, s * 1.1, s * 0.22, 0, 0, Math.PI * 2); c.fill();
-    const BR = "#7a5a42", ED = "#4a3424";
-    // 狼耳（右邊那隻毛茸茸的，從帽子後面冒出來）
-    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(s * 0.25, -s * 0.7); c.lineTo(s * 0.75, -s * 1.55); c.quadraticCurveTo(s * 1.05, -s * 1.3, s * 0.95, -s * 0.55); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = "#9a7a5a"; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(s * (0.8 + i * 0.06), -s * (1.4 - i * 0.2)); c.lineTo(s * (0.95 + i * 0.05), -s * (1.35 - i * 0.2)); c.stroke(); }
-    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-s * 0.7, -s * 0.7); c.lineTo(-s * 0.55, -s * 1.3); c.lineTo(-s * 0.2, -s * 0.75); c.closePath(); c.fill(); c.stroke();
-    // 方塊
-    c.beginPath(); c.roundRect(-s * 0.75, -s * 0.85, s * 1.5, s * 1.6, s * 0.18); c.fillStyle = "#fffdf8"; c.fill(); c.strokeStyle = BR; c.lineWidth = Math.max(2.5, s * 0.09); c.stroke();
-    c.fillStyle = BR; c.font = `900 ${Math.round(s * 0.95)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("獠", s * 0.05, -s * 0.1);
-    // 往左伸出的狼吻：上排一顆完整的犬齒，另一顆斷了（不對稱）
-    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(-s * 0.7, -s * 0.15); c.lineTo(-s * 1.35, -s * 0.02); c.quadraticCurveTo(-s * 1.55, s * 0.1, -s * 1.35, s * 0.25); c.lineTo(-s * 0.7, s * 0.4); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = "#2a1a10"; c.beginPath(); c.ellipse(-s * 1.43, s * 0.06, s * 0.09, s * 0.07, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#f4ecd8"; c.strokeStyle = "#3a2a1a"; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(-s * 1.2, s * 0.2); c.lineTo(-s * 1.13, s * 0.48); c.lineTo(-s * 1.05, s * 0.22); c.closePath(); c.fill(); c.stroke();     // 完整的
-    c.beginPath(); c.moveTo(-s * 0.95, s * 0.27); c.lineTo(-s * 0.92, s * 0.37); c.lineTo(-s * 0.84, s * 0.3); c.closePath(); c.fill(); c.stroke();     // 斷掉的
-    // 黑色平頂帽＋紅帽帶（往左歪）
-    c.save(); c.translate(-s * 0.05, -s * 0.9); c.rotate(-0.16);
-    c.fillStyle = "#141418"; c.beginPath(); c.ellipse(0, 0, s * 1.05, s * 0.2, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.moveTo(-s * 0.55, 0); c.lineTo(-s * 0.5, -s * 0.42); c.lineTo(s * 0.5, -s * 0.42); c.lineTo(s * 0.55, 0); c.closePath(); c.fill();
-    c.fillStyle = "#8a1018"; c.fillRect(-s * 0.53, -s * 0.16, s * 1.06, s * 0.13);
-    c.restore();
-    // 紅底綠斑（米色邊）的圍巾
-    c.fillStyle = "#8a1018"; c.beginPath(); c.moveTo(-s * 0.85, s * 0.35); c.lineTo(s * 0.9, s * 0.3); c.lineTo(s * 0.95, s * 0.95); c.lineTo(-s * 0.7, s * 1.0); c.closePath(); c.fill();
-    for (const [px, py] of [[-0.55, 0.5], [-0.2, 0.62], [0.15, 0.48], [0.45, 0.72], [0.72, 0.5], [-0.4, 0.82]]) { c.fillStyle = "#f0e0b0"; c.fillRect(s * px - s * 0.11, s * py - s * 0.1, s * 0.22, s * 0.2); c.fillStyle = "#1e4a22"; c.fillRect(s * px - s * 0.07, s * py - s * 0.06, s * 0.14, s * 0.12); }
-    // 脖子上的斷牙項鍊
-    c.strokeStyle = "#5a3a1a"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-s * 0.3, s * 0.32); c.quadraticCurveTo(s * 0.05, s * 0.62, s * 0.35, s * 0.3); c.stroke();
-    c.fillStyle = "#f4ecd8"; c.strokeStyle = "#3a2a1a"; c.beginPath(); c.moveTo(-s * 0.02, s * 0.5); c.lineTo(s * 0.05, s * 0.75); c.lineTo(s * 0.12, s * 0.5); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(-s * 0.2, s * 1.05, s * 1.3, s * 0.22, 0, 0, Math.PI * 2); c.fill();
+    tail(c, s, now);
+    ear(c, s);
+    // 方塊＋「獠」
+    c.beginPath(); c.roundRect(-s * 0.75, -s * 0.85, s * 1.5, s * 1.6, s * 0.18); c.fillStyle = "#fffdf8"; c.fill(); c.strokeStyle = FUR.mid; c.lineWidth = Math.max(2.5, s * 0.09); c.stroke();
+    c.fillStyle = FUR.mid; c.font = `900 ${Math.round(s * 0.9)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("獠", s * 0.04, -s * 0.12);
+    scarf(c, s, now);
+    necklace(c, s);
+    hatOn(c, s);
     // 手上的東西：短刀或左輪（左下）
     if (alive) {
       c.save(); c.translate(-s * 0.9, s * 0.75); c.rotate(st.mode === "knife" ? -0.9 : -0.2);
-      if (st.mode === "knife") { c.fillStyle = "#8a8a90"; c.strokeStyle = "#4a4a50"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -4); c.lineTo(s * 1.0, -2); c.lineTo(s * 1.15, 2); c.lineTo(0, 5); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#a8121a"; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s * (0.55 + i * 0.14), 1, 2.2, 0, Math.PI * 2); c.fill(); } c.fillStyle = "#3a2414"; c.fillRect(-s * 0.35, -5, s * 0.35, 10); }
-      else { c.fillStyle = "#5a5a62"; c.fillRect(0, -5, s * 0.75, 9); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(0, -4); c.lineTo(-s * 0.18, s * 0.3); c.lineTo(-s * 0.02, s * 0.32); c.lineTo(s * 0.12, 4); c.fill(); if (st.flash && now - st.flash < 120) { c.fillStyle = "#ffd040"; c.beginPath(); c.arc(s * 0.85, 0, 8, 0, Math.PI * 2); c.fill(); } }
+      if (st.mode === "knife") { c.fillStyle = "#8a8a90"; c.strokeStyle = "#4a4a50"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -4); c.lineTo(s * 1.0, -2); c.lineTo(s * 1.15, 2); c.lineTo(0, 5); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = "#c8c8d0"; c.lineWidth = 1; c.beginPath(); c.moveTo(s * 0.1, -2); c.lineTo(s * 0.95, -1); c.stroke(); c.fillStyle = "#a8121a"; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s * (0.55 + i * 0.14), 1, 2.2, 0, Math.PI * 2); c.fill(); } c.fillStyle = "#3a2414"; c.fillRect(-s * 0.35, -5, s * 0.35, 10); c.fillStyle = "#6a6a72"; c.fillRect(-2, -7, 4, 14); }
+      else { c.fillStyle = "#5a5a62"; c.fillRect(0, -5, s * 0.75, 9); c.fillStyle = "#8a8a94"; c.fillRect(s * 0.05, -4, s * 0.65, 2); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(0, -4); c.lineTo(-s * 0.18, s * 0.3); c.lineTo(-s * 0.02, s * 0.32); c.lineTo(s * 0.12, 4); c.fill(); if (st.flash && now - st.flash < 120) { c.fillStyle = "#ffd040"; c.beginPath(); c.arc(s * 0.85, 0, 8, 0, Math.PI * 2); c.fill(); } }
       c.restore();
     }
-    // 第二階段：嘴裡的雪茄
-    if (st.p2) { c.fillStyle = "#6a3a1a"; c.fillRect(-s * 1.2, s * 0.28, s * 0.3, s * 0.08); c.fillStyle = "#ff6a2a"; c.beginPath(); c.arc(-s * 1.22, s * 0.32, 3, 0, Math.PI * 2); c.fill(); const k = (now / 1400) % 1; c.fillStyle = `rgba(200,200,200,${0.5 * (1 - k)})`; c.beginPath(); c.arc(-s * 1.25 - k * 10, s * 0.25 - k * 40, 4 + k * 8, 0, Math.PI * 2); c.fill(); }
+    // 第二階段：雪茄
+    if (st.p2) { c.fillStyle = "#6a3a1a"; c.fillRect(-s * 0.95, s * 0.1, s * 0.4, s * 0.08); c.fillStyle = "#ff6a2a"; c.beginPath(); c.arc(-s * 0.97, s * 0.14, 3, 0, Math.PI * 2); c.fill(); const k = (now / 1400) % 1; c.fillStyle = `rgba(200,200,200,${0.5 * (1 - k)})`; c.beginPath(); c.arc(-s * 1.0 - k * 10, s * 0.05 - k * 40, 4 + k * 8, 0, Math.PI * 2); c.fill(); }
     c.restore();
   }
   R.WildArt = R.WildArt || {};
