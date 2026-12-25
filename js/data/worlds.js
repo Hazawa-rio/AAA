@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261225230615" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -148,6 +148,20 @@ RPG.Data.add("worlds", {
     "rank": "B",
     "level": "建議 Lv 10～20",
     "color": "#8a6a3a",
+    "ready": true
+  },
+  "GF01225": {
+    "code": "#GF01225",
+    "name": "危害禮品店",
+    "summary": "一間堆滿禮物盒的小店，牆上掛著彩帶，門上的鈴鐺叮咚作響。櫃台上那個綠色的禮物盒，就是店員——脾氣很壞，自稱「咱」，叫每個走進來的人「工讀生」。這批貨要送給「那個大人」，一個都不能錯。架上的箱子別亂搖：有些箱子的脾氣，比店員還差。",
+    "geography": [
+      "北側：櫃台（壞脾氣店員）",
+      "中央：一排一排的貨架，堆滿禮物盒",
+      "南側：門口"
+    ],
+    "rank": "B",
+    "level": "建議 Lv 10～20",
+    "color": "#2aa84a",
     "ready": true
   },
   "PLATS": {

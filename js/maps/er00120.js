@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00120.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00120.js": "20261225230615" });
 // 地圖：#ER00120 煎熬長廊（過渡時空・險地；有點偏執的急診室的延伸；使用者 12/4）
 //   四條筆直的長廊（由上到下 0～3），長廊之間的牆裡是手術室：
 //     有些手術室的門打開又是一條筆直的長廊（通道：連到上下兩條長廊），有些只是房間（葡萄糖針、病歷、空的）

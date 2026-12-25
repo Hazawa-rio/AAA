@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225230615" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1777,21 +1777,23 @@
   // 使用者 12/24：不以委託為主，但隨時都要有目標——委託欄下面再列幾個「現在可以做的事」
   //   （出口不提示：星線只給數量，不給位置）
   function goalsHtml() {
-    const out = [];
+    const out = []; let bar = "";
     try {
       const left = trip.accepted.filter((x) => !trip.done.includes(x)).length;
       if (!left && !trip.transit) {
         const adv = R.Adventure.get(), n = CM.ofWorld(trip.world).filter((c) => !c.campaign && !c.retired && c.stages?.[0]?.npc && MAP.npcs?.some((m) => m.id === c.stages[0].npc) && CM.canAccept(c.id, trip.accepted, adv).ok).length;
         if (n) out.push(["委託", `這裡有 ${n} 張委託可以接（找頭上有委託單的人）`]);
       }
-      if (R.MAPS?.[trip.world]?.normalizeText) out.push(["進度", `正規化：${R.MAPS[trip.world].normalizeText(trip)}`]);
-      else if (R.Transit?.exploreScore) out.push(["進度", `這裡的正規化進度 ${Math.min(100, R.Transit.exploreScore(trip))}`]);
+      // 正規化：一條具體的進度條（使用者 12/25）；滿了只寫「正規化完成，可以離開了」
+      const pg = R.Transit?.progress?.(trip);
+      if (pg != null) bar = pg >= 1 ? `<li class="goal norm done"><b>正規化</b><span>正規化完成，可以離開了</span></li>` : `<li class="goal norm"><b>正規化</b><span class="nbar"><i style="width:${Math.round(pg * 100)}%"></i></span>${R.MAPS?.[trip.world]?.normalizeText ? `<small>${esc(R.MAPS[trip.world].normalizeText(trip))}</small>` : ""}</li>`;
+      else if (R.MAPS?.[trip.world]?.normalizeText) out.push(["說明", R.MAPS[trip.world].normalizeText(trip)]);
       const k = R.Stars?.unwalkedFrom(trip.world) || 0;
       if (k) out.push(["星線", `這裡還有 ${k} 條沒走過的星線`]);
       const L = R.Adventure.license();
       if (L.next) out.push(["執照", `${L.rank} → ${L.next}：還差 ${L.need - L.lxp} 執照經驗`]);
     } catch (e) { console.error(e); }
-    return out.map(([t, x]) => `<li class="goal"><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("");
+    return bar + out.map(([t, x]) => `<li class="goal"><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("");
   }
   function renderHud() {
     const mh = maxHp();
@@ -1815,7 +1817,7 @@
     $("#qCd").textContent = left > 0 ? `${Math.ceil(left)}s` : "";
     $("#qMask").style.height = `${(left / Q.cd) * 100}%`;
     $("#qBtn").classList.toggle("on", aiming || !!charging);
-    const key = `${run.hp}|${run.gold}|${R.Transit?.exploreScore?.(trip) || 0}|${JSON.stringify(trip.progress)}|${JSON.stringify(trip.qcount)}|${(trip.qdata && Object.values(trip.qdata).map((d) => `${(d.clues || []).filter((c) => c.found).length}.${d.delivered || 0}.${d.alt || ""}`).join()) || ""}`;
+    const key = `${run.hp}|${run.gold}|${R.Transit?.exploreScore?.(trip) || 0}|${R.Transit?.progress?.(trip) ?? ""}|${JSON.stringify(trip.progress)}|${JSON.stringify(trip.qcount)}|${(trip.qdata && Object.values(trip.qdata).map((d) => `${(d.clues || []).filter((c) => c.found).length}.${d.delivered || 0}.${d.alt || ""}`).join()) || ""}`;
     if (frame.hudKey !== key) { frame.hudKey = key; renderHud(); }
   }
 

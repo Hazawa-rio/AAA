@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sw-guren.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sw-guren.js": "20261225230615" });
 // #SW00003 索德綜合學院・紅蓮流的兩個劍鬼（使用者 12/3）：妖刀村正（鬼原）、妖刀天叢雲（物哀）
 //   紅蓮流 Boss 的共同特色（使用者 12/3 修正）：行動點多、行動頻繁的人形 Boss
 //     短歇息接短爆發——技能和技能之間會停頓一下下（收刀），連出兩招之後停比較久

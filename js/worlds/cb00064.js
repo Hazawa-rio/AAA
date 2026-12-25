@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/cb00064.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/cb00064.js": "20261225230615" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）
 //   選邊站：打倒的第一個棋子是哪一色，那一色就是敵人；另一色結盟——盟友的棋子變成 NPC
 //   每打倒一種敵方棋子，同一種的盟友棋子就會給獎勵（跟它說話領）
@@ -45,6 +45,7 @@
   };
   // 正規化：打倒敵方國王才完成（js/transit.js 會問這裡）
   MAP.normalized = (trip) => state(trip.run || {}).king;
+  MAP.normalizeProgress = (trip) => state(trip.run || {}).prog / 6;
   MAP.normalizeText = (trip) => { const S = state(trip.run || {}); return S.foe ? `棋子 ${S.prog} / 6（${[...ORDER, "king"].map((t) => (S.done(t) ? "✓" : "") + NAME[t]).join("、")}）` : "還沒選邊（打倒第一個棋子）"; };
 
   R.WorldHooks.CB00064 = function (api) {

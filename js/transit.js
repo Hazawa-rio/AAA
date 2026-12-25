@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261225223733" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261225230615" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -29,6 +29,14 @@
     },
     exploreNeed(world) { const n = this.node(world); if (!n) return EXPLORE.need; return n.kind === "danger" ? 0 : EXPLORE.needTransit; },
     // 時空自己的正規化條件（例如黑白迷城：打倒敵方國王）：地圖的 normalized(trip)
+    // 正規化的進度（0～1）：一條具體的進度條（使用者 12/25）。地圖有 normalizeProgress 就用它；只有 normalized（沒有條件，例如家具城）＝null（不畫進度條）
+    progress(trip) {
+      const M = R.MAPS?.[trip.world];
+      if (M?.normalizeProgress) return Math.max(0, Math.min(1, M.normalizeProgress(trip)));
+      if (M?.normalized) return null;
+      const need = this.exploreNeed(trip.world);
+      return need <= 0 ? 1 : Math.min(1, this.exploreScore(trip) / need);
+    },
     explored(trip) { const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
     node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
     isTransit(id) { return !!this.node(id); },
@@ -291,6 +299,8 @@
       }
       return {
         update() {
+          // 正規化滿了：只提示一次「正規化完成，可以離開了」（不說出口在哪裡）
+          if (!tx.normSaid && T.progress(trip) !== null && T.explored(trip)) { tx.normSaid = 1; api.save(); api.toast("正規化完成，可以離開了"); api.renderHud?.(); }
           // 正規化進度：走進地圖上一塊新的區域
           { const S = Math.max(300, Math.sqrt((MAP.w * MAP.h) / EXPLORE.CELLS)), key = `${trip.scene || ""}:${Math.floor(me.x / S)},${Math.floor(me.y / S)}`;
             if (!(tx.cells || []).includes(key)) { tx.cells = [...(tx.cells || []), key]; api.save(); } }

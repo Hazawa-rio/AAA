@@ -97,6 +97,11 @@ body.world-page #fit { margin: 0 auto; }
 .wx-track li span { color: #6b5a3a; }
 .wx-track li.goal { background: rgba(240,244,255,.82); border-left-color: #8a9ae0; padding: 4px 10px; }
 .wx-track li.goal b { display: inline; font-size: 11px; color: #4a5aa0; margin-right: 6px; }
+.wx-track li.norm .nbar { display: inline-block; vertical-align: middle; width: 120px; height: 9px; border-radius: 5px; background: rgba(74,90,160,.18); overflow: hidden; }
+.wx-track li.norm .nbar i { display: block; height: 100%; background: linear-gradient(90deg, #6a7ae0, #8a5ae0); border-radius: 5px; transition: width .4s; }
+.wx-track li.norm small { display: block; font-size: 10px; color: #6a6a80; margin-top: 2px; }
+.wx-track li.norm.done { border-left-color: #3d9a5b; background: rgba(230,248,236,.9); }
+.wx-track li.norm.done b, .wx-track li.norm.done span { color: #2a7a4a; font-weight: 800; }
 .wx-track li.done { border-left-color: #2e9e5b; opacity: .75; }
 
 /* 委託人對話裡的委託列 */
@@ -193,4 +198,4 @@ body.world-page #fit { margin: 0 auto; }
 #mini.collapsed { display: none; }
 .mini-btn { position: absolute; right: 12px; bottom: 268px; z-index: 4; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 2px solid rgba(255,250,240,.9); background: rgba(30,30,40,.8); color: #fffdf8; cursor: pointer; }
 .mini-btn.collapsed { bottom: 12px; }
-/* build */ :root { --build-css-world-css: "20261225223733"; }
+/* build */ :root { --build-css-world-css: "20261225230615"; }
