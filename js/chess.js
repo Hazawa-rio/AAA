@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261226030254" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261226030545" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：8×8 棋盤上的戰鬥
 //   敵我都只能停在 64 個格子上（玩家照原本的移動距離、停在最近的空格子：battle.js 的 gridSnap／gridFix）
 //   棋子照西洋棋的規則移動和攻擊，攻擊都有紅框預告：
@@ -32,6 +32,14 @@
         name: `${D.colors[side].name}${P.name}`, ai: "chess", piece: type, side, color: side === "w" ? "#b8b4a4" : "#3a3a44",
         hp: P.hp, atk: P.atk, df: P.df, spd: P.spd, ap: P.ap, moveCost: 1, r: P.r, bigBar: type === "queen" || type === "king",
         sounds: { move: "sounds/slime-move.mp3" },
+        // 圖鑑用的技能清單（12/26 補）
+        bxSkills: [
+          ["移動", ({ pawn: "往前一格（照西洋棋）", rook: "直線，不限格數", bishop: "斜線，不限格數", knight: "L 形跳躍（可以越過棋子）", queen: "直線或斜線，不限格數", king: "周圍一格" })[type] + "・停在格子上"],
+          [P.attack.name, `行動點 2・傷害 ${P.attack.base}・${P.attack.style === "beam" ? "沿著移動路線的遠距離直線" : type === "pawn" ? "斜前方的格子" : "定點：打它能走到的格子"}・預告 ${P.attack.reaction} 秒`],
+          ...(P.trail ? [[P.trail.name, `滑過的格子留下軌跡・傷害 ${P.trail.base}`]] : []),
+          ...(P.summon ? [["召喚士兵", `每 ${P.summon.every} 回合・最多 ${P.summon.max} 隻`]] : []),
+          ...(P.phase2?.rook ? [["王車易位", "生命剩一半時叫來城堡"]] : []),
+        ],
       };
     }
     const variants = {};

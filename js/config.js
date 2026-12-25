@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226030254" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226030545" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -158,11 +158,13 @@ RPG.CONFIG = {
     },
     // 火槍手：保持距離開火（很長很細的紅框）
     pirateGunner: {
+      bulletKind: "wlBullet",        // 開槍畫成子彈（使用者 12/26：子彈不要是紅色雷射；畫法在 js/wildland.js 的 R.ProjArt）
       shot: {},
       sounds: {},
     },
     // 海盜船長・黑鰭（Boss）
     pirateCaptain: {
+      bulletKind: "wlBullet",        // 開槍畫成子彈（使用者 12/26：子彈不要是紅色雷射；畫法在 js/wildland.js 的 R.ProjArt）
       sweep: {}, // 橫掃：自己周圍
       shot: {}, // 火槍
       call: {}, // 「上啊！」叫來海盜
@@ -995,7 +997,7 @@ RPG.CONFIG = {
     bite: { name: "鉚釘利齒", ap: 1, length: 105, width: 84, base: 19, reaction: 0.85, sound: "sounds/wolf-bite.mp3" },
     pounce: { name: "蒸氣衝刺", ap: 2, length: 340, width: 84, base: 22, reaction: 1.0, cooldown: 2, sound: "sounds/hoffman-jet.mp3" },
     sounds: { move: "sounds/robot-move.mp3" }, drops: [{ item: "brassCog", chance: 0.6 }] });
-  E.rivetTank = G_("鉚釘砲車", "#6a5a4a", { hp: 128, atk: 26, df: 10, spd: 9, r: 38, keep: 300,
+  E.rivetTank = G_("鉚釘砲車", "#6a5a4a", { bulletKind: "wlBullet", hp: 128, atk: 26, df: 10, spd: 9, r: 38, keep: 300,
     shot: { name: "鉚釘砲", ranged: true, ap: 2, length: 640, width: 44, base: 21, reaction: 1.05, sound: "sounds/pirate-gun.mp3" },
     sounds: { move: "sounds/robot-move.mp3" }, drops: [{ item: "brassCog", chance: 0.8 }, { item: "potionHp", chance: 0.25 }] });
   E.steamGhost = W_("蒸氣幽靈", "#c8d8e0", { hp: 82, atk: 23, df: 4, spd: 14, r: 28, flank: 0.9,

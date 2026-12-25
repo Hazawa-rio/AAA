@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261226030254" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261226030545" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -216,7 +216,10 @@
   // ===== Boss 戰：壞脾氣店員 =====
   if (R.CONFIG) {
     const B0 = D.boss;
-    R.CONFIG.enemies.giftClerk = { name: "壞脾氣店員", ai: "giftClerk", bigBar: true, color: C.green, hp: B0.hp, atk: B0.atk, df: B0.df, spd: B0.spd, ap: B0.ap, moveCost: 1, r: B0.r };
+    R.CONFIG.enemies.giftClerk = { name: "壞脾氣店員", ai: "giftClerk", bigBar: true, color: C.green, hp: B0.hp, atk: B0.atk, df: B0.df, spd: B0.spd, ap: B0.ap, moveCost: 1, r: B0.r,
+      // 圖鑑用的技能清單（12/26 補）：每回合開箱，箱子裡是什麼
+      bxSkills: [["開箱", `每回合開 1 個箱子，打工時每交 ${B0.perBox} 個貨多開 1 個（最多 ${B0.max} 個）`],
+        ...D.bossBoxes.map((x) => [x.name, x.kind === "weapon" ? `店員的武器・傷害 ${x.move.base}` : x.kind === "arena" ? `整個店裡的攻擊・傷害 ${x.move.base}` : `打到店員自己${x.stun ? "・這回合停手" : ""}`])] };
     R.CONFIG.rooms.giftShop = {
       name: "危害禮品店", desc: "壞脾氣店員", hidden: true, retreat: null, bgm: "sounds/boss-giftclerk.mp3",
       help: "<b>壞脾氣店員</b>：每回合隨機打開櫃台上的禮物盒——可能是店員的武器（拳擊手套、大剪刀、緞帶、彩帶炮、驚喜盒），可能反過來打到店員自己，也可能是整個店裡的攻擊（禮物雨、包裝紙、彈簧小丑）。打工時交的貨越多，每回合開的箱子越多。",

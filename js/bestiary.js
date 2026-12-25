@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226030254" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226030545" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -50,6 +50,7 @@
   const REP = { blockBeast: "blockBeastRed" };
   const NAME = window.RPG.Data.merge("bestiary.name", {});
   const DESC = window.RPG.Data.merge("bestiary.desc", {});
+  const SKILLS = window.RPG.Data.get?.("bestiary.skills") || {};      // 自訂 AI、沒有一般技能欄位的敵人：圖鑑上的技能清單（js/data/items.js）
   const SK = { bite: "撕咬", pounce: "撲擊", ram: "撞擊", slam: "壓制", sweep: "橫掃", shot: "射擊", call: "召喚", spin: "迴旋", rend: "撕裂撲擊", gum: "噴泡泡糖", howl: "嚎叫", slash: "揮砍" };
 
   function defOf(sp) {
@@ -101,7 +102,7 @@
           }
           if (D.kit?.help) sks.push(`<li><b>打法</b><span>${esc(D.kit.help)}</span></li>`);
           // 自己寫的技能清單（自訂 AI 的 Boss，例如傑德・摩根）
-          for (const [n, t] of D.bxSkills || []) sks.push(`<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`);
+          for (const [n, t] of [...(D.bxSkills || []), ...(SKILLS[sp] || [])]) sks.push(`<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`);
           body += `<div class="bx-stats">${st.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("")}</div>${sks.length ? `<ul class="bx-skills">${sks.join("")}</ul>` : ""}`;
           const kit = R.EnemyKit?.describe(D);          // 攻擊方式、特有被動（js/enemy-kit.js）
           if (kit?.style || kit?.trait) body += `<ul class="bx-skills">${kit.style ? `<li><b>攻擊方式</b><span>${esc(kit.style)}</span></li>` : ""}${kit.trait ? `<li><b>被動</b><span>${esc(kit.trait)}</span></li>` : ""}</ul>`;

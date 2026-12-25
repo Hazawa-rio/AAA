@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/lb51726.js": "20261226030254" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/lb51726.js": "20261226030545" });
 // 地圖：#LB51726 洛比遊戲秀（S 級；使用者 11/28 改版）
 //   流程：酒館的參加券 → 海選現場（報名、後台休息區有在等人的家屬）→ 攝影棚的第一個遊戲「一二三，洛比不看你」
 //         → 洛比現身、吃掉被淘汰的人、攝影棚的門關上 → 從牆上的通風管逃到後台（可以帶著躲在通風管裡的阿哲）→ 打開後台的門（會驚動洛比）逃出去
