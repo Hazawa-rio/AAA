@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226062326" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：敵人、戰鬥房間、畫法（R.WildArt：戰鬥、地圖共用）
 //   數值、招式表、台詞在 js/data/wildland.js；玩法在 js/worlds/wl35471.js
 //   亡命之徒的 Boss 用 js/ai-bosses.js 的 bossKit（每個人一組招式）；傑德・「獠牙」・摩根的 Boss 戰等使用者設計（這裡不註冊）
@@ -141,7 +141,7 @@
       EA[k] = function (ctx, u, p) { person(ctx, p.x, p.y, u.r * 0.95, P.color, P.face, P.hat, { bandana: P.bandana }); };
       EA[k].top = P.big ? 46 : 34;
     }
-    EA.wlCoyote = (ctx, u, p, now) => coyote(ctx, p.x, p.y, u.r, u.def.color, now); EA.wlCoyote.top = 14;
+    // 荒野郊狼：用魔狼的畫法換顏色（battle-ui 的 drawWolf，顏色在資料檔 wlCoyote.wolf）
     EA.wlRattler = (ctx, u, p, now) => snake(ctx, p.x - 6, p.y - 8, u.r * 0.9, u.def.color, now); EA.wlRattler.top = 8;
     EA.wlVulture = (ctx, u, p, now) => vulture(ctx, p.x, p.y, u.r, u.def.color, now); EA.wlVulture.top = 20;
   }

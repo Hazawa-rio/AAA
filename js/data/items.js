@@ -1,18 +1,18 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226062326" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
-  "noHeatPack": {"name": "暖暖包", "desc": "極星七號留下的暖暖包。在無人響應的雪原上使用：體溫 +40", "color": "#e8a040", "icon": "bottle", "stack": 9, "field": true, "sell": 4},
+  "noHeatPack": {"name": "暖暖包", "desc": "極星七號留下的暖暖包。在無人響應的雪原上使用：體溫 +40", "color": "#e8a040", "icon": "heatpack", "stack": 9, "field": true, "sell": 4},
   "// 入場道具": "S 級時空的入場道具（使用者 12/26：可以作為商品）：時空驛站的票務窗口賣；在驛站的委託欄出示就能直接出發（js/worlds/st00001.js）",
-  "lbTicket": {"name": "洛比遊戲秀參加券", "desc": "「ADMIT ONE・參加券」。時空驛站的票務窗口有賣。在時空驛站的委託欄出示，就能直接從驛站出發去洛比遊戲秀（S 級，委託會自動接下）", "color": "#f8e060", "icon": "bottle", "stack": 1, "price": 120, "sell": 20, "entry": "LB51726"},
-  "swLetter": {"name": "索德綜合學院推薦信", "desc": "蓋好學院鋼印、內容還空著的推薦信。時空驛站的票務窗口有賣。在時空驛站的委託欄出示：寫好信、遞交，就能直接從驛站出發去索德綜合學院（S 級）", "color": "#e8dcc0", "icon": "bottle", "stack": 1, "price": 150, "sell": 25, "entry": "SW00003"},
-  "wwDraft": {"name": "緊急徵集令", "desc": "一張蓋著紅色印章的徵兵令。在時空驛站的委託欄出示，就能直接出發去壕溝和血（S 級，時空做好之後才買得到）", "color": "#8a6a4a", "icon": "bottle", "stack": 1, "price": 140, "sell": 20, "entry": "WW00001"},
-  "pdForm": {"name": "學派入會申請書", "desc": "悖論的學派入會申請書。在時空驛站的委託欄出示，就能直接出發去悖論（S 級，時空做好之後才買得到）", "color": "#c8c0e8", "icon": "bottle", "stack": 1, "price": 140, "sell": 20, "entry": "PD11111"},
+  "lbTicket": {"name": "洛比遊戲秀參加券", "desc": "「ADMIT ONE・參加券」。時空驛站的票務窗口有賣。在時空驛站的委託欄出示，就能直接從驛站出發去洛比遊戲秀（S 級，委託會自動接下）", "color": "#f8e060", "icon": "ticket", "stack": 1, "price": 120, "sell": 20, "entry": "LB51726"},
+  "swLetter": {"name": "索德綜合學院推薦信", "desc": "蓋好學院鋼印、內容還空著的推薦信。時空驛站的票務窗口有賣。在時空驛站的委託欄出示：寫好信、遞交，就能直接從驛站出發去索德綜合學院（S 級）", "color": "#e8dcc0", "icon": "letter", "stack": 1, "price": 150, "sell": 25, "entry": "SW00003"},
+  "wwDraft": {"name": "緊急徵集令", "desc": "一張蓋著紅色印章的徵兵令。在時空驛站的委託欄出示，就能直接出發去壕溝和血（S 級，時空做好之後才買得到）", "color": "#8a6a4a", "icon": "form", "stack": 1, "price": 140, "sell": 20, "entry": "WW00001"},
+  "pdForm": {"name": "學派入會申請書", "desc": "悖論的學派入會申請書。在時空驛站的委託欄出示，就能直接出發去悖論（S 級，時空做好之後才買得到）", "color": "#c8c0e8", "icon": "form", "stack": 1, "price": 140, "sell": 20, "entry": "PD11111"},
   "herb": {
     "name": "回復藥草",
     "desc": "回復 25% 生命",
     "color": "#4caf50",
-    "icon": "leaf",
+    "icon": "herb",
     "stack": 9,
     "use": {
       "hp": 0.25
@@ -25,7 +25,7 @@ RPG.Data.add("bag.items", {
     "name": "小瓶生命藥水",
     "desc": "回復 30% 生命",
     "color": "#e0524a",
-    "icon": "bottle",
+    "icon": "potion",
     "stack": 9,
     "use": {
       "hp": 0.3
@@ -39,7 +39,7 @@ RPG.Data.add("bag.items", {
     "name": "小瓶魔力藥水",
     "desc": "回復 40% 魔力（戰鬥中使用）",
     "color": "#4a8fe0",
-    "icon": "bottle",
+    "icon": "vial",
     "stack": 9,
     "use": {
       "mp": 0.4
@@ -92,7 +92,7 @@ RPG.Data.add("bag.items", {
     "name": "魔狼的肉",
     "desc": "可以賣給商店、帶回酒館請桑恩烤成食物，也可以當魚餌（容易釣到稀有魚類）",
     "color": "#c0504d",
-    "icon": "meat",
+    "icon": "steak",
     "stack": 20,
     "sell": 9,
     "mat": true,
@@ -111,7 +111,7 @@ RPG.Data.add("bag.items", {
     "name": "薇薇拉的蘑菇",
     "desc": "薇薇拉隨身帶著的蘑菇。當魚餌容易釣出珍品，但釣不出稀有的魚",
     "color": "#d0645a",
-    "icon": "berry",
+    "icon": "mushroom",
     "stack": 1,
     "bait": true,
     "virtual": true
@@ -120,7 +120,7 @@ RPG.Data.add("bag.items", {
     "name": "被搶的漁網",
     "desc": "從海盜船上搶回來的漁網，綁著漁會的木牌",
     "color": "#3f6f8f",
-    "icon": "drop",
+    "icon": "net",
     "stack": 1,
     "quest": true
   },
@@ -128,7 +128,7 @@ RPG.Data.add("bag.items", {
     "name": "荷馬史詩",
     "desc": "理性倉庫裡照採購清單領出來的書。普羅說微波爐需要文學之美的領導",
     "color": "#8a5a2a",
-    "icon": "drop",
+    "icon": "book",
     "stack": 1,
     "quest": true
   },
@@ -136,7 +136,7 @@ RPG.Data.add("bag.items", {
     "name": "難蛋",
     "desc": "電腦印錯的蛋，冒著怪味。要丟進報廢室……還是說服普羅拿它做實驗？",
     "color": "#6f7a4a",
-    "icon": "berry",
+    "icon": "egg",
     "stack": 1,
     "quest": true
   },
@@ -144,7 +144,7 @@ RPG.Data.add("bag.items", {
     "name": "雞蛋",
     "desc": "完美的、毫無苦難的雞蛋",
     "color": "#f4e6c8",
-    "icon": "berry",
+    "icon": "egg",
     "stack": 1,
     "quest": true
   },
@@ -152,7 +152,7 @@ RPG.Data.add("bag.items", {
     "name": "絕對失敗的配方",
     "desc": "每一行都被劃掉了的配方。所長瑪德蓮會用一點金幣收下它",
     "color": "#9aa0aa",
-    "icon": "leaf",
+    "icon": "recipe",
     "stack": 9,
     "quest": true
   },
@@ -160,7 +160,7 @@ RPG.Data.add("bag.items", {
     "name": "會動的布丁",
     "desc": "史萊姆的變體，在你手上抖個不停",
     "color": "#f2c86a",
-    "icon": "drop",
+    "icon": "pudding",
     "stack": 1,
     "quest": true
   },
@@ -168,7 +168,7 @@ RPG.Data.add("bag.items", {
     "name": "南瓜派",
     "desc": "髏髏烤的南瓜派，回復 35% 生命（旅館裡＝降低驚嚇值）",
     "color": "#e8781e",
-    "icon": "meat",
+    "icon": "pie",
     "stack": 9,
     "use": {
       "hp": 0.35
@@ -182,7 +182,7 @@ RPG.Data.add("bag.items", {
     "name": "幽靈汽水",
     "desc": "冒著白煙的汽水，回復 40% 魔力（戰鬥中使用）",
     "color": "#b8a8e8",
-    "icon": "bottle",
+    "icon": "can",
     "stack": 9,
     "use": {
       "mp": 0.4
@@ -195,7 +195,7 @@ RPG.Data.add("bag.items", {
     "name": "腦漿蛋糕",
     "desc": "髏髏做給喪屍住戶的蛋糕。看起來像腦，聞起來像草莓",
     "color": "#e8a0b0",
-    "icon": "berry",
+    "icon": "cake",
     "stack": 1,
     "quest": true
   },
@@ -203,7 +203,7 @@ RPG.Data.add("bag.items", {
     "name": "寄給昨天的道歉信",
     "desc": "信封上的郵戳是「昨天」。信很重，重得不像只有一張紙",
     "color": "#d8c8a0",
-    "icon": "leaf",
+    "icon": "letter",
     "stack": 1,
     "quest": true
   },
@@ -211,7 +211,7 @@ RPG.Data.add("bag.items", {
     "name": "方塊魚",
     "desc": "蒙德里安的理想國的黃色水面裡釣到的方塊形的魚。帶回酒館請桑恩烤，或賣給商店",
     "color": "#e8262c",
-    "icon": "block",
+    "icon": "fish",
     "stack": 20,
     "sell": 8,
     "mat": true
@@ -220,7 +220,7 @@ RPG.Data.add("bag.items", {
     "name": "烤方塊魚",
     "desc": "桑恩烤的方塊魚，烤出了整齊的格子紋。回復 35% 生命、20% 魔力",
     "color": "#c8742a",
-    "icon": "block",
+    "icon": "grilledfish",
     "stack": 9,
     "use": {
       "hp": 0.35,
@@ -234,7 +234,7 @@ RPG.Data.add("bag.items", {
     "name": "借來的墨水",
     "desc": "色塊野獸借給你的黑色輪廓線，化成了一小罐墨水。拿來補畫布上的白縫",
     "color": "#1d1d1f",
-    "icon": "bottle",
+    "icon": "jar",
     "stack": 9,
     "quest": true
   },
@@ -242,7 +242,7 @@ RPG.Data.add("bag.items", {
     "name": "冰咖啡",
     "desc": "斯賓沃迪大賭場的冰咖啡，苦到眼睛一亮。回復 70% 魔力（戰鬥中使用）",
     "color": "#5a3a22",
-    "icon": "bottle",
+    "icon": "icedcup",
     "stack": 9,
     "use": {
       "mp": 0.7
@@ -255,7 +255,7 @@ RPG.Data.add("bag.items", {
     "name": "牛排簡餐",
     "desc": "賭場員工餐的牛排，意外地好吃。回復 55% 生命",
     "color": "#a8442a",
-    "icon": "bottle",
+    "icon": "steak",
     "stack": 9,
     "use": {
       "hp": 0.55
@@ -268,28 +268,28 @@ RPG.Data.add("bag.items", {
   "platsMeatballs": {
     "name": "肉丸套餐",
     "desc": "無人家具城餐廳的招牌：十五顆肉丸、馬鈴薯泥、越橘果醬。沒有店員，但菜一直是熱的。回復 50% 生命",
-    "color": "#8a5a2a", "icon": "bottle", "stack": 9, "use": { "hp": 0.5 }, "field": true, "battle": true, "price": 45, "sell": 15
+    "color": "#8a5a2a", "icon": "plate", "stack": 9, "use": { "hp": 0.5 }, "field": true, "battle": true, "price": 45, "sell": 15
   },
   "platsSalmon": {
     "name": "鮭魚排",
     "desc": "無人家具城餐廳的鮭魚排，旁邊附一小杯沒人看得懂說明的醬汁。回復 35% 生命、30% 魔力",
-    "color": "#e8805a", "icon": "bottle", "stack": 9, "use": { "hp": 0.35, "mp": 0.3 }, "field": true, "battle": true, "price": 70, "sell": 20
+    "color": "#e8805a", "icon": "fishplate", "stack": 9, "use": { "hp": 0.35, "mp": 0.3 }, "field": true, "battle": true, "price": 70, "sell": 20
   },
   "platsSoftServe": {
     "name": "霜淇淋",
     "desc": "出口旁邊的霜淇淋機，自己會擠。回復 40% 魔力",
-    "color": "#f4ecd8", "icon": "bottle", "stack": 9, "use": { "mp": 0.4 }, "field": true, "battle": true, "price": 30, "sell": 8
+    "color": "#f4ecd8", "icon": "softserve", "stack": 9, "use": { "mp": 0.4 }, "field": true, "battle": true, "price": 30, "sell": 8
   },
   "platsHotdog": {
     "name": "熱狗",
     "desc": "便宜到不知道怎麼賺錢的熱狗。回復 25% 生命",
-    "color": "#c8502a", "icon": "bottle", "stack": 9, "use": { "hp": 0.25 }, "field": true, "battle": true, "price": 12, "sell": 4
+    "color": "#c8502a", "icon": "hotdog", "stack": 9, "use": { "hp": 0.25 }, "field": true, "battle": true, "price": 12, "sell": 4
   },
   "hotCocoa": {
     "name": "熱可可",
     "desc": "月台自動販賣機的熱可可，罐子燙手。回復 20% 生命",
     "color": "#7a4a2a",
-    "icon": "bottle",
+    "icon": "cup",
     "stack": 9,
     "use": {
       "hp": 0.2
@@ -303,7 +303,7 @@ RPG.Data.add("bag.items", {
     "name": "乳酸飲料",
     "desc": "月台自動販賣機的乳酸飲料，酸酸甜甜。解除一個負面狀態（破綻、麻痺、破防、虛弱……；戰鬥中使用）",
     "color": "#e8a0c0",
-    "icon": "bottle",
+    "icon": "vial",
     "stack": 9,
     "use": {
       "cleanse": 1
@@ -316,7 +316,7 @@ RPG.Data.add("bag.items", {
     "name": "鋁罐可樂",
     "desc": "月台自動販賣機的鋁罐可樂，冰得發麻。喝了之後 30 秒內，地圖探索的移動速度 ×1.5",
     "color": "#c0392b",
-    "icon": "bottle",
+    "icon": "can",
     "stack": 9,
     "use": {
       "rush": 30
@@ -329,7 +329,7 @@ RPG.Data.add("bag.items", {
     "name": "熊的毛皮",
     "desc": "熊身上掉下來的一塊毛皮，很暖。可以賣給商店。戰鬥中：披在身上（得到最大生命 15% 的護盾）",
     "color": "#8a5a32",
-    "icon": "block",
+    "icon": "pelt",
     "stack": 20,
     "sell": 12,
     "mat": true,
@@ -342,7 +342,7 @@ RPG.Data.add("bag.items", {
     "name": "舊車票",
     "desc": "剪票機肚子裡掉出來的舊車票，日期是好幾圈以前。可以賣給商店。戰鬥中：在最近的敵人面前剪一下（牠露出破綻 1 回合）",
     "color": "#d8c8a0",
-    "icon": "leaf",
+    "icon": "ticket",
     "stack": 20,
     "sell": 6,
     "mat": true,
@@ -355,7 +355,7 @@ RPG.Data.add("bag.items", {
     "name": "無人機晶片",
     "desc": "失控無人機掉下來的晶片。可以賣給商店。戰鬥中：丟到最近的敵人身上短路（牠的下一次行動被跳過）",
     "color": "#3a8a6a",
-    "icon": "block",
+    "icon": "chip",
     "stack": 20,
     "sell": 12,
     "mat": true,
@@ -395,7 +395,7 @@ RPG.Data.add("bag.items", {
     "name": "竹籤",
     "desc": "夜市兌換處的竹籤，上面的字被手汗磨掉了。在過渡時空裡（或委託做完之後）使用：抽一支籤，去一個隨機的地方",
     "color": "#c8a85a",
-    "icon": "leaf",
+    "icon": "stick",
     "stack": 9,
     "field": true,
     "exitTok": 1,
@@ -405,7 +405,7 @@ RPG.Data.add("bag.items", {
     "name": "紙燈籠",
     "desc": "夜市兌換處的紙燈籠，燈裡映著三個地方的影子。在過渡時空裡（或委託做完之後）使用：從三個附近的地方選一個去（執照 B 級以上才換得到）",
     "color": "#e83a2a",
-    "icon": "drop",
+    "icon": "paperlantern",
     "stack": 9,
     "field": true,
     "exitTok": 2,
@@ -415,7 +415,7 @@ RPG.Data.add("bag.items", {
     "name": "狐狸面具",
     "desc": "夜市兌換處的狐狸面具，戴上就看得見附近所有的路。在過渡時空裡（或委託做完之後）使用：從附近所有的地方選一個去（執照 A 級以上才換得到）",
     "color": "#f4f0e8",
-    "icon": "block",
+    "icon": "mask",
     "stack": 9,
     "field": true,
     "exitTok": 3,
@@ -425,7 +425,7 @@ RPG.Data.add("bag.items", {
     "name": "金魚提燈",
     "desc": "夜市兌換處最高級的獎品，金魚在燈裡游。在過渡時空裡（或委託做完之後）使用：去任何一個已經開放的時空（執照 S 級以上才換得到）",
     "color": "#f4a01e",
-    "icon": "drop",
+    "icon": "goldfish",
     "stack": 9,
     "field": true,
     "exitTok": 4,
@@ -435,7 +435,7 @@ RPG.Data.add("bag.items", {
     "name": "冰鈴草",
     "desc": "只在暴風雪最大的時候開花的藥草，花像一串冰做的小鈴鐺",
     "color": "#a8d8f0",
-    "icon": "leaf",
+    "icon": "bells",
     "stack": 1,
     "quest": true
   },
@@ -443,7 +443,7 @@ RPG.Data.add("bag.items", {
     "name": "米拉的貨",
     "desc": "一箱用列車上的報紙包著的貨，要在南月台交給買家",
     "color": "#8a6a3a",
-    "icon": "block",
+    "icon": "crate",
     "stack": 1,
     "quest": true
   },
@@ -451,7 +451,7 @@ RPG.Data.add("bag.items", {
     "name": "西瓜蟲們的果凍罐",
     "desc": "比你還大的果凍罐，扛著走得很慢",
     "color": "#e86a8a",
-    "icon": "drop",
+    "icon": "jelly",
     "stack": 1,
     "quest": true
   },
@@ -459,7 +459,7 @@ RPG.Data.add("bag.items", {
     "name": "一粒糧食",
     "desc": "比你的頭還大的穀粒",
     "color": "#e8c87a",
-    "icon": "berry",
+    "icon": "grain",
     "stack": 9,
     "quest": true
   },
@@ -467,7 +467,7 @@ RPG.Data.add("bag.items", {
     "name": "深海雲朵",
     "desc": "雲端上的海洋最底層的雲朵。捏得動、Q 彈、有點涼。可以拿來補洞，也可以賣給商店。戰鬥中：捏一捏，冷靜下來（解除一個負面狀態）",
     "color": "#e8f4ff",
-    "icon": "berry",
+    "icon": "cloud",
     "stack": 20,
     "sell": 14,
     "mat": true,
@@ -480,7 +480,7 @@ RPG.Data.add("bag.items", {
     "name": "潛水相機",
     "desc": "雲朵做的防水殼裡裝著一台相機。這片海的魚抓不到，只拍得到",
     "color": "#3a6a9a",
-    "icon": "block",
+    "icon": "camera",
     "stack": 1,
     "quest": true
   },
@@ -488,7 +488,7 @@ RPG.Data.add("bag.items", {
     "name": "完美的縫線",
     "desc": "被完美縫合的病人身上掉下來的縫線，針腳整齊得嚇人。可以賣給商店。戰鬥中：縫一下傷口（回復 15% 生命）",
     "color": "#9a7a8a",
-    "icon": "block",
+    "icon": "thread",
     "stack": 20,
     "sell": 14,
     "mat": true,
@@ -501,7 +501,7 @@ RPG.Data.add("bag.items", {
     "name": "訂製的鎮靜針",
     "desc": "精準到小數點第五位的鎮靜針。只適合那一位病人",
     "color": "#2a8a7a",
-    "icon": "bottle",
+    "icon": "syringe",
     "stack": 9,
     "quest": true
   },
@@ -509,7 +509,7 @@ RPG.Data.add("bag.items", {
     "name": "逃生繩",
     "desc": "礦井看守老鐵賣的繩子。在魔法森林的礦井裡使用，直接拉回地面（用完就沒了）",
     "color": "#c8b89a",
-    "icon": "bottle",
+    "icon": "rope",
     "stack": 5,
     "sell": 8
   },
@@ -517,7 +517,7 @@ RPG.Data.add("bag.items", {
     "name": "跳蛛的腳",
     "desc": "跳蛛掉下來的一隻腳，還會抽動。生態盒裡的幽靈螳螂最愛吃——在螳螂的盒子裡丟出去，牠會先去吃這個。也可以賣給商店。戰鬥中：丟向最近的敵人（14 傷害）",
     "color": "#4a4a52",
-    "icon": "berry",
+    "icon": "leg",
     "stack": 20,
     "sell": 6,
     "mat": true,
@@ -531,7 +531,7 @@ RPG.Data.add("bag.items", {
     "name": "蚜蟲的蜜露",
     "desc": "蚜蟲分泌的甜甜的蜜露。螞蟻搶著要，幽靈螳螂也會被甜味吸引——在螳螂的盒子裡丟出去，牠會先去舔這個。也可以賣給商店。戰鬥中：喝一口（回復 8% 生命）",
     "color": "#c8e07a",
-    "icon": "berry",
+    "icon": "honey",
     "stack": 20,
     "sell": 5,
     "mat": true,
@@ -545,7 +545,7 @@ RPG.Data.add("bag.items", {
     "name": "發光的蘑菇傘",
     "desc": "礦洞裡發光蘑菇的傘蓋。拿在手上能照亮一小塊地方，也可以賣給商店。戰鬥中：照向最近的敵人（牠睜不開眼，虛弱 1 回合）",
     "color": "#9ad8ff",
-    "icon": "berry",
+    "icon": "mushroom",
     "stack": 20,
     "sell": 14,
     "mat": true,
@@ -558,7 +558,7 @@ RPG.Data.add("bag.items", {
     "name": "2016 年的回憶",
     "desc": "黑市裡流通的童年回憶，摸起來是溫的。可以賣給商店。戰鬥中：握在手裡想起從前（回復 2 點行動點）",
     "color": "#e8b84a",
-    "icon": "berry",
+    "icon": "memory",
     "stack": 20,
     "sell": 16,
     "mat": true,
@@ -571,7 +571,7 @@ RPG.Data.add("bag.items", {
     "name": "青銅羽毛",
     "desc": "斯廷法羅斯怪鳥的羽毛，邊緣利得可以削水果。可以賣給商店。戰鬥中：擲向最近的敵人（傷害 22）",
     "color": "#b8863a",
-    "icon": "block",
+    "icon": "feather",
     "stack": 20,
     "sell": 22,
     "mat": true,
@@ -584,7 +584,7 @@ RPG.Data.add("bag.items", {
     "name": "像素碎片",
     "desc": "像素敵機掉下來的一格方塊，摸起來是平的。可以賣給商店。戰鬥中：塞進最近的敵人身上（牠的防禦破了 1 回合）",
     "color": "#e83a8a",
-    "icon": "block",
+    "icon": "pixel",
     "stack": 20,
     "sell": 22,
     "mat": true,
@@ -597,7 +597,7 @@ RPG.Data.add("bag.items", {
     "name": "孿神結晶",
     "desc": "孿神星的地表長出來的結晶，紅色的核、綠色的光，成對地長在一起。（任務道具的材料）",
     "color": "#2ec85a",
-    "icon": "block",
+    "icon": "crystalpair",
     "stack": 5,
     "quest": true
   },
@@ -605,7 +605,7 @@ RPG.Data.add("bag.items", {
     "name": "罐頭",
     "desc": "一個沒有標籤的罐頭。沒有開罐器——只能在紡紗機旁邊，直接用牙齒咬開它。（點一下使用；咬開會傷到嘴：理智值上限下降）",
     "color": "#a8a8b0",
-    "icon": "block",
+    "icon": "tin",
     "stack": 9,
     "quest": true,
     "field": true
@@ -614,7 +614,7 @@ RPG.Data.add("bag.items", {
     "name": "柯莉的呼喊",
     "desc": "「通了。這一次，通了。」——吃掉之後，這一輪冒險速度永久 +2（聽得見所有的鈴聲：先手更快）",
     "color": "#7a5a8a",
-    "icon": "bottle",
+    "icon": "cry",
     "stack": 3,
     "field": true,
     "use": {
@@ -627,7 +627,7 @@ RPG.Data.add("bag.items", {
     "name": "老鐸的呼喊",
     "desc": "「醒著。我醒著。」——吃掉之後，這一輪冒險生命上限永久 +12（不肯闔上的眼睛）",
     "color": "#4a4a3a",
-    "icon": "bottle",
+    "icon": "cry",
     "stack": 3,
     "field": true,
     "use": {
@@ -640,7 +640,7 @@ RPG.Data.add("bag.items", {
     "name": "瑟拉的呼喊",
     "desc": "一首沒有聲音的歌——吃掉之後，這一輪冒險攻擊力永久 +3（唱完它）",
     "color": "#a83a5a",
-    "icon": "bottle",
+    "icon": "cry",
     "stack": 3,
     "field": true,
     "use": {
@@ -653,7 +653,7 @@ RPG.Data.add("bag.items", {
     "name": "散射機槍",
     "desc": "戰機的改裝零件：普攻改成扇形散射（每顆傷害稍低）。到機庫的戰機旁改裝。",
     "color": "#ffb84a",
-    "icon": "block",
+    "icon": "gun",
     "stack": 1,
     "quest": true
   },
@@ -661,7 +661,7 @@ RPG.Data.add("bag.items", {
     "name": "充能加農砲",
     "desc": "戰機的改裝零件：按住 Z 蓄力、放開發射大砲彈（傷害大幅提高）。到機庫的戰機旁改裝。",
     "color": "#ff8a3a",
-    "icon": "block",
+    "icon": "cannon",
     "stack": 1,
     "quest": true
   },
@@ -669,7 +669,7 @@ RPG.Data.add("bag.items", {
     "name": "力場產生儀",
     "desc": "戰機的改裝零件：每 50 秒生出一個抵擋一次傷害的力場。到機庫的戰機旁改裝。",
     "color": "#78dcff",
-    "icon": "block",
+    "icon": "shield",
     "stack": 1,
     "quest": true
   },
@@ -677,7 +677,7 @@ RPG.Data.add("bag.items", {
     "name": "飛彈裝載箱",
     "desc": "戰機的改裝零件：每 30 秒自動發射飛彈。到機庫的戰機旁改裝。",
     "color": "#e8c84a",
-    "icon": "block",
+    "icon": "missile",
     "stack": 1,
     "quest": true
   },
@@ -685,7 +685,7 @@ RPG.Data.add("bag.items", {
     "name": "雷射艦炮",
     "desc": "戰機的改裝零件：每 30 秒自動發射雷射。到機庫的戰機旁改裝。",
     "color": "#ff3a78",
-    "icon": "block",
+    "icon": "laser",
     "stack": 1,
     "quest": true
   },
@@ -693,7 +693,7 @@ RPG.Data.add("bag.items", {
     "name": "超加速引擎",
     "desc": "戰機的改裝零件：使用駕駛員技能後，敵機子彈變慢。到機庫的戰機旁改裝。",
     "color": "#8affc8",
-    "icon": "block",
+    "icon": "engine",
     "stack": 1,
     "quest": true
   },
@@ -701,7 +701,7 @@ RPG.Data.add("bag.items", {
     "name": "信號標",
     "desc": "米斯莉做的小信標。插在登陸點，戰機就能循著它回到基地。（任務道具）",
     "color": "#3ab0e8",
-    "icon": "block",
+    "icon": "signal",
     "stack": 1,
     "quest": true
   },
@@ -709,7 +709,7 @@ RPG.Data.add("bag.items", {
     "name": "海葵的觸手凍",
     "desc": "孿生海葵的觸手，軟軟涼涼的。可以賣給商店。",
     "color": "#e86a9a",
-    "icon": "berry",
+    "icon": "tentacle",
     "stack": 20,
     "sell": 20,
     "mat": true
@@ -718,7 +718,7 @@ RPG.Data.add("bag.items", {
     "name": "盲鱗",
     "desc": "盲蛇、延綿鱷身上的鱗片，沒有一點光澤。可以賣給商店。",
     "color": "#3a8a4a",
-    "icon": "block",
+    "icon": "scale",
     "stack": 20,
     "sell": 26,
     "mat": true
@@ -727,7 +727,7 @@ RPG.Data.add("bag.items", {
     "name": "固方陣礦屑",
     "desc": "白色礦石固方陣敲下來的碎塊。是孿神星原生物種的食物。可以賣給商店。",
     "color": "#f0f0f0",
-    "icon": "block",
+    "icon": "ore",
     "stack": 20,
     "sell": 34,
     "mat": true
@@ -736,7 +736,7 @@ RPG.Data.add("bag.items", {
     "name": "特殊的固方陣",
     "desc": "水裡、洞穴裡才長得出來的固方陣，中心有一點紅光。原生物種的特別素材。可以賣給商店。",
     "color": "#ffd0d0",
-    "icon": "block",
+    "icon": "cube",
     "stack": 10,
     "sell": 90,
     "mat": true
@@ -745,7 +745,7 @@ RPG.Data.add("bag.items", {
     "name": "遺留物・折斷的舵片",
     "desc": "從水底、洞穴撈出來的舊飛行器零件。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
     "color": "#8aa0b8",
-    "icon": "block",
+    "icon": "rudder",
     "stack": 5,
     "sell": 120,
     "mat": true,
@@ -755,7 +755,7 @@ RPG.Data.add("bag.items", {
     "name": "遺留物・乾涸的燃料管",
     "desc": "管子裡還留著一點發甜的味道。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
     "color": "#b89a6a",
-    "icon": "block",
+    "icon": "tube",
     "stack": 5,
     "sell": 110,
     "mat": true,
@@ -765,7 +765,7 @@ RPG.Data.add("bag.items", {
     "name": "遺留物・刻字的銘牌",
     "desc": "字跡磨掉了大半，只剩下「……難行」兩個字。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
     "color": "#c8c8d0",
-    "icon": "block",
+    "icon": "nameplate",
     "stack": 5,
     "sell": 150,
     "mat": true,
@@ -775,7 +775,7 @@ RPG.Data.add("bag.items", {
     "name": "遺留物・會發熱的方塊",
     "desc": "掌心大小的黑方塊，一直微微發熱。算是寶物，之後也能拿去機庫改裝戰機。可以賣給商店。",
     "color": "#c8142a",
-    "icon": "block",
+    "icon": "warmcube",
     "stack": 5,
     "sell": 180,
     "mat": true,
@@ -785,7 +785,7 @@ RPG.Data.add("bag.items", {
     "name": "窒礙難行號的航行紀錄",
     "desc": "修好的窒礙難行號吐出來的紀錄晶片。（任務道具；線索之後補）",
     "color": "#e8d020",
-    "icon": "block",
+    "icon": "ship",
     "stack": 1,
     "quest": true
   },
@@ -793,7 +793,7 @@ RPG.Data.add("bag.items", {
     "name": "孿神星核",
     "desc": "孿神星最深處的一對星核。被原生物種守著。（任務道具的材料）",
     "color": "#c8142a",
-    "icon": "block",
+    "icon": "twincore",
     "stack": 1,
     "quest": true
   },
@@ -801,7 +801,7 @@ RPG.Data.add("bag.items", {
     "name": "托密爾號的零件",
     "desc": "死寂飛船托密爾號上拆下來的零件，表面黏著一點紫色的黏液。（任務道具的材料）",
     "color": "#8a8a98",
-    "icon": "block",
+    "icon": "part",
     "stack": 5,
     "quest": true
   },
@@ -809,7 +809,7 @@ RPG.Data.add("bag.items", {
     "name": "托密爾號的引擎核心",
     "desc": "托密爾號的引擎室裡取出的核心，被變異千禧蟲的觸手纏過。（任務道具的材料）",
     "color": "#e8d020",
-    "icon": "block",
+    "icon": "reactor",
     "stack": 1,
     "quest": true
   },
@@ -817,7 +817,7 @@ RPG.Data.add("bag.items", {
     "name": "除錯碼",
     "desc": "機台裡撿到的三段亂碼，拼起來好像是某個指令",
     "color": "#5aff9a",
-    "icon": "block",
+    "icon": "code",
     "stack": 3,
     "quest": true
   },
@@ -825,7 +825,7 @@ RPG.Data.add("bag.items", {
     "name": "一串葡萄",
     "desc": "東邊平原的葡萄藤上摘的，紫得發亮",
     "color": "#6a2a7a",
-    "icon": "berry",
+    "icon": "grapes",
     "stack": 1,
     "quest": true
   },
@@ -833,7 +833,7 @@ RPG.Data.add("bag.items", {
     "name": "一籃無花果",
     "desc": "市集攤位買的無花果，甜得黏手",
     "color": "#8a4a8a",
-    "icon": "berry",
+    "icon": "fig",
     "stack": 1,
     "quest": true
   },
@@ -841,7 +841,7 @@ RPG.Data.add("bag.items", {
     "name": "一罈葡萄酒",
     "desc": "半人馬克洛斯珍藏的葡萄酒。打開蓋子就醉了一半",
     "color": "#7a3a8a",
-    "icon": "bottle",
+    "icon": "amphora",
     "stack": 1,
     "quest": true
   },
@@ -849,7 +849,7 @@ RPG.Data.add("bag.items", {
     "name": "借來的造型泳圈",
     "desc": "一隻充氣火鶴泳圈。抱著它就能從海灘步道游進水上樂園",
     "color": "#ff7ac8",
-    "icon": "drop",
+    "icon": "ring",
     "stack": 1,
     "quest": true
   },
@@ -857,7 +857,7 @@ RPG.Data.add("bag.items", {
     "name": "小朋友的蛙鏡",
     "desc": "造浪池淺水區撈到的兒童蛙鏡，綁帶上寫著「小宇」",
     "color": "#5ac8f0",
-    "icon": "drop",
+    "icon": "goggles",
     "stack": 1,
     "quest": true
   },
@@ -865,7 +865,7 @@ RPG.Data.add("bag.items", {
     "name": "防水手機袋",
     "desc": "入園廣場有人弄丟的防水手機袋，裡面的手機還在震動",
     "color": "#3a8ad8",
-    "icon": "block",
+    "icon": "pouch",
     "stack": 1,
     "quest": true
   },
@@ -873,7 +873,7 @@ RPG.Data.add("bag.items", {
     "name": "被搶走的薯條",
     "desc": "從海鷗嘴裡搶回來的薯條。少了三根",
     "color": "#f2c200",
-    "icon": "meat",
+    "icon": "fries",
     "stack": 1,
     "quest": true
   },
@@ -881,7 +881,7 @@ RPG.Data.add("bag.items", {
     "name": "填好的問卷",
     "desc": "生復製藥的遊客滿意度問卷。最後幾題問得有點奇怪",
     "color": "#e8f4f8",
-    "icon": "leaf",
+    "icon": "survey",
     "stack": 9,
     "quest": true
   },
@@ -889,7 +889,7 @@ RPG.Data.add("bag.items", {
     "name": "尼斯水怪造型泳圈",
     "desc": "勇闖大浪的獎品：一隻縮小版的塑膠尼斯水怪泳圈。可以賣給商店，也可以抱回酒館當紀念",
     "color": "#3ab86a",
-    "icon": "block",
+    "icon": "nessie",
     "stack": 9,
     "sell": 60,
     "mat": true
@@ -898,7 +898,7 @@ RPG.Data.add("bag.items", {
     "name": "消暑冰淇淋",
     "desc": "水上樂園販賣部的冰淇淋，回復 30% 生命",
     "color": "#ffb0d0",
-    "icon": "bottle",
+    "icon": "cone",
     "stack": 9,
     "use": {
       "hp": 0.3
@@ -912,7 +912,7 @@ RPG.Data.add("bag.items", {
     "name": "雅典娜的橄欖枝",
     "desc": "供奉在雅典娜神殿裡的橄欖枝。拿在手上，好像有人在背後看著你",
     "color": "#7a9a4a",
-    "icon": "block",
+    "icon": "branch",
     "stack": 1,
     "quest": true
   },
@@ -920,7 +920,7 @@ RPG.Data.add("bag.items", {
     "name": "燒剩的紙錢",
     "desc": "紙紮人身上掉下來的紙錢，邊緣燒焦了。可以賣給商店。戰鬥中：燒掉一張（回復 30% 魔力）",
     "color": "#d8c890",
-    "icon": "block",
+    "icon": "joss",
     "stack": 20,
     "sell": 22,
     "mat": true,
@@ -933,7 +933,7 @@ RPG.Data.add("bag.items", {
     "name": "八卦鏡",
     "desc": "第七位道士留下的八卦鏡。照一下，能看見宅子裡本來看不見的東西（陰氣會上升）",
     "color": "#c8a040",
-    "icon": "block",
+    "icon": "mirror",
     "stack": 1,
     "quest": true
   },
@@ -941,7 +941,7 @@ RPG.Data.add("bag.items", {
     "name": "彼岸花的花瓣",
     "desc": "事務所外面彼岸花田的花瓣。據說能讓人想起已經忘記的事。可以賣給商店。戰鬥中：聞一下想起忘記的事（解除一個負面狀態、回復 10% 生命）",
     "color": "#c40a1e",
-    "icon": "berry",
+    "icon": "flower",
     "stack": 20,
     "sell": 16,
     "mat": true,
@@ -955,7 +955,7 @@ RPG.Data.add("bag.items", {
     "name": "古代機關的核心",
     "desc": "古代守衛機關、巡弋機關裡拆下來的發光核心。朵拉想要，也可以賣給商店。戰鬥中：放出核心的能量（身邊 180 內的敵人各 16 傷害）",
     "color": "#5ad0e0",
-    "icon": "berry",
+    "icon": "core",
     "stack": 20,
     "sell": 18,
     "mat": true,
@@ -969,7 +969,7 @@ RPG.Data.add("bag.items", {
     "name": "黃銅齒輪",
     "desc": "大型機械身上掉下來的齒輪，還在微微轉動。可以賣給商店。戰鬥中：彈向最近的敵人（傷害 24）",
     "color": "#c8962a",
-    "icon": "block",
+    "icon": "cog",
     "stack": 20,
     "sell": 22,
     "mat": true,
@@ -982,7 +982,7 @@ RPG.Data.add("bag.items", {
     "name": "鐘樓的零件",
     "desc": "停擺的鐘樓少掉的零件（主發條、擒縱輪、大齒輪）",
     "color": "#e8c050",
-    "icon": "block",
+    "icon": "cog",
     "stack": 3,
     "quest": true
   },
@@ -990,7 +990,7 @@ RPG.Data.add("bag.items", {
     "name": "會發光的鱗片",
     "desc": "水族館裡掉下來的鱗片，在暗處會發出藍光。可以賣給商店。戰鬥中：舉起來晃一晃（敵人看得出神，虛弱 1 回合）",
     "color": "#7ad8ff",
-    "icon": "berry",
+    "icon": "scale",
     "stack": 20,
     "sell": 18,
     "mat": true,

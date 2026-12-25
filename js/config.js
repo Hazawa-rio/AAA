@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226062326" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -527,7 +527,7 @@ RPG.CONFIG = {
   const R_AmStage = () => window.RPG.AmStage;          // 瑟拉的舞台保衛戰（js/am06661-battle.js）
   // #RU20314 古代遺跡科考隊：森林裡的魔物（B 級時空，比草原的強）
   E.mossSlime = Object.assign({}, E.slime, { name: "苔蘚史萊姆", color: "#4a7a3a", fill: "rgba(90,140,70,.22)", hp: 95, atk: 20, df: 5, spd: 7 });       // 暫定
-  E.forestWolf = Object.assign({}, E.wolf, { name: "林狼", hp: 85, atk: 19, df: 4, spd: 10 });                                                       // 暫定
+  E.forestWolf = Object.assign({}, E.wolf, { name: "林狼", wolf: { body: "#6f7a5a", dark: "#454e36", light: "#a2ab88", eye: "#e8c040" }, hp: 85, atk: 19, df: 4, spd: 10 });                                                       // 暫定
   Rm.ruinsWild = Object.assign({}, Rm.encounter, {
     name: "遺跡外的森林", desc: "古代遺跡外的森林",
     variants: {

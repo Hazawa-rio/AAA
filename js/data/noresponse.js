@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/noresponse.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/noresponse.js": "20261226062326" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   程式：js/noresponse.js（敵人、戰鬥、畫法、罹難者的 AI）、js/maps/no09080.js（地圖）、js/worlds/no09080.js（玩法）
 //   核心：用無線電找方向。真的求救訊號都是早就錄好的，永遠不會回應你；會回應的，是「另一個東西」
@@ -69,7 +69,7 @@ RPG.Data.add("noresponse", {
     "noFrozen": { "name": "凍僵的遇難者", "ai": "wolf", "color": "#8ab0c8", "face": "凍", "hp": 300, "atk": 36, "df": 14, "spd": 8, "ap": 3, "r": 30, "flank": 0.5, "style": "charge", "trait": "thickHide",
       "bite": { "name": "結冰的拳頭", "ap": 1, "length": 110, "width": 70, "base": 30, "reaction": 0.9, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "撲倒", "ap": 2, "length": 300, "width": 80, "base": 32, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
-    "noWolf": { "name": "雪盲狼", "ai": "wolf", "color": "#d8e4ec", "hp": 200, "atk": 34, "df": 9, "spd": 14, "ap": 3, "r": 28, "flank": 0.9, "style": "hitRun", "trait": "pack",
+    "noWolf": { "name": "雪盲狼", "ai": "wolf", "color": "#d8e4ec", "wolf": { "body": "#dfe7ee", "dark": "#8a9cae", "light": "#f6f9fc", "eye": "#9ab8d0" }, "hp": 200, "atk": 34, "df": 9, "spd": 14, "ap": 3, "r": 28, "flank": 0.9, "style": "hitRun", "trait": "pack",
       "bite": { "name": "撕咬", "ap": 1, "length": 110, "width": 60, "base": 26, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "從雪裡撲出來", "ap": 2, "length": 360, "width": 60, "base": 30, "reaction": 0.9, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
     "noWaver": { "name": "揮手的人", "ai": "wolf", "color": "#c8d8e8", "face": "　", "hp": 220, "atk": 36, "df": 8, "spd": 12, "ap": 3, "r": 28, "flank": 0.7, "style": "frenzy", "trait": "ambush",

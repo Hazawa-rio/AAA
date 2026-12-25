@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/noresponse.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/noresponse.js": "20261226062326" });
 // #NO09080 無人響應（SS 級；使用者 12/26）：敵人、戰鬥房間、畫法（R.NoArt：戰鬥、地圖共用）、罹難者的 AI
 //   資料在 js/data/noresponse.js；玩法在 js/worlds/no09080.js
 //   畫風：人形＝方塊＋特徵（凍僵的遇難者＝結霜的方塊；揮手的人＝白色的方塊，頭上一盞搖晃的提燈——不畫手）
@@ -127,7 +127,7 @@
     // 戰鬥畫法
     EA.noFrozen = (ctx, u, p) => box(ctx, p.x, p.y, u.r * 0.95, u.def.color, u.def.face, true); EA.noFrozen.top = 30;
     EA.noWaver = (ctx, u, p, now) => waver(ctx, p.x, p.y, u.r * 0.9, now, true); EA.noWaver.top = 56;
-    EA.noWolf = (ctx, u, p, now) => wolf(ctx, p.x, p.y, u.r, now); EA.noWolf.top = 14;
+    // 雪盲狼：用魔狼的畫法換顏色（battle-ui 的 drawWolf，顏色在資料檔 noWolf.wolf）
     EA.noResponder = (ctx, u, p, now) => responder(ctx, p.x, p.y, u.r * 0.8, now, { talk: u.state.talkUntil && now < u.state.talkUntil }); EA.noResponder.top = 80;
   }
 

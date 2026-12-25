@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226062326" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1256,14 +1256,15 @@
     return ctx.createPattern(c, "repeat");
   })();
   // 地圖上的魔狼（小）
-  function wolfIcon(x, y, a, s, red) {
+  function wolfIcon(x, y, a, s, red, T = {}) {      // T：換顏色（{body, dark, eye}），其他狼用
+
     ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(s, s);
     ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.beginPath(); ctx.ellipse(2, 3, 10, 16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#767b92"; ctx.strokeStyle = red ? "#e53935" : "#4c5066"; ctx.lineWidth = 2;
+    ctx.fillStyle = T.body || "#767b92"; ctx.strokeStyle = red ? "#e53935" : T.dark || "#4c5066"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 3, 8, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * 3, -13); ctx.lineTo(sd * 8, -20); ctx.lineTo(sd * 7, -10); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.beginPath(); ctx.ellipse(0, -11, 7, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.arc(-3, -12, 1.5, 0, Math.PI * 2); ctx.arc(3, -12, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = T.eye || "#e53935"; ctx.beginPath(); ctx.arc(-3, -12, 1.5, 0, Math.PI * 2); ctx.arc(3, -12, 1.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   function marker(x, y, now, color) {
@@ -1617,6 +1618,7 @@
     return c;
   };
   function drawMini(now) {
+    if (HOOK.miniOverride?.(mctx, now)) return;      // miniOverride：時空整個接管小地圖（例如無人響應：沒有訊號）
     if (!miniBg) miniBg = buildMini();
     mctx.drawImage(miniBg, 0, 0);
     mctx.strokeStyle = "rgba(29,29,31,.6)"; mctx.lineWidth = 1; mctx.strokeRect(cam.x * MS, cam.y * MS, VW * MS, VH * MS);
@@ -1843,7 +1845,7 @@
   let API = null;
   API = {
     R, MAP, trip, run, me, CH, BAG, CM, save, heal, maxHp, toast, say, bark, dlg, dlgSeq, openPanel, closePanel, goTo, dist, esc, renderHud, panel,
-    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, mouse: () => mouse, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; }, enemies, battle,
+    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, mouse: () => mouse, wolfIcon, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; }, enemies, battle,
   };
   if (R.WorldHooks?.[trip.world]) try { HOOK = R.WorldHooks[trip.world](API) || {}; } catch (e) { console.error(e); showError(`時空程式（${trip.world}${trip.scene ? "/" + trip.scene : ""}）：${e?.message || e}`); HOOK = {}; }
   // 委託以外的探索（js/wander.js）：每一趟隨機挑幾個事件，在隨機的時間、隨機的地點冒出來

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226062326" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -515,7 +515,7 @@
       L.forEach((k, i) => {
         const a = (i / n) * Math.PI * 2 + e.hx, ox = n > 1 ? Math.cos(a) * 32 : 0, oy = n > 1 ? Math.sin(a) * 20 : 0, F = DD.enemies[k], x = e.x + ox, y = e.y + oy + bob(i);
         if (k === "wlGunman" || k === "wlBrawler") A.person(ctx, x, y, 18, F.color, F.face, k === "wlBrawler" ? "#3a2a1a" : "#5a4632", { bandana: "#a82a2a" });
-        else if (k === "wlCoyote") A.coyote(ctx, x, y, 16, F.color, now);
+        else if (k === "wlCoyote") api.wolfIcon(x, y, e.face, 0.85, false, F.wolf);      // 郊狼＝魔狼換顏色
         else if (k === "wlRattler") A.snake(ctx, x - 8, y - 6, 14, F.color, now);
         else if (k === "wlVulture") A.vulture(ctx, x, y - (e.chasing ? 10 : 4), 15, F.color, now);
       });

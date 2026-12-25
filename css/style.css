@@ -325,6 +325,8 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .bag-ic.drop { width: 18px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: .85; }
 .bag-ic.berry { width: 18px; height: 18px; box-shadow: 0 0 8px var(--ic), inset -2px -3px 0 rgba(0,0,0,.25); }
 .bag-ic.block { width: 18px; height: 18px; border-radius: 1px; border: 2px solid #1d1d1f; box-shadow: inset 6px -4px 0 rgba(255,255,255,.25); }
+.bag-ic.svg { width: 24px; height: 24px; background: none; border-radius: 0; box-shadow: none; }
+.bag-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .bag-ic.leaf { width: 14px; height: 22px; border-radius: 0 100% 0 100%; }
 
 /* 地圖戰鬥：道具、撤退 */
@@ -355,4 +357,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .plate-skills .psk small { color: #6a6a6a; }
 .plate-skills .psk p { margin: 3px 0 0; font-size: 13px; line-height: 1.55; }
 .plate-skills .psk-k { display: inline-block; min-width: 30px; text-align: center; font-size: 11px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 1px 5px; }
-/* build */ :root { --build-css-style-css: "20261226060502"; }
+/* build */ :root { --build-css-style-css: "20261226062326"; }

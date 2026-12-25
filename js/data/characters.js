@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261226062326" });
 // 適格者的資料與數值：簡介、基礎數值（stats）、成長（growth）、技能的名字、說明、數值（傷害 base、範圍、冷卻…）、被動、強化樹的說明、測試數值面板（tune）。
 // 一個角色一份：RPG.Data.add("char.<角色 id>", { ... })。程式（js/characters/<id>.js）裡只剩函式。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。

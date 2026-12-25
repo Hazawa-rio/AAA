@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226062326" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -2484,7 +2484,8 @@
     ctx.translate(p.x, p.y);
     ctx.rotate(u.facing + Math.PI / 2);          // 頭朝上（面向方向）
     ctx.scale(s, s);
-    const body = alpha ? "#5d4b7c" : "#767b92", dark = alpha ? "#3a2a55" : "#4c5066", light = alpha ? "#8a72b0" : "#a5aabd";
+    const T = u.def.wolf || {};      // 其他狼（雪盲狼、荒野郊狼…）＝魔狼換顏色（使用者 12/26）：資料檔的 "wolf": {body, dark, light, eye}
+    const body = T.body || (alpha ? "#5d4b7c" : "#767b92"), dark = T.dark || (alpha ? "#3a2a55" : "#4c5066"), light = T.light || (alpha ? "#8a72b0" : "#a5aabd");
     // 影子
     ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(3, 4, 15, 25, 0, 0, Math.PI * 2); ctx.fill();
     // 骨刃（領頭）：身體左右兩側對稱的彎刀
@@ -2516,7 +2517,7 @@
     ctx.beginPath(); ctx.ellipse(0, -28, 5, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#1d1d1f"; ctx.beginPath(); ctx.arc(0, -33, 2.2, 0, Math.PI * 2); ctx.fill();
     // 眼睛
-    ctx.fillStyle = alpha ? "#d27bff" : "#e53935";
+    ctx.fillStyle = T.eye || (alpha ? "#d27bff" : "#e53935");
     ctx.beginPath(); ctx.arc(-4.5, -21, 2, 0, Math.PI * 2); ctx.arc(4.5, -21, 2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }

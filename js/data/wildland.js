@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226062326" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：亡命之徒、藏身處、調查方法、鎮上的人、敵人。程式在 js/wildland.js（敵人、戰鬥、畫法）和 js/worlds/wl35471.js（玩法）
 //   玩法：酒館的通緝令選一個搜查對象 → 調查（方法很多、沒有固定順序，每一條情報會排除一些藏身處）→ 去藏身處追捕 → 戰鬥
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -263,7 +263,7 @@ RPG.Data.add("wildland", {
     "wlBrawler": { "name": "亡命徒的打手", "ai": "wolf", "color": "#7a4a3a", "face": "打", "hp": 230, "atk": 30, "df": 10, "spd": 10, "ap": 3, "r": 30, "flank": 0.6, "style": "charge", "trait": "thickHide",
       "bite": { "name": "老拳", "ap": 1, "length": 110, "width": 70, "base": 24, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "撲上來", "ap": 2, "length": 320, "width": 70, "base": 26, "reaction": 0.95, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
-    "wlCoyote":  { "name": "荒野郊狼", "ai": "wolf", "color": "#b8945a", "hp": 120, "atk": 26, "df": 5, "spd": 14, "ap": 3, "r": 26, "flank": 0.9, "style": "hitRun", "trait": "pack",
+    "wlCoyote":  { "name": "荒野郊狼", "ai": "wolf", "color": "#b8945a", "wolf": { "body": "#b8945a", "dark": "#7a5a32", "light": "#e0c896", "eye": "#e8b030" }, "hp": 120, "atk": 26, "df": 5, "spd": 14, "ap": 3, "r": 26, "flank": 0.9, "style": "hitRun", "trait": "pack",
       "bite": { "name": "撕咬", "ap": 1, "length": 110, "width": 60, "base": 20, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "飛撲", "ap": 2, "length": 340, "width": 60, "base": 22, "reaction": 0.95, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
     "wlRattler": { "name": "響尾蛇", "ai": "wolf", "color": "#a8884a", "hp": 100, "atk": 30, "df": 4, "spd": 12, "ap": 3, "r": 22, "flank": 0.5, "style": "frenzy", "trait": "ambush",

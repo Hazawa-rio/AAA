@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226062326" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   地圖在 js/maps/no09080.js；敵人、戰鬥、罹難者在 js/noresponse.js；數值和文本在 js/data/noresponse.js
 //   核心：用無線電找方向
@@ -258,14 +258,20 @@
       for (let i = 0; i < n; i++) { const x = me.x - 700 + ((i * 173 + now * wind * (1 + (i % 4) * 0.3)) % 1400), y = me.y - 420 + ((i * 97 + now * (0.06 + (i % 3) * 0.03)) % 840); ctx.fillRect(x, y, 2 + (i % 3), 2 + (i % 3)); }
       drawMeter(now);
     }
-    function mini(dot, now, M) {
-      // 小地圖被風雪蓋住：只看得到去過的小屋、點過的火、找到的信標、營地
-      M.rect(0, 0, MAP.w, MAP.h, "#eef3f8");
-      M.rect(MAP.camp.x - 60, MAP.camp.y - 60, 120, 120, "#c84a3a");
-      for (const h of MAP.huts) if (no.huts.includes(h.id)) M.rect(h.rect.x, h.rect.y, h.rect.w, h.rect.h, "#8a7a6a");
-      DD.fires.forEach(([x, y], i) => { if (no.fires[i]) dot(x, y, 3, (no.fires[i] || 0) > no.t ? "#ff8a2a" : "#8a8a92"); });
-      for (const b of no.beacons) if (no.seen.includes(b.id)) dot(b.x, b.y, 4, no.off.includes(b.id) ? "#6a6a72" : "#e83c28");
-      dot(me.x, me.y, 4, "#2a3a52");
+    // 小地圖整個屏蔽（使用者 12/26）：一片雜訊＋「沒有訊號」
+    function miniOverride(c, now) {
+      const w = c.canvas.width, h = c.canvas.height;
+      c.fillStyle = "#1a1e24"; c.fillRect(0, 0, w, h);
+      let seed = Math.floor(now / 90);
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const v = Math.floor(rnd() * 60 + 30); c.fillStyle = `rgb(${v},${v + 4},${v + 10})`; c.fillRect(x, y, 4, 4); }
+      c.fillStyle = `rgba(255,255,255,${0.06 + 0.04 * Math.sin(now / 120)})`; c.fillRect(0, (now / 12) % h, w, 6);
+      c.fillStyle = "rgba(10,12,16,.72)"; c.fillRect(0, h / 2 - 22, w, 44);
+      c.fillStyle = "#d8e2ec"; c.font = "900 18px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.globalAlpha = 0.75 + 0.25 * Math.sin(now / 300); c.fillText("沒有訊號", w / 2, h / 2 - 3); c.globalAlpha = 1;
+      c.fillStyle = "#7a8a9a"; c.font = "11px 'Noto Sans TC',sans-serif"; c.fillText("NO SIGNAL", w / 2, h / 2 + 13);
+      c.textAlign = "start"; c.textBaseline = "alphabetic";
+      return true;
     }
     // ===== 點東西 =====
     function click(p) {
@@ -310,7 +316,7 @@
     function blocked(x, y, h) { for (const c of MAP.round) if (Math.abs(c.x - x) < 80 && Math.abs(c.y - y) < 80 && dist(x, y, c.x, c.y) < c.r + h * 0.8) return true; return false; }
     // 敵人在地圖上的樣子
     function drawEnemy(e, now, red) {
-      if (e.kind === "wolves") { for (let i = 0; i < 3; i++) R.NoArt.wolf(ctx, e.x + (i - 1) * 34, e.y + (i % 2) * 14 + Math.sin(now / 120 + i) * (e.chasing ? 2 : 0.5), 16, now); }
+      if (e.kind === "wolves") { const T = DD.enemies.noWolf.wolf; for (let i = 0; i < 3; i++) api.wolfIcon(e.x + (i - 1) * 34, e.y + (i % 2) * 14 + Math.sin(now / 120 + i) * (e.chasing ? 2 : 0.5), e.face, 0.9, false, T); }
       else if (e.kind === "frozen") { for (let i = 0; i < 2; i++) R.NoArt.box(ctx, e.x + (i ? 24 : -24), e.y, 18, "#8ab0c8", "凍", true); }
       else return false;
       if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 50, 0, Math.PI * 2); ctx.stroke(); }
@@ -318,7 +324,7 @@
     }
     hud();
     return {
-      drawFloor, draw, drawTop, mini, click, act, blocked, drawEnemy, update,
+      drawFloor, draw, drawTop, miniOverride, click, act, blocked, drawEnemy, update,
       hideOnMini: () => true,
       useItem(id) { if (id !== "noHeatPack") return false; usePack(); return "close"; },
       _api: api, _no: () => no, _die: die, _strength: strength,

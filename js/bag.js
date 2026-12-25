@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261226060502" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261226062326" });
 // 冒險的行囊（道具欄 20 格）：任務道具、消耗品、素材
 // 地圖探索、地圖上的戰鬥、酒館（酒保烤肉）都會用到
 // use：{ hp: 回復最大生命的比例, mp: 回復最大魔力的比例 }；field = 地圖上可以用、battle = 戰鬥中可以用（花 1 行動點）
@@ -150,6 +150,8 @@
     // 畫一個小圖示（HTML）
     icon(id) {
       const it = ITEMS[id];
+      const sv = R.ItemIcons?.svg(it?.icon, it?.color);      // 每種道具自己的形狀（js/item-icons.js）
+      if (sv) return `<i class="bag-ic svg">${sv}</i>`;
       return `<i class="bag-ic ${it?.icon || ""}" style="--ic:${it?.color || "#999"}"></i>`;
     },
     // 戰鬥結束掉落：依掉落表擲骰
