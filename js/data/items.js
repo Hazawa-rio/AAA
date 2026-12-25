@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226013133" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226022446" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1025,6 +1025,12 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "wlFangNecklace": {
+    "id": "wlFangNecklace", "name": "獠牙的斷牙項鍊", "rarity": "legendary",
+    "desc": "傑德・「獠牙」・摩根脖子上那顆斷掉的犬齒，用皮繩串著。「往後的路我罩著你們。」攻擊 +6、速度 +1；每場戰鬥第一次受到致命傷害時，留下 1 點生命",
+    "stats": { "atk": 6, "spd": 1 }, "source": "狂野之地・打贏傑德・「獠牙」・摩根（他不會被逮捕，會把項鍊交給你）",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M6 6 Q16 20 26 6\" fill=\"none\" stroke=\"#6a4422\" stroke-width=\"2.5\"/><path d=\"M13 13 L16 28 L19 13 Z\" fill=\"#f4ecd8\" stroke=\"#3a2a1a\" stroke-width=\"1.6\"/><path d=\"M16 20 L19 13\" stroke=\"#3a2a1a\" stroke-width=\"1.2\"/><path d=\"M14 19 L18 21\" stroke=\"#a83a2a\" stroke-width=\"1.4\"/></svg>"
+  },
   "gfSpring": {
     "id": "gfSpring", "name": "彈簧小丑的發條", "rarity": "epic",
     "desc": "從壞脾氣店員的盒子底下找到的發條，轉一下，裡面的彈簧就「啵」地一聲彈出來。完美閃避時，朝最近的敵人彈出一記拳擊手套（傷害 16）",

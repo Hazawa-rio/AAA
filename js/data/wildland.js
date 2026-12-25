@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226013133" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226022446" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：亡命之徒、藏身處、調查方法、鎮上的人、敵人。程式在 js/wildland.js（敵人、戰鬥、畫法）和 js/worlds/wl35471.js（玩法）
 //   玩法：酒館的通緝令選一個搜查對象 → 調查（方法很多、沒有固定順序，每一條情報會排除一些藏身處）→ 去藏身處追捕 → 戰鬥
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -40,28 +40,29 @@ RPG.Data.add("wildland", {
 
   "// methods": "調查方法：where＝在哪裡（建築的 id，或 field 野外）；gives＝會給哪幾種情報（exclude＝直接排除幾個錯的藏身處，near＝足跡附近）；cost＝金幣；mult＝成功率倍率；morgan＝對傑德有沒有用（數字＝成功率倍率）",
   "methods": {
-    "bartender": { "where": "saloon",   "name": "請酒保喝一杯",       "cost": 5,  "gives": ["dir", "land"],  "mult": 1.0, "morgan": false },
-    "poker":     { "where": "saloon",   "name": "上賭桌賭一把",       "cost": 10, "gives": ["dir", "land", "roof", "water", "rail"], "mult": 9, "morgan": false },
-    "townhall":  { "where": "townhall", "name": "調閱巡邏隊的報告",   "cost": 0,  "gives": ["dir"],          "mult": 0.9, "morgan": false },
+    "bartender": { "rumor": true, "where": "saloon",   "name": "請酒保喝一杯",       "cost": 5,  "gives": ["dir", "land"],  "mult": 1.0, "morgan": false },
+    "poker":     { "rumor": true, "where": "saloon",   "name": "上賭桌賭一把",       "cost": 10, "gives": ["dir", "land", "roof", "water", "rail"], "mult": 9, "morgan": false },
+    "townhall":  { "rumor": true, "where": "townhall", "name": "調閱巡邏隊的報告",   "cost": 0,  "gives": ["dir"],          "mult": 0.9, "morgan": false },
     "sheriff":   { "where": "sheriff",  "name": "翻警長的舊案卷宗",   "cost": 0,  "gives": ["exclude2"],     "mult": 1.0, "morgan": false },
     "bank":      { "where": "bank",     "name": "查銀行的兌換帳本",   "cost": 0,  "gives": ["land", "rail"], "mult": 0.9, "morgan": false },
     "general":   { "where": "general",  "name": "問雜貨店他買了什麼", "cost": 10, "gives": ["roof", "water"], "mult": 1.0, "morgan": false },
     "telegraph": { "where": "telegraph","name": "攔截他的電報",       "cost": 25, "gives": ["excludeHalf"],  "mult": 1.0, "morgan": 2 },
     "stable":    { "where": "stable",   "name": "比對蹄印",           "cost": 0,  "gives": ["dir"],          "mult": 1.1, "morgan": false, "horse": true },
-    "smith":     { "where": "smith",    "name": "問鐵匠誰來修過東西", "cost": 0,  "gives": ["land", "dir"],  "mult": 0.8, "morgan": false },
-    "hotel":     { "where": "hotel",    "name": "偷看旅館的住客登記簿", "cost": 5, "gives": ["roof", "rail"], "mult": 0.9, "morgan": false },
-    "station":   { "where": "station",  "name": "問站務員有沒有見過他", "cost": 0, "gives": ["rail", "dir"],  "mult": 0.9, "morgan": false },
+    "smith":     { "rumor": true, "where": "smith",    "name": "問鐵匠誰來修過東西", "cost": 0,  "gives": ["land", "dir"],  "mult": 0.8, "morgan": false },
+    "hotel":     { "rumor": true, "where": "hotel",    "name": "偷看旅館的住客登記簿", "cost": 5, "gives": ["roof", "rail"], "mult": 0.9, "morgan": false },
+    "station":   { "rumor": true, "where": "station",  "name": "問站務員有沒有見過他", "cost": 0, "gives": ["rail", "dir"],  "mult": 0.9, "morgan": false },
     "undertaker":{ "where": "undertaker","name": "驗看他留下的屍體",  "cost": 0,  "gives": ["land", "dir"],  "mult": 0.8, "morgan": 4 },
-    "folk":      { "where": "field",    "name": "跟路人打聽",         "cost": 0,  "gives": ["dir", "land", "roof", "water", "rail"], "mult": 0.5, "morgan": false },
-    "cabin":     { "where": "field",    "name": "搜查荒野的空屋",     "cost": 0,  "gives": ["dir", "land", "roof", "water", "rail"], "mult": 1.2, "morgan": 1.5 },
+    "folk":      { "rumor": true, "where": "field",    "name": "跟路人打聽",         "cost": 0,  "gives": ["dir", "land", "roof", "water", "rail"], "mult": 0.5, "morgan": false },
+    "cabin":     { "rumor": true, "where": "field",    "name": "搜查荒野的空屋",     "cost": 0,  "gives": ["dir", "land", "roof", "water", "rail"], "mult": 1.2, "morgan": 1.5 },
     "tracks":    { "where": "field",    "name": "追蹤足跡",           "cost": 0,  "gives": ["near"],         "mult": 9, "morgan": 9 },
     "gang":      { "where": "field",    "name": "逼問他的手下",       "cost": 0,  "gives": ["excludeMost"],  "mult": 9, "morgan": false }
   },
 
+  "// rumor": "傳聞是假的機率（使用者 12/26：越危險的亡命徒，情報裡越多假的傳聞）。只有 methods 裡標 rumor 的方法（聽來的話）會是假的；足跡、帳本、電報、驗屍這類一定是真的",
   "// outlaws": "亡命之徒：danger 危險度（★）、norm 正規化進度、bounty 賞金、info 情報多寡（調查的成功率）、start 開始就知道幾條情報、horse 有馬（看到你會騎馬逃）、stand 不逃（在藏身處等你）、boss 戰鬥（kit＝js/ai-bosses.js 的招式積木）",
   "outlaws": {
     "snakeBill": {
-      "name": "「響尾蛇」比爾・克萊", "short": "比爾", "danger": 1, "norm": 0.15, "bounty": 60, "info": 0.85, "start": 2, "horse": true,
+      "rumor": 0.1, "name": "「響尾蛇」比爾・克萊", "short": "比爾", "danger": 1, "norm": 0.15, "bounty": 60, "info": 0.85, "start": 2, "horse": true,
       "face": "蛇", "color": "#7a8a3a", "hat": "#4a4a2a",
       "poster": "偷馬賊、拿響尾蛇嚇唬人的混混。腰上掛著一整圈蛇牙。活捉或死亡皆可。",
       "spot": "「嘶——又是賞金獵人？我的小寶貝們最喜歡你這種人了。」",
@@ -73,7 +74,7 @@ RPG.Data.add("wildland", {
           { "use": "call", "kind": "wlRattler", "ap": 2, "max": 2, "line": "（踢翻了腳邊的木箱——兩條響尾蛇爬了出來）" } ] } }
     },
     "drunkTom": {
-      "name": "「醉鬼」湯米・布朗", "short": "湯米", "danger": 1, "norm": 0.15, "bounty": 55, "info": 0.85, "start": 2, "horse": false,
+      "rumor": 0.1, "name": "「醉鬼」湯米・布朗", "short": "湯米", "danger": 1, "norm": 0.15, "bounty": 55, "info": 0.85, "start": 2, "horse": false,
       "face": "醉", "color": "#a86a3a", "hat": "#6a4a2a",
       "poster": "砸了三間酒館、欠了七間酒館的錢。喝醉的時候槍法特別準，沒喝醉的時候從來沒人見過。",
       "spot": "「嗝——你、你是來請我喝酒的嗎？不是？那……那就去死吧！」",
@@ -85,7 +86,7 @@ RPG.Data.add("wildland", {
           { "use": "spin", "name": "醉拳", "ap": 2, "cd": 1, "range": 140, "radius": 140, "base": 26, "reaction": 1.0 } ] } }
     },
     "mcTwins": {
-      "name": "麥寇提家的雙胞胎", "short": "雙胞胎", "danger": 2, "norm": 0.25, "bounty": 110, "info": 0.7, "start": 1, "horse": false, "stand": true,
+      "rumor": 0.2, "name": "麥寇提家的雙胞胎", "short": "雙胞胎", "danger": 2, "norm": 0.25, "bounty": 110, "info": 0.7, "start": 1, "horse": false, "stand": true,
       "face": "雙", "color": "#8a4a3a", "hat": "#3a2a1a",
       "poster": "艾克和歐比・麥寇提。哥哥拿霰彈槍，弟弟玩炸藥。兩個人從來不分開，也從來不逃。",
       "spot": "艾克：「歐比，有客人。」　歐比：「嘿嘿，我最喜歡客人了。」",
@@ -102,7 +103,7 @@ RPG.Data.add("wildland", {
       ]
     },
     "widowMartha": {
-      "name": "「鐵路寡婦」瑪莎・格雷", "short": "瑪莎", "pron": "她", "danger": 2, "norm": 0.25, "bounty": 120, "info": 0.7, "start": 1, "horse": true,
+      "rumor": 0.2, "name": "「鐵路寡婦」瑪莎・格雷", "short": "瑪莎", "pron": "她", "danger": 2, "norm": 0.25, "bounty": 120, "info": 0.7, "start": 1, "horse": true,
       "face": "寡", "color": "#4a3a5a", "hat": "#1a1a22",
       "poster": "專搶火車的女人，一身黑衣。據說她的丈夫是被鐵路公司害死的。長槍射程極遠。",
       "spot": "「又一個鐵路公司的走狗？……不是？那你更該死了。」",
@@ -115,7 +116,7 @@ RPG.Data.add("wildland", {
           "phase2": { "line": "「他們也是這樣對我丈夫的……」", "ap": 1 } } }
     },
     "hawk": {
-      "name": "「禿鷹」以西結・霍克", "short": "霍克", "danger": 3, "norm": 0.35, "bounty": 200, "info": 0.55, "start": 1, "horse": true,
+      "rumor": 0.3, "name": "「禿鷹」以西結・霍克", "short": "霍克", "danger": 3, "norm": 0.35, "bounty": 200, "info": 0.55, "start": 1, "horse": true,
       "face": "鷹", "color": "#5a4a3a", "hat": "#2a2018",
       "poster": "狙擊手。在一英里外打下過驛馬車的車夫。他走過的地方，天上總有禿鷹在繞。",
       "spot": "「……我在三英里外就看見你了。」",
@@ -127,7 +128,7 @@ RPG.Data.add("wildland", {
           { "use": "call", "kind": "wlVulture", "ap": 2, "max": 2, "line": "（吹了一聲口哨——禿鷹從天上俯衝下來）" } ] } }
     },
     "dynoDan": {
-      "name": "「炸藥」丹・歐萊利", "short": "丹", "danger": 3, "norm": 0.35, "bounty": 210, "info": 0.55, "start": 1, "horse": true,
+      "rumor": 0.3, "name": "「炸藥」丹・歐萊利", "short": "丹", "danger": 3, "norm": 0.35, "bounty": 210, "info": 0.55, "start": 1, "horse": true,
       "face": "炸", "color": "#c85a2a", "hat": "#5a2a1a",
       "poster": "前礦工。炸過兩座銀行、一座橋、一列火車。眉毛已經沒了。",
       "spot": "「哈！我剛好還剩一整箱！」",
@@ -139,7 +140,7 @@ RPG.Data.add("wildland", {
           { "use": "rain", "name": "甩一整排", "pattern": "line", "n": 5, "radius": 75, "stagger": 0.16, "ap": 2, "cd": 0, "base": 24, "reaction": 1.0, "sound": "sounds/explosion.mp3" } ] } }
     },
     "preacher": {
-      "name": "「牧師」以利亞・凱恩", "short": "凱恩", "danger": 4, "norm": 0.5, "bounty": 320, "info": 0.4, "start": 0, "horse": false, "stand": true,
+      "rumor": 0.4, "name": "「牧師」以利亞・凱恩", "short": "凱恩", "danger": 4, "norm": 0.5, "bounty": 320, "info": 0.4, "start": 0, "horse": false, "stand": true,
       "face": "牧", "color": "#2a2a30", "hat": "#101014",
       "poster": "穿著牧師袍的神槍手，殺人之前會先替對方禱告。沒有人知道他是不是真的牧師。",
       "spot": "「孩子，跪下吧。我替你禱告。」",
@@ -151,7 +152,7 @@ RPG.Data.add("wildland", {
           { "use": "blink", "name": "背後的一槍", "ap": 2, "cd": 1, "behind": 85, "half": 60, "radius": 150, "base": 28, "heal": 0, "reaction": 0.9, "sound": "sounds/pirate-gun.mp3" } ] } }
     },
     "redRosa": {
-      "name": "「紅手」羅莎・維加", "short": "羅莎", "pron": "她", "danger": 4, "norm": 0.5, "bounty": 340, "info": 0.4, "start": 0, "horse": true,
+      "rumor": 0.4, "name": "「紅手」羅莎・維加", "short": "羅莎", "pron": "她", "danger": 4, "norm": 0.5, "bounty": 340, "info": 0.4, "start": 0, "horse": true,
       "face": "紅", "color": "#b81e2a", "hat": "#3a0a10",
       "poster": "雙槍、長鞭、一隻染紅的手套。帶著一群手下橫行邊境，搶的錢一半都分給了窮人。",
       "spot": "「賞金獵人？好啊——讓我看看你值多少錢。」",
@@ -168,11 +169,60 @@ RPG.Data.add("wildland", {
 
   "// morgan": "傑德・「獠牙」・摩根：最危險、情報最少（使用者 12/26 設定）。Boss 戰由使用者親自設計——ready 是 false 時，追到他只會看到他留下的痕跡，不會開戰、不給進度",
   "morgan": {
-    "id": "morgan", "name": "傑德・「獠牙」・摩根", "short": "摩根", "danger": 5, "norm": 1.0, "bounty": 1000, "info": 0.12, "start": 0, "horse": false,
+    "id": "morgan", "rumor": 0.5, "name": "傑德・「獠牙」・摩根", "short": "摩根", "danger": 5, "norm": 1.0, "bounty": 1000, "info": 0.12, "start": 0, "horse": false,
     "face": "牙", "color": "#3a3a44", "hat": "#141418",
     "// poster": "傑德的通緝令上只有名字和一個牙印（使用者 12/26；畫在 js/worlds/wl35471.js 的 board）——設定（給你看的，遊戲裡不顯示）：適格體質的狼形獸人，神槍手",
     "poster": "",
-    "ready": false,
+    "ready": true,
+    "stand": true,
+    "spot": "……",
+    "// boss": "Boss 戰（使用者 12/26 設計；程式在 js/morgan.js）。數值暫定",
+    "boss": {
+      "hp": 1500, "atk": 34, "df": 12, "spd": 14, "ap": 6, "r": 34,
+      "dodge": 0.22, "dodgeSmoke": 0.5, "dodgeStep": 70,
+      "mag": 6, "fangChance": 0.4,
+      "bullet": { "speed": 1050, "r": 8, "base": 26, "ap": 1 },
+      "fang": { "speed": 210, "r": 9, "base": 9, "ap": 2, "n": 22 },
+      "reload": { "ap": 1 },
+      "dynamite": { "ap": 1, "max": 3, "radius": 120, "base": 30, "reaction": 0.6, "cd": 1 },
+      "smoke": { "ap": 1, "radius": 170, "rounds": 3, "cd": 3, "speed": 1.7 },
+      "knife": {
+        "feint": { "ap": 2, "radius": 160, "half": 52, "base": 30, "reaction": 0.7, "real": 0.55, "fast": 0.35 },
+        "claw": { "ap": 1, "radius": 130, "half": 46, "base": 22, "reaction": 0.45 },
+        "slash": { "ap": 1, "length": 180, "width": 64, "base": 24, "reaction": 0.4 },
+        "pounce": { "ap": 2, "length": 340, "width": 72, "base": 28, "reaction": 0.55 },
+        "sharpen": 1.5, "back": 240
+      },
+      "phase2": { "at": 0.5, "heal": 0.15, "ap": 2 }
+    },
+    "// taunts": "傑德的垃圾話（使用者 12/26：他很愛噴垃圾話）。每個時機一個 key，lines 留空的時機不會說話；說的機率是 chance",
+    "taunts": {
+      "start":     { "時機": "開戰（決鬥開始）", "chance": 1, "lines": [] },
+      "reload":    { "時機": "換彈，亮出這一輪的子彈（牙彈／一般子彈）", "chance": 0.5, "lines": [] },
+      "hit":       { "時機": "一般子彈打中你", "chance": 0.4, "lines": [] },
+      "perfect":   { "時機": "你完美閃避了他的攻擊", "chance": 0.7, "lines": [] },
+      "dodge":     { "時機": "他閃開了你的技能", "chance": 0.6, "lines": [] },
+      "smoke":     { "時機": "丟出狼煙（煙霧彈）", "chance": 0.7, "lines": [] },
+      "dynamite":  { "時機": "用狼爪丟出炸藥", "chance": 0.5, "lines": [] },
+      "boom":      { "時機": "開槍引爆地上的炸藥", "chance": 0.5, "lines": [] },
+      "knife":     { "時機": "拿出短刀、轉成近身戰", "chance": 0.8, "lines": [] },
+      "feint":     { "時機": "假動作（作勢攻擊卻沒砍下去）", "chance": 0.7, "lines": [] },
+      "sharpen":   { "時機": "摩爪（強化下一次攻擊）", "chance": 0.6, "lines": [] },
+      "backstep":  { "時機": "突然後撤", "chance": 0.6, "lines": [] },
+      "gun":       { "時機": "後撤後直接拔槍、轉回遠距離", "chance": 0.8, "lines": [] },
+      "cigar":     { "時機": "第二階段：用槍點燃雪茄、抽一口（回血）", "chance": 1, "lines": [] },
+      "twoGuns":   { "時機": "第二階段：拿出第二把槍", "chance": 1, "lines": [] },
+      "low":       { "時機": "他的生命低於 25%", "chance": 1, "lines": [] },
+      "playerLow": { "時機": "你的生命低於 30%", "chance": 1, "lines": [] },
+      "miss":      { "時機": "你連續兩回合沒打中他", "chance": 0.8, "lines": [] }
+    },
+    "// defeat": "打贏之後：他不會被逮捕，放話、交出斷牙項鍊後逃走（使用者 12/26 原文；{you}＝你／你們）",
+    "defeat": [
+      "呼...技術了得...我認輸了...不過，{you}和鎮上的人不同，似乎不是為了取我狗命來的...",
+      "我知道你們上哪來的，我和你們是一類人，戴上這個交差吧，我一回去取回來，往後的路我罩著你們。"
+    ],
+    "defeatNote": "傑德把脖子上的斷牙項鍊扯下來丟給你，轉身消失在荒野裡。——他沒有被逮捕。警長看到項鍊，還是付了賞金。",
+    "necklace": "wlFangNecklace",
     "gone": "這裡有人待過。地上有一圈被踩熄的營火、幾枚空彈殼……還有一道深深的爪痕，刻在最顯眼的地方。他比你先到——也比你先走。",
     "nobody": "沒有人敢提「獠牙」。"
   },

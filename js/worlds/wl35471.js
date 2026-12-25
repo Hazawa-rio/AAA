@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226013133" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226022446" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -22,7 +22,7 @@
     if (!wl.target) return "去金馬刺酒館的通緝令選一個搜查對象";
     const o = wl.o[wl.target], O = outlawDef(wl.target);
     if (o.state === "flee") return `追上${O.short}！`;
-    return `搜查：${O.name}｜可能的藏身處 ${o.cands.length} 個${o.cands.length === 1 ? `（${D().hideouts[o.cands[0]].name}）` : ""}`;
+    return `搜查：${O.name}｜最可能的藏身處 ${o.cands.length} 個${o.cands.length === 1 ? `（${D().hideouts[o.cands[0]].name}）` : ""}`;
   };
   const outlawDef = (id) => (id === "morgan" ? D().morgan : D().outlaws[id]);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -34,7 +34,7 @@
     const ctx = api.ctx(), A = R.WildArt, DD = D(), HO = DD.hideouts, HIDS = Object.keys(HO);
 
     // ===== 這一趟的狀態（進來時產生一次；重新整理、打完仗回來都不變）=====
-    function newOutlaw(id, hide) { return { hide, cands: HIDS.slice(), given: [], used: [], log: [], visited: [], state: "hidden", tracks: [] }; }
+    function newOutlaw(id, hide) { return { hide, cands: HIDS.slice(), maybe: [], contra: {}, ruled: [], given: [], used: [], log: [], state: "hidden", tracks: [] }; }
     let wl = run.wl;
     if (!wl) {
       const roster = shuffle(Object.keys(DD.outlaws)).slice(0, DD.rosterSize);
@@ -47,33 +47,44 @@
     }
     const tgt = () => (wl.target ? wl.o[wl.target] : null);
 
-    // ===== 情報：排除藏身處 =====
-    // types 裡挑一種還沒給過的；回傳一句話（null＝這次沒查到）
-    function clue(id, types, prefix, at) {
+    // ===== 情報：嫌疑（使用者 12/26：越危險的亡命徒，關於他的情報有越多是假的傳聞）=====
+    //   每條情報不再直接刪掉藏身處，而是讓「對不上」的藏身處多一點矛盾（contra）；
+    //   矛盾最少的那些＝「最可能」（地圖上的紅色？），多一點的＝「也許」（淡的？）；走過去撲空＝確定排除（ruled）
+    //   傳聞（rumor 的方法：酒保、賭桌、路人、巡邏報告…）有機率是假的（亡命徒的 rumor）；痕跡、帳本、電報這類是真的
+    function refresh(o) {
+      o.contra = o.contra || {}; o.ruled = o.ruled || [];
+      const live = HIDS.filter((h) => !o.ruled.includes(h)), c = (h) => o.contra[h] || 0, m = Math.min(...live.map(c));
+      o.cands = live.filter((h) => c(h) === m); o.maybe = live.filter((h) => c(h) === m + 1);
+    }
+    function clue(id, types, prefix, at, rumor) {
       const o = wl.o[id], O = outlawDef(id), C = DD.clues, h = HO[o.hide];
-      const before = o.cands.length;
+      refresh(o);
+      const lie = !!rumor && Math.random() < (O.rumor || 0);
+      const add = (hid, n = 1) => { o.contra[hid] = (o.contra[hid] || 0) + n; };
+      const live = HIDS.filter((x) => !o.ruled.includes(x));
       let text = null;
-      const fresh = types.filter((t) => C[t] && !o.given.includes(t));
+      const attr = types.filter((t) => C[t]), fresh = attr.filter((t) => !o.given.includes(t));
       if (types.includes("near") && at) {
-        const R0 = 1000; o.cands = o.cands.filter((c) => dist(HO[c].x, HO[c].y, at.x, at.y) < R0);
-        text = id === "morgan" ? DD.trackText.wolf : DD.trackText.hit.replace("{d}", "一千");
+        for (const x of live) if (dist(HO[x].x, HO[x].y, at.x, at.y) >= 1000) add(x, 2);
+        text = id === "morgan" ? DD.trackText.wolf : DD.trackText.hit;
       } else if (types.some((t) => t.startsWith("exclude"))) {
-        const t = types.find((x) => x.startsWith("exclude")), wrong = shuffle(o.cands.filter((c) => c !== o.hide));
-        const n = t === "exclude2" ? 2 : t === "excludeHalf" ? Math.max(1, Math.floor(wrong.length / 2)) : Math.max(0, wrong.length - 1);
-        const out = wrong.slice(0, n); o.cands = o.cands.filter((c) => !out.includes(c));
-        text = out.length ? `${O.pron || "他"}不在這些地方：${out.map((c) => HO[c].name).join("、")}` : null;
-      } else if (fresh.length) {
-        const t = pick(fresh), v = h[t];
-        o.given.push(t); o.cands = o.cands.filter((c) => HO[c][t] === v);
+        const t = types.find((x) => x.startsWith("exclude")), wrong = shuffle(o.cands.filter((c) => c !== o.hide)).concat(shuffle(live.filter((c) => c !== o.hide && !o.cands.includes(c))));
+        const n = t === "exclude2" ? 2 : t === "excludeHalf" ? Math.max(1, Math.floor(o.cands.length / 2)) : Math.max(0, o.cands.length - 1);
+        const out = wrong.slice(0, n);
+        if (lie && out.length) out[0] = o.hide;
+        for (const x of out) add(x, t === "excludeMost" ? 2 : 1);
+        text = out.length ? `${O.pron || "他"}不在這些地方：${shuffle(out).map((c) => HO[c].name).join("、")}` : null;
+      } else if (attr.length) {
+        const t = pick(fresh.length ? fresh : attr); let v = h[t];
+        if (lie) { if (typeof v === "boolean") v = !v; else v = pick([...new Set(Object.values(HO).map((x) => x[t]))].filter((x) => x !== v)); }
+        if (!o.given.includes(t)) o.given.push(t);
+        for (const x of live) if (HO[x][t] !== v) add(x);
         text = `${O.short}${C[t][String(v)]}`;
-      } else {
-        // 該知道的都知道了：改成排除一個
-        const wrong = o.cands.filter((c) => c !== o.hide);
-        if (wrong.length) { const c = pick(wrong); o.cands = o.cands.filter((x) => x !== c); text = `${O.pron || "他"}不在${HO[c].name}`; }
       }
       if (!text) return null;
-      const line = (prefix ? prefix + "：" : "") + text;
-      o.log.push(line + (o.cands.length < before ? `（剩 ${o.cands.length} 個可能）` : ""));
+      refresh(o);
+      const line = (rumor ? "（傳聞）" : "") + (prefix ? prefix + "：" : "") + text;
+      o.log.push(line + `（最可能的藏身處 ${o.cands.length} 個）`);
       return line;
     }
     // 調查方法：key＝用過的記號（同一個方法對同一個人只能用一次）
@@ -89,7 +100,7 @@
       const mm = id === "morgan" ? M.morgan : M.mult;
       if (!mm) { save(); api.renderHud(); return { text: DD.morgan.nobody, fail: true }; }
       const ok = Math.random() < Math.min(0.95, O.info * mm);
-      const line = ok ? clue(id, M.gives, "", at) : null;
+      const line = ok ? clue(id, M.gives, "", at, M.rumor) : null;
       save(); api.renderHud();
       return line ? { text: line } : { text: null, fail: true };
     }
@@ -101,16 +112,24 @@
       const O = outlawDef(id); wl.caught.push(id); wl.o[id].state = "caught";
       if (wl.target === id) wl.target = null;
       run.gold += O.bounty;
+      if (id === "morgan") {
+        // 傑德不會被逮捕：放話、交出斷牙項鍊後逃走（使用者 12/26）
+        const you = R.Net?.peers?.length ? "你們" : "你";
+        let gift = "";
+        if (R.Items && O.necklace) { const r = R.Items.give(api.CH.id, O.necklace); gift = `<br><br>得到寶物「${esc(R.Items.get(O.necklace).name)}」${r.ok ? "" : "（" + esc(r.text) + "）"}`; }
+        pendingMsg.push(O.defeat.map((l) => `「${esc(l.replace("{you}", you))}」`).join("<br>") + `<br><br><i>${esc(O.defeatNote)}</i><br>賞金 <b>${O.bounty}</b> 金幣。` + gift);
+        continue;
+      }
       let msg = `${O.name} 落網！${O.lose || ""}<br>警長把賞金 <b>${O.bounty}</b> 金幣送來了。`;
       // 被抓的人吐露傑德的情報
-      if (!wl.caught.includes("morgan")) { const l = clue("morgan", ["dir", "land", "roof", "water", "rail"], `${O.short}說`); if (l) msg += `<br><br>${esc(pick(DD.morganLeak))}<br><i>${esc(l)}</i>`; }
+      if (!wl.caught.includes("morgan")) { const l = clue("morgan", ["dir", "land", "roof", "water", "rail"], `${O.short}說`, null, true); if (l) msg += `<br><br>${esc(pick(DD.morganLeak))}<br><i>${esc(l)}</i>`; }
       pendingMsg.push(msg);
     }
     // 撤退回來：他知道你找到他了——留在原地（藏身處就是那裡）
     const lb = run.lastBattle;
     if (lb && lb.room === "wildland" && /^o_/.test(lb.variant || "") && lb.result !== "win" && !lb.wlSeen) {
       lb.wlSeen = 1; const id = lb.variant.slice(2), o = wl.o[id];
-      if (o && !wl.caught.includes(id)) { o.state = "hidden"; o.cands = [o.hide]; o.visited = []; me.x = HO[o.hide].x + 320; me.y = HO[o.hide].y + 80; if (api.blocked(me.x, me.y, me.half)) { me.x = HO[o.hide].x; me.y = HO[o.hide].y + 330; } }
+      if (o && !wl.caught.includes(id)) { o.state = "hidden"; o.contra = Object.fromEntries(HIDS.filter((x) => x !== o.hide).map((x) => [x, 9])); refresh(o); me.x = HO[o.hide].x + 320; me.y = HO[o.hide].y + 80; if (api.blocked(me.x, me.y, me.half)) { me.x = HO[o.hide].x; me.y = HO[o.hide].y + 330; } }
     }
     for (const g of MAP.enemies) {
       if (!/^g\d/.test(g.id) || !(run.defeated || []).includes(g.id) || wl.gangs.includes(g.id)) continue;
@@ -138,7 +157,7 @@
       const pool = HIDS.filter((c) => c !== cur && !Object.entries(wl.o).some(([k, x]) => k !== id && x.hide === c && !wl.caught.includes(k)));
       const close = near ? pool.filter((c) => dist(HO[c].x, HO[c].y, near.x, near.y) < 1900) : pool;
       const list = close.length >= 2 ? close : pool;
-      o.hide = pick(list); o.cands = list.slice(); o.given = []; o.visited = []; o.state = "hidden"; o.tracks = []; makeTracks(id);
+      o.hide = pick(list); o.contra = Object.fromEntries(HIDS.filter((x) => !list.includes(x)).map((x) => [x, 2])); o.ruled = [cur]; o.given = []; o.state = "hidden"; o.tracks = []; makeTracks(id); refresh(o);
     }
 
     // ===== 鎮上的人：建築的對話 =====
@@ -161,7 +180,7 @@
       }
       if (bid === "poker") opts += btn("wlPoker", `上賭桌（${DD.methods.poker.cost} 金幣）`, !o || o.used.includes("poker") ? " disabled" : "");
       opts += `<button type="button" class="ghost" data-close>離開</button>`;
-      const note = O ? `搜查對象：${O.name}（可能的藏身處 ${o.cands.length} 個）` : "還沒有搜查對象——去酒館的通緝令選一個";
+      const note = O ? `搜查對象：${O.name}（最可能的藏身處 ${o.cands.length} 個；情報裡可能有假的傳聞）` : "還沒有搜查對象——去酒館的通緝令選一個";
       api.dlg(DD.npcs[bid] ? N.name : "", NPC(bid), text || N.greet, opts, note);
     }
     function board() {
@@ -176,7 +195,7 @@
         if (id === "morgan") return `<div class="wl-poster morgan${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>${FANG}<br><b class="wl-bounty">賞金 ${O.bounty}</b><br>
           ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>你查到的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
         return `<div class="wl-poster${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>
-          <small>${esc(O.poster)}</small><br><small>賞金 ${O.bounty}｜正規化 +${id === "morgan" && !O.ready ? "？" : Math.round(O.norm * 100) + "%"}｜${caught ? "已落網" : `可能的藏身處 ${o.cands.length} 個`}</small><br>
+          <small>${esc(O.poster)}</small><br><small>賞金 ${O.bounty}｜正規化 +${id === "morgan" && !O.ready ? "？" : Math.round(O.norm * 100) + "%"}｜${caught ? "已落網" : `最可能的藏身處 ${o.cands.length} 個`}</small><br>
           ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>已知的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
       }).join("");
       api.dlg("通緝令", NPC("saloon"), `<div class="wl-board">${rows}</div>`, `<button type="button" class="ghost" data-close>離開</button>`, "", true);
@@ -258,7 +277,7 @@
       if (flee.far > 3 || age > 60) {
         const at = { x: o.fx, y: o.fy }, O = outlawDef(id); flee = null;
         relocate(id, at); save();
-        api.dlg("追丟了", { name: O.name, face: O.face, color: O.color }, `${O.short}的身影消失在地平線上……<br>${O.pron || "他"}會躲到這一帶的某個地方（可能的藏身處剩 ${wl.o[id].cands.length} 個）。`, "", "", true);
+        api.dlg("追丟了", { name: O.name, face: O.face, color: O.color }, `${O.short}的身影消失在地平線上……<br>${O.pron || "他"}會躲到這一帶的某個地方（最可能的藏身處 ${wl.o[id].cands.length} 個）。`, "", "", true);
       }
       if (moved && Math.random() < dt * 2) save();
     }
@@ -281,11 +300,11 @@
       const h = HO[o.hide], dh = dist(me.x, me.y, h.x, h.y);
       if (dh > 420) spotArmed = true;          // 走開再回來才會再觸發（關掉對話框不會一直跳出來）
       if (o.state !== "caught" && spotArmed && dh < 260) { spotArmed = false; me.target = null; return spotted(wl.target); }
-      for (const c of o.cands) {
-        if (c === o.hide || o.visited.includes(c) || dist(me.x, me.y, HO[c].x, HO[c].y) > 130) continue;
-        o.visited.push(c); o.cands = o.cands.filter((x) => x !== c); o.log.push(`${outlawDef(wl.target).pron || "他"}不在${HO[c].name}（撲空）`); save();
-        if (Math.random() < 0.3) { toast(`${HO[c].name}沒有人……是陷阱！`); setTimeout(() => api.ambushBattle(Math.random() < 0.5 ? "gang" : "gang2"), 400); }
-        else toast(`${HO[c].name}沒有人。（可能的藏身處剩 ${o.cands.length} 個）`);
+      for (const c of HIDS) {
+        if (c === o.hide || o.ruled.includes(c) || dist(me.x, me.y, HO[c].x, HO[c].y) > 130) continue;
+        const was = o.cands.includes(c); o.ruled.push(c); refresh(o); o.log.push(`${outlawDef(wl.target).pron || "他"}不在${HO[c].name}（撲空，確定）`); save();
+        if (was && Math.random() < 0.3) { toast(`${HO[c].name}沒有人……是陷阱！`); setTimeout(() => api.ambushBattle(Math.random() < 0.5 ? "gang" : "gang2"), 400); }
+        else toast(`${HO[c].name}沒有人。（最可能的藏身處 ${o.cands.length} 個）`);
         break;
       }
     }
@@ -459,6 +478,7 @@
       // 搜查對象：還有可能的藏身處（？）、足跡
       const o = tgt();
       if (o && o.state !== "caught") {
+        for (const c of o.maybe || []) { const h = HO[c]; if (!inView(h.x, h.y, 120, x0, y0)) continue; api.text("？", h.x, h.y - 10, "rgba(200,40,30,.35)", 28, 900); }
         for (const c of o.cands) { const h = HO[c]; if (!inView(h.x, h.y, 120, x0, y0)) continue; ctx.strokeStyle = "rgba(200,40,30,.6)"; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.arc(h.x, h.y, 120, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); api.text("？", h.x, h.y - 10 + Math.sin(now / 280) * 4, "#c8281e", 34, 900); }
         o.tracks.forEach((t, i) => { if (!o.used.includes(`t:${i}`) && inView(t.x, t.y, 120, x0, y0)) tracksArt(t, now, wl.target === "morgan"); });
       }
@@ -504,7 +524,7 @@
       for (const b of MAP.town) M.rect(b.x, b.y, b.w, b.h, "#6a4a2a");
       for (const c of MAP.cabins) M.rect(c.x, c.y, c.w, c.h, "#7a6044");
       const o = tgt();
-      for (const [id, h] of Object.entries(HO)) dot(h.x, h.y, o && o.state !== "caught" && o.cands.includes(id) ? 5 : 2.5, o && o.cands.includes(id) ? "#c8281e" : "#5a4028");
+      for (const [id, h] of Object.entries(HO)) { const on = o && o.state !== "caught"; dot(h.x, h.y, on && o.cands.includes(id) ? 5 : on && o.maybe?.includes(id) ? 3.5 : 2.5, on && o.cands.includes(id) ? "#c8281e" : on && o.maybe?.includes(id) ? "#e8908a" : "#5a4028"); }
       if (o && o.state === "flee") dot(o.fx, o.fy, 5, "#1a1a1a");
     }
 

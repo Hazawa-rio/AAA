@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226013133" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226022446" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：敵人、戰鬥房間、畫法（R.WildArt：戰鬥、地圖共用）
 //   數值、招式表、台詞在 js/data/wildland.js；玩法在 js/worlds/wl35471.js
 //   亡命之徒的 Boss 用 js/ai-bosses.js 的 bossKit（每個人一組招式）；傑德・「獠牙」・摩根的 Boss 戰等使用者設計（這裡不註冊）

@@ -1,0 +1,358 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226022446" });
+// #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
+//   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
+//   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
+//     一般子彈：速度快、傷害高、沒有預告（拔槍很快）　牙彈：大量、比較慢的鐵丸彈幕（花樣很多）
+//     用狼爪的力氣丟炸藥，再開槍引爆；丟狼煙（煙霧彈）藏起身形——在煙裡很難打中他、移動距離變長
+//   近身：拿出短刀——作勢攻擊（可能真的砍、也可能是假動作）、摩爪（強化下一次攻擊）、撲擊、交替抓擊和揮砍步步進逼；
+//     突然後撤：要嘛撲過來，要嘛直接拔槍轉回遠距離
+//   第二階段（生命 50%）：用槍點燃雪茄抽一口（回 15%）、行動點 +2、拿出第二把槍（子彈更多、炸藥更多）
+//   打贏：他不會被逮捕，放話後交出斷牙項鍊逃走（js/worlds/wl35471.js）
+//   畫法照使用者的設計圖（shots/ref-sj/morgan.png）：方塊上寫「獠」、狼耳、黑色平頂帽＋紅帽帶、往左伸出的狼吻、紅底綠斑的圍巾、灰色短刀；斷掉的犬齒掛在脖子上
+(function () {
+  const R = (window.RPG = window.RPG || {});
+  const D = R.Data?.get("wildland");
+  if (!D || !D.morgan?.boss) return;
+  const M = D.morgan, B0 = M.boss;
+  const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const alive = (b, u) => u.alive && !b.dead && b.phase !== "over";
+
+  // ===== 垃圾話 =====
+  function taunt(b, u, key) {
+    const T = M.taunts?.[key];
+    if (!T?.lines?.length || Math.random() > (T.chance ?? 1)) return;
+    const line = pick(T.lines);
+    u.state.talk = { text: line, until: performance.now() + 2600 };
+    b.say(`傑德：「${line}」`);
+  }
+
+  // ===== 小工具 =====
+  const smokes = (b) => (b._wlSmoke = b._wlSmoke || []);
+  const inSmoke = (b, u) => smokes(b).some((s) => dist(s.x, s.y, u.x, u.y) < s.r);
+  const rollMag = () => Array.from({ length: B0.mag }, () => (Math.random() < B0.fangChance ? "f" : "n"));
+  const fx = (b) => (b._wlFx = b._wlFx || []);
+  function clampPt(b, x, y, m = 50) { const A = b.cfg.arena; return { x: Math.max(m, Math.min(A.w - m, x)), y: Math.max(m, Math.min(A.h - m, y)) }; }
+  function moveTo(b, u, pt) {
+    const from = { x: u.x, y: u.y }, to = b.travel(u, from, clampPt(b, pt.x, pt.y), "dash");
+    if (dist(to.x, to.y, from.x, from.y) < 10 || b.blocked(u, to.x, to.y)) return false;
+    u.x = to.x; u.y = to.y; u.facing = Math.atan2(to.y - from.y, to.x - from.x);
+    b.emit({ type: "leap", unit: u, from, to, duration: 0.18 }); b.emit({ type: "move", unit: u });
+    return true;
+  }
+  const mult = (u) => { const m = u.state.sharp || 1; u.state.sharp = 0; return m; };
+
+  // ===== 遠距離 =====
+  async function shootNormal(b, u, t) {
+    u.state.mag.shift(); u.ap -= B0.bullet.ap;
+    const guns = u.state.p2 ? 2 : 1, hp0 = b.player.hp;
+    u.state.flash = performance.now();
+    for (let g = 0; g < guns && alive(b, u); g++) {
+      // 很準：瞄準你的位置，第二把槍稍微往你移動的方向預判
+      const lead = g ? rnd(-0.12, 0.12) : 0, ang = Math.atan2(t.y - u.y, t.x - u.x) + lead;
+      u.facing = ang;
+      b.spawnBullet(u, u.x + Math.cos(ang) * 30, u.y + Math.sin(ang) * 30, ang, { speed: B0.bullet.speed, r: B0.bullet.r, base: B0.bullet.base, color: "#f4c040", kind: "wlBullet" });
+      b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" });
+      await b.wait(0.18);
+    }
+    b.say(`傑德拔槍——砰！`);
+    await b.wait(0.45);
+    if (b.player.hp < hp0) taunt(b, u, "hit");
+  }
+  async function shootFang(b, u, t) {
+    u.state.mag.shift(); u.ap -= B0.fang.ap;
+    const F = B0.fang, base = Math.atan2(t.y - u.y, t.x - u.x), shot = (ang, sp = F.speed) => b.spawnBullet(u, u.x, u.y, ang, { speed: sp, r: F.r, base: F.base, color: "#e8e0c8", kind: "wlFang" });
+    const pat = pick(["ring", "spiral", "waves", "cross"]);
+    b.say(`傑德射出牙彈——鐵丸散開了（${({ ring: "缺口的環", spiral: "漩渦", waves: "三波扇形", cross: "交錯的十字" })[pat]}）`);
+    b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" }); u.state.flash = performance.now();
+    const k = u.state.p2 ? 1.5 : 1, n = Math.round(F.n * k);
+    if (pat === "ring") {
+      const gap = base + rnd(-0.6, 0.6);         // 缺口不一定在你正前方
+      for (let i = 0; i < n; i++) { const a = base + (i / n) * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) < 0.42) continue; shot(a); }
+      if (u.state.p2) { await b.wait(0.4); for (let i = 0; i < n; i++) shot(base + ((i + 0.5) / n) * Math.PI * 2, F.speed * 0.8); }
+    } else if (pat === "spiral") {
+      const arms = u.state.p2 ? 4 : 3;
+      for (let s = 0; s < 10 && alive(b, u); s++) { for (let a = 0; a < arms; a++) shot(base + s * 0.28 + (a / arms) * Math.PI * 2); await b.wait(0.09); }
+    } else if (pat === "waves") {
+      for (let w = 0; w < 3 && alive(b, u); w++) { const m = 7 + (w % 2); for (let i = 0; i < m; i++) shot(base + (i - (m - 1) / 2) * 0.13, F.speed * (1 + w * 0.15)); await b.wait(0.28); }
+    } else {
+      for (let w = 0; w < (u.state.p2 ? 3 : 2) && alive(b, u); w++) { const o = w % 2 ? Math.PI / 4 : 0; for (let a = 0; a < 4; a++) for (let j = 0; j < 4; j++) shot(base + o + (a * Math.PI) / 2 + (j - 1.5) * 0.06, F.speed * (0.8 + j * 0.12)); await b.wait(0.35); }
+    }
+    await b.wait(0.35);
+  }
+  async function reload(b, u) {
+    u.ap -= B0.reload.ap;
+    u.state.mag = rollMag();
+    const f = u.state.mag.filter((x) => x === "f").length;
+    b.say(`傑德換彈：牙彈 ${f} 發、一般子彈 ${B0.mag - f} 發（頭上看得到順序）`);
+    u.state.reloadAt = performance.now();
+    taunt(b, u, "reload");
+    await b.wait(0.45);
+  }
+  async function throwDynamite(b, u, t) {
+    u.ap -= B0.dynamite.ap; u.state.dynCd = B0.dynamite.cd;
+    const n = Math.min(u.state.p2 ? 2 : 1, B0.dynamite.max - u.state.dyn.length);
+    taunt(b, u, "dynamite");
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = i ? rnd(80, 160) : rnd(0, 50);
+      const land = b.throwLand({ x: u.x, y: u.y }, clampPt(b, t.x + Math.cos(a) * r, t.y + Math.sin(a) * r));
+      u.state.dyn.push({ x: land.x, y: land.y, fx: u.x, fy: u.y, t0: performance.now(), round: b.round });
+    }
+    b.say(`傑德用狼爪的力氣甩出${n > 1 ? "兩根" : "一根"}炸藥——落在地上，引信沒點……`);
+    await b.wait(0.5);
+  }
+  async function detonate(b, u) {
+    u.state.mag.shift(); u.ap -= 1;
+    const list = u.state.dyn.splice(0), D0 = B0.dynamite;
+    taunt(b, u, "boom");
+    b.say(`傑德朝地上的炸藥開槍——`);
+    u.state.flash = performance.now();
+    for (const d of list) fx(b).push({ k: "tracer", x1: u.x, y1: u.y, x2: d.x, y2: d.y, t: performance.now() });
+    b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" });
+    const once = { hit: false };
+    await Promise.all(list.map((d) => b.telegraph(u, { shape: "circle", x: d.x, y: d.y, radius: D0.radius, reaction: D0.reaction, vis: "quake" }, { base: D0.base, sound: "sounds/explosion.mp3", label: "傑德引爆的炸藥", quiet: true, once })));
+  }
+  async function throwSmoke(b, u) {
+    u.ap -= B0.smoke.ap; u.state.smokeCd = B0.smoke.cd;
+    smokes(b).push({ x: u.x, y: u.y, r: B0.smoke.radius, until: b.round + B0.smoke.rounds, t0: performance.now() });
+    b.say("傑德丟出狼煙——灰色的煙霧把他吞了進去（煙裡很難打中他）");
+    taunt(b, u, "smoke");
+    u.state.speedBoost = B0.smoke.speed;
+    await b.wait(0.4);
+  }
+  async function reposition(b, u, t, keep = 380) {
+    u.ap -= 1;
+    const a = Math.atan2(u.y - t.y, u.x - t.x) + rnd(-1.1, 1.1) * (Math.random() < 0.5 ? 1 : -1);
+    const mv = b.moveRadius(u), want = { x: t.x + Math.cos(a) * keep, y: t.y + Math.sin(a) * keep };
+    const d = dist(u.x, u.y, want.x, want.y), k = Math.min(1, mv / (d || 1));
+    moveTo(b, u, { x: u.x + (want.x - u.x) * k, y: u.y + (want.y - u.y) * k });
+    await b.wait(0.2);
+  }
+
+  // ===== 近身 =====
+  async function feint(b, u, t) {
+    const K = B0.knife.feint; u.ap -= K.ap;
+    const ang = Math.atan2(t.y - u.y, t.x - u.x), real = Math.random() < K.real;
+    const th = { shape: "sector", x: u.x, y: u.y, ang, radius: K.radius, half: (K.half * Math.PI) / 180, reaction: K.reaction };
+    b.say("傑德壓低身子，短刀往後一拉——");
+    if (!real) {
+      // 假動作：在打下來之前收手
+      setTimeout(() => { th.cancelled = true; b.threats = b.threats.filter((x) => x !== th); b.emit({ type: "threatCancel", threat: th }); }, K.reaction * rnd(0.45, 0.75) * 1000);
+    }
+    const res = await b.telegraph(u, th, { base: K.base, mult: real ? mult(u) : 1, label: "傑德的短刀", quiet: true });
+    if (real || res !== false) return;
+    b.emit({ type: "buff", unit: u, text: "假動作", color: "#a83a2a" });
+    taunt(b, u, "feint");
+    if (Math.random() < 0.5) {
+      u.state.sharp = B0.knife.sharpen; b.say("傑德收回短刀，用爪子在刀背上磨了兩下——下一擊會更重");
+      b.emit({ type: "buff", unit: u, text: "摩爪", color: "#a83a2a" }); taunt(b, u, "sharpen");
+    } else {
+      b.say("——收手只是為了換個角度！");
+      const a2 = Math.atan2(t.y - u.y, t.x - u.x);
+      await b.telegraph(u, { shape: "sector", x: u.x, y: u.y, ang: a2, radius: K.radius - 20, half: (K.half * Math.PI) / 180, reaction: K.fast }, { base: K.base, mult: mult(u), label: "傑德的短刀", quiet: true });
+    }
+  }
+  async function combo(b, u, t) {
+    const C = B0.knife;
+    b.say("傑德步步進逼——抓、砍、抓！");
+    for (let i = 0; i < 3 && u.ap >= 1 && alive(b, u); i++) {
+      const a = Math.atan2(t.y - u.y, t.x - u.x), d = dist(u.x, u.y, t.x, t.y);
+      if (d > 90) moveTo(b, u, { x: u.x + Math.cos(a) * Math.min(70, d - 80), y: u.y + Math.sin(a) * Math.min(70, d - 80) });
+      const a2 = Math.atan2(t.y - u.y, t.x - u.x);
+      u.ap -= 1;
+      if (i % 2 === 0) await b.telegraph(u, { shape: "sector", x: u.x, y: u.y, ang: a2, radius: C.claw.radius, half: (C.claw.half * Math.PI) / 180, reaction: C.claw.reaction }, { base: C.claw.base, mult: mult(u), label: "傑德的狼爪", quiet: true, sound: "sounds/wolf-bite.mp3" });
+      else await b.telegraph(u, { shape: "rect", x: u.x, y: u.y, ang: a2, length: C.slash.length, width: C.slash.width, reaction: C.slash.reaction, vis: "slash" }, { base: C.slash.base, mult: mult(u), label: "傑德的短刀", quiet: true });
+    }
+  }
+  async function pounce(b, u, t, label = "撲擊") {
+    const P = B0.knife.pounce;
+    await b.enemyLunge(u, t, { ap: P.ap, length: P.length, width: P.width, base: Math.round(P.base * mult(u)), reaction: P.reaction, sound: "sounds/wolf-pounce.mp3" }, label, true);
+  }
+  async function backstep(b, u, t) {
+    u.ap -= 1;
+    const a = Math.atan2(u.y - t.y, u.x - t.x);
+    moveTo(b, u, { x: u.x + Math.cos(a) * B0.knife.back, y: u.y + Math.sin(a) * B0.knife.back });
+    b.say("傑德突然往後一跳——");
+    taunt(b, u, "backstep");
+    await b.wait(0.3);
+    if (u.ap >= 2 && Math.random() < 0.5) return pounce(b, u, t, "撲過來");
+    // 直接拔槍：轉回遠距離
+    u.state.mode = "gun"; b.emit({ type: "buff", unit: u, text: "拔槍", color: "#a83a2a" }); taunt(b, u, "gun");
+    if (u.ap >= 1 && u.state.mag.length && u.state.mag[0] === "n") await shootNormal(b, u, t);
+    else if (u.ap >= 1 && !u.state.mag.length) await reload(b, u);
+  }
+
+  // ===== 第二階段 =====
+  async function phase2(b, u) {
+    u.state.p2 = true;
+    b.emit({ type: "bossUlt", unit: u, text: "用槍點燃雪茄" });
+    b.say("傑德把槍口湊到嘴邊的雪茄上——砰。他深深吸了一口。");
+    u.state.cigar = performance.now();
+    taunt(b, u, "cigar");
+    await b.wait(0.9);
+    b.heal(u, Math.round(u.maxHp * B0.phase2.heal), "（雪茄）");
+    u.maxAp = (u.maxAp || u.def.ap) + B0.phase2.ap; u.ap += B0.phase2.ap;
+    await b.wait(0.4);
+    b.say("傑德從腰後抽出第二把左輪——雙槍。");
+    taunt(b, u, "twoGuns");
+    await b.wait(0.5);
+  }
+
+  R.AI = R.AI || {};
+  R.AI.wlMorgan = {
+    init(b, u) {
+      Object.assign(u.state, { mag: rollMag(), mode: "gun", dyn: [], dynCd: 1, smokeCd: 1, lastHurt: 0, started: false });
+      // 完美閃避的垃圾話
+      const gp = b.grantPerfect.bind(b);
+      b.grantPerfect = (p) => { const r = gp(p); if (r && u.alive) taunt(b, u, "perfect"); return r; };
+    },
+    onHurt(b, u) { u.state.lastHurt = b.round; u.state.hurtAt = performance.now(); },
+    async takeTurn(b, u) {
+      if (!u.state.started) { u.state.started = true; u.state.lastHurt = b.round; taunt(b, u, "start"); await b.wait(0.4); }
+      // 煙散掉
+      b._wlSmoke = smokes(b).filter((s) => s.until > b.round);
+      u.state.speedBoost = inSmoke(b, u) ? B0.smoke.speed : 1;
+      if (u.state.dynCd > 0) u.state.dynCd--; if (u.state.smokeCd > 0) u.state.smokeCd--;
+      if (!u.state.p2 && u.hp <= u.maxHp * B0.phase2.at) await phase2(b, u);
+      if (u.hp < u.maxHp * 0.25 && !u.state.lowSaid) { u.state.lowSaid = true; taunt(b, u, "low"); }
+      if (b.player.hp < b.player.maxHp * 0.3 && !u.state.pLowSaid) { u.state.pLowSaid = true; taunt(b, u, "playerLow"); }
+      if (b.round - (u.state.lastHurt || 0) >= 2 && !u.state.missSaid) { u.state.missSaid = true; taunt(b, u, "miss"); }
+      let guard = 0;
+      while (u.ap > 0 && alive(b, u) && guard++ < 14) {
+        const t = b.aggroTarget(u) || b.player, d = dist(u.x, u.y, t.x, t.y), S = u.state;
+        if (S.mode === "gun") {
+          if (d < 200 && Math.random() < 0.5) { S.mode = "knife"; b.say("傑德抽出短刀"); b.emit({ type: "buff", unit: u, text: "短刀", color: "#a83a2a" }); taunt(b, u, "knife"); await b.wait(0.25); continue; }
+          if (d < 200) { await reposition(b, u, t, 360); continue; }
+          if (!S.mag.length) { await reload(b, u); continue; }
+          if (!S.smokeCd && b.round >= 2 && !inSmoke(b, u) && Math.random() < 0.45) { await throwSmoke(b, u); continue; }
+          if (S.dyn.length && (S.dyn.some((d) => d.round < b.round) ? Math.random() < 0.6 : Math.random() < 0.2)) { await detonate(b, u); continue; }       // 剛丟的炸藥通常等下一回合才打
+          if (!S.dynCd && S.dyn.length < B0.dynamite.max && Math.random() < 0.45) { await throwDynamite(b, u, t); continue; }
+          if (Math.random() < 0.18) { await reposition(b, u, t); continue; }
+          if (S.mag[0] === "f") { if (u.ap >= B0.fang.ap) { await shootFang(b, u, t); continue; } await reposition(b, u, t); continue; }
+          await shootNormal(b, u, t); continue;
+        }
+        // 短刀
+        if (d > 260) { if (u.ap >= 2) { await pounce(b, u, t); continue; } u.ap -= 1; moveTo(b, u, { x: u.x + ((t.x - u.x) / d) * Math.min(b.moveRadius(u), d - 90), y: u.y + ((t.y - u.y) / d) * Math.min(b.moveRadius(u), d - 90) }); await b.wait(0.2); continue; }
+        const r = Math.random();
+        if (r < 0.35 && u.ap >= 2) { await feint(b, u, t); continue; }
+        if (r < 0.75) { await combo(b, u, t); continue; }
+        await backstep(b, u, t);
+      }
+      u.ap = 0;
+    },
+  };
+
+  // ===== 敵人、戰鬥房間 =====
+  if (R.CONFIG) {
+    const E = R.CONFIG.enemies;
+    E.wlMorgan = {
+      name: M.name, ai: "wlMorgan", bigBar: true, color: M.color, hp: B0.hp, atk: B0.atk, df: B0.df, spd: B0.spd, ap: B0.ap, moveCost: 1, r: B0.r, sounds: { move: "sounds/wolf-move.mp3" },
+      // 會移動閃開技能；在狼煙裡更難打中
+      passive: {
+        evade(b, u) {
+          if (!u.alive || b.phase === "over" || u.state.cigar && performance.now() - u.state.cigar < 1500) return 0;
+          const ch = inSmoke(b, u) ? B0.dodgeSmoke : B0.dodge;
+          if (Math.random() >= ch) return 0;
+          const p = b.player, a = Math.atan2(u.y - p.y, u.x - p.x) + (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2;
+          moveTo(b, u, { x: u.x + Math.cos(a) * B0.dodgeStep, y: u.y + Math.sin(a) * B0.dodgeStep });
+          taunt(b, u, "dodge");
+          return 1;
+        },
+        evadeText: "一個側身閃開了",
+        evadeLabel: "閃開",
+      },
+    };
+    const room = R.CONFIG.rooms.wildland;
+    if (room) {
+      room.variants.o_morgan = {
+        bgm: "sounds/boss-morgan.mp3", name: M.name, desc: `通緝：${M.name}`, xp: 2400, gold: [0, 0], playerStart: { x: 640, y: 600 },
+        wave: [{ kind: "wlMorgan", x: 640, y: 170 }], outlaw: "morgan",
+        help: "<b>傑德・「獠牙」・摩根</b>：<br>・<b>左輪</b>：六發子彈，換彈時頭上會亮出這一輪的順序——黃色＝一般子彈（快、痛、沒有預告），白色牙齒＝牙彈（大量比較慢的鐵丸彈幕）<br>・<b>炸藥</b>：先丟在地上，再開槍引爆——離開地上的炸藥<br>・<b>狼煙</b>：在煙裡很難打中他，他也跑得更遠<br>・<b>短刀</b>：作勢攻擊可能是假動作（別太早閃）；摩爪後的下一擊更重；突然後撤＝撲過來或拔槍<br>・<b>第二階段</b>：點雪茄回血、行動點 +2、雙槍",
+        drawRoom(ctx, now, B) {
+          // 地上的炸藥、狼煙、曳光
+          const u = B.units.find((x) => x.kind === "wlMorgan");
+          for (const d of u?.state?.dyn || []) {
+            const k = Math.min(1, (now - d.t0) / 450), x = d.fx + (d.x - d.fx) * k, y = d.fy + (d.y - d.fy) * k - Math.sin(k * Math.PI) * 120;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(k < 1 ? now / 80 : 0.5);
+            ctx.fillStyle = "#c8281e"; ctx.fillRect(-14, -5, 28, 10); ctx.strokeStyle = "#5a0a0a"; ctx.lineWidth = 2; ctx.strokeRect(-14, -5, 28, 10);
+            ctx.strokeStyle = "#3a2a1a"; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(22, -8, 26, -2); ctx.stroke();
+            ctx.restore();
+            if (k >= 1) { ctx.strokeStyle = "rgba(200,40,30,.35)"; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(d.x, d.y, B0.dynamite.radius, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+          }
+          for (const f of B._wlFx || []) { const k = (now - f.t) / 260; if (k > 1) continue; ctx.strokeStyle = `rgba(255,220,120,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
+          for (const s of B._wlSmoke || []) {
+            const k = Math.min(1, (now - s.t0) / 500);
+            for (let i = 0; i < 9; i++) { const a = i * 0.7 + now / 3000, rr = s.r * (0.35 + (i % 3) * 0.22) * k; ctx.fillStyle = `rgba(150,146,140,${0.5 * k})`; ctx.beginPath(); ctx.arc(s.x + Math.cos(a) * rr * 0.6, s.y + Math.sin(a) * rr * 0.5, s.r * 0.45 * k, 0, Math.PI * 2); ctx.fill(); }
+          }
+        },
+      };
+    }
+    // ===== 畫法 =====
+    const EA = (R.EnemyArt = R.EnemyArt || {});
+    EA.wlMorgan = function (ctx, u, p, now) {
+      const B = R._B, hidden = B && inSmoke(B, u) && u.alive;
+      ctx.save(); if (hidden) ctx.globalAlpha = 0.18;
+      drawMorgan(ctx, p.x, p.y, u.r, u.state, now, u.alive);
+      ctx.restore();
+      // 頭上：這一輪的子彈（換彈時亮出來）
+      if (u.alive && u.state.mag && u.state.mode === "gun" && !hidden) {
+        const n = u.state.mag.length;
+        u.state.mag.forEach((t, i) => { const x = p.x + (i - (n - 1) / 2) * 13, y = p.y + u.r + 44; if (t === "f") { ctx.fillStyle = "#f4ecd8"; ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4, y - 6); ctx.lineTo(x + 4, y - 6); ctx.lineTo(x, y + 7); ctx.closePath(); ctx.fill(); ctx.stroke(); } else { ctx.fillStyle = "#e8b030"; ctx.strokeStyle = "#6a4a10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x - 3.5, y - 6, 7, 13, 3); ctx.fill(); ctx.stroke(); } });
+      }
+      if (u.state.talk && now < u.state.talk.until) {
+        const t = u.state.talk.text; ctx.font = "700 14px 'Noto Sans TC',sans-serif"; const w = Math.min(320, ctx.measureText(t).width + 20);
+        ctx.fillStyle = "rgba(255,253,248,.95)"; ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(p.x - w / 2, p.y - u.r - 104, w, 28, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#3a2a1a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, p.x, p.y - u.r - 90, w - 12);
+      }
+    };
+    EA.wlMorgan.top = 70;
+  }
+
+  // 傑德本人（戰鬥、地圖共用）：s≈方塊半邊
+  function drawMorgan(c, x, y, s, st = {}, now = 0, alive = true) {
+    const hurt = st.hurtAt ? Math.max(0, 1 - (now - st.hurtAt) / 300) : 0;
+    c.save(); c.translate(x + (hurt ? Math.sin(now / 20) * 3 * hurt : 0), y);
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(0, s * 1.05, s * 1.1, s * 0.22, 0, 0, Math.PI * 2); c.fill();
+    const BR = "#7a5a42", ED = "#4a3424";
+    // 狼耳（右邊那隻毛茸茸的，從帽子後面冒出來）
+    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(s * 0.25, -s * 0.7); c.lineTo(s * 0.75, -s * 1.55); c.quadraticCurveTo(s * 1.05, -s * 1.3, s * 0.95, -s * 0.55); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = "#9a7a5a"; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(s * (0.8 + i * 0.06), -s * (1.4 - i * 0.2)); c.lineTo(s * (0.95 + i * 0.05), -s * (1.35 - i * 0.2)); c.stroke(); }
+    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-s * 0.7, -s * 0.7); c.lineTo(-s * 0.55, -s * 1.3); c.lineTo(-s * 0.2, -s * 0.75); c.closePath(); c.fill(); c.stroke();
+    // 方塊
+    c.beginPath(); c.roundRect(-s * 0.75, -s * 0.85, s * 1.5, s * 1.6, s * 0.18); c.fillStyle = "#fffdf8"; c.fill(); c.strokeStyle = BR; c.lineWidth = Math.max(2.5, s * 0.09); c.stroke();
+    c.fillStyle = BR; c.font = `900 ${Math.round(s * 0.95)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("獠", s * 0.05, -s * 0.1);
+    // 往左伸出的狼吻：上排一顆完整的犬齒，另一顆斷了（不對稱）
+    c.fillStyle = BR; c.strokeStyle = ED; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-s * 0.7, -s * 0.15); c.lineTo(-s * 1.35, -s * 0.02); c.quadraticCurveTo(-s * 1.55, s * 0.1, -s * 1.35, s * 0.25); c.lineTo(-s * 0.7, s * 0.4); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "#2a1a10"; c.beginPath(); c.ellipse(-s * 1.43, s * 0.06, s * 0.09, s * 0.07, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#f4ecd8"; c.strokeStyle = "#3a2a1a"; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(-s * 1.2, s * 0.2); c.lineTo(-s * 1.13, s * 0.48); c.lineTo(-s * 1.05, s * 0.22); c.closePath(); c.fill(); c.stroke();     // 完整的
+    c.beginPath(); c.moveTo(-s * 0.95, s * 0.27); c.lineTo(-s * 0.92, s * 0.37); c.lineTo(-s * 0.84, s * 0.3); c.closePath(); c.fill(); c.stroke();     // 斷掉的
+    // 黑色平頂帽＋紅帽帶（往左歪）
+    c.save(); c.translate(-s * 0.05, -s * 0.9); c.rotate(-0.16);
+    c.fillStyle = "#141418"; c.beginPath(); c.ellipse(0, 0, s * 1.05, s * 0.2, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(-s * 0.55, 0); c.lineTo(-s * 0.5, -s * 0.42); c.lineTo(s * 0.5, -s * 0.42); c.lineTo(s * 0.55, 0); c.closePath(); c.fill();
+    c.fillStyle = "#8a1018"; c.fillRect(-s * 0.53, -s * 0.16, s * 1.06, s * 0.13);
+    c.restore();
+    // 紅底綠斑（米色邊）的圍巾
+    c.fillStyle = "#8a1018"; c.beginPath(); c.moveTo(-s * 0.85, s * 0.35); c.lineTo(s * 0.9, s * 0.3); c.lineTo(s * 0.95, s * 0.95); c.lineTo(-s * 0.7, s * 1.0); c.closePath(); c.fill();
+    for (const [px, py] of [[-0.55, 0.5], [-0.2, 0.62], [0.15, 0.48], [0.45, 0.72], [0.72, 0.5], [-0.4, 0.82]]) { c.fillStyle = "#f0e0b0"; c.fillRect(s * px - s * 0.11, s * py - s * 0.1, s * 0.22, s * 0.2); c.fillStyle = "#1e4a22"; c.fillRect(s * px - s * 0.07, s * py - s * 0.06, s * 0.14, s * 0.12); }
+    // 脖子上的斷牙項鍊
+    c.strokeStyle = "#5a3a1a"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-s * 0.3, s * 0.32); c.quadraticCurveTo(s * 0.05, s * 0.62, s * 0.35, s * 0.3); c.stroke();
+    c.fillStyle = "#f4ecd8"; c.strokeStyle = "#3a2a1a"; c.beginPath(); c.moveTo(-s * 0.02, s * 0.5); c.lineTo(s * 0.05, s * 0.75); c.lineTo(s * 0.12, s * 0.5); c.closePath(); c.fill(); c.stroke();
+    // 手上的東西：短刀或左輪（左下）
+    if (alive) {
+      c.save(); c.translate(-s * 0.9, s * 0.75); c.rotate(st.mode === "knife" ? -0.9 : -0.2);
+      if (st.mode === "knife") { c.fillStyle = "#8a8a90"; c.strokeStyle = "#4a4a50"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -4); c.lineTo(s * 1.0, -2); c.lineTo(s * 1.15, 2); c.lineTo(0, 5); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#a8121a"; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(s * (0.55 + i * 0.14), 1, 2.2, 0, Math.PI * 2); c.fill(); } c.fillStyle = "#3a2414"; c.fillRect(-s * 0.35, -5, s * 0.35, 10); }
+      else { c.fillStyle = "#5a5a62"; c.fillRect(0, -5, s * 0.75, 9); c.fillStyle = "#3a2414"; c.beginPath(); c.moveTo(0, -4); c.lineTo(-s * 0.18, s * 0.3); c.lineTo(-s * 0.02, s * 0.32); c.lineTo(s * 0.12, 4); c.fill(); if (st.flash && now - st.flash < 120) { c.fillStyle = "#ffd040"; c.beginPath(); c.arc(s * 0.85, 0, 8, 0, Math.PI * 2); c.fill(); } }
+      c.restore();
+    }
+    // 第二階段：嘴裡的雪茄
+    if (st.p2) { c.fillStyle = "#6a3a1a"; c.fillRect(-s * 1.2, s * 0.28, s * 0.3, s * 0.08); c.fillStyle = "#ff6a2a"; c.beginPath(); c.arc(-s * 1.22, s * 0.32, 3, 0, Math.PI * 2); c.fill(); const k = (now / 1400) % 1; c.fillStyle = `rgba(200,200,200,${0.5 * (1 - k)})`; c.beginPath(); c.arc(-s * 1.25 - k * 10, s * 0.25 - k * 40, 4 + k * 8, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+  }
+  R.WildArt = R.WildArt || {};
+  R.WildArt.morgan = drawMorgan;
+})();
