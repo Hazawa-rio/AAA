@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261225174704" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261225175648" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過最大生命 25% 的傷害時，射程內的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -9,7 +9,7 @@
 //      沒有人偶時：「甩動絲線」，前方扇形甩出絲線
 // Q「優雅躍動」：所有人偶朝同一個方向跳躍，跳躍的軌跡和落地點造成傷害
 // E「重回舞台」：把人偶拉回自己身邊旋轉；人偶原本離得越遠，轉得越久、傷害越高
-// W「真夢劇團」（使用者 12/3 改）：要三隻人偶才能開。人偶旋轉圍出舞台 → 照離織夢由近到遠一隻一隻跳（每隻打一次整個圓＋圓心）→ 最後一隻落幕追擊
+// W「真夢劇團」（使用者 12/3 改；12/25 簡化）：要三隻人偶才能開。舞台＝三隻人偶的中心點、範圍固定 → 保鑣、管家、女僕依序跳（每隻打一次整個圓＋圓心）→ 女僕落幕的致命一刀
 //      不滿三隻＝「重新開幕」：2 行動點，下次輪到織夢時補齊人偶
 //   強化（命路）：舞台焦點（開幕的旋轉把範圍內的敵人往圓心擊退）／台上的主角（織夢自己也在舞台裡時，W 的傷害 30% 轉成魔力）
 // 命路：喜劇（磨損加大，人偶離自己越遠傷害越高）／悲劇（人偶撐得更久、傷害比較低，但更能保護自己）
@@ -393,22 +393,12 @@
       // ---------- W 真夢劇團／重新開幕 ----------
       troupe: {
             sound: SND.ult,
-        // 三隻人偶的外接圓（三點幾乎在一直線上：用重心、包住所有人偶的圓）
+        // 舞台（使用者 12/25 簡化）：人偶的站位只決定舞台的位置——圓心＝三隻人偶的中心點，範圍固定（stageR）
         circle(u) {
           const ds = dolls(u);
           if (!ds.length) return null;
-          let c;
-          if (ds.length >= 3) {
-            const [A, B, Cc] = ds, d = 2 * (A.x * (B.y - Cc.y) + B.x * (Cc.y - A.y) + Cc.x * (A.y - B.y));
-            if (Math.abs(d) > 1e-3) {
-              const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = Cc.x * Cc.x + Cc.y * Cc.y;
-              const x = (a2 * (B.y - Cc.y) + b2 * (Cc.y - A.y) + c2 * (A.y - B.y)) / d, y = (a2 * (Cc.x - B.x) + b2 * (A.x - Cc.x) + c2 * (B.x - A.x)) / d;
-              c = { x, y, r: R.dist(x, y, A.x, A.y) };
-            }
-          }
-          if (!c || c.r > this.maxR * 1.6) { const x = ds.reduce((a, f) => a + f.x, 0) / ds.length, y = ds.reduce((a, f) => a + f.y, 0) / ds.length; c = { x, y, r: Math.max(...ds.map((f) => R.dist(f.x, f.y, x, y))) }; }
-          c.r = Math.max(this.minR, Math.min(this.maxR, c.r));
-          return c;
+          const x = ds.reduce((a, f) => a + f.x, 0) / ds.length, y = ds.reduce((a, f) => a + f.y, 0) / ds.length;
+          return { x, y, r: this.stageR };
         },
         status(b, u) {
           if (dolls(u).length < 3) {
@@ -442,7 +432,8 @@
           b.say(`${u.name}「真夢劇團」——開演！`);
           b.bark(u, (u.state.dollsBroke || 0) >= 3 ? "ult3" : "ult");
           b.emit({ type: "sfx", sound: this.sound });
-          const order = ds.slice().sort((a, f) => R.dist(a.x, a.y, u.x, u.y) - R.dist(f.x, f.y, u.x, u.y));    // 由近到遠一隻一隻跳
+          // 固定的順序（使用者 12/25 簡化）：保鑣 → 管家 → 女僕，落幕永遠是女僕的致命一刀（傷害的主力）
+          const RO = { guard: 0, butler: 1, maid: 2 }, order = ds.slice().sort((a, f) => (RO[role(a).key] ?? 1) - (RO[role(f).key] ?? 1));
           const T = troupeTimes(ds.length), t0 = now(), last = order[order.length - 1], lk = role(last).key;
           for (const f of ds) { f.danceFrom = t0; f.danceUntil = t0 + T.END * 1000; }
           b.lockUntil = Math.max(b.lockUntil || 0, t0 + T.END * 1000);
@@ -466,7 +457,7 @@
           if (lk === "guard") { hitAll(list, this.finGuard, `（落幕：${last.name}躍起下砸）`, T.F0 + 0.5 * T.FD); for (const e of list) if (e.alive) C.push(b, e, c.x, c.y, this.finPush); }
           else if (lk === "butler") list.forEach((e, j) => { if (e.alive) dealt += C.hit(b, u, e, this.finButler, 1, `（落幕：${last.name}的連刺）`, T.F0 + ((j + 0.8) / list.length) * 0.85 * T.FD); });
           else if (main) dealt += C.hit(b, u, main, this.finMaid, 1, `（落幕：${last.name}的致命一刀）`, T.F0 + 0.57 * T.FD);
-          b.emit({ type: "zmTroupe", x: c.x, y: c.y, r: c.r, n: ds.length, roles: ds.map((f) => role(f).key), angs: ds.map((f) => Math.atan2(f.y - c.y, f.x - c.x)), rads: ds.map((f) => Math.max(20, R.dist(f.x, f.y, c.x, c.y))),
+          b.emit({ type: "zmTroupe", x: c.x, y: c.y, r: c.r, n: ds.length, roles: ds.map((f) => role(f).key), angs: ds.map((f) => Math.atan2(f.y - c.y, f.x - c.x)), rads: ds.map(() => c.r * 0.82),      // 動畫：人偶站在舞台邊上（照自己的方向）
             order: order.map((f) => ds.indexOf(f)), fin: { role: lk, targets: list.map((e) => ({ x: e.x, y: e.y })), main: main ? { x: main.x, y: main.y } : null } });
           // 台上的主角（悲劇 Lv 20，使用者 12/3：改成轉魔力）：織夢也在舞台裡時，造成的傷害 30% 轉成魔力
           if (lead && dealt > 0) { const n = Math.max(1, Math.round(dealt * this.steal)), was = u.mp; u.mp = Math.min(u.maxMp || u.mp + n, u.mp + n); if (u.mp > was) { b.say(`台上的主角：回復 ${u.mp - was} 魔力`); b.emit({ type: "buff", unit: u, text: `魔力 +${u.mp - was}`, color: "#4a8fe0" }); } }
