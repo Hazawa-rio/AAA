@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226003323" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226003608" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -165,8 +165,16 @@
       api.dlg(DD.npcs[bid] ? N.name : "", NPC(bid), text || N.greet, opts, note);
     }
     function board() {
+      // 傑德的通緝令：只有名字和一個牙印（使用者 12/26），其他情報都不顯示
+      const FANG = (() => {
+        // 咬痕：上下兩排齒印（弧形），兩顆犬齒的洞特別深；右上那顆被子彈打穿
+        const row = (cy, k) => { let o = ""; for (let i = 0; i < 7; i++) { const t = (i - 3) / 3, x = 60 + t * 40, y = cy + k * t * t * 14, big = i === 1 || i === 5; o += big ? `<path d="M${x - 5} ${y - k * 2} Q${x} ${y + k * 18} ${x + 5} ${y - k * 2} Z" fill="#4a1810"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2.4" fill="#4a1810" opacity=".75"/>`; } return o; };
+        return `<svg class="wl-fang" viewBox="0 0 120 90" aria-label="牙印">${row(26, 1)}${row(68, -1)}<circle cx="80" cy="36" r="6" fill="#e8d4a8" stroke="#2a0e08" stroke-width="2.4"/><path d="M80 29 L81 23 M86 35 L92 33 M75 40 L70 44 M84 41 L88 46" stroke="#2a0e08" stroke-width="1.6"/></svg>`;
+      })();
       const rows = wl.roster.map((id) => {
         const O = outlawDef(id), o = wl.o[id], caught = wl.caught.includes(id), on = wl.target === id;
+        if (id === "morgan") return `<div class="wl-poster morgan${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b><br>${FANG}<br>
+          ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>你查到的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
         return `<div class="wl-poster${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>
           <small>${esc(O.poster)}</small><br><small>賞金 ${O.bounty}｜正規化 +${id === "morgan" && !O.ready ? "？" : Math.round(O.norm * 100) + "%"}｜${caught ? "已落網" : `可能的藏身處 ${o.cands.length} 個`}</small><br>
           ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>已知的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;

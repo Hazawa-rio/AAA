@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226003323" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226003608" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：亡命之徒、藏身處、調查方法、鎮上的人、敵人。程式在 js/wildland.js（敵人、戰鬥、畫法）和 js/worlds/wl35471.js（玩法）
 //   玩法：酒館的通緝令選一個搜查對象 → 調查（方法很多、沒有固定順序，每一條情報會排除一些藏身處）→ 去藏身處追捕 → 戰鬥
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -170,7 +170,8 @@ RPG.Data.add("wildland", {
   "morgan": {
     "id": "morgan", "name": "傑德・「獠牙」・摩根", "short": "摩根", "danger": 5, "norm": 1.0, "bounty": 1000, "info": 0.12, "start": 0, "horse": false,
     "face": "牙", "color": "#3a3a44", "hat": "#141418",
-    "poster": "適格體質的狼形獸人，神槍手。懸賞金額：一千。目擊情報：無。外貌描述：無。——通緝令上只有一個被子彈打穿的牙印。",
+    "// poster": "傑德的通緝令上只有名字和一個牙印（使用者 12/26；畫在 js/worlds/wl35471.js 的 board）——設定（給你看的，遊戲裡不顯示）：適格體質的狼形獸人，神槍手",
+    "poster": "",
     "ready": false,
     "gone": "這裡有人待過。地上有一圈被踩熄的營火、幾枚空彈殼……還有一道深深的爪痕，刻在最顯眼的地方。他比你先到——也比你先走。",
     "nobody": "沒有人敢提「獠牙」。"

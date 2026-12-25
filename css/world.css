@@ -210,3 +210,6 @@ body.world-page #fit { margin: 0 auto; }
 .wl-stars { color: #c8281e; letter-spacing: 1px; }
 .wl-card { display: inline-block; min-width: 26px; padding: 2px 4px; border: 1.5px solid #3a2414; border-radius: 3px; background: #fff; text-align: center; font-weight: 900; }
 /* build */ :root { --build-css-world-css: "20261226003323"; }
+.wl-poster.morgan { text-align: center; background: #e8d4a8; }
+.wl-fang { width: 120px; height: 90px; display: inline-block; margin: 4px 0; }
+/* build */ :root { --build-css-world-css: "20261226003608"; }
