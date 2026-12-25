@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-np.js": "20261225183757" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-np.js": "20261225212548" });
 // #NP12092 受洗之日（SS 戰役，使用者 12/4）的 Boss 造型：滅世朽帝
 //   透過聖騎陣營的神器，把「受難之日」捏塑到國王的肉身上。照使用者的圖試做：
 //   從一灘黑色的泥沼（往兩側噴出尖刺狀的黑色濺痕）裡站起來的細長黑色人影；

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225183757" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225212548" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1132,6 +1132,20 @@
       if (!P || !p.alive || !this.evades?.length) return false;
       const ok = this.evades.some((ev) => ev.t >= t.deadline - P.window * 1000 && ev.t <= t.deadline + 50 && this.hitTest(t, { ...p, x: ev.x, y: ev.y }));   // 本來會被打到、而且是最後一刻才閃
       if (!ok) return false;
+      return this.grantPerfect(p);
+    }
+    // 光彈（使用者 12/25：一顆一顆飛的子彈也會觸發）：應急移動之後 window 秒內，光彈飛過你移動前站的位置（本來會打中）＝完美閃避
+    perfectBullet(b, p) {
+      const P = this.cfg.perfectDodge;
+      if (!P || !p.alive || b.perfect || !this.evades?.length) return false;
+      const now = performance.now(), hitR = p.r * 0.7;
+      const ok = this.evades.some((ev) => now - ev.t <= P.window * 1000 && dist(b.x, b.y, ev.x, ev.y) <= b.r + hitR);
+      if (!ok) return false;
+      b.perfect = true;
+      return this.grantPerfect(p);
+    }
+    grantPerfect(p) {
+      const P = this.cfg.perfectDodge;
       this.evades = [];
       if ((this.perfectLeft ?? P.max) <= 0) { this.emit({ type: "buff", unit: p, text: "完美閃避（這輪的回饋用完了）", color: "#b8a070" }); return true; }
       this.perfectLeft = (this.perfectLeft ?? P.max) - 1;
@@ -1231,6 +1245,7 @@
         if (b.x < -30 || b.y < -30 || b.x > A.w + 30 || b.y > A.h + 30) continue;
         // 投射物撞到掩體（高、矮都擋）就消失；b.lob＝拋物線的投擲物，只有高掩體擋
         if (cov.length || covLob.length) { const rr = b.r * 0.5; if ((b.lob ? covLob : cov).some((o) => b.x + rr > o.x && b.x - rr < o.x + o.w && b.y + rr > o.y && b.y - rr < o.y + o.h)) { this.emit({ type: "bulletFizzle", x: b.x, y: b.y, bullet: b, cover: true }); continue; } }
+        if (p.alive && !b.passed && dist(b.x, b.y, p.x, p.y) > b.r + hitR) this.perfectBullet(b, p);      // 完美閃避（光彈）
         if (p.alive && !b.passed && dist(b.x, b.y, p.x, p.y) <= b.r + hitR) {
           this.damage(b.owner, p, b.base);
           if (this.lastEvade) { b.passed = true; keep.push(b); continue; }   // 打空：光彈穿過去

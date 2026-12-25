@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lb51726-art.js": "20261225183757" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lb51726-art.js": "20261225212548" });
 // #LB51726 洛比遊戲秀：洛比的造型（地圖、戰鬥共用）
 //   R.LbArt(ctx) → { ROB, robbie（參加券上的洛比／布偶裝）, robFace, moth（羽化失敗的蝴蝶）, MOTH_HEAD }
 (function () {
