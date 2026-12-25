@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225215218" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -37,6 +37,17 @@
   })();
   window.addEventListener("unhandledrejection", (e) => { if (["NotAllowedError", "AbortError", "NotSupportedError"].includes(e.reason?.name)) return; showError(e.reason || "非同步錯誤"); });   // 音效被瀏覽器擋下不算
 
+  // ===== 測試：直接進入某個時空（使用者 12/25）=====
+  //   world.html?enter=<代號>[&scene=<場景>]：用現在選的角色開一趟新的冒險，直接進去（酒館上方的「測試：進入時空」）
+  {
+    const q = new URLSearchParams(location.search), to = q.get("enter");
+    if (to && R.MAPS[to]) {
+      const old = P.trip(), t = R.WorldNet?.TRANSIT?.find((x) => x.id === to);
+      R.Adventure?.start?.();
+      P.setTrip({ status: "away", accepted: [], browse: !t, free: !t, transit: !!t, done: [], progress: {}, qcount: {}, qdata: {}, char: q.get("char") || old.char || P.get?.()?.char || Object.keys(R.CHARACTERS)[0], world: to, scene: q.get("scene") || null, run: { hp: null, gold: 0, items: [], defeated: [], picked: [], traps: [], pos: null, cd: {}, test: true } });
+      history.replaceState(null, "", "world.html");
+    }
+  }
   // ===== 這一趟 =====
   let trip = P.trip();
   if (trip.status !== "away" || (!trip.accepted.length && !trip.transit && !trip.free)) { location.replace("tavern.html"); return; }     // transit＝過渡時空（沒有委託）；free＝從通道進來、這輪已經沒有委託可接的時空（js/transit.js）     // transit＝過渡時空（沒有委託；js/world-net.js）
@@ -1773,7 +1784,8 @@
         const adv = R.Adventure.get(), n = CM.ofWorld(trip.world).filter((c) => !c.campaign && !c.retired && c.stages?.[0]?.npc && MAP.npcs?.some((m) => m.id === c.stages[0].npc) && CM.canAccept(c.id, trip.accepted, adv).ok).length;
         if (n) out.push(["委託", `這裡有 ${n} 張委託可以接（找頭上有委託單的人）`]);
       }
-      if (R.Transit?.exploreScore) out.push(["進度", `這裡的正規化進度 ${Math.min(100, R.Transit.exploreScore(trip))}`]);
+      if (R.MAPS?.[trip.world]?.normalizeText) out.push(["進度", `正規化：${R.MAPS[trip.world].normalizeText(trip)}`]);
+      else if (R.Transit?.exploreScore) out.push(["進度", `這裡的正規化進度 ${Math.min(100, R.Transit.exploreScore(trip))}`]);
       const k = R.Stars?.unwalkedFrom(trip.world) || 0;
       if (k) out.push(["星線", `這裡還有 ${k} 條沒走過的星線`]);
       const L = R.Adventure.license();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225215218" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -1631,6 +1631,7 @@
   // ---------- 敵人預告 ----------
   function drawCharges(now) {
     for (const c of B.charges) {
+      if (c.hidden) continue;           // 房間自己畫（例如黑白迷城的軌跡）
       if (c.kind === "dive") {
         // 深海狂潛：地上一圈圈的漣漪（不畫出牠在哪裡）
         const k = (now / 900) % 1;

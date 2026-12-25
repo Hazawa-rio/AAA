@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-game3.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-game3.js": "20261225215218" });
 // #LB51726 洛比遊戲秀：第三關的後台（back3）＋第三個遊戲「躲貓貓」（storage）（使用者 11/29）
 //   back3：往東的走廊，沿路可以調查（營養部的養分紀錄、化妝間的冠軍的東西、監控室的收容協議）；蓋德從圓蓋子出來巡邏。
 //     盡頭是正在休息的小叮：趁牠休息的時候**摘掉牠的眼睛**（可以不摘）→ 小叮痛苦地掙扎、不斷搖鈴呼喚蓋德——

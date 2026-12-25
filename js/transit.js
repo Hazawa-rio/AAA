@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261225215218" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -28,7 +28,8 @@
       return (tx.wins || 0) * EXPLORE.WIN + (tx.talked || []).length * EXPLORE.TALK + k * EXPLORE.STEP + (tx.cells || []).length * EXPLORE.CELL + (tx.bonus || 0);
     },
     exploreNeed(world) { const n = this.node(world); if (!n) return EXPLORE.need; return n.kind === "danger" ? 0 : EXPLORE.needTransit; },
-    explored(trip) { return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
+    // 時空自己的正規化條件（例如黑白迷城：打倒敵方國王）：地圖的 normalized(trip)
+    explored(trip) { const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
     node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
     isTransit(id) { return !!this.node(id); },
     // 能不能從通道進去：過渡時空要有地圖；委託時空要做好了、有地圖、不是戰役

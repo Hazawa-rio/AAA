@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261225215218" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1447,6 +1447,20 @@ try {
   });
   R.VolumeUI?.mount($("#tvName"), { note: "收音機的 YouTube 音量請用播放器自己的音量鈕" });
   $("#tvStars")?.addEventListener("click", () => { if (P.trip().status === "away" || P.trip().accepted?.length) { starSel = null; panelId = "door"; panelOpen = true; panel.classList.remove("hidden"); starPanel($("#tvPanelBody")); $("#tvPanelTitle").textContent = "星空圖"; } else open("door"); });
+  // 測試：直接進入某個時空（使用者 12/25）——world.html?enter=<代號>
+  $("#tvTestEnter")?.addEventListener("click", () => {
+    const CM = R.Commissions, W = CM.WORLDS, T = R.WorldNet?.TRANSIT || [];
+    const row = (id, name, tag) => `<button type="button" class="ghost small" data-enter="${id}" style="margin:3px">${esc("#" + id)} ${esc(name)}<span class="muted">${tag ? "・" + esc(tag) : ""}</span></button>`;
+    const byRank = {};
+    for (const [id, w] of Object.entries(W)) if (w.ready !== false && !w.campaign) (byRank[w.rank] = byRank[w.rank] || []).push(row(id, w.name, w.rank));
+    const html = `<p class="tv-note">測試用：用現在的角色（<b>${esc(curChar().name)}</b>）開一趟新的冒險，直接進到選的時空（會蓋掉這一趟）。沒有地圖的時空進去會回到酒館。</p>`
+      + CM.RANKS.filter((r) => byRank[r]).map((r) => `<div class="dh"><b>${r} 級</b></div><div>${byRank[r].join("")}</div>`).join("")
+      + `<div class="dh"><b>過渡時空</b></div><div>${T.filter((t) => t.playable).map((t) => row(t.id, t.name, "過渡")).join("")}</div>`;
+    panelId = "testEnter"; panelOpen = true; panel.classList.remove("hidden");
+    $("#tvPanelTitle").textContent = "測試：進入時空";
+    const body = $("#tvPanelBody"); body.innerHTML = html;
+    body.querySelectorAll("[data-enter]").forEach((b) => b.addEventListener("click", () => { location.href = `world.html?enter=${encodeURIComponent(b.dataset.enter)}&char=${encodeURIComponent(curChar().id)}`; }));
+  });
   $("#logoutBtn").addEventListener("click", () => {
     P.logout();
     $("#nameInput").value = ""; $("#nameErr").textContent = "";

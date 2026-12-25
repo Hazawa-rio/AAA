@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225212548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225215218" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -647,8 +647,29 @@
       if (this.phase !== "player") throw new ActionError("現在不是你的回合");
     }
 
+    // 棋盤（例如黑白迷城）：只能停在格子中央——移動範圍內、空著的格子裡，離點的位置最近的那一格
+    gridCenters() {
+      const G = this.room.grid, out = [];
+      for (let r = 0; r < G.n; r++) for (let c = 0; c < G.n; c++) out.push({ c, r, x: G.x0 + (c + 0.5) * G.sq, y: G.y0 + (r + 0.5) * G.sq });
+      return out;
+    }
+    gridFree(u, p) { return !this.units.some((o) => o !== u && o.alive && !o.part && !o.cage && dist(o.x, o.y, p.x, p.y) < this.room.grid.sq * 0.5); }
+    gridSnap(u, x, y) {
+      const R0 = this.moveRadius(u) + 1;
+      let best = null, bd = Infinity;
+      for (const p of this.gridCenters()) { if (dist(p.x, p.y, u.x, u.y) > R0 || !this.gridFree(u, p)) continue; const d = dist(p.x, p.y, x, y); if (d < bd) { bd = d; best = p; } }
+      return best || { x: u.x, y: u.y };
+    }
+    // 技能、擊退把人推到格子之間：放回最近的空格子
+    gridFix(u) {
+      if (!this.room.grid || !u?.alive) return;
+      let best = null, bd = Infinity;
+      for (const p of this.gridCenters()) { const d = dist(p.x, p.y, u.x, u.y); if (d < 2) return; if (d < bd && this.gridFree(u, p)) { bd = d; best = p; } }
+      if (best) { u.x = best.x; u.y = best.y; this.emit({ type: "move", unit: u }); }
+    }
     move(x, y) {
       this.requireCanAct("move");
+      if (this.room.grid) ({ x, y } = this.gridSnap(this.player, x, y));
       const cost = this.freeAP ? 0 : this.cfg.moveCost * this.costMult();   // freeAP：教學中不消耗行動點
       const from = { x: this.player.x, y: this.player.y };
       this._move(this.player, x, y, cost);
@@ -740,6 +761,7 @@
     }
 
     afterPlayerAction() {
+      if (this.room.grid) this.gridFix(this.player);
       // 角色的長演出（例如蒼幽的靜謐遊行、悠魘的咕哩咕妞）還沒播完：等演出結束再結算、換回合
       const wait = (this.lockUntil || 0) - (typeof performance !== "undefined" ? performance.now() : Date.now());
       if (wait > 0) { this.emit(); clearTimeout(this._lockWait); this._lockWait = setTimeout(() => this.afterPlayerAction(), Math.min(wait, 400) + 30); return; }
