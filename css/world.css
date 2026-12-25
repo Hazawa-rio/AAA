@@ -199,3 +199,14 @@ body.world-page #fit { margin: 0 auto; }
 .mini-btn { position: absolute; right: 12px; bottom: 268px; z-index: 4; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 2px solid rgba(255,250,240,.9); background: rgba(30,30,40,.8); color: #fffdf8; cursor: pointer; }
 .mini-btn.collapsed { bottom: 12px; }
 /* build */ :root { --build-css-world-css: "20261225233424"; }
+/* #WL35471 狂野之地：通緝令、賭桌 */
+.wl-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; max-height: 52vh; overflow: auto; font-size: 14px; line-height: 1.5; }
+.wl-poster { background: #f4e4c0; border: 2px solid #8a5a2a; border-radius: 4px; padding: 8px 10px; box-shadow: 2px 3px 0 rgba(90,50,20,.25); }
+.wl-poster.on { border-color: #c8281e; box-shadow: 0 0 0 3px rgba(200,40,30,.25); }
+.wl-poster.caught { opacity: .55; filter: grayscale(.6); }
+.wl-poster b { color: #5a2a10; }
+.wl-poster small { color: #5a4028; }
+.wl-poster button { margin-top: 6px; font-size: 13px; padding: 3px 10px; }
+.wl-stars { color: #c8281e; letter-spacing: 1px; }
+.wl-card { display: inline-block; min-width: 26px; padding: 2px 4px; border: 1.5px solid #3a2414; border-radius: 3px; background: #fff; text-align: center; font-weight: 900; }
+/* build */ :root { --build-css-world-css: "20261226003323"; }

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225233424" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226003323" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1664,12 +1664,14 @@
     const s0 = nearFree(cell(a.x, a.y)), g0 = nearFree(cell(b.x, b.y));
     const S = s0[1] * C + s0[0], G = g0[1] * C + g0[0];
     const gs = new Float32Array(C * Rw).fill(Infinity), from = new Int32Array(C * Rw).fill(-1), closed = new Uint8Array(C * Rw);
+    // open list 用二元堆積（12/26：狂野之地的大地圖，線性掃描太慢）
     const open = [[0, S]]; gs[S] = 0;
+    const push = (it) => { open.push(it); let i = open.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (open[p][0] <= open[i][0]) break; [open[p], open[i]] = [open[i], open[p]]; i = p; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return top; };
     const h = (k) => Math.hypot((k % C) - g0[0], Math.floor(k / C) - g0[1]);
     let found = false, guard = 0;
     while (open.length && guard++ < 60000) {
-      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
-      const [, k] = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+      const [, k] = pop();
       if (closed[k]) continue; closed[k] = 1;
       if (k === G) { found = true; break; }
       const i = k % C, j = Math.floor(k / C);
@@ -1679,7 +1681,7 @@
         const n = y * C + x; if (!freeGrid[n] || closed[n]) continue;
         if (di && dj && (!freeGrid[j * C + x] || !freeGrid[y * C + i])) continue;
         const g = gs[k] + (di && dj ? 1.414 : 1);
-        if (g < gs[n]) { gs[n] = g; from[n] = k; open.push([g + h(n), n]); }
+        if (g < gs[n]) { gs[n] = g; from[n] = k; push([g + h(n), n]); }
       }
     }
     if (!found) return null;

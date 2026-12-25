@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/chess.js": "20261225233424" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/chess.js": "20261226003323" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：棋子的數值、招式、戰鬥房間。程式在 js/chess.js
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
 RPG.Data.add("chess", {
