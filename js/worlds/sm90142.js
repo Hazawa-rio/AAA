@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sm90142.js": "20261226065302" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sm90142.js": "20261226065537" });
 // #SM90142 大採購的地方（A 級；使用者 12/26）
 //   使用者的設定（原文）：大型超市 從結帳的櫃檯窗口進入 櫃檯窗口有三滾閘 進去後拿一個購物車 這裡賣非常多東西 很多貨價
 //     能找到食物 道具 寶物 角色增幅寶物 甚至通往高等時空的鑰匙  但價格又是一回事 在這裡必須填滿購物車並買下來
@@ -38,12 +38,12 @@
     // ===== 商品：sku＝「種類:代號」 =====
     //   i:道具（行囊）、t:寶物、j:雜物、f:便宜貨（日用品）
     const JUNK = Object.fromEntries(DD.junk.map((j) => [j.id, j])), FILL = Object.fromEntries(DD.fillers.map((j) => [j.id, j]));
-    const GOODS = {}; for (const g of [...DD.goods, ...DD.boosts, ...DD.keys]) GOODS[g.item] = g;
+    const GOODS = {}; for (const g of [...DD.goods, ...DD.keys]) GOODS[g.item] = g;
     function info(sku) {
       const [k, id] = sku.split(":");
       if (k === "j" || k === "f") { const j = (k === "j" ? JUNK : FILL)[id]; return { kind: k, name: j.name, desc: j.desc, slots: j.slots, icon: R.ItemIcons?.svg(j.glyph, j.color) || "" }; }
       if (k === "t") { const t = IT.LIST[id]; return { kind: k, name: t?.name || id, desc: t?.desc || "", slots: 1, icon: `<i class="sm-ticon">${t?.icon || ""}</i>`, rarity: t?.rarity }; }
-      const it = BAG.get(id); return { kind: "i", name: it?.name || id, desc: it?.desc || "", slots: GOODS[id]?.slots || 1, icon: BAG.icon(id), boost: DD.boosts.some((b) => b.item === id), key: DD.keys.some((b) => b.item === id) };
+      const it = BAG.get(id); return { kind: "i", name: it?.name || id, desc: it?.desc || "", slots: GOODS[id]?.slots || 1, icon: BAG.icon(id), key: DD.keys.some((b) => b.item === id) };
     }
 
     // ===== 這一次來的狀態 =====
@@ -57,7 +57,6 @@
         const it = sku.startsWith("i:") ? BAG.get(sku.slice(2)) : null; if (it?.sell && prices[sku] <= it.sell) prices[sku] = it.sell + 1 + Math.round(Math.random() * 5);   // 不能低於賣價（不能轉手賺錢）
       };
       for (const g of DD.goods) roll(`i:${g.item}`, g.price);
-      for (const g of DD.boosts) roll(`i:${g.item}`, g.price);
       const keys = DD.keys.filter((k) => { const it = BAG.get(k.item); return it && (!it.entry || enterable(it.entry)); });
       for (const g of keys) roll(`i:${g.item}`, g.price);
       for (const f of DD.fillers) roll(`f:${f.id}`, f.price, true);
@@ -66,7 +65,10 @@
       const byCat = (c) => [...DD.goods.filter((g) => g.cat === c).map((g) => `i:${g.item}`), ...DD.fillers.filter((f) => f.cat === c).map((f) => `f:${f.id}`)];
       for (const g of [...MAP.gondolas, MAP.fridge]) { const L2 = shuffle(byCat(g.cat)).slice(0, 4); stock[g.id] = Object.fromEntries(L2.map((s) => [s, s.startsWith("f:") ? rint(2, 3) : rint(1, 3)])); }
       stock.keys = Object.fromEntries(keys.map((k) => [`i:${k.item}`, rint(1, 2)]));
-      stock.boost = Object.fromEntries(DD.boosts.map((b) => [`i:${b.item}`, 1]));
+      // 今日特價專櫃：挑幾樣一般商品打 5 折
+      const deals = shuffle(DD.goods).slice(0, DD.deals.count);
+      for (const g of deals) { const k = `i:${g.item}`; prices[k] = Math.max(1, Math.round(g.price * 0.5)); mark[k] = "sale"; tag[k] = true; const it = BAG.get(g.item); if (it?.sell && prices[k] <= it.sell) prices[k] = it.sell + 1; }
+      stock.boost = Object.fromEntries(deals.map((g) => [`i:${g.item}`, rint(1, 2)]));
       // 精品玻璃櫃：還沒有的寶物
       const have = R.Progress?.load(api.CH.id).items || [];
       const pool = Object.keys(IT.LIST).filter((id) => { const t = IT.LIST[id]; return t && !have.includes(id) && !(DD.treasures.exclude || []).includes(id) && !t.sig && !t.shop && !t.plush && !t.handCannon && !id.startsWith("cx_") && DD.treasures.price[t.rarity]; });
@@ -120,7 +122,7 @@
       shelfOpen = { loc, title };
       const st = sm.stock[loc] || {}, list = Object.entries(st).filter(([, n]) => n > 0);
       const rows = list.length ? list.map(([sku, n]) => { const I = info(sku);
-        return `<div class="shop-row sm-item">${I.icon}<span><b>${esc(I.name)} <small>×${n}</small></b><small>${esc(I.desc)}</small><small class="sm-meta">佔 ${I.slots} 格${I.boost ? "・角色增幅" : ""}${I.key ? "・通往高等時空" : ""}${I.kind === "j" || I.kind === "f" ? "・結帳後回收" : ""}</small></span>${priceTag(sku)}
+        return `<div class="shop-row sm-item">${I.icon}<span><b>${esc(I.name)} <small>×${n}</small></b><small>${esc(I.desc)}</small><small class="sm-meta">佔 ${I.slots} 格${I.key ? "・通往高等時空" : ""}${I.kind === "j" || I.kind === "f" ? "・結帳後回收" : ""}</small></span>${priceTag(sku)}
           <button type="button" class="primary" data-act="smTake" data-loc="${loc}" data-sku="${sku}" ${!sm.cart || used() + I.slots > CAP ? "disabled" : ""}>放進車裡</button></div>`; }).join("")
         : `<p class="wx-p">這裡已經空了。</p>`;
       api.openPanel(title, `${!sm.cart ? `<p class="tv-note">${esc(L.noCart)}</p>` : `<p class="tv-note">購物車 ${used()} / ${CAP} 格・錢包 ${run.gold} 金幣</p>`}<div class="shop">${rows}</div>`);
@@ -219,7 +221,7 @@
       if (inR(p, MAP.fridge)) { reach(stand(MAP.fridge), () => openShelf("fridge", "冷藏櫃・生鮮")); return true; }
       if (inR(p, MAP.cases)) { reach(stand(MAP.cases), () => openShelf("cases", "精品玻璃櫃")); return true; }
       if (inR(p, MAP.keyDesk)) { reach(stand(MAP.keyDesk), () => openShelf("keys", "鑰匙櫃台・通往高等時空")); return true; }
-      if (inR(p, MAP.boost)) { reach(stand(MAP.boost), () => openShelf("boost", "角色增幅專櫃")); return true; }
+      if (inR(p, MAP.boost)) { reach(stand(MAP.boost), () => openShelf("boost", "今日特價專櫃")); return true; }
       return false;
     }
     function act(a, b) {
@@ -282,14 +284,14 @@
       // 冷藏櫃（玻璃門）
       const F = MAP.fridge; ctx.fillStyle = "#cfe4ee"; ctx.fillRect(F.x, F.y, F.w, F.h); for (let y = F.y; y < F.y + F.h; y += 120) { ctx.strokeStyle = "#7aa8c0"; ctx.lineWidth = 3; ctx.strokeRect(F.x + 6, y + 6, F.w - 12, 108); ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(F.x + 14, y + 14, 10, 90); }
       sign(F.x + F.w / 2 + 40, F.y - 26, "冷藏櫃・生鮮", "#2a8ac8", "#fff", 130);
-      // 精品玻璃櫃（寶物）、鑰匙櫃台、角色增幅專櫃
+      // 精品玻璃櫃（寶物）、鑰匙櫃台、今日特價專櫃
       const C = MAP.cases; ctx.fillStyle = "#3a3440"; ctx.fillRect(C.x, C.y, C.w, C.h); ctx.fillStyle = "rgba(200,230,255,.55)"; ctx.fillRect(C.x + 8, C.y + 8, C.w - 16, C.h - 30);
       Object.keys(sm.stock.cases || {}).forEach((sku, i, a) => { if (!sm.stock.cases[sku]) return; const x = C.x + ((i + 0.5) * C.w) / a.length, tw = 0.5 + 0.5 * Math.sin(now / 300 + i); ctx.fillStyle = `rgba(255,230,140,${0.4 + 0.4 * tw})`; ctx.beginPath(); ctx.arc(x, C.y + 34, 14, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f4c430"; ctx.fillRect(x - 6, C.y + 28, 12, 12); });
       sign(C.x + C.w / 2, C.y + C.h + 30, "精品玻璃櫃", "#3a3440", "#f4d860", 150);
       const K = MAP.keyDesk; ctx.fillStyle = "#6a4a2a"; ctx.fillRect(K.x, K.y, K.w, K.h); for (let i = 0; i < 8; i++) { ctx.fillStyle = "#e8c040"; ctx.beginPath(); ctx.arc(K.x + 40 + i * 60, K.y + 30, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(K.x + 38 + i * 60, K.y + 34, 4, 22); }
       sign(K.x + K.w / 2, K.y + K.h + 30, "鑰匙・通往高等時空", "#6a4a2a", "#f4d860", 190);
       const B = MAP.boost; ctx.fillStyle = "#e85a3a"; ctx.fillRect(B.x, B.y, B.w, B.h); for (let i = 0; i < 5; i++) { ctx.fillStyle = ["#d8a040", "#e8603a", "#5ad83a", "#e8e8f0", "#3a7ad8"][i]; ctx.fillRect(B.x + 30 + i * 68, B.y + 18, 40, 52); }
-      sign(B.x + B.w / 2, B.y + B.h + 30, "角色增幅專櫃", "#e85a3a", "#fff", 150);
+      sign(B.x + B.w / 2, B.y + B.h + 30, "今日特價", "#e85a3a", "#fff", 150);
       // 清倉花車、試吃攤、失物招領
       for (const b of MAP.bins) { ctx.fillStyle = "#b8c0c8"; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = "#6a7480"; ctx.lineWidth = 2; for (let x = b.x; x <= b.x + b.w; x += 14) { ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x, b.y + b.h); ctx.stroke(); } ctx.fillStyle = "#f4d030"; ctx.fillRect(b.x + 10, b.y - 26, b.w - 20, 20); api.text("清倉", b.x + b.w / 2, b.y - 16, "#c8202a", 12, 900); }
       const SA = MAP.sample; ctx.fillStyle = "#f4f2ee"; ctx.fillRect(SA.x, SA.y, SA.w, SA.h); ctx.strokeStyle = "#c8202a"; ctx.lineWidth = 3; ctx.strokeRect(SA.x, SA.y, SA.w, SA.h); api.text("試吃", SA.x + SA.w / 2, SA.y - 14, "#c8202a", 13, 900);

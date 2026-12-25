@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/market.js": "20261226065302" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/market.js": "20261226065537" });
 // #SM90142 大採購的地方（A 級；使用者 12/26）的數值、商品、雜物、廣播
 //   程式：js/maps/sm90142.js（地圖）、js/worlds/sm90142.js（玩法）
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -30,13 +30,8 @@ RPG.Data.add("market", {
     { "item": "exitStick", "price": 40, "slots": 1, "cat": "tool" },
     { "item": "exitLantern", "price": 70, "slots": 1, "cat": "tool" }
   ],
-  "// boosts": "角色增幅（使用者 12/26 說這裡買得到）：吃掉＝這一輪冒險這個角色永久加能力（行囊道具 use.perm，和「呼喊」一樣）",
-  "boosts": [
-    { "item": "smProtein", "price": 230, "slots": 2 },
-    { "item": "smVitamin", "price": 210, "slots": 1 },
-    { "item": "smEnergy", "price": 240, "slots": 1 },
-    { "item": "smCalcium", "price": 200, "slots": 1 }
-  ],
+  "// deals": "今日特價專櫃：每次來從一般商品裡挑 count 樣，全部打 5 折（同一樣東西在別的貨架也是這個價）",
+  "deals": { "count": 3 },
   "// keys": "通往高等時空的鑰匙：S 級時空的入場道具（時空做好了才賣；在時空驛站的委託欄出示）、夜市的出口道具（狐狸面具、金魚提燈）",
   "keys": [
     { "item": "lbTicket", "price": 150, "slots": 1 },

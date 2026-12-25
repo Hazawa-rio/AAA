@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-art.js": "20261226065302" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-art.js": "20261226065537" });
 // #AM06661 共同地獄的場景（使用者 11/26：試做 AM 的場景）——一個夜晚的郊區
 //   floor：地面（草地、街道、公路、四個地獄的地面）；objects：紡紗機、線團、翻覆的車、總機處、帳篷、營火、舞台、觀眾、小房子；
 //   dark：黑幕——只看得到身邊一圈；遠處只剩零星的光（壞掉的路燈、營火、舞台的燈、監視器、紡紗機的紅燈），看得到光、看不到光旁邊是什麼。

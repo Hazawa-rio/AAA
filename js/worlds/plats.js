@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/plats.js": "20261226065302" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/plats.js": "20261226065537" });
 // #PLATS 無人家具城（使用者 12/25，A 級）：地圖在 js/maps/plats.js，家具（敵人）在 js/plats.js
 //   沒有委託、沒有 Boss；正門、後門出去＝隨機到附近的時空（T.randomPool）
 //   擺錯地方的家具：平常畫成展示品（沒有眼睛），發現你（追過來）時才睜眼

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261226065302" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261226065537" });
 // 冒險的行囊（道具欄 20 格）：任務道具、消耗品、素材
 // 地圖探索、地圖上的戰鬥、酒館（酒保烤肉）都會用到
 // use：{ hp: 回復最大生命的比例, mp: 回復最大魔力的比例 }；field = 地圖上可以用、battle = 戰鬥中可以用（花 1 行動點）
@@ -68,11 +68,6 @@
     amCryKori: { use: { perm: {} } },
     amCryDuo: { use: { perm: {} } },
     amCrySera: { use: { perm: {} } },
-    // 大採購的地方的角色增幅（js/data/items.js）
-    smProtein: { use: { perm: {} } },
-    smVitamin: { use: { perm: {} } },
-    smEnergy: { use: { perm: {} } },
-    smCalcium: { use: { perm: {} } },
     // 戰機的改裝零件（撿到之後在作戰基地的機庫改裝；js/kn-hangar.js）
     modScatter: {},
     modCharge: {},
