@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226003608" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226003724" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -173,7 +173,7 @@
       })();
       const rows = wl.roster.map((id) => {
         const O = outlawDef(id), o = wl.o[id], caught = wl.caught.includes(id), on = wl.target === id;
-        if (id === "morgan") return `<div class="wl-poster morgan${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b><br>${FANG}<br>
+        if (id === "morgan") return `<div class="wl-poster morgan${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>${FANG}<br><b class="wl-bounty">賞金 ${O.bounty}</b><br>
           ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>你查到的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
         return `<div class="wl-poster${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>
           <small>${esc(O.poster)}</small><br><small>賞金 ${O.bounty}｜正規化 +${id === "morgan" && !O.ready ? "？" : Math.round(O.norm * 100) + "%"}｜${caught ? "已落網" : `可能的藏身處 ${o.cands.length} 個`}</small><br>

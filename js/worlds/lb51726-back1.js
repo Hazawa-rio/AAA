@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back1.js": "20261226003608" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back1.js": "20261226003724" });
 // #LB51726 洛比遊戲秀：第一關的通風管（vent1）→ 第一關舞台的後台（back1）→ 中場休息室（lounge）（使用者 11/29）
 //   洛比在一二三之後現身，門關上；從攝影棚牆上的通風口爬進來（洛比進不來）。
 //   back1：洛比（羽化失敗的蝴蝶）守在中場休息室的門口。他**看得到也聽得到**：前方的扇形是他的視線（地上淡淡的紅色），被看到會先「？」再「！」然後追過來。
