@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226022717" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226024559" });
 // 各時空 NPC 的名字、台詞（lines）、適格者的專屬對話選項（asks：{ 角色 id: [{ q: 角色問, a: NPC 回, back: 角色再回一句 }] }）、商店的招呼（greet）。
 // 名字是 npc.<地圖檔名>.<NPC id>；同一個檔案裡 id 重複時，第二個起加 #2、#3。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226022717" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226024559" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -273,7 +273,7 @@
           // 地上的炸藥、狼煙、曳光
           const u = B.units.find((x) => x.kind === "wlMorgan");
           for (const d of u?.state?.dyn || []) {
-            const k = Math.min(1, (now - d.t0) / 450), x = d.fx + (d.x - d.fx) * k, y = d.fy + (d.y - d.fy) * k - Math.sin(k * Math.PI) * 120;
+            const k = Math.max(0, Math.min(1, (now - d.t0) / 450)), x = d.fx + (d.x - d.fx) * k, y = d.fy + (d.y - d.fy) * k - Math.sin(k * Math.PI) * 120;
             ctx.save(); ctx.translate(x, y); ctx.rotate(k < 1 ? now / 80 : 0.5);
             ctx.fillStyle = "#c8281e"; ctx.fillRect(-14, -5, 28, 10); ctx.strokeStyle = "#5a0a0a"; ctx.lineWidth = 2; ctx.strokeRect(-14, -5, 28, 10);
             ctx.strokeStyle = "#3a2a1a"; ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(22, -8, 26, -2); ctx.stroke();
@@ -282,7 +282,7 @@
           }
           for (const f of B._wlFx || []) { const k = (now - f.t) / 260; if (k > 1) continue; ctx.strokeStyle = `rgba(255,220,120,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
           for (const s of B._wlSmoke || []) {
-            const k = Math.min(1, (now - s.t0) / 500);
+            const k = Math.max(0, Math.min(1, (now - s.t0) / 500)); if (!k) continue;
             for (let i = 0; i < 9; i++) { const a = i * 0.7 + now / 3000, rr = s.r * (0.35 + (i % 3) * 0.22) * k; ctx.fillStyle = `rgba(150,146,140,${0.5 * k})`; ctx.beginPath(); ctx.arc(s.x + Math.cos(a) * rr * 0.6, s.y + Math.sin(a) * rr * 0.5, s.r * 0.45 * k, 0, Math.PI * 2); ctx.fill(); }
           }
         },

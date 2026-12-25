@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/decor.js": "20261226022717" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/decor.js": "20261226024559" });
 // 地圖的分層貼圖（使用者 12/23：用分層貼圖讓地圖更有細節，不影響玩法）
 //   只畫，不擋路、不能點、不影響任何判定。每張地圖套一個「主題」（設定在 js/data/decor.js），分四層：
 //   1. 質感（grain／blot）：整張地面蓋一層很淡的顆粒和大塊的深淺斑，讓平塗的顏色有材質感
