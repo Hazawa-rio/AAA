@@ -245,4 +245,4 @@ body.world-page #fit { margin: 0 auto; }
 .no-btns { display: flex; gap: 5px; align-items: center; }
 .no-btns button { font-size: 12px; padding: 3px 8px; }
 .no-wood { margin-left: auto; color: #e8c890; }
-/* build */ :root { --build-css-world-css: "20261226062326"; }
+/* build */ :root { --build-css-world-css: "20261226063232"; }

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226062326" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226063232" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   地圖在 js/maps/no09080.js；敵人、戰鬥、罹難者在 js/noresponse.js；數值和文本在 js/data/noresponse.js
 //   核心：用無線電找方向
@@ -8,8 +8,10 @@
 //     呼叫：按下通話鍵，天線指著的方向如果有東西回答你——那就不是人。可是每次呼叫，它都會聽到你在哪裡
 //   體溫：一直在掉；停下來、暴風雪掉得更快；小屋、火堆（要柴火）、暖暖包可以回。體溫 0 會開始扣生命——生命扣到 1，倒在雪裡（這輪冒險結束）
 //   正規化：找到並關掉 need 個求救信標（每一趟隨機的地點）；之後營地的雪地車發動＝出口
-//   那個東西（罹難者）在雪原上遊蕩；你停下來太久、或呼叫之後，它會朝你過來——碰到你＝遇襲（Boss 戰，打贏有寶物）
-//   揮手的人：雪裡提著燈、在揮的人。走近就會撲上來
+//   罹難者（大雪下的機械蜘蛛，腳有幾百公尺長）：
+//     藏在雪下遊蕩（hidden）→ 有時候把腳收攏、站成一座「訊號塔」（tower，頂上閃著紅燈）
+//     → 你走近塔、走近它伸出來偽裝成人的腳尖（揮手的人）、停下來太久、或呼叫被它聽到 → 破雪而出（rise）
+//     → 慢慢追你（chase；腳一根一根落下）→ 本體走到你頭上、或腳踩到你＝遇襲（Boss 戰）；拉開距離、躲進小屋 → 鑽回雪下（sink）
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.WorldHooks = R.WorldHooks || {};
@@ -36,7 +38,7 @@
       const bs = shuffle(DD.beacons).slice(0, DD.need), ms = shuffle(DD.members.map((_, i) => i));
       const far = shuffle(DD.beacons.filter((b) => !bs.includes(b)))[0] || { x: 600, y: 600 };
       no = run.no = { beacons: bs.map((b, i) => ({ id: b.id, name: b.name, x: b.x, y: b.y, m: ms[i] })), off: [], temp: C.max, wood: DD.wood.start, huts: [], fires: {}, t: 0,
-        fake: { x: far.x + 200, y: far.y + 200, alert: 0 }, logs: [], wavers: [], seen: [] };
+        fake: { x: far.x + 200, y: far.y + 200, alert: 0, mode: "hidden", towerT: 25 }, logs: [], wavers: [], seen: [] };
       save();
       setTimeout(() => toast(L.arrive), 1600);
     }
@@ -45,9 +47,11 @@
     if (lb && lb.room === "noField" && !lb.noSeen) {
       lb.noSeen = 1;
       if (lb.variant === "boss" && lb.result === "win") { no.fakeDead = true; setTimeout(() => api.dlg("無人響應", { name: "無線電", face: "訊", color: "#5a6a7a" }, "那個一直回應你的訊號……斷了。耳機裡只剩下錄音，和風聲。"), 800); }
-      if (lb.variant === "boss" && lb.result !== "win") { no.fake.x = me.x + 900; no.fake.y = me.y; }
+      if (lb.variant === "boss" && lb.result !== "win") { no.fake.x = me.x + 900; no.fake.y = me.y; no.fake.mode = "hidden"; }
       save();
     }
+    if (no.fake && !no.fake.mode) no.fake.mode = "hidden";                // 舊存檔
+    if (no.fake && (no.fake.mode === "rise" || no.fake.mode === "sink")) no.fake.mode = no.fake.mode === "rise" ? "chase" : "hidden";
     const B = () => no.beacons.filter((b) => !no.off.includes(b.id));
 
     // ===== 結束：倒在雪裡（這輪冒險結束）=====
@@ -145,7 +149,7 @@
         // 體溫
         if (api.moving()) { stillT = 0; const m = api.mouse?.(); no.face = Math.atan2((m?.y ?? me.y) - me.y, (m?.x ?? me.x + 1) - me.x); } else stillT += dt;
         const hut = inHut(me.x, me.y);
-        if (hut) { no.temp = Math.min(C.max, no.temp + C.hut * dt); if (!no.huts.includes(hut.id)) visitHut(hut); }
+        if (hut) { if (no.temp < C.hutMax) no.temp = Math.min(C.hutMax, no.temp + C.hut * dt); if (!no.huts.includes(hut.id)) visitHut(hut); }
         else if (nearFire()) no.temp = Math.min(C.max, no.temp + C.fire * dt);
         else no.temp -= C.drain * dt * (stillT > C.stillAfter ? C.still : 1) * (no.storm ? C.storm : 1);
         if (no.temp < C.warn && warned < 1) { warned = 1; toast(L.cold); }
@@ -154,15 +158,8 @@
           hpAcc += api.maxHp() * C.freeze * dt;
           if (hpAcc >= 1) { const d = Math.floor(hpAcc); hpAcc -= d; run.hp = Math.max(1, run.hp - d); api.renderHud(); if (run.hp <= 1) return die(); }
         } else if (no.temp > C.warn) warned = 0;
-        // 罹難者：遊蕩；你停下來太久、或呼叫之後朝你過來
-        if (!no.fakeDead) {
-          const F = no.fake; F.alert = Math.max(0, F.alert - dt);
-          const hunt = F.alert > 0 || stillT > 6, sp = hunt ? DD.echo.hunt : DD.echo.wander;
-          let a = hunt ? Math.atan2(me.y - F.y, me.x - F.x) : (F.a ?? 0);
-          if (!hunt && Math.random() < dt * 0.3) F.a = Math.random() * Math.PI * 2;
-          F.x = Math.max(80, Math.min(MAP.w - 80, F.x + Math.cos(a) * sp * dt)); F.y = Math.max(80, Math.min(MAP.h - 80, F.y + Math.sin(a) * sp * dt));
-          if (dist(me.x, me.y, F.x, F.y) < DD.echo.catch) { F.x = me.x + 600; F.y = me.y - 400; save(); api.dlg("無人響應", { name: "？？？", face: "　", color: "#5a6a7a" }, "耳機裡的聲音忽然變得很近：「……收到。」<br>它就在你面前。", "", "", true); setTimeout(() => { api.closePanel(); api.ambushBattle("boss"); }, 1600); return; }
-        }
+        // 罹難者
+        if (!no.fakeDead && giant(dt, hut)) return;
         // 揮手的人
         wavers(dt);
         callCd = Math.max(0, callCd - dt);
@@ -171,19 +168,181 @@
       if ((saveT += dt) > 2) { saveT = 0; save(); hud(); }
     }
     function visitHut(h) {
-      no.huts.push(h.id); no.wood += DD.wood.hut; const n = R.Bag.add(run.items, "noHeatPack", h.pack) || 0;
+      no.huts.push(h.id); const w = h.wood || 0; no.wood += w; const n = h.pack ? R.Bag.add(run.items, "noHeatPack", h.pack) || 0 : 0;
       if (!no.logs.includes(h.note)) no.logs.push(h.note);
       save(); hud();
-      api.dlg(h.name, { name: h.name, face: "屋", color: "#6a7a8a" }, `${esc(h.note)}<br><br><small>找到了柴火 ×${DD.wood.hut}${n ? `、暖暖包 ×${n}` : ""}。待在屋子裡，體溫會慢慢回升。</small>`, "", "", true);
+      api.dlg(h.name, { name: h.name, face: "屋", color: "#6a7a8a" }, `${esc(h.note)}<br><br><small>${w || n ? `找到了${[w ? `柴火 ×${w}` : "", n ? `暖暖包 ×${n}` : ""].filter(Boolean).join("、")}。` : "屋子裡已經被翻過了，什麼都沒剩下。"}待在屋子裡，體溫會慢慢回升（最多到 ${C.hutMax}）。</small>`, "", "", true);
     }
     function wavers(dt) {
       // 最多兩個；在你視野邊緣、暴風雪時比較常出現；太遠就消失
       no.wavers = no.wavers.filter((w) => dist(me.x, me.y, w.x, w.y) < 1600);
+      if (no.fakeDead || no.fake.mode === "chase" || no.fake.mode === "rise") { no.wavers = []; return; }      // 揮手的人是罹難者的腳尖
       if (no.wavers.length < 2 && Math.random() < dt * (no.storm ? 0.05 : 0.015)) {
         const a = Math.random() * Math.PI * 2, r = 520 + Math.random() * 200, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r;
         if (x > 100 && y > 100 && x < MAP.w - 100 && y < MAP.h - 100 && !api.blocked(x, y, 24)) { no.wavers.push({ id: `wv${Math.round(no.t)}`, x, y }); if (!no.waverSaid) { no.waverSaid = 1; toast(L.waver); } }
       }
-      for (const w of no.wavers) if (dist(me.x, me.y, w.x, w.y) < 110) { no.wavers = no.wavers.filter((x) => x !== w); save(); toast("提燈的光照到你身上——那不是人。"); setTimeout(() => api.ambushBattle("wavers"), 500); return; }
+      for (const w of no.wavers) if (dist(me.x, me.y, w.x, w.y) < 110) {
+        // 腳尖被拉回去：本體就在這根腳的另一端（離你一段距離的雪下），破雪而出
+        const a = Math.atan2(w.y - me.y, w.x - me.x), F = no.fake;
+        F.x = Math.max(200, Math.min(MAP.w - 200, w.x + Math.cos(a) * 380)); F.y = Math.max(200, Math.min(MAP.h - 200, w.y + Math.sin(a) * 380));
+        no.wavers = []; toast(L.lure); rise(w); save(); return;
+      }
+    }
+
+
+    // ===== 罹難者（巨大的機械蜘蛛）=====
+    const E = DD.echo;
+    let feet = null, riseP = 0, chaseT = 0, hutT = 0, catching = false, plume = [];
+    const legAng = (i) => (i / 8) * Math.PI * 2 + Math.PI / 8;
+    function ideal(i, lead = 0, la = 0) { const F = no.fake, a = legAng(i), r = E.reach * (0.85 + (i % 2) * 0.25); return { x: F.x + Math.cos(a) * r + Math.cos(la) * lead, y: F.y + Math.sin(a) * r * 0.7 + Math.sin(la) * lead }; }
+    function initFeet(spread) { feet = []; for (let i = 0; i < 8; i++) { const q = ideal(i), F = no.fake; feet.push({ x: F.x + (q.x - F.x) * spread, y: F.y + (q.y - F.y) * spread, fx: 0, fy: 0, tx: 0, ty: 0, t: 1 }); } }
+    function shake(k) { const cv = ctx.canvas; cv.style.transition = "none"; cv.style.transform = `translate(${(Math.random() - 0.5) * k}px,${(Math.random() - 0.5) * k}px)`; setTimeout(() => { cv.style.transition = "transform .25s"; cv.style.transform = ""; }, 90); }
+    function rise(from) {
+      const F = no.fake; if (F.mode === "rise" || F.mode === "chase") return;
+      const wasTower = F.mode === "tower";
+      F.mode = "rise"; riseP = 0; chaseT = 0; hutT = 0; initFeet(wasTower ? 0.05 : 0.3);
+      if (from) feet[0].x = from.x, feet[0].y = from.y;                      // 揮手的人那根腳
+      plume = []; for (let i = 0; i < 26; i++) plume.push({ a: Math.random() * Math.PI * 2, r: Math.random() * 0.6, s: 40 + Math.random() * 90 });
+      if (!from) toast(wasTower ? L.towerRise : L.rise); else setTimeout(() => toast(L.rise), 1200);
+      txText = pick(DD.fake.replies).replace("{name}", pname()); txFrom = "fake"; hud();
+      api.sfx?.("sounds/explosion.mp3"); shake(16); setTimeout(() => shake(10), 400); setTimeout(() => shake(6), 900);
+    }
+    function sink(msg) { const F = no.fake; if (F.mode !== "chase" && F.mode !== "rise") return; F.mode = "sink"; riseP = 1; if (msg) toast(msg); }
+    function relocate() {
+      const F = no.fake, a = Math.random() * Math.PI * 2, r = 1500 + Math.random() * 700;
+      F.x = Math.max(200, Math.min(MAP.w - 200, me.x + Math.cos(a) * r)); F.y = Math.max(200, Math.min(MAP.h - 200, me.y + Math.sin(a) * r));
+      F.mode = "hidden"; F.towerT = E.tower[0] + Math.random() * (E.tower[1] - E.tower[0]); F.alert = 0; feet = null;
+    }
+    function giant(dt, hut) {
+      const F = no.fake; F.alert = Math.max(0, F.alert - dt);
+      const d = dist(me.x, me.y, F.x, F.y);
+      if (F.mode === "hidden") {
+        // 雪下：平常亂走；你停下來、或呼叫被聽到 → 朝你鑽過來，鑽到附近就破雪而出
+        const hunt = F.alert > 0 || (stillT > E.still && d < 1400);
+        let a = hunt ? Math.atan2(me.y - F.y, me.x - F.x) : (F.a ?? 0);
+        if (!hunt && Math.random() < dt * 0.3) F.a = Math.random() * Math.PI * 2;
+        const sp = hunt ? E.hunt : E.wander;
+        F.x = Math.max(120, Math.min(MAP.w - 120, F.x + Math.cos(a) * sp * dt)); F.y = Math.max(120, Math.min(MAP.h - 120, F.y + Math.sin(a) * sp * dt));
+        if (hunt && d < 700 && !F.rumbled) { F.rumbled = 1; toast(L.rumble); shake(4); }
+        if (hunt && d < E.surface && !hut) { F.rumbled = 0; rise(); return false; }
+        // 偽裝成訊號塔：在你前方的風雪裡站起來
+        if ((F.towerT -= dt) <= 0 && !hunt) {
+          const a2 = (no.face || 0) + (Math.random() - 0.5) * 1.6, r = 850 + Math.random() * 450, x = me.x + Math.cos(a2) * r, y = me.y + Math.sin(a2) * r;
+          if (x > 200 && y > 200 && x < MAP.w - 200 && y < MAP.h - 200 && !api.blocked(x, y, 40)) { F.x = x; F.y = y; F.mode = "tower"; F.towerLeft = E.towerTime; }
+          else F.towerT = 3;
+        }
+      } else if (F.mode === "tower") {
+        if (d < E.towerNear) { rise(); return false; }
+        if ((F.towerLeft -= dt) <= 0) { F.mode = "hidden"; F.towerT = E.tower[0] + Math.random() * (E.tower[1] - E.tower[0]); }
+      } else if (F.mode === "rise") {
+        riseP = Math.min(1, riseP + dt / E.rise); stepFeet(dt, 0);
+        if (riseP >= 1) { F.mode = "chase"; toast(L.chase); }
+      } else if (F.mode === "chase") {
+        if (!feet) initFeet(1);
+        chaseT += dt;
+        // 你躲進小屋：它停在外面，等不到就走
+        if (hut) { hutT += dt; if (hutT === dt) toast(L.hutHide); if (hutT > E.hutWait) { sink(L.lost); } stepFeet(dt, 0); return false; }
+        hutT = 0;
+        const a = Math.atan2(me.y - F.y, me.x - F.x), sp = (me.speed || 220) * E.chase * (no.storm ? 1.1 : 1);
+        if (d > 4) { const m = Math.min(d, sp * dt); F.x += Math.cos(a) * m; F.y += Math.sin(a) * m; }
+        stepFeet(dt, sp, a);
+        if (d < E.catch) return caught();
+        if (d > E.lose || (chaseT > E.chaseMax && d > 600)) sink(L.lost);
+      } else if (F.mode === "sink") {
+        riseP = Math.max(0, riseP - dt / E.sink);
+        if (riseP <= 0) { relocate(); save(); }
+      }
+      return false;
+    }
+    function stepFeet(dt, sp, la = 0) {
+      if (!feet) return;
+      let lifting = feet.filter((f) => f.t < 1).length;
+      feet.forEach((f, i) => {
+        if (f.t < 1) {
+          f.t = Math.min(1, f.t + dt / 0.75);
+          const e = f.t < 0.5 ? 2 * f.t * f.t : 1 - Math.pow(-2 * f.t + 2, 2) / 2;
+          f.x = f.fx + (f.tx - f.fx) * e; f.y = f.fy + (f.ty - f.fy) * e;
+          if (f.t >= 1) {       // 落地
+            plume.push({ x: f.x, y: f.y, t: 0 }); const dd = dist(me.x, me.y, f.x, f.y);
+            if (dd < 700) { shake(Math.max(2, 14 - dd / 60)); if (dd < 500) api.sfx?.("sounds/bastian-impact-1.mp3"); }
+            if (dd < 46 && no.fake.mode === "chase") caught();
+          }
+          return;
+        }
+        const q = ideal(i, sp ? 160 : 0, la);
+        if (lifting < 2 && dist(f.x, f.y, q.x, q.y) > (no.fake.mode === "rise" ? 30 : 230)) { f.fx = f.x; f.fy = f.y; f.tx = q.x; f.ty = q.y; f.t = 0; lifting++; }
+      });
+    }
+    function caught() {
+      if (catching) return true; catching = true;
+      const F = no.fake; F.mode = "hidden"; F.x = me.x + 900; F.y = me.y - 500; feet = null; save();
+      api.dlg("無人響應", { name: "？？？", face: "　", color: "#5a6a7a" }, L.caught, "", "", true);
+      setTimeout(() => { api.closePanel(); api.ambushBattle("boss"); }, 1800);
+      return true;
+    }
+    // 畫：腳從雪地一路伸到看不見的高處（本體在畫面上方很遠的地方）
+    const OUT = (k) => (k ? "rgba(70,84,100," + k + ")" : "#28323e");
+    function legPath(fx, fy, bx, by, i, lift) {
+      const side = fx < bx ? -1 : 1, kx = fx + (bx - fx) * 0.35 + side * 120 * (1 + (i % 3) * 0.3), ky = fy + (by - fy) * 0.45 - lift;
+      return [fx, fy - lift * 0.4, kx, ky, bx + side * 30, by];
+    }
+    function drawGiant(now, ghost) {
+      const F = no.fake; if (no.fakeDead) return;
+      const H = E.height;
+      if (F.mode === "tower") {
+        // 腳全部收攏，站成一座細長的訊號塔
+        const x = F.x, y = F.y, top = y - H * 0.9;
+        if (!ghost && !inView(x, y, 400) && Math.abs(x - me.x) > 900) return;
+        ctx.save(); ctx.globalAlpha = ghost ? 0.38 : 1;
+        ctx.strokeStyle = OUT(); ctx.lineWidth = ghost ? 9 : 6;
+        for (const k of [-1, -0.35, 0.35, 1]) { ctx.beginPath(); ctx.moveTo(x + k * 26, y); ctx.lineTo(x + k * 7, top); ctx.stroke(); }
+        ctx.lineWidth = 2; ctx.beginPath(); for (let yy = y; yy > top; yy -= 46) { const w = 26 - ((y - yy) / (y - top)) * 19, w2 = 26 - ((y - yy + 46) / (y - top)) * 19; ctx.moveTo(x - w, yy); ctx.lineTo(x + w2, yy - 46); ctx.moveTo(x + w, yy); ctx.lineTo(x - w2, yy - 46); } ctx.stroke();
+        if (!ghost) { ctx.fillStyle = "rgba(240,246,252,.95)"; ctx.beginPath(); ctx.ellipse(x, y + 4, 44, 12, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+        return;
+      }
+      if (F.mode === "hidden" || !feet) return;
+      const p = riseP, bx = F.x, by = F.y - H * (F.mode === "chase" ? 1 : p), lift = 0;
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      feet.forEach((f, i) => {
+        const up = f.t < 1 ? Math.sin(f.t * Math.PI) * 90 : 0;
+        const fx = F.x + (f.x - F.x) * (F.mode === "chase" ? 1 : Math.max(0.15, p)), fy = F.y + (f.y - F.y) * (F.mode === "chase" ? 1 : Math.max(0.15, p));
+        const [ax, ay, kx, ky, ex, ey] = legPath(fx, fy, bx, by, i, up);
+        if (ghost) { ctx.strokeStyle = "rgba(60,74,90,.32)"; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke(); return; }
+        ctx.strokeStyle = OUT(); ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.strokeStyle = "#6a7a8a"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = "#9aa8b4"; ctx.beginPath(); ctx.arc(kx, ky, 16, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = OUT(); ctx.lineWidth = 4; ctx.stroke();
+        // 腳尖：插進雪裡
+        ctx.fillStyle = OUT(); ctx.beginPath(); ctx.moveTo(ax - 9, ay - 14); ctx.lineTo(ax, ay + 10); ctx.lineTo(ax + 9, ay - 14); ctx.fill();
+        if (!up) { ctx.fillStyle = "rgba(240,246,252,.95)"; ctx.beginPath(); ctx.ellipse(ax, ay + 8, 30, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.fillStyle = "rgba(40,50,60,.14)"; ctx.beginPath(); ctx.ellipse(f.x, f.y + 8, 26, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+      });
+      ctx.restore();
+    }
+    function drawGiantTop(now) {
+      // 風雪上面：遠處的腳是模糊的影子；訊號塔／本體頂上的紅燈穿過風雪
+      const F = no.fake; if (no.fakeDead || F.mode === "hidden") return;
+      drawGiant(now, true);
+      const H = E.height, top = F.mode === "tower" ? { x: F.x, y: F.y - H * 0.9 - 14 } : { x: F.x + 20, y: F.y - H * (F.mode === "chase" ? 1 : riseP) - 60 };
+      const blink = (Math.sin(now / 420) + 1) / 2;
+      const g = ctx.createRadialGradient(top.x, top.y, 2, top.x, top.y, 70); g.addColorStop(0, `rgba(232,60,40,${0.5 * blink + 0.2})`); g.addColorStop(1, "rgba(232,60,40,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(top.x, top.y, 70, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,90,70,${0.5 + 0.5 * blink})`; ctx.beginPath(); ctx.arc(top.x, top.y, 6, 0, Math.PI * 2); ctx.fill();
+      // 紅燈在畫面外：風雪的邊緣透出一點紅光（遠處有一座「訊號塔」）
+      const T = ctx.getTransform(), cx0 = -T.e / (T.a || 1), cy0 = -T.f / (T.d || 1), vw = ctx.canvas.width / (T.a || 1), vh = ctx.canvas.height / (T.d || 1);
+      if ((top.x < cx0 || top.x > cx0 + vw || top.y < cy0 || top.y > cy0 + vh) && dist(me.x, me.y, F.x, F.y) < 2400) {
+        const m = 26, ex = Math.max(cx0 + m, Math.min(cx0 + vw - m, top.x)), ey = Math.max(cy0 + m, Math.min(cy0 + vh - m, top.y)), k = 1 - dist(me.x, me.y, F.x, F.y) / 2400;
+        const g2 = ctx.createRadialGradient(ex, ey, 1, ex, ey, 90); g2.addColorStop(0, `rgba(232,60,40,${(0.25 + 0.35 * blink) * k})`); g2.addColorStop(1, "rgba(232,60,40,0)");
+        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(ex, ey, 90, 0, Math.PI * 2); ctx.fill();
+      }
+      // 追你的時候：畫面上緣看得到本體的一排感應眼（如果它還沒走到你頭上）
+      if (F.mode !== "tower") { const by = F.y - H * (F.mode === "chase" ? 1 : riseP);
+        for (let i = -3; i <= 3; i++) { ctx.fillStyle = `rgba(210,235,255,${0.35 + 0.25 * Math.sin(now / 300 + i)})`; ctx.beginPath(); ctx.arc(F.x + i * 26, by + 30 + Math.abs(i) * 6, i ? 7 : 11, 0, Math.PI * 2); ctx.fill(); } }
+      // 破雪的雪煙、落腳的雪花
+      if (F.mode === "rise" || F.mode === "sink") { const k = F.mode === "rise" ? 1 - riseP : riseP;
+        for (const q of plume) if (q.a !== undefined) { const r = E.reach * (0.3 + q.r) * (1.2 - k * 0.6); ctx.fillStyle = `rgba(248,252,255,${0.75 * k})`; ctx.beginPath(); ctx.ellipse(F.x + Math.cos(q.a) * r, F.y + Math.sin(q.a) * r * 0.6 - (1 - k) * 60, q.s, q.s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); } }
+      plume = plume.filter((q) => q.a !== undefined || (q.t += 0.016) < 1);
+      for (const q of plume) if (q.a === undefined) { ctx.strokeStyle = `rgba(250,252,255,${1 - q.t})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(q.x, q.y + 8, 30 + q.t * 90, 9 + q.t * 26, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
 
     // ===== 畫圖 =====
@@ -241,8 +400,9 @@
     function draw(now) {
       // 揮手的人（遠遠看像是在揮手的求救者）
       for (const w of no.wavers) if (inView(w.x, w.y, 100)) R.NoArt.waver(ctx, w.x, w.y, 17, now, false);
-      // 罹難者在附近時：雪地上的雜訊
-      if (!no.fakeDead && dist(me.x, me.y, no.fake.x, no.fake.y) < 700) { const F = no.fake; ctx.fillStyle = "rgba(90,100,110,.12)"; for (let i = 0; i < 20; i++) ctx.fillRect(F.x + Math.sin(now / 50 + i * 7) * 60, F.y + Math.cos(now / 70 + i * 3) * 40, 4, 4); }
+      drawGiant(now, false);
+      // 罹難者藏在雪下、在附近時：雪地上的雜訊
+      if (!no.fakeDead && no.fake.mode === "hidden" && dist(me.x, me.y, no.fake.x, no.fake.y) < 700) { const F = no.fake; ctx.fillStyle = "rgba(90,100,110,.12)"; for (let i = 0; i < 20; i++) ctx.fillRect(F.x + Math.sin(now / 50 + i * 7) * 60, F.y + Math.cos(now / 70 + i * 3) * 40, 4, 4); }
       // 天線的方向（腳下淡淡的扇形，越強越亮）
       const a = antenna(), { s } = strength(a), k = Math.min(1, s * 1.6);
       ctx.fillStyle = `rgba(60,120,170,${0.08 + 0.2 * k})`; ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.arc(me.x, me.y, 120 + 60 * k, a - 0.3, a + 0.3); ctx.closePath(); ctx.fill();
@@ -253,6 +413,7 @@
       const cold = no.temp < C.warn ? (1 - no.temp / C.warn) * 0.35 : 0;
       g.addColorStop(0, "rgba(240,246,252,0)"); g.addColorStop(1, `rgba(${240 - cold * 120},${246 - cold * 60},252,${no.storm ? 0.97 : 0.9})`);
       ctx.fillStyle = g; ctx.fillRect(me.x - 1400, me.y - 900, 2800, 1800);
+      drawGiantTop(now);
       // 雪
       ctx.fillStyle = "rgba(255,255,255,.9)"; const n = no.storm ? 140 : 60, wind = no.storm ? 0.35 : 0.12;
       for (let i = 0; i < n; i++) { const x = me.x - 700 + ((i * 173 + now * wind * (1 + (i % 4) * 0.3)) % 1400), y = me.y - 420 + ((i * 97 + now * (0.06 + (i % 3) * 0.03)) % 840); ctx.fillRect(x, y, 2 + (i % 3), 2 + (i % 3)); }
@@ -327,7 +488,7 @@
       drawFloor, draw, drawTop, miniOverride, click, act, blocked, drawEnemy, update,
       hideOnMini: () => true,
       useItem(id) { if (id !== "noHeatPack") return false; usePack(); return "close"; },
-      _api: api, _no: () => no, _die: die, _strength: strength,
+      _api: api, _no: () => no, _rise: rise, _feet: () => feet, _die: die, _strength: strength,
     };
   };
 })();

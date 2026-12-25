@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226062326" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226063232" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：亡命之徒、藏身處、調查方法、鎮上的人、敵人。程式在 js/wildland.js（敵人、戰鬥、畫法）和 js/worlds/wl35471.js（玩法）
 //   玩法：酒館的通緝令選一個搜查對象 → 調查（方法很多、沒有固定順序，每一條情報會排除一些藏身處）→ 去藏身處追捕 → 戰鬥
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定

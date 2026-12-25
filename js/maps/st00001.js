@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226062326" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226063232" });
 // 地圖：#ST00001 時空驛站（過渡時空；使用者 12/26）
 //   一間小小的木造驛站，基本上是一間小酒館：
 //     北牆：三扇出發門（委託欄每次隨機挑三個有委託的時空，選一個＝那扇門通往那裡）
