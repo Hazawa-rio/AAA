@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226030545" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226034746" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -74,6 +74,7 @@
   const stats = () => (R.Progress ? R.Progress.forBattle(CH) : { stats: CH.stats }).stats;
   const maxHp = () => stats().hp + drinkHp + (run.soup?.bonus?.hp || 0);         // 蘑菇湯（魔法森林的湯鍋）在這一趟中途才喝，所以每次都重新讀              // 寶物（例如醃漬罐）會改變上限
   if (run.hp == null) run.hp = maxHp();
+  if (run.fullHeal) { run.hp = maxHp(); delete run.fullHeal; }      // 使用者 12/26：升級時生命補滿（battle-ui／transit 設的旗標）
   run.hp = Math.min(run.hp, maxHp());
   if (run.respawn || !run.pos) { run.pos = { ...MAP.arrive }; run.respawn = false; }
   const SCARE = !!MAP.scare;      // 萬聖節旅館：沒有血條，只有驚嚇值（＝最大生命－生命）

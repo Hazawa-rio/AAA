@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/am06661-rules.js": "20261226030545" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/am06661-rules.js": "20261226034746" });
 // #AM06661 憎恨量身訂製（S 級）的共用規則：理智值、被改造、被留下來
 //   地圖（js/worlds/am06661.js）和戰鬥（js/battle-ui.js）都會用到，所以獨立一個檔案。數值都是暫定。
 //   理智值：精神折磨＝降低目前的理智值；改造（被紡紗機修好、咬罐頭）＝直接降低理智值上限。歸零＝被留下來（這輪冒險結束）

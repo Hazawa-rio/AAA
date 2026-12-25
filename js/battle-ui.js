@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226030545" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226034746" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -118,7 +118,7 @@
   startBgm();
 
   // ---------- 經驗值與角色成長 ----------
-  let xpNote = "";
+  let xpNote = "", lvHeal = false;
   function grantXp() {
     xpNote = "";
     if (B.result !== "win" || CH.frozen || !R.Progress) return;
@@ -138,7 +138,8 @@
     // 地圖戰鬥：經驗跟著等級同步換算（越級的時空給更多）
     const gain = B.sync && R.LevelSync?.xpFor ? R.LevelSync.xpFor(ROOMDEF.xp, B.sync) : ROOMDEF.xp;
     const r = R.Progress.addXp(CH.id, gain);
-    xpNote = `獲得 ${gain} 經驗值` + (r.after > r.before ? `，升到 <b>Lv ${r.after}</b>！` : `（Lv ${r.after}）`) + reward;
+    lvHeal = r.after > r.before;          // 使用者 12/26：升級（最大生命提高）時，生命同時補滿
+    xpNote = `獲得 ${gain} 經驗值` + (r.after > r.before ? `，升到 <b>Lv ${r.after}</b>！生命全滿` : `（Lv ${r.after}）`) + reward;
   }
   const growBtn = $("#growBtn");
   if (growBtn) {
@@ -205,6 +206,7 @@
       xpNote += `<span class="reward dim">撤退成功，魔物還留在原地</span>`;
     } else if (B.result === "win") {
       run.hp = u.hp;
+      if (lvHeal) run.fullHeal = true;           // 升級：回到地圖時補滿（新的最大生命在地圖上才算得準：飲料、湯、寶物）
       if (ENC && !run.defeated.includes(ENC)) run.defeated.push(ENC);
       if (ENC) (run.downAt = run.downAt || {})[ENC] = Date.now();           // 地圖魔物重新生成用（explore.js 的 RESPAWN）
       const [g0, g1] = ROOMDEF.gold || [0, 0];
