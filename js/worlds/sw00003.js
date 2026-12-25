@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sw00003.js": "20261226063232" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sw00003.js": "20261226065302" });
 // #SW00003 索德綜合學院（S 級）的玩法：五個場景（學院都市、崙山、紅蓮流、埃里托德、中央競技場）
 //   門（走進去換場景）、劍鬼／英靈的場所（之後的委託才開，現在點了只看說明）、
 //   參訪證（SW00003-03：三校的蓋章處各蓋一個章）、崙山的竹林（離開石台太遠會迷路，被帶回最後踩過的石台）

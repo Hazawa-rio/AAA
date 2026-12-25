@@ -1,7 +1,12 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226063232" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226065302" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
+  "// 角色增幅": "大採購的地方（#SM90142）賣的角色增幅：吃掉＝這一輪冒險永久加能力（use.perm）",
+  "smProtein": {"name": "大力牌高蛋白粉", "desc": "罐子上的肌肉人一直在對你眨眼。角色增幅：吃掉之後，這一輪冒險攻擊力永久 +3", "color": "#d8a040", "icon": "jar", "stack": 3, "field": true, "use": {"perm": {"atk": 3}}, "sell": 40},
+  "smVitamin": {"name": "全家福綜合維他命", "desc": "一天一顆，全家都健康。角色增幅：吃掉之後，這一輪冒險生命上限永久 +15", "color": "#e8603a", "icon": "vial", "stack": 3, "field": true, "use": {"perm": {"hp": 15}}, "sell": 40},
+  "smEnergy": {"name": "極限能量飲料", "desc": "警語比成分表還長。角色增幅：喝掉之後，這一輪冒險速度永久 +2", "color": "#5ad83a", "icon": "can", "stack": 3, "field": true, "use": {"perm": {"spd": 2}}, "sell": 40},
+  "smCalcium": {"name": "硬骨頭鈣片", "desc": "咬起來喀喀響。角色增幅：吃掉之後，這一輪冒險防禦永久 +3", "color": "#e8e8f0", "icon": "egg", "stack": 3, "field": true, "use": {"perm": {"df": 3}}, "sell": 40},
   "noHeatPack": {"name": "暖暖包", "desc": "極星七號留下的暖暖包。在無人響應的雪原上使用：體溫 +40", "color": "#e8a040", "icon": "heatpack", "stack": 9, "field": true, "sell": 4},
   "// 入場道具": "S 級時空的入場道具（使用者 12/26：可以作為商品）：時空驛站的票務窗口賣；在驛站的委託欄出示就能直接出發（js/worlds/st00001.js）",
   "lbTicket": {"name": "洛比遊戲秀參加券", "desc": "「ADMIT ONE・參加券」。時空驛站的票務窗口有賣。在時空驛站的委託欄出示，就能直接從驛站出發去洛比遊戲秀（S 級，委託會自動接下）", "color": "#f8e060", "icon": "ticket", "stack": 1, "price": 120, "sell": 20, "entry": "LB51726"},

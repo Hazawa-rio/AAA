@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/noresponse.js": "20261226063232" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/noresponse.js": "20261226065302" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   程式：js/noresponse.js（敵人、戰鬥、畫法、罹難者的 AI）、js/maps/no09080.js（地圖）、js/worlds/no09080.js（玩法）
 //   核心：用無線電找方向。真的求救訊號都是早就錄好的，永遠不會回應你；會回應的，是「另一個東西」
