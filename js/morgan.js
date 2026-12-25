@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261226030254" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -247,7 +247,20 @@
   if (R.CONFIG) {
     const E = R.CONFIG.enemies;
     E.wlMorgan = {
-      name: M.name, ai: "wlMorgan", bigBar: true, color: M.color, hp: B0.hp, atk: B0.atk, df: B0.df, spd: B0.spd, ap: B0.ap, moveCost: 1, r: B0.r, sounds: { move: "sounds/wolf-move.mp3" },
+      name: M.name, ai: "wlMorgan", bigBar: true, bulletKind: "wlBullet",
+      bxSkills: [
+        ["一般子彈", `行動點 ${B0.bullet.ap}・傷害 ${B0.bullet.base}・很快、沒有預告`],
+        ["牙彈", `行動點 ${B0.fang.ap}・鐵丸 ${B0.fang.n} 顆、每顆 ${B0.fang.base}・環、漩渦、扇形、十字`],
+        ["換彈", `行動點 ${B0.reload.ap}・六發，亮出牙彈和一般子彈的順序`],
+        ["炸藥", `丟在地上再開槍引爆・範圍 ${B0.dynamite.radius}・傷害 ${B0.dynamite.base}`],
+        ["狼煙", `範圍 ${B0.smoke.radius}・${B0.smoke.rounds} 回合・在煙裡很難打中、跑得更遠`],
+        ["側身閃避", `${Math.round(B0.dodge * 100)}%（狼煙裡 ${Math.round(B0.dodgeSmoke * 100)}%）`],
+        ["短刀：作勢攻擊", `傷害 ${B0.knife.feint.base}・可能是假動作`],
+        ["摩爪", `下一擊 ×${B0.knife.sharpen}`],
+        ["抓擊／揮砍", `傷害 ${B0.knife.claw.base}／${B0.knife.slash.base}・交替步步進逼`],
+        ["撲擊", `傷害 ${B0.knife.pounce.base}`],
+        ["雪茄（第二階段）", `回復 ${Math.round(B0.phase2.heal * 100)}%・行動點 +${B0.phase2.ap}・雙槍`],
+      ], color: M.color, hp: B0.hp, atk: B0.atk, df: B0.df, spd: B0.spd, ap: B0.ap, moveCost: 1, r: B0.r, sounds: { move: "sounds/wolf-move.mp3" },
       // 會移動閃開技能；在狼煙裡更難打中
       passive: {
         evade(b, u) {

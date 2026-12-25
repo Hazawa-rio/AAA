@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226030254" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -89,6 +89,19 @@
             if (v.ranged) bits.push("遠距離");
             return `<li><b>${esc(v.name || SK[k] || k)}</b>${bits.length ? `<span>${bits.join("・")}</span>` : ""}</li>`;
           });
+          // 用招式表（js/ai-bosses.js 的 bossKit）的敵人：列出招式表（12/26：原本這些 Boss 的技能沒有顯示）
+          for (const m of D.kit?.moves || []) {
+            const bits = [];
+            if (m.ap != null) bits.push(`行動點 ${m.ap}`);
+            if (m.base != null) bits.push(`傷害 ${m.base}`);
+            if (m.kind) bits.push(`叫來${nameOf(speciesOf(m.kind))}`);
+            if (m.p2) bits.push("第二階段");
+            if (m.counter) bits.push(`被打會反擊：${m.counter.name}`);
+            sks.push(`<li><b>${esc(m.name || ({ call: "召喚", command: "指揮" })[m.use] || m.use)}</b>${bits.length ? `<span>${bits.join("・")}</span>` : ""}</li>`);
+          }
+          if (D.kit?.help) sks.push(`<li><b>打法</b><span>${esc(D.kit.help)}</span></li>`);
+          // 自己寫的技能清單（自訂 AI 的 Boss，例如傑德・摩根）
+          for (const [n, t] of D.bxSkills || []) sks.push(`<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`);
           body += `<div class="bx-stats">${st.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("")}</div>${sks.length ? `<ul class="bx-skills">${sks.join("")}</ul>` : ""}`;
           const kit = R.EnemyKit?.describe(D);          // 攻擊方式、特有被動（js/enemy-kit.js）
           if (kit?.style || kit?.trait) body += `<ul class="bx-skills">${kit.style ? `<li><b>攻擊方式</b><span>${esc(kit.style)}</span></li>` : ""}${kit.trait ? `<li><b>被動</b><span>${esc(kit.trait)}</span></li>` : ""}</ul>`;

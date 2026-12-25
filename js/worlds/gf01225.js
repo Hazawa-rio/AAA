@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261226030254" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）
 //   1. 跟櫃台的「壞脾氣店員」說話 → 打工開始（限時）：照單子把指定顏色、圖案的禮物盒拿到櫃台（一次拿一個）
 //      拿起架上的箱子：可能掉出小道具／金幣，也可能爆炸（扣血、箱子沒了）

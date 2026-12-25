@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261226030254" });
 // 星空圖（使用者 12/24：時空網改成「星空圖」——不是一開始就攤開的固定環狀圖，玩家越玩、解鎖越多的星和星線，跨輪保留）
 //   星＝時空（委託時空、過渡時空）；星線＝走過的通道
 //   點亮：

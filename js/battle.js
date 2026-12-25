@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261226030254" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1241,7 +1241,7 @@
       this.projectiles.push({
         id: "p" + nextId++, owner, x, y, ang,
         vx: Math.cos(ang) * opt.speed, vy: Math.sin(ang) * opt.speed,
-        r: opt.r, base: opt.base, text: opt.text, color: opt.color, bounce: opt.bounce || 0, left: opt.range || 0, kind: opt.kind || null, lob: !!opt.lob,   // range：飛多遠就消失（射程較短的火球）；kind：畫法（例如 fire、rock）     // bounce：碰到場地邊緣反彈幾次（例如爆牌的撲克牌）
+        r: opt.r, base: opt.base, text: opt.text, color: opt.color, bounce: opt.bounce || 0, left: opt.range || 0, kind: opt.kind || owner?.def?.bulletKind || null, lob: !!opt.lob,   // range：飛多遠就消失（射程較短的火球）；kind：畫法（例如 fire、rock）     // bounce：碰到場地邊緣反彈幾次（例如爆牌的撲克牌）
       });
       if (!this._projTimer) {
         let last = performance.now();

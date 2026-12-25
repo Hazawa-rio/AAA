@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-stage.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-stage.js": "20261226030254" });
 // #LB51726 洛比遊戲秀：攝影棚的第一個遊戲「一二三，洛比不看你」（使用者 11/28）
 //   洛比背對大家數「一、二、三，洛比不看你」（節奏會變：普通／很快／很慢／數到一半停住的假動作），數完轉頭（先轉頭、身體慢半拍）。
 //   洛比看著的時候位置變動超過 3 就被抓到：聚光燈從上面打下來，被抓到的人站在光裡不能動（在發抖）。

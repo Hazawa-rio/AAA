@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/gift.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/gift.js": "20261226030254" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）：數值、台詞（NPC 的台詞可以寫）。程式在 js/gift-clerk.js、js/worlds/gf01225.js
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
 RPG.Data.add("gift", {

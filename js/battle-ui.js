@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226030254" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -2790,13 +2790,15 @@
   //   vis：drop（東西從天上砸下來）、quake（地面震裂）、whirl（繞著出手的人揮一圈）、beam（光束／砲擊）、wave（一道衝擊從起點掃到終點）、slash（刀光劃過）
   function strikeVis(ev, t) {
     const own = ev.owner, atOwner = own && ev.shape === "circle" && Math.hypot(ev.x - own.x, ev.y - own.y) < 8;
-    const vis = ev.vis || (ev.shape === "circle" ? (atOwner ? "whirl" : ev.burst ? "drop" : "quake") : ev.shape === "sector" ? "slash" : ev.shot ? "beam" : ev.lunge ? null : "wave");
+    // 用子彈的敵人（def.bulletKind，例如狂野之地的槍手）：射擊畫成一顆飛過去的子彈，不是光束（使用者 12/26）
+    const vis = ev.vis || (ev.shot && own?.def?.bulletKind ? "bullet" : null) || (ev.shape === "circle" ? (atOwner ? "whirl" : ev.burst ? "drop" : "quake") : ev.shape === "sector" ? "slash" : ev.shot ? "beam" : ev.lunge ? null : "wave");
     if (!vis) return;
     const col = own?.def?.color || "#e53935";
     if (vis === "drop") { fx.push({ k: "sDrop", x: ev.x, y: ev.y, r: ev.radius, col, t, dur: 520 }); fx.push({ k: "sQuake", x: ev.x, y: ev.y, r: ev.radius, t: t + 160, dur: 520, seed: Math.random() * 1000 }); }
     else if (vis === "quake") { const rc = ev.shape === "rect" ? { x: ev.x + Math.cos(ev.ang) * ev.length / 2, y: ev.y + Math.sin(ev.ang) * ev.length / 2, r: ev.width / 2 } : { x: ev.x, y: ev.y, r: ev.radius }; fx.push({ k: "sQuake", ...rc, t, dur: 560, seed: Math.random() * 1000 }); }
     else if (vis === "whirl") fx.push({ k: "sWhirl", x: ev.x, y: ev.y, r: ev.radius, col, t, dur: 420 });
     else if (vis === "slash") fx.push({ k: "sSlash", x: ev.x, y: ev.y, ang: ev.ang, half: ev.half, r: ev.radius, t, dur: 360 });
+    else if (vis === "bullet") fx.push({ k: "sBullet", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, t, dur: 260 });
     else if (vis === "beam") fx.push({ k: "sBeam", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, width: ev.width, col, t, dur: 380 });
     else if (vis === "wave") fx.push({ k: "sWave", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, width: ev.width, t, dur: 360 });
     if (vis === "drop" || vis === "quake" || (ev.shape === "circle" && ev.radius > 140)) shakeUntil = Math.max(shakeUntil, t + 160);
@@ -2833,6 +2835,15 @@
       ctx.globalAlpha = Math.max(0, 1 - k);
       ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, a - 0.5, a); ctx.arc(f.x, f.y, f.r * 0.72, a, a - 0.5, true); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(229,57,53,.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, a - 0.5, a); ctx.stroke();
+      return true;
+    }
+    if (f.k === "sBullet") {
+      // 子彈：槍口火光＋一顆黃銅色的彈頭飛過去，後面拖一條淡淡的煙
+      const c = Math.cos(f.ang), s2 = Math.sin(f.ang), d = Math.min(1, k * 1.6) * f.length, hx = f.x + c * d, hy = f.y + s2 * d;
+      if (k < 0.25) { ctx.fillStyle = `rgba(255,210,90,${1 - k * 4})`; ctx.beginPath(); ctx.arc(f.x, f.y, 12, 0, Math.PI * 2); ctx.fill(); }
+      const g = ctx.createLinearGradient(hx - c * 90, hy - s2 * 90, hx, hy); g.addColorStop(0, "rgba(220,215,200,0)"); g.addColorStop(1, `rgba(240,235,220,${0.7 * (1 - k)})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx - c * 90, hy - s2 * 90); ctx.lineTo(hx, hy); ctx.stroke();
+      if (k < 0.65) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(f.ang); ctx.fillStyle = "#c89a3a"; ctx.beginPath(); ctx.moveTo(-7, -3); ctx.lineTo(3, -3); ctx.quadraticCurveTo(8, 0, 3, 3); ctx.lineTo(-7, 3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#6a4a10"; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
       return true;
     }
     if (f.k === "sBeam") {

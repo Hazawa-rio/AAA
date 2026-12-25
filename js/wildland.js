@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226024829" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226030254" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：敵人、戰鬥房間、畫法（R.WildArt：戰鬥、地圖共用）
 //   數值、招式表、台詞在 js/data/wildland.js；玩法在 js/worlds/wl35471.js
 //   亡命之徒的 Boss 用 js/ai-bosses.js 的 bossKit（每個人一組招式）；傑德・「獠牙」・摩根的 Boss 戰等使用者設計（這裡不註冊）
@@ -74,13 +74,33 @@
     c.restore();
   }
   R.WildArt = { hat, person, horse, snake, vulture, coyote, rr };
+  // 子彈（使用者 12/26：不要紅色雷射）：黃銅色的彈頭＋後面一小段煙；牙彈的鐵丸＝深灰色的鐵珠
+  const PA = (R.ProjArt = R.ProjArt || {});
+  PA.wlBullet = function (ctx, b) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang);
+    const L = Math.min(70, Math.hypot(b.vx, b.vy) * 0.05);
+    const g = ctx.createLinearGradient(-L, 0, 0, 0); g.addColorStop(0, "rgba(230,225,210,0)"); g.addColorStop(1, "rgba(240,235,220,.75)");
+    ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(-4, 0); ctx.stroke();
+    ctx.fillStyle = "#c89a3a"; ctx.beginPath(); ctx.moveTo(-6, -3.2); ctx.lineTo(3, -3.2); ctx.quadraticCurveTo(9, 0, 3, 3.2); ctx.lineTo(-6, 3.2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#5a3a0a"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "rgba(255,240,200,.8)"; ctx.fillRect(-4, -2.2, 6, 1.4);
+    ctx.restore();
+  };
+  PA.wlFang = function (ctx, b) {
+    ctx.save(); ctx.translate(b.x, b.y);
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.arc(2, 3, b.r, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(-b.r * 0.35, -b.r * 0.35, 1, 0, 0, b.r); g.addColorStop(0, "#c8c8cc"); g.addColorStop(0.5, "#6a6a72"); g.addColorStop(1, "#2a2a30");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#1a1a1e"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  };
 
   // ===== 敵人、戰鬥房間 =====
   if (R.CONFIG) {
     const E = R.CONFIG.enemies, EA = (R.EnemyArt = R.EnemyArt || {});
     const persons = {};
     for (const [k, F] of Object.entries(D.enemies)) {
-      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/wolf-move.mp3" } }, F);
+      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/wolf-move.mp3" } }, F, k === "wlGunman" ? { bulletKind: "wlBullet" } : {});
       if (F.face) persons[k] = { face: F.face, color: F.color, hat: k === "wlBrawler" ? "#3a2a1a" : "#5a4632", bandana: "#a82a2a" };
     }
     // 亡命之徒（Boss）：一般的一人一隻；雙胞胎是兩隻
@@ -89,7 +109,7 @@
     for (const [id, O] of Object.entries(D.outlaws)) {
       const list = O.pair ? O.pair.map((P, i) => ({ kind: oKind(id, i), P, x: P.x, y: P.y })) : [{ kind: oKind(id), P: Object.assign({ name: O.name, face: O.face, color: O.color }, O.boss), x: 640, y: 180 }];
       for (const { kind, P } of list) {
-        E[kind] = { name: P.name, ai: "bossKit", kit: P.kit, bigBar: true, color: P.color, hp: P.hp, atk: P.atk, df: P.df, spd: P.spd, ap: P.ap, moveCost: 1, r: P.r, sounds: { move: "sounds/wolf-move.mp3" } };
+        E[kind] = { name: P.name, ai: "bossKit", kit: P.kit, bigBar: true, bulletKind: "wlBullet", color: P.color, hp: P.hp, atk: P.atk, df: P.df, spd: P.spd, ap: P.ap, moveCost: 1, r: P.r, sounds: { move: "sounds/wolf-move.mp3" } };
         persons[kind] = { face: P.face, color: P.color, hat: O.hat, big: true };
       }
       const help = list.map(({ P }) => `<b>${P.name}</b>：${P.kit.help}`).join("<br>");
