@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226045936" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226050755" });
 // 地圖：#ST00001 時空驛站（過渡時空；使用者 12/26）
 //   一間小小的木造驛站，基本上是一間小酒館：
 //     北牆：三扇出發門（委託欄每次隨機挑三個有委託的時空，選一個＝那扇門通往那裡）
@@ -13,7 +13,8 @@
   const gates = [760, 1000, 1240].map((x, i) => ({ i, x, y: 196, w: 150, h: 120 }));
   R.MAPS.ST00001 = {
     indoor: true, transit: true,
-    bgm: "sounds/bgm-chinon.mp3",
+    // 背景音樂：沿用酒館的收音機（使用者 12/26）——收音機關掉的話這裡也安靜
+    bgm: (() => { try { return JSON.parse(localStorage.getItem("rpg.radio") || "null")?.on === false ? null : "sounds/tavern-jazz.mp3"; } catch (e) { return "sounds/tavern-jazz.mp3"; } })(),
     w: W, h: H,
     walk: [{ x: 40, y: 230, w: W - 80, h: H - 270 }],
     gates,
