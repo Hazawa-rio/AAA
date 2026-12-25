@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-sos.js": "20261226024559" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-sos.js": "20261226024829" });
 // #AM06661 共同地獄的求救（使用者 11/26：通用地獄可以試作）
 //   柯莉「接不通的電話」：循著鈴聲到翻車旁撿罐頭 → 抱著它穿過公路（走得慢；車子會開過來，撞到＝罐頭爛掉、你被撞死＝被修好、改造）→ 交給柯莉
 //   老鐸「不能闔眼的守夜」：老鐸的睏意一直漲（點他＝打醒他）；睏意滿了帳篷一頂頂燒起來；在罐頭那頂被燒掉之前搜到它
