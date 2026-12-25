@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261226051227" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261226054643" });
 // #ST00001 時空驛站（過渡時空；使用者 12/26）：地圖在 js/maps/st00001.js，懸賞、任務在 js/bounty.js，台詞在 js/data/stations.js
 //   委託欄：每次來隨機挑三個有委託的時空，分別掛在北牆的三扇出發門上——選一扇門出發＝出口（沒有別的出口）
 //   懸賞板：隨機懸賞特定時空的 Boss、特定時空的物品；接下之後完成，回到驛站（或永® 休息站代收）領賞
@@ -24,6 +24,10 @@
       save();
     }
     const st = run.st;
+    // 票務窗口：做好了的 S 級時空的入場道具＋藥水
+    const enterable = (w) => !!CM.WORLDS[w] && CM.WORLDS[w].ready !== false && !!R.MAPS?.[w];
+    const ENTRY = Object.entries(R.Bag?.ITEMS || {}).filter(([, it]) => it.entry).map(([id, it]) => ({ id, w: it.entry }));
+    const shop = MAP.shops.find((x) => x.id === "stTicket"); if (shop) shop.potions = [...ENTRY.filter((e) => enterable(e.w)).map((e) => e.id), "potionHp", "potionMp"];
     const NPC = (k) => ({ name: S[k].name, face: S[k].face, color: S[k].color });
     const btn = (act, label, extra = "", cls = "primary") => `<button type="button" class="${cls}" data-act="${act}"${extra}>${label}</button>`;
     const close = `<button type="button" class="ghost" data-close>離開</button>`;
@@ -74,7 +78,21 @@
         const mine = st.acc.filter((x) => CM.get(x)?.world === wid).length;
         html += `<div class="tv-row" style="margin-top:12px">${btn("stGo", isS(wid) ? `從第 ${gi + 1} 號門出發（自動接下委託）` : mine ? `從第 ${gi + 1} 號門出發（帶著 ${mine} 張委託）` : `從第 ${gi + 1} 號門出發（不接委託）`, ` data-id="${gi}"`)}</div>`;
       }
+      // 入場道具：行囊裡有的話，可以直接從驛站出發去那個 S 級時空
+      if (!boardWorld) {
+        const have = ENTRY.filter((e) => enterable(e.w) && (R.Bag.count(run.items, e.id) || 0) > 0);
+        html += `<h4 class="st-h" style="margin-top:14px">入場道具</h4>` + (have.length ? `<div class="tv-row">${have.map((e) => btn("stEntry", `出示「${esc(R.Bag.get(e.id).name)}」→ ${esc(W(e.w).name)}`, ` data-id="${e.id}"`)).join("")}</div>` : `<p class="tv-note">S 級時空的參加券、推薦信可以在旁邊的票務窗口買到；帶在行囊裡，就能從這裡直接出發。</p>`);
+      }
       api.openPanel("時空委託欄", html);
+    }
+    // 出示入場道具出發：洛比遊戲秀＝自動接委託；索德綜合學院＝先寫推薦信（分校決定出生點、可接的委託）；有陣營的時空＝先表態
+    function entryGo(itemId) {
+      const e = ENTRY.find((x) => x.id === itemId); if (!e || leaving || !R.Bag.count(run.items, itemId)) return;
+      const w = e.w, ch = api.CH.id;
+      const depart = (acc, sc, pos) => { R.Bag.remove(run.items, itemId, 1); save(); leaving = true; api.closePanel?.(); toast(`出示了「${R.Bag.get(itemId).name}」——通往 ${W(w).code} ${W(w).name}`); setTimeout(() => R.Transit.go(trip, run, w, { accepted: acc, scene: sc, pos }), 900); };
+      if (w === "SW00003" && R.Recommend) { R.Recommend.open(ch, (l) => { if (!l) return board(); const sp = R.Recommend.spawn(ch); depart(sList(w).filter((id) => R.Recommend.allows(id, ch)), sp?.scene, sp?.pos); }); return; }
+      if (R.Factions && ["WW00001", "NP12091", "PD11111"].includes(w)) { R.Factions.open(w, ch, (rec) => { if (!rec) return board(); depart(sList(w).filter((id) => R.Factions.allows(w, id))); }); return; }
+      depart(sList(w));
     }
     function bounty(text) {
       api.dlg(S.bounty.name, NPC("bounty"), `<span class="st-wrap">${esc(text || S.bounty.greet)}${BO ? BO.cardsHtml({ posted: st.posted, quests: [], run, esc, quests: false }) : ""}</span>`, close, "", true);
@@ -152,6 +170,7 @@
       act(a, b) {
         const id = b?.dataset?.id;
         if (a === "stGo") { go(Number(id)); return true; }
+        if (a === "stEntry") { entryGo(id); return true; }
         if (a === "stWtab") { boardWorld = b.dataset.w || null; slipMsg = ""; board(); return true; }
         if (a === "stAcc" || a === "stDrop") {
           if (a === "stAcc") { const c = CM.get(id), ok = CM.canAccept(id, st.acc, R.Adventure?.get()); if (!ok.ok) { board(ok.why); return true; } const other = st.acc.filter((x) => CM.get(x)?.world !== c.world).length; st.acc = st.acc.filter((x) => CM.get(x)?.world === c.world); st.acc.push(id); slipMsg = other ? `一次只能帶一個時空的委託出發：已取消其他時空的 ${other} 張` : ""; }

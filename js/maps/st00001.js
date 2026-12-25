@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226051227" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/st00001.js": "20261226054643" });
 // 地圖：#ST00001 時空驛站（過渡時空；使用者 12/26）
 //   一間小小的木造驛站，基本上是一間小酒館：
 //     北牆：三扇出發門（委託欄每次隨機挑三個有委託的時空，選一個＝那扇門通往那裡）
@@ -27,7 +27,9 @@
     exits: [], randomSpots: [], noDelay: true,
     zone: { dy: 62, r: 46 },
     npcInk: "#f4e8d0",
-    shops: [], potions: [],
+    // 票務窗口（使用者 12/26：S 級時空的入場道具可以作為商品）；賣什麼由 js/worlds/st00001.js 決定（時空做好了才賣）
+    shops: [{ id: "stTicket", name: "驛站的票務窗口", keeper: "票務員", x: 770, y: 452, color: "#3a5a8a", greet: "要去特別的地方，得先有入場的東西。參加券、推薦信……我這裡都有。", potions: [] }],
+    potions: ["potionHp", "potionMp"],
     enemies: [], respawn: false,
     npcs: [
       { id: "bartender", name: S.bartender.name, x: 330, y: 452, color: S.bartender.color, face: S.bartender.face, lines: [] },

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261226051227" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261226054643" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：8×8 棋盤上的戰鬥
 //   敵我都只能停在 64 個格子上（玩家照原本的移動距離、停在最近的空格子：battle.js 的 gridSnap／gridFix）
 //   棋子照西洋棋的規則移動和攻擊，攻擊都有紅框預告：

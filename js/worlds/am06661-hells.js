@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-hells.js": "20261226051227" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661-hells.js": "20261226054643" });
 // #AM06661 六位適格者的量身訂製地獄（使用者 11/26：適格者可以只做場景）
 //   這六位一進來就出生在自己的地獄（場景 "hell_<角色 id>"）；目前只有場景，玩法之後做。
 //   暫時的出口：地獄裡有一道「裂縫」，走進去就掉進共同地獄（隨機出生點）。

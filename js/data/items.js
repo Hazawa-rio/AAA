@@ -1,7 +1,12 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226051227" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226054643" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
+  "// 入場道具": "S 級時空的入場道具（使用者 12/26：可以作為商品）：時空驛站的票務窗口賣；在驛站的委託欄出示就能直接出發（js/worlds/st00001.js）",
+  "lbTicket": {"name": "洛比遊戲秀參加券", "desc": "「ADMIT ONE・參加券」。時空驛站的票務窗口有賣。在時空驛站的委託欄出示，就能直接從驛站出發去洛比遊戲秀（S 級，委託會自動接下）", "color": "#f8e060", "icon": "bottle", "stack": 1, "price": 120, "sell": 20, "entry": "LB51726"},
+  "swLetter": {"name": "索德綜合學院推薦信", "desc": "蓋好學院鋼印、內容還空著的推薦信。時空驛站的票務窗口有賣。在時空驛站的委託欄出示：寫好信、遞交，就能直接從驛站出發去索德綜合學院（S 級）", "color": "#e8dcc0", "icon": "bottle", "stack": 1, "price": 150, "sell": 25, "entry": "SW00003"},
+  "wwDraft": {"name": "緊急徵集令", "desc": "一張蓋著紅色印章的徵兵令。在時空驛站的委託欄出示，就能直接出發去壕溝和血（S 級，時空做好之後才買得到）", "color": "#8a6a4a", "icon": "bottle", "stack": 1, "price": 140, "sell": 20, "entry": "WW00001"},
+  "pdForm": {"name": "學派入會申請書", "desc": "悖論的學派入會申請書。在時空驛站的委託欄出示，就能直接出發去悖論（S 級，時空做好之後才買得到）", "color": "#c8c0e8", "icon": "bottle", "stack": 1, "price": 140, "sell": 20, "entry": "PD11111"},
   "herb": {
     "name": "回復藥草",
     "desc": "回復 25% 生命",
