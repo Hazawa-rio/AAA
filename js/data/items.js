@@ -1,7 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226054643" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226060502" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
+  "noHeatPack": {"name": "暖暖包", "desc": "極星七號留下的暖暖包。在無人響應的雪原上使用：體溫 +40", "color": "#e8a040", "icon": "bottle", "stack": 9, "field": true, "sell": 4},
   "// 入場道具": "S 級時空的入場道具（使用者 12/26：可以作為商品）：時空驛站的票務窗口賣；在驛站的委託欄出示就能直接出發（js/worlds/st00001.js）",
   "lbTicket": {"name": "洛比遊戲秀參加券", "desc": "「ADMIT ONE・參加券」。時空驛站的票務窗口有賣。在時空驛站的委託欄出示，就能直接從驛站出發去洛比遊戲秀（S 級，委託會自動接下）", "color": "#f8e060", "icon": "bottle", "stack": 1, "price": 120, "sell": 20, "entry": "LB51726"},
   "swLetter": {"name": "索德綜合學院推薦信", "desc": "蓋好學院鋼印、內容還空著的推薦信。時空驛站的票務窗口有賣。在時空驛站的委託欄出示：寫好信、遞交，就能直接從驛站出發去索德綜合學院（S 級）", "color": "#e8dcc0", "icon": "bottle", "stack": 1, "price": 150, "sell": 25, "entry": "SW00003"},
@@ -1030,6 +1031,12 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "noRadio": {
+    "id": "noRadio", "name": "沒有人回應的收音機", "rarity": "epic",
+    "desc": "極星七號的手提收音機，指針停在 7.15。偶爾會自己說一聲「收到」。攻擊 +5、速度 +1；完美閃避時回復 10% 生命",
+    "stats": { "atk": 5, "spd": 1 }, "heal": 0.1, "source": "無人響應・打倒罹難者",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"22\" height=\"15\" rx=\"3\" fill=\"#8aa8c0\" stroke=\"#2a3a4a\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"18.5\" r=\"4\" fill=\"#2a3a4a\"/><rect x=\"18\" y=\"15\" width=\"6\" height=\"2\" fill=\"#2a3a4a\"/><rect x=\"18\" y=\"19\" width=\"6\" height=\"2\" fill=\"#2a3a4a\"/><path d=\"M10 11 L22 3\" stroke=\"#2a3a4a\" stroke-width=\"2\"/></svg>"
+  },
   "wlFangNecklace": {
     "id": "wlFangNecklace", "name": "獠牙的斷牙項鍊", "rarity": "legendary",
     "desc": "傑德・「獠牙」・摩根脖子上那顆斷掉的犬齒，用皮繩串著。「往後的路我罩著你們。」攻擊 +6、速度 +1；每場戰鬥第一次受到致命傷害時，留下 1 點生命",
@@ -1564,6 +1571,10 @@ RPG.Data.add("bestiary.skills", {
   "matrixNode": [["能量矩陣", "核心周圍的矩陣；打破越多個，核心受到的傷害越高"]]
 });
 RPG.Data.add("bestiary.desc", {
+  "noFrozen": "凍在雪原上的人。不知道是極星七號的隊員，還是更早以前來的人。還會動。",
+  "noWolf": "眼睛被風雪刺瞎的白狼。看不見，所以靠聲音找獵物——你停下來呼吸的聲音也算。",
+  "noWaver": "雪裡提著燈、一直在揮的「人」——其實是罹難者從雪下伸出來的一根節肢，末端模擬成人影。極星七號的燈早就沒電了。",
+  "noResponder": "藏在大雪底下的大型機械蜘蛛。會擬聲、會散發訊號、會伸出節肢模擬人影。它不會求救，它只會回應——用你聽過的聲音、你走過的路。",
   "giftClerk": "危害禮品店櫃台上的禮物盒，自稱「咱」，脾氣很壞，叫你工讀生。替「那位大人」辦事。",
   "platsSofa": "被擺在不該在的地方的沙發。坐墊會把人陷進去。",
   "platsBed": "出現在廚房裡的床。彈簧還很有彈性。",

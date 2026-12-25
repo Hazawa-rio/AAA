@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226054643" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226060502" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1492,7 +1492,11 @@ try {
     let r = null;
     try { r = JSON.parse(sessionStorage.getItem("rpg.lastReward")); sessionStorage.removeItem("rpg.lastReward"); } catch (e) { /* 忽略 */ }
     if (r) { panelId = "return"; panelOpen = true; panel.classList.remove("hidden");
-      if (r.failed && r.leftBehind) {
+      if (r.failed && r.frozen) {
+        $("#tvPanelTitle").textContent = "沒有人響應";
+        $("#tvPanelBody").innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>……你的無線電被送回來了。指針停在 7.15。偶爾還會說一聲「收到」。</p></div>
+          <p class="tv-note">在 ${esc(r.world)} 倒在雪裡。這輪冒險結束（完成了 ${r.cleared} 個時空、最高執照 ${esc(r.rank)}），下一輪從 C 級執照重新開始。依委託進度獲得 ${r.coins} 時空幣。</p>`;
+      } else if (r.failed && r.leftBehind) {
         $("#tvPanelTitle").textContent = "被留下來了";
         $("#tvPanelBody").innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>……回來的只有你的名牌。</p></div>
           <p class="tv-note">在 ${esc(r.world)} 理智歸零，被留在了那裡。這輪冒險結束（完成了 ${r.cleared} 個時空、最高執照 ${esc(r.rank)}），下一輪從 C 級執照重新開始。依委託進度獲得 ${r.coins} 時空幣。</p>`;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261226054643" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261226060502" });
 // 一般敵人的「攻擊方式」和「特有被動」（Boss 有自己的 AI，不在這裡）
 // 攻擊方式（style）：wolf／gunner 這兩種 AI 讀 def.style，沒設定就是原本的打法
 //   近戰（wolf）：charge 衝撞・hitRun 打帶跑・sweep 揮掃・frenzy 連咬
@@ -96,6 +96,7 @@
     centaur: { style: "charge", trait: "enrage" }, pixelJet: { style: "burst", trait: "evasive" },
     pixelGrunt: { style: "frenzy", trait: "armor" },
     amPuppet: { style: "charge", trait: "pack" }, amFan: { style: "charge", trait: "pack" }, swKnight: { style: "charge", trait: "armor" }, amSpindle: { style: "burst", trait: "armor" },
+    noFrozen: { style: "charge", trait: "thickHide" }, noWolf: { style: "hitRun", trait: "pack" }, noWaver: { style: "frenzy", trait: "ambush" },
     wlGunman: { style: "burst", trait: "pack" }, wlBrawler: { style: "charge", trait: "thickHide" }, wlCoyote: { style: "hitRun", trait: "pack" }, wlRattler: { style: "frenzy", trait: "ambush" }, wlVulture: { style: "hitRun", trait: "evasive" },
     twinAnemone: { style: "snipe", trait: "thorns" }, twinSnake: { style: "hitRun", trait: "ambush" }, twinGator: { style: "charge", trait: "thickHide" }, twinGatorWing: { style: "charge", trait: "enrage" },
   };

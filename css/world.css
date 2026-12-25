@@ -234,3 +234,15 @@ body.world-page #fit { margin: 0 auto; }
 .st-cards { display: grid; }
 .st-tabs, .st-qlist { display: flex; }
 /* build */ :root { --build-css-world-css: "20261226054643"; }
+/* #NO09080 無人響應：體溫、無線電 */
+.no-hud { position: fixed; left: 24px; top: 150px; z-index: 30; width: 196px; background: rgba(20,30,38,.86); color: #e8f0f4; border: 2px solid #5a7a8a; border-radius: 10px; padding: 8px; font-size: 12px; font-family: "Noto Sans TC", sans-serif; }
+.no-temp { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.no-temp em { font-style: normal; width: 42px; text-align: right; }
+.no-bar { flex: 1; height: 10px; background: #2a3a48; border-radius: 6px; overflow: hidden; }
+.no-bar i { display: block; height: 100%; background: #e8a040; }
+.no-radio canvas { display: block; width: 100%; border-radius: 6px; }
+.no-tx { min-height: 34px; margin: 6px 0; line-height: 1.45; color: #bfe0ee; font-style: italic; }
+.no-btns { display: flex; gap: 5px; align-items: center; }
+.no-btns button { font-size: 12px; padding: 3px 8px; }
+.no-wood { margin-left: auto; color: #e8c890; }
+/* build */ :root { --build-css-world-css: "20261226060502"; }

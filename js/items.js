@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261226054643" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261226060502" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -30,6 +30,8 @@
       },
     },
     gfRibbon: { stats: {} },
+    // #NO09080 無人響應：打倒罹難者
+    noRadio: { stats: {}, onPerfect(b, u) { b.heal(u, Math.max(1, Math.round(u.maxHp * this.heal)), "（收音機：收到。）"); } },
     // #WL35471 狂野之地：打贏傑德・「獠牙」・摩根拿到（使用者 12/26：他會把斷牙項鍊交給你）——「往後的路我罩著你們」
     wlFangNecklace: {
       stats: {},

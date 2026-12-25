@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261226054643" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261226060502" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -2130,7 +2130,7 @@
     },
     // ===== #NO09080 無人響應（SS 級，準備中） =====
     {
-      id: "NO09080-01", world: "NO09080", title: "斷斷續續的求救", steps: 3,
+      id: "NO09080-01", world: "NO09080", title: "斷斷續續的求救", steps: 3, retired: true,      // 使用者 12/26：無人響應的玩法不被委託綁著（關掉信標＝正規化，js/worlds/no09080.js）
       client: "（無線電另一頭的聲音）",
       content: "……這裡是……有人聽得到嗎……我們的位置是……（雜訊）……請……跟著訊號……（雜訊）……如果你看到雪裡有人在揮手……不要……（訊號中斷）",
       reward: { coins: 1100, xp: 2400, license: 1600 }, tags: ["生存", "搜索"],
@@ -2282,7 +2282,7 @@
       reward: { coins: 1000, xp: 2400, license: 1600 }, tags: ["戰役", "原作"],
     },
     {
-      id: "NO09080-02", world: "NO09080", title: "罹難者", steps: 3,
+      id: "NO09080-02", world: "NO09080", title: "罹難者", steps: 3, retired: true,   // 12/26：無人響應改成自由探索，罹難者變成雪原上的 Boss
       client: "（另一段頻率的無線電）",
       content: "它會學人說話。它會在雪裡伸出腳，假裝成人在揮手。我們隊上已經有三個人跟著它的訊號走了。請在它學會我的聲音之前，找到它的本體。",
       reward: { coins: 1100, xp: 2400, license: 1600 }, tags: ["Boss", "生存"],
