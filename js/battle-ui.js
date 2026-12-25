@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225220746" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225223733" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -695,7 +695,12 @@
   const effCost = (st) => (B.freeAP ? 0 : st.cost * mult());
   const allowedNow = (id) => !B.allowed || B.allowed.has(id);
   const usableNow = (id) => !(B.offTurn() && id === CH.ultimate) && allowedNow(id);
-  const pos = (u) => disp.get(u.id) || u;
+  const pos = (u) => {
+    const p = disp.get(u.id) || u;
+    if (!B.threats?.length) return p;
+    const w = windup(u, performance.now());
+    return w ? { x: p.x + w.dx, y: p.y + w.dy } : p;
+  };
   // 部位（矩陣）優先，才不會被大大的核心擋住
   // 聖牢籠很大：只有點在框線附近才算點到它（框裡面可以照常移動）
   const onCageEdge = (c, p) => {
@@ -1688,31 +1693,64 @@
     if (t.shape === "sector") return { x: t.x + Math.cos(t.ang) * t.radius * 0.6, y: t.y + Math.sin(t.ang) * t.radius * 0.6 };
     return { x: t.x, y: t.y };
   }
+  // 預告攻擊（使用者 12/25：預告要有相應的動畫、讓完美閃避難一點）：
+  //   不再顯示精確的倒數秒數；改看動畫——越接近打下來越快（ease-in），最後一下閃白
+  //   圓＝從天而降：落點的陰影越來越深、外圈的脈動越來越快；長方形＝從起點往前填滿＋往前流動的箭頭；扇形＝刀光從一邊掃到另一邊
+  //   出手的敵人也會「蓄力」：往後縮一下、最後抖動（pos 的 windup）
+  const easeIn = (k) => k * k * k;
   function drawThreat(now) {
     for (const t of B.threats) {
-      const left = Math.max(0, (t.deadline - now) / 1000), k = 1 - left / t.total;
+      const left = Math.max(0, (t.deadline - now) / 1000), k = Math.min(1, 1 - left / t.total), e = easeIn(k);
       ctx.save();
       threatPath(t);
-      ctx.fillStyle = `rgba(229,57,53,${0.14 + k * 0.26})`;
+      ctx.fillStyle = `rgba(229,57,53,${0.08 + e * 0.3})`;
       ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = "#e53935"; ctx.stroke();
-      // 由外往內縮的倒數線
+      ctx.lineWidth = 2 + e * 2; ctx.strokeStyle = `rgba(229,57,53,${0.55 + e * 0.45})`; ctx.stroke();
       ctx.clip();
-      if (t.shape === "circle") circle(t.x, t.y, t.radius * (1 - k), "rgba(229,57,53,.6)", null, 2);
-      else if (t.shape === "sector") circle(t.x, t.y, t.radius * (1 - k), "rgba(229,57,53,.6)", null, 2);
-      else {
-        const c = Math.cos(t.ang), s2 = Math.sin(t.ang), L = t.length * k, hw = t.width / 2;
-        line(t.x + c * L - s2 * hw, t.y + s2 * L + c * hw, t.x + c * L + s2 * hw, t.y + s2 * L - c * hw, "rgba(229,57,53,.6)", 3);
+      if (t.shape === "circle") {
+        // 落點：中心的陰影越來越大、外圈脈動越來越快
+        const g = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.radius * Math.max(0.05, e));
+        g.addColorStop(0, `rgba(120,20,20,${0.15 + 0.45 * e})`); g.addColorStop(1, "rgba(120,20,20,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2); ctx.fill();
+        const ph = (k * (3 + 9 * k)) % 1;
+        circle(t.x, t.y, t.radius * (1 - ph), `rgba(229,57,53,${0.25 + 0.5 * (1 - ph)})`, null, 2);
+      } else if (t.shape === "sector") {
+        // 刀光：從一邊掃到另一邊
+        const a = t.ang - t.half + 2 * t.half * e;
+        ctx.strokeStyle = `rgba(255,235,235,${0.35 + 0.5 * e})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(t.x + Math.cos(a) * t.radius, t.y + Math.sin(a) * t.radius); ctx.stroke();
+        ctx.fillStyle = `rgba(229,57,53,${0.25 * e})`; ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.arc(t.x, t.y, t.radius, t.ang - t.half, a); ctx.closePath(); ctx.fill();
+      } else {
+        // 長方形：從起點往前填滿、箭頭往前流動（越來越快）
+        const c = Math.cos(t.ang), s2 = Math.sin(t.ang), hw = t.width / 2, L = t.length * e;
+        ctx.fillStyle = `rgba(229,57,53,${0.18 + 0.2 * e})`;
+        ctx.beginPath(); ctx.moveTo(t.x - s2 * hw, t.y + c * hw); ctx.lineTo(t.x + c * L - s2 * hw, t.y + s2 * L + c * hw); ctx.lineTo(t.x + c * L + s2 * hw, t.y + s2 * L - c * hw); ctx.lineTo(t.x + s2 * hw, t.y - c * hw); ctx.closePath(); ctx.fill();
+        const step = 70, off = ((k * k) * t.length * 1.5) % step, w = Math.min(hw * 0.7, 16);
+        ctx.strokeStyle = `rgba(255,240,240,${0.25 + 0.45 * e})`; ctx.lineWidth = 3;
+        for (let d = off; d < t.length; d += step) {
+          const x = t.x + c * d, y = t.y + s2 * d;
+          ctx.beginPath(); ctx.moveTo(x - c * w - s2 * w, y - s2 * w + c * w); ctx.lineTo(x, y); ctx.lineTo(x - c * w + s2 * w, y - s2 * w - c * w); ctx.stroke();
+        }
       }
+      // 最後一下：閃白
+      if (k > 0.9) { threatPath(t); ctx.fillStyle = `rgba(255,255,255,${(k - 0.9) * 3})`; ctx.fill(); }
       ctx.restore();
       if (t.kind === "electric") drawSparks(t.x, t.y, t.radius, now, 0.5);
     }
   }
+  // 出手的敵人蓄力：往攻擊的反方向縮一下、快打下來時抖動
+  function windup(u, now) {
+    let best = null;
+    for (const t of B.threats) if (t.owner === u && u.team !== "player" && (!best || t.deadline < best.deadline)) best = t;
+    if (!best) return null;
+    const k = Math.min(1, 1 - Math.max(0, (best.deadline - now) / 1000) / best.total);
+    const ang = best.shape === "rect" ? best.ang : best.shape === "sector" ? best.ang : Math.atan2(best.y - u.y, best.x - u.x) || 0;
+    const back = best.shape === "circle" && Math.hypot(best.x - u.x, best.y - u.y) < 5 ? 0 : 10 * Math.min(1, k / 0.6);
+    const sh = k > 0.75 ? Math.sin(now / 22) * 3 * (k - 0.75) * 4 : 0;
+    return { dx: -Math.cos(ang) * back + sh, dy: -Math.sin(ang) * back };
+  }
   function drawThreatLabel(now) {
-    for (const t of B.threats) {
-      const left = Math.max(0, (t.deadline - now) / 1000), c = threatCenter(t);
-      label(left.toFixed(1), c.x, c.y, "#c62828", 20);
-    }
+    // 使用者 12/25：不顯示倒數秒數（看動畫判斷時機）
   }
   // 電流：圓周上隨機的折線
   function drawSparks(x, y, r, now, alpha) {

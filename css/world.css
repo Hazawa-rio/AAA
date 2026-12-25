@@ -193,4 +193,4 @@ body.world-page #fit { margin: 0 auto; }
 #mini.collapsed { display: none; }
 .mini-btn { position: absolute; right: 12px; bottom: 268px; z-index: 4; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 2px solid rgba(255,250,240,.9); background: rgba(30,30,40,.8); color: #fffdf8; cursor: pointer; }
 .mini-btn.collapsed { bottom: 12px; }
-/* build */ :root { --build-css-world-css: "20261225220746"; }
+/* build */ :root { --build-css-world-css: "20261225223733"; }
