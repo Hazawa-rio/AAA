@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/enemies.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/enemies.js": "20261226045936" });
 // 敵人的數值與招式參數（生命 hp、攻擊 atk、防禦 df、速度 spd、各種攻擊的 base／範圍／反應時間…）。
 // 用 Object.assign 從別的敵人改出來的（例如過渡時空的敵人）還寫在 js/config.js 的最後面。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261226045936" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1169,6 +1169,7 @@
     grantPerfect(p) {
       const P = this.cfg.perfectDodge;
       this.evades = [];
+      try { R.Bounty?.onPerfect?.(); } catch (e) { /* 任務計數失敗不影響戰鬥 */ }       // 任務「完美閃避幾次」（js/bounty.js）
       if ((this.perfectLeft ?? P.max) <= 0) { this.emit({ type: "buff", unit: p, text: "完美閃避（這輪的回饋用完了）", color: "#b8a070" }); return true; }
       this.perfectLeft = (this.perfectLeft ?? P.max) - 1;
       const was = p.ap; p.ap = Math.min(p.maxAp || p.ap + P.refund, p.ap + P.refund);

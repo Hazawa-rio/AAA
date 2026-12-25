@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261226045936" });
 // 時空網（使用者 12/4：依照簡單到困難、由內向外的網狀時空結構；遊戲流程改版的地圖資料）
 //   還沒接進遊戲流程：這份資料只決定「哪些時空之間可能有通道」。實際每次進入時空，開哪幾個通道、通往哪裡，之後照每一輪的種子隨機決定
 //   （使用者：不線性、帶隨機性，不會有永遠固定的出口到固定地點）
@@ -37,6 +37,9 @@
     window.RPG.Data.merge("transit.PK01031", { spots: { HW01031: {} } }),
     window.RPG.Data.merge("transit.ER00120", {}),
     window.RPG.Data.merge("transit.RT00318", {}),
+    // ---- 驛站（使用者 12/26：意義上更適合當過渡時空的地方；能不能遇到看運氣＝chance）----
+    window.RPG.Data.merge("transit.ST00001", {}),
+    window.RPG.Data.merge("transit.YR00001", {}),
     window.RPG.Data.merge("transit.LF00000", {}),
     window.RPG.Data.merge("transit.SK00000", {}),
     window.RPG.Data.merge("transit.GA00000", {}),

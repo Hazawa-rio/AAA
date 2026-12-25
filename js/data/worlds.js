@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226045936" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -604,6 +604,66 @@ RPG.Data.add("worlds", {
     "color": "#8a6a3a",
     "ready": true
   }
+});
+RPG.Data.add("transit.ST00001", {
+  "id": "ST00001",
+  "playable": true,
+  "obj": "station",
+  "chance": 0.3,
+  "hint": "一扇掛著燈籠的木門，門楣上寫著「時空驛站」",
+  "name": "時空驛站",
+  "kind": "hub",
+  "ring": 0.8,
+  "ang": 12,
+  "links": [
+    "CI00001",
+    "SN00512",
+    "BC00003",
+    "TR00088",
+    "HW01031",
+    "KT33233",
+    "LB00042",
+    "RT00317",
+    "CO00756",
+    "CB00064",
+    "BH03278",
+    "MD01921",
+    "GF01225",
+    "RU20314",
+    "MM22330",
+    "CD02016",
+    "ER00119",
+    "MJ44444"
+  ],
+  "desc": "（使用者 12/26）委託單被搬來這裡：委託欄隨機刷新三個有委託的時空，用來決定出口。同時隨機懸賞特定時空的 Boss、特定時空的物品，帶來完成就能得到獎勵（消耗品、金幣、寶物；角色增幅寶物等地圖多起來再做）。還有一些任務。酒保也在這裡——基本上就是一個小型酒館。能不能遇到、有沒有辦法交任務都看運氣。"
+});
+RPG.Data.add("transit.YR00001", {
+  "id": "YR00001",
+  "playable": true,
+  "obj": "yong",
+  "chance": 0.25,
+  "hint": "一扇白色的自動門，門上亮著「永®」的標誌",
+  "name": "永® 休息站",
+  "kind": "hub",
+  "ring": 2.6,
+  "ang": 192,
+  "links": [
+    "AQ00618",
+    "WP00716",
+    "PLATS",
+    "SP10101",
+    "KN59810",
+    "DG00777",
+    "LG00412",
+    "LI44444",
+    "WL35471",
+    "AM06661",
+    "LB51726",
+    "SW00003",
+    "FT00021",
+    "BC00003"
+  ],
+  "desc": "（使用者 12/26）未來風格。沒有懸賞單、無法決定出口，但可以查詢特定物品和怪物位於哪裡，連接那些地方；也有任務欄。這裡是永駐投資建立的，有為她的永生計畫打廣告，但無法得知全貌。能不能遇到、有沒有辦法交任務都看運氣。"
 });
 RPG.Data.add("transit.CK00060", {
   "id": "CK00060",

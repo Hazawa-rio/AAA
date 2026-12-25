@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226045936" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -206,7 +206,8 @@
       xpNote += `<span class="reward dim">撤退成功，魔物還留在原地</span>`;
     } else if (B.result === "win") {
       run.hp = u.hp;
-      if (lvHeal) run.fullHeal = true;           // 升級：回到地圖時補滿（新的最大生命在地圖上才算得準：飲料、湯、寶物）
+      if (lvHeal) run.fullHeal = true;
+      try { R.Bounty?.onWin?.(B.units.filter((x) => x.team === "enemy").map((x) => x.kind)); } catch (e) { console.error(e); }      // 懸賞（打倒指定的 Boss）、任務（打贏幾場）           // 升級：回到地圖時補滿（新的最大生命在地圖上才算得準：飲料、湯、寶物）
       if (ENC && !run.defeated.includes(ENC)) run.defeated.push(ENC);
       if (ENC) (run.downAt = run.downAt || {})[ENC] = Date.now();           // 地圖魔物重新生成用（explore.js 的 RESPAWN）
       const [g0, g1] = ROOMDEF.gold || [0, 0];

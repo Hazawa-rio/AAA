@@ -215,3 +215,22 @@ body.world-page #fit { margin: 0 auto; }
 /* build */ :root { --build-css-world-css: "20261226003608"; }
 .wl-bounty { font-size: 18px; color: #8a1a10; letter-spacing: 1px; }
 /* build */ :root { --build-css-world-css: "20261226040058"; }
+/* #ST00001 時空驛站、#YR00001 永® 休息站：懸賞、任務的卡片、查詢終端 */
+.st-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 8px 0; max-height: 40vh; overflow: auto; font-size: 14px; line-height: 1.5; }
+.st-card { background: #fbf4e4; border: 2px solid #a8844a; border-radius: 6px; padding: 7px 9px; }
+.st-card.ready { border-color: #2a8a4a; box-shadow: 0 0 0 3px rgba(42,138,74,.2); }
+.st-card.post { border-style: dashed; }
+.st-card p { margin: 3px 0 6px; }
+.st-card button { font-size: 13px; padding: 3px 10px; }
+.st-h { margin: 10px 0 2px; font-size: 14px; color: #5a3a1a; }
+.st-tabs { display: flex; gap: 6px; margin: 8px 0 4px; }
+.st-qlist { display: flex; flex-wrap: wrap; gap: 5px; max-height: 34vh; overflow: auto; margin: 6px 0; }
+.st-q { font-size: 13px; padding: 3px 9px; border-radius: 14px; border: 1.5px solid #2ab8c8; background: #f2fbfc; color: #1a3a48; cursor: pointer; }
+.st-q.want { background: #2ab8c8; color: #fff; }
+.st-wrap { flex: 1; min-width: 0; font-size: 15px; line-height: 1.6; }
+.st-body { margin: 3px 0 6px; }
+.st-wrap .st-cards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.st-wrap, .st-card, .st-body, .st-h, .st-wrap .tv-note { display: block; }
+.st-cards { display: grid; }
+.st-tabs, .st-qlist { display: flex; }
+/* build */ :root { --build-css-world-css: "20261226045936"; }

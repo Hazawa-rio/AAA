@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226040058" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226045936" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -72,6 +72,7 @@
     go(trip, run, to) {
       if (this.leaving) return;          // 已經在走了（只走一次、只結算一次）
       try { R.Stars?.travel(trip.world, to); } catch (e) { console.error(e); }      // 星空圖：這條星線走過了
+      try { R.Bounty?.onLeave?.(trip); } catch (e) { console.error(e); }          // 任務「完成幾個時空的正規化後離開」（js/bounty.js）
       const CM = R.Commissions, P = R.Profile, s = this.settleHere(trip, run);
       const carry = { hp: run.hp, gold: run.gold, items: run.items, defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: run.drink || null, started: run.started || Date.now(), luckUntil: run.luckUntil, soup: run.soup, fullHeal: run.fullHeal || undefined };
       // 使用者 12/6：委託不預設接取——進到委託時空後，自己去找地圖上標記的委託人接（browse）
@@ -183,6 +184,12 @@
           c.fillStyle = ok ? lit : "#2a1a10"; c.fillRect(x - 3, y - 104, 6, 104);
           c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x - 10, y - 50, 3, 0, Math.PI * 2); c.arc(x + 10, y - 50, 3, 0, Math.PI * 2); c.fill();
           c.fillStyle = "#e8802a"; c.beginPath(); c.ellipse(x, y - 150, 14, 11, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#3a1a0a"; c.fillRect(x - 6, y - 153, 3, 3); c.fillRect(x + 3, y - 153, 3, 3); break;
+        case "station":    // 時空驛站：掛著燈籠的木造驛站門，門楣上一塊「驛」字牌
+          door(58, 92, "#6a3a1e", "#8a5232"); c.fillStyle = "#3a2214"; c.fillRect(x - 40, y - 118, 80, 18); c.fillStyle = "#f4d890"; c.font = "900 13px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("時空驛站", x, y - 109);
+          c.fillStyle = ok ? `rgba(255,160,60,${0.8 + 0.2 * Math.sin(t / 240)})` : "#6a2a1a"; c.beginPath(); c.ellipse(x + 42, y - 84, 9, 12, 0, 0, Math.PI * 2); c.fill(); break;
+        case "yong":       // 永® 休息站：白色的自動門＋青色的光條，門上是 永® 的標誌
+          c.fillStyle = "#e8eef2"; c.fillRect(x - 40, y - 104, 80, 104); c.fillStyle = ok ? `rgba(80,230,240,${0.5 + 0.3 * Math.sin(t / 300)})` : "#3a4a52"; c.fillRect(x - 32, y - 96, 30, 96); c.fillRect(x + 2, y - 96, 30, 96);
+          c.fillStyle = "#1a2a32"; c.fillRect(x - 26, y - 128, 52, 22); c.fillStyle = "#5ae8f0"; c.font = "900 14px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("永®", x, y - 117); break;
         case "glow": break;    // 地圖上本來就有的東西（例如美食研究所的微波爐）：只加腳下的光和名字
         default:           // 一扇普通的木門
           door(52, 88, "#6a4a2a", "#8a6238"); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x + 14, y - 44, 3, 0, Math.PI * 2); c.fill();
@@ -253,8 +260,8 @@
         if (tx.rolled) return;
         const cands = T.worldCandidates(here);
         if (!cands.length) { tx.rolled = true; tx.exits = []; api.save(); return; }
-        let pick = cands.filter(() => Math.random() < RULE.worldChance);
-        if (!pick.length) pick = [cands[Math.floor(Math.random() * cands.length)]];        // 至少一個
+        let pick = cands.filter((t) => Math.random() < (t.chance ?? RULE.worldChance));         // chance：這個過渡時空出現的機率（例如時空驛站、永® 休息站比較難遇到）
+        if (!pick.length) { const c2 = cands.filter((t) => !t.chance); pick = [(c2.length ? c2 : cands)[Math.floor(Math.random() * (c2.length ? c2 : cands).length)]]; }        // 至少一個（優先挑一般的過渡時空）
         const fixedAt = spreadSpots(cands);
         tx.exits = pick.map((t, i) => {
           const sp = t.spots?.[here], at = sp ? { ...freeSpot(sp.x, sp.y), obj: sp.obj } : fixedAt[t.id];
