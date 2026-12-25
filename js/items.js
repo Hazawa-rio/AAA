@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261225232112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261225233424" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -19,6 +19,32 @@
     // 蒼幽：在如此靜謐的蔚藍的原始水域，打倒沉溺原始的自己（滄龍）取得
     mosaCard: {
       stats: {},
+    },
+    // ===== #GF01225 危害禮品店：打贏壞脾氣店員後，剩下的箱子開出來的寶物（使用者 12/25；打工時交的貨越多越容易開到）=====
+    gfSpring: {
+      onPerfect(b, u) {
+        const t = b.enemies().filter((e) => e.alive).sort((a, c) => R.dist(a.x, a.y, u.x, u.y) - R.dist(c.x, c.y, u.x, u.y))[0];
+        if (!t) return;
+        b.emit({ type: "talisman", from: { x: u.x, y: u.y }, to: { x: t.x, y: t.y }, dur: 220 });
+        b.damage(u, t, this.punch, 1, "（彈簧小丑的發條：啵！）");
+      },
+    },
+    gfRibbon: { stats: {} },
+    gfSurprise: {
+      onTurnStart(b, u) {
+        if (Math.random() >= this.chance) return;
+        const r = Math.floor(Math.random() * 4);
+        if (r === 0) b.heal(u, Math.max(1, Math.round(u.maxHp * 0.12)), "（驚喜盒）");
+        else if (r === 1) { u.mp = Math.min(u.maxMp || 0, (u.mp || 0) + 10); b.emit({ type: "buff", unit: u, text: "魔力 +10（驚喜盒）", color: "#3a6ae0" }); }
+        else if (r === 2) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("驚喜盒裡跳出一個發條——行動點 +1"); }
+        else b.emit({ type: "buff", unit: u, text: "一團彩帶（驚喜盒）", color: "#c8a040" });
+      },
+    },
+    gfInvite: {
+      // 打倒敵人 → 這一招結束後，下一招的傷害提高（先記 next，招式結束時才換成 on）
+      onKill(b, u) { if (!u.state.gfInviteNext) { u.state.gfInviteNext = true; b.emit({ type: "buff", unit: u, text: "下一次技能傷害 +30%（邀請函）", color: "#c8a040" }); } },
+      dmgMult(b, u) { return u.state.gfInviteOn ? this.bonus : 1; },
+      onSkill(b, u) { u.state.gfInviteOn = !!u.state.gfInviteNext; u.state.gfInviteNext = false; },
     },
     // ===== #CI00001 奇儂鎮：打倒變異發泡水母得到（稀有） =====
     mutantShell: {
@@ -498,6 +524,7 @@
     onKill(b, u, dst) { for (const id of u.items || []) LIST[id]?.onKill?.(b, u, dst); },
     onLethal(b, u) { for (const id of u.items || []) { if (u.hp > 0) break; LIST[id]?.onLethal?.(b, u); } },
     onTurnStart(b, u) { for (const id of u.items || []) LIST[id]?.onTurnStart?.(b, u); },
+    onPerfect(b, u) { for (const id of u.items || []) LIST[id]?.onPerfect?.(b, u); },      // 完美閃避（battle.js 的 grantPerfect）
     takenMult(b, u, src) { let mult = 1, note = ""; for (const id of u.items || []) { const r = LIST[id]?.takenMult?.(b, u, src); if (r && r.mult !== 1) { mult *= r.mult; note += r.note || ""; } } return { mult, note }; },
     onSummonHurt(b, s, src) { for (const id of b.player.items || []) LIST[id]?.onSummonHurt?.(b, s, src); },
     // 專武：放進第七格（build.sig）。只有綁定的角色拿得到

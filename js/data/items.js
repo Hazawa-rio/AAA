@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261225232112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261225233424" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1025,6 +1025,30 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "gfSpring": {
+    "id": "gfSpring", "name": "彈簧小丑的發條", "rarity": "epic",
+    "desc": "從壞脾氣店員的盒子底下找到的發條，轉一下，裡面的彈簧就「啵」地一聲彈出來。完美閃避時，朝最近的敵人彈出一記拳擊手套（傷害 16）",
+    "stats": {}, "punch": 16, "source": "危害禮品店・打贏店員後剩下的箱子",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M8 26 Q4 22 9 20 Q4 16 9 14 Q4 10 9 8\" fill=\"none\" stroke=\"#555\" stroke-width=\"2.5\"/><circle cx=\"20\" cy=\"10\" r=\"7\" fill=\"#e81e1e\" stroke=\"#111\" stroke-width=\"2\"/><rect x=\"9\" y=\"8\" width=\"6\" height=\"4\" fill=\"#f4e000\" stroke=\"#111\" stroke-width=\"1.5\"/><rect x=\"16\" y=\"20\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#2aa84a\" stroke=\"#111\" stroke-width=\"2\"/></svg>"
+  },
+  "gfRibbon": {
+    "id": "gfRibbon", "name": "壞脾氣的緞帶", "rarity": "rare",
+    "desc": "綁在禮物盒上的黃色緞帶，怎麼解都解不開，綁在身上倒是意外地結實。生命 +15、防禦 +4",
+    "stats": { "hp": 15, "df": 4 }, "source": "危害禮品店・打贏店員後剩下的箱子",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 16 Q6 6 5 13 Q4 20 16 16 Q28 20 27 13 Q26 6 16 16 Z\" fill=\"#f4e000\" stroke=\"#111\" stroke-width=\"2\"/><path d=\"M16 16 L11 28 M16 16 L21 28\" stroke=\"#d4b000\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"16\" r=\"3\" fill=\"#d4b000\" stroke=\"#111\" stroke-width=\"1.5\"/></svg>"
+  },
+  "gfSurprise": {
+    "id": "gfSurprise", "name": "永遠拆不完的驚喜盒", "rarity": "rare",
+    "desc": "打開裡面還有一個盒子，再打開裡面還有一個。每回合開始時 35% 機率開出一樣東西：回復 12% 生命、魔力 +10、行動點 +1，或是……一團彩帶（什麼都沒有）",
+    "stats": {}, "chance": 0.35, "source": "危害禮品店・打贏店員後剩下的箱子",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"13\" width=\"20\" height=\"14\" fill=\"#9a5ad0\" stroke=\"#111\" stroke-width=\"2\"/><rect x=\"4\" y=\"8\" width=\"24\" height=\"6\" fill=\"#b87ae8\" stroke=\"#111\" stroke-width=\"2\" transform=\"rotate(-12 4 14)\"/><text x=\"16\" y=\"25\" font-size=\"11\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fff\">?</text></svg>"
+  },
+  "gfInvite": {
+    "id": "gfInvite", "name": "「那位大人」的邀請函", "rarity": "epic",
+    "desc": "壓在櫃台最底下的一張燙金卡片，署名只有一個「逸」字，旁邊畫著一頂弄臣帽。攻擊 +5；打倒敵人之後，下一次技能的傷害 +30%",
+    "stats": { "atk": 5 }, "bonus": 1.3, "source": "危害禮品店・打贏店員後剩下的箱子",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"8\" width=\"24\" height=\"16\" rx=\"2\" fill=\"#f4ecd8\" stroke=\"#c8a040\" stroke-width=\"2\"/><path d=\"M4 9 L16 18 L28 9\" fill=\"none\" stroke=\"#c8a040\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"#c81414\"/><text x=\"16\" y=\"20.5\" font-size=\"6\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#f4e000\">逸</text></svg>"
+  },
   "mosaCard": {
     "id": "mosaCard",
     "name": "滄龍名片",

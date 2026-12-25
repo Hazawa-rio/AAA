@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225232112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225233424" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1174,6 +1174,7 @@
       const was = p.ap; p.ap = Math.min(p.maxAp || p.ap + P.refund, p.ap + P.refund);
       this.say(`完美閃避！${p.name} 回復了 ${p.ap - was} 行動點`);
       this.emit({ type: "perfectDodge", unit: p, n: p.ap - was });
+      if (R.Items && p.items?.length) R.Items.onPerfect?.(this, p);       // 寶物（例如彈簧小丑的發條）
       return true;
     }
 

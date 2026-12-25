@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/gift.js": "20261225232112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/gift.js": "20261225233424" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）：數值、台詞（NPC 的台詞可以寫）。程式在 js/gift-clerk.js、js/worlds/gf01225.js
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
 RPG.Data.add("gift", {
@@ -8,7 +8,8 @@ RPG.Data.add("gift", {
   "job": { "time": 120, "orders": 3, "explode": 0.12, "hurt": 0.12, "surprise": 0.2, "gold": [5, 20], "items": ["herb", "potionHp", "potionMp"] },
   "// boss": "壞脾氣店員：每回合開 1 ＋ 交貨數 ÷ perBox 個箱子（最多 max）；weights＝店員的武器／打到店員自己／全場攻擊",
   "boss": { "hp": 900, "atk": 22, "df": 7, "spd": 11, "ap": 2, "r": 46, "perBox": 3, "max": 3, "weights": { "weapon": 5, "self": 2, "arena": 3 }, "selfHurt": 0.07 },
-  "loot": { "gold": [8, 25], "treasure": 0.08 },
+  "// loot": "打贏後剩下的箱子：gold 金幣；寶物機率＝treasure ＋ 打工時交的貨 × perBox（最多 max）；pool＝禮品店自己的寶物（先開這些，都有了才開其他寶物）",
+  "loot": { "gold": [8, 25], "treasure": 0.06, "perBox": 0.05, "max": 0.6, "pool": ["gfSpring", "gfRibbon", "gfSurprise", "gfInvite"] },
   "lines": {
     "greet": ["哼，又來一個工讀生？咱可沒空招呼你。", "這批貨要給「那個大人」，一個都不能錯。", "單子上寫什麼顏色、什麼圖案，就拿什麼到櫃台給咱。限時——咱說限時就是限時。", "架上的箱子別亂搖。有些箱子的脾氣……比咱還差。"],
     "again": "還站在這裡幹嘛？單子在那裡，去！",

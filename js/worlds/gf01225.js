@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261225232112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261225233424" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）
 //   1. 跟櫃台的「壞脾氣店員」說話 → 打工開始（限時）：照單子把指定顏色、圖案的禮物盒拿到櫃台（一次拿一個）
 //      拿起架上的箱子：可能掉出小道具／金幣，也可能爆炸（扣血、箱子沒了）
@@ -69,24 +69,32 @@
       refill(); say(LN.right[Math.floor(Math.random() * LN.right.length)]);
     }
     // ===== 時間到：集合 → 電話 → 永逸 → Boss 戰 =====
+    // 過場（集合 → 電話 → 永逸）進行中：不能點別的東西、不能直接開戰（使用者 12/25：Boss 戰前的對話會被跳過）
+    let cut = false, cur = null, inCaption = false;
+    // 過場中對話框被關掉（點背景、Esc）：再點一下就重新顯示目前這句，不會跳過
+    const reshow = () => { if (inCaption) return; if (cur) api.dlg("壞脾氣店員", CLERK, cur, `<button type="button" class="primary" data-act="gfNext">繼續</button>`); };
     function gather() {
       if (g.over) return; g.over = 1; g.carry = null; save();
-      me.x = MAP.deliver.x; me.y = MAP.deliver.y + 40; me.target = null;
+      cutscene();
+    }
+    function cutscene() {
+      cut = true;
+      me.x = MAP.deliver.x; me.y = MAP.deliver.y + 40; me.target = null; me.then = null; me.path = null;
       api.closePanel?.();
       seq = [LN.late, ...LN.phone];
       nextLine();
     }
     function nextLine() {
       if (!seq) return;
-      if (!seq.length) { seq = null; return yongyi(); }
-      const t = seq.shift();
+      if (!seq.length) { seq = null; cur = null; return yongyi(); }
+      const t = seq.shift(); cur = t;
       popUntil = performance.now() + 99999; talkUntil = performance.now() + 1500;
       api.dlg("壞脾氣店員", CLERK, t, `<button type="button" class="primary" data-act="gfNext">繼續</button>`);
     }
     function yongyi() {
-      api.closePanel?.();
+      api.closePanel?.(); inCaption = true;
       (R.EiCaption ? R.EiCaption.show({ name: "永逸", fx: "hat" }, LN.yongyi) : Promise.resolve()).then(() => {
-        talkUntil = performance.now() + 1800;
+        talkUntil = performance.now() + 1800; g.ready = 1; save(); cut = false; inCaption = false;
         api.dlg("壞脾氣店員", CLERK, LN.after, `<button type="button" class="primary" data-act="gfFight">開戰</button>`);
       });
     }
@@ -95,8 +103,12 @@
     function loot(b) {
       g.opened[b.id] = 1;
       const L = Dg.loot; let gold = L.gold[0] + Math.floor(Math.random() * (L.gold[1] - L.gold[0] + 1)), extra = "";
-      if (R.Items && Math.random() < L.treasure) {
-        const have = R.Progress?.load(api.CH.id).items || [], pool = Object.keys(R.Items.LIST).filter((id) => !have.includes(id) && !R.Items.LIST[id].shop);
+      // 打工時交的貨越多，越容易開到寶物（使用者 12/25）
+      const chance = Math.min(L.max, L.treasure + (g.collected || 0) * L.perBox);
+      if (R.Items && Math.random() < chance) {
+        const have = R.Progress?.load(api.CH.id).items || [];
+        let pool = (L.pool || []).filter((id) => R.Items.LIST[id] && !have.includes(id));
+        if (!pool.length) pool = Object.keys(R.Items.LIST).filter((id) => !have.includes(id) && !R.Items.LIST[id].shop && !R.Items.LIST[id].sig);
         const id = pool[Math.floor(Math.random() * pool.length)];
         if (id) { const r = R.Items.give(api.CH.id, id); extra = `，還有寶物「${R.Items.get(id).name}」${r.ok ? "" : "（" + r.text + "）"}`; }
       }
@@ -121,6 +133,7 @@
         if (armed && d < 60 && !api.isBusy()) { if (won(run)) leave(); else if (!g.doorSaid || Date.now() - g.doorSaid > 4000) { g.doorSaid = Date.now(); toast("門鎖著。門上掛著牌子：「工讀生下班前不得離開」"); } }
       },
       click(p) {
+        if (cut) { if (!api.isBusy()) reshow(); return true; }   // 過場中：點地圖不會走動，只會把對話叫回來
         // 店員：點櫃台上的禮物盒（或櫃台前面）一大塊都算（使用者 12/25：互動的地方太小）
         if (Math.abs(p.x - MAP.clerk.x) < 110 && p.y > MAP.clerk.y - 190 && p.y < MAP.deliver.y + 40) { const n = MAP.npcs[0]; api.goTo({ x: MAP.deliver.x, y: MAP.deliver.y }, { type: "hook", reach: 60, fn: () => R.explore.talk(n) }); return true; }
         const b = boxes.find((q) => !g.opened[q.id] && dist(q.x, q.y, p.x, p.y) < 30);
@@ -130,6 +143,8 @@
       talk(n) {
         if (n.id !== "clerk") return false;
         if (won(run)) { api.dlg("壞脾氣店員", CLERK, LN.lost); return true; }
+        if (cut) { reshow(); return true; }
+        if (g.over && !g.ready) { cutscene(); return true; }       // 過場被中斷了（例如重新整理）：從頭再播
         if (g.over) { fight(); return true; }
         if (!g.t0) { seq = null; api.dlg("壞脾氣店員", CLERK, LN.greet.map(esc).join("<br>"), `<button type="button" class="primary" data-act="gfStart">開始打工</button>`, "", true); talkUntil = performance.now() + 3000; popUntil = performance.now() + 5000; return true; }
         if (g.carry) { deliver(); return true; }
@@ -137,6 +152,7 @@
       },
       act(a) {
         if (a === "gfStart") { api.closePanel?.(); startJob(); return true; }
+        if (a === "gfFight" && !g.ready) return true;
         if (a === "gfNext") { nextLine(); return true; }
         if (a === "gfFight") { fight(); return true; }
         return false;
