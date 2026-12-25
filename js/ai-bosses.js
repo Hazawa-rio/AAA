@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261225182553" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261225183757" });
 // Boss 的差異化打法（使用者 12/25：遊戲流程裡遇得到、但攻擊模式單一、重複性高的 Boss，改變戰鬥方式，讓 Boss 之間有差異）
 //   原本二十幾隻 Boss 共用 R.AI.captain（橫掃＋直線射擊＋叫小弟）。現在每隻 Boss 有自己的一組招式（js/data/boss-kits.js），
 //   這裡是共用的招式積木＋出招的 AI（ai: "bossKit"，有招式表的 Boss 會自動換成這個 AI）
@@ -11,13 +11,15 @@
 //     spin    以自己為中心的圓                    line   朝目標的長方形（dash：打完衝到終點）
 //     fan     扇形散開的幾條直線                    rain   一次落下好幾個圓（around 圍著目標／line 從自己排向目標）
 //     follow  跟著目標一個接一個落下的圓（節奏；站著不動會連吃好幾下，所以每下比較輕）
-//     cross   穿過目標的十字／X 形長條（站在交叉點會吃兩下，所以每條比較輕）
+//     cross   穿過目標的十字／X 形長條
+//   好幾個範圍的招式（一排落點、十字、路線、平行長條、旋轉光束）一招只會打中玩家一次（telegraph 的 once）
 //     lanes   橫跨全場的平行長條（站在縫隙）          half   分界線一側全部清掉（跨過分界線）
 //     blink   瞬間移動到目標背後＋扇形斬（打中回血）  pull   把目標拉過來，再爆開身邊的圓
 //     stamp   蓋章：下次輪到牠時引爆（先離開）        chain  連續好幾次衝撞（每次重新瞄準）
 //     route   先報出一條折線路線，再沿著路線衝撞      cloud  留下會慢慢變大的雲（每次輪到牠時炸一次）
 //     command 指揮場上的小兵同時衝向目標（沒有小兵就叫）  rotor  旋轉的光束（一段一段掃過去）
 //     web     網狀彈幕（ai.js 的 webBurst）           call   叫來小兵
+//     stance  架勢：被打到就反擊（等牠的回合過了再打）  invent 每次從清單抽一種招（點子幽靈）
 //   特性（kit）：replay＝每回合先把上一回合的攻擊在原地重播一次（悔恨）；phase2＝生命剩一半時換一句台詞、行動點 +1、開放 p2 的招式
 (function () {
   const R = (window.RPG = window.RPG || {});
@@ -47,13 +49,15 @@
       return b.enemyLunge(u, t, Object.assign({ ranged: !M.dash }, M), M.name, !!M.dash);
     },
     async fan(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 準備${M.name}！`);
       const a0 = Math.atan2(t.y - u.y, t.x - u.x), n = M.n || 3, sp = ((M.spread || 40) * Math.PI) / 180;
       u.facing = a0;
       const off = Math.random() < 0.5 ? 0 : sp / (n - 1 || 1) / 2;        // 有時正中間沒有線（站在原地反而安全）
-      await Promise.all(Array.from({ length: n }, (_, i) => { const a = a0 - sp / 2 + (sp * i) / (n - 1 || 1) + off; return tg(b, u, M, { shape: "rect", x: u.x + Math.cos(a) * u.r * 0.6, y: u.y + Math.sin(a) * u.r * 0.6, ang: a, length: M.length, width: M.width, shot: true }); }));
+      await Promise.all(Array.from({ length: n }, (_, i) => { const a = a0 - sp / 2 + (sp * i) / (n - 1 || 1) + off; return tg(b, u, M, { shape: "rect", x: u.x + Math.cos(a) * u.r * 0.6, y: u.y + Math.sin(a) * u.r * 0.6, ang: a, length: M.length, width: M.width, shot: true }, { once }); }));
     },
     async rain(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
       const n = M.n || 4, r = M.radius || 80, pts = [];
       if (M.pattern === "line") {
@@ -63,7 +67,7 @@
         pts.push({ x: t.x, y: t.y });
         for (let tries = 0; pts.length < n && tries < 80; tries++) { const a = Math.random() * Math.PI * 2, k = rnd(r * 1.4, (M.spread || 260)); const q = clampPt(b, t.x + Math.cos(a) * k, t.y + Math.sin(a) * k); if (pts.every((o) => dist(o.x, o.y, q.x, q.y) > r * 1.7)) pts.push(q); }
       }
-      await Promise.all(pts.map((q, i) => b.wait(i * (M.stagger ?? 0.12)).then(() => alive(b, u) && tg(b, u, M, { shape: "circle", x: q.x, y: q.y, radius: r, burst: true }))));
+      await Promise.all(pts.map((q, i) => b.wait(i * (M.stagger ?? 0.12)).then(() => alive(b, u) && tg(b, u, M, { shape: "circle", x: q.x, y: q.y, radius: r, burst: true }, { once }))));
     },
     async follow(b, u, M, t) {
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
@@ -75,11 +79,13 @@
       await Promise.all(L);
     },
     async cross(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
       const base = Math.random() < 0.5 ? 0 : Math.PI / 4, A = b.cfg.arena, Lg = Math.hypot(A.w, A.h);
-      await Promise.all([0, Math.PI / 2].map((d) => { const a = base + d; return tg(b, u, M, { shape: "rect", x: t.x - Math.cos(a) * Lg / 2, y: t.y - Math.sin(a) * Lg / 2, ang: a, length: Lg, width: M.width || 80, noCover: true }); }));
+      await Promise.all([0, Math.PI / 2].map((d) => { const a = base + d; return tg(b, u, M, { shape: "rect", x: t.x - Math.cos(a) * Lg / 2, y: t.y - Math.sin(a) * Lg / 2, ang: a, length: Lg, width: M.width || 80, noCover: true }, { once }); }));
     },
     async lanes(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
       const A = b.cfg.arena, vert = Math.random() < 0.5, w = M.width || 50, gap = M.gap || 110, step = w + gap;
       const span = vert ? A.w : A.h, off = ((vert ? t.x : t.y) + rnd(-step / 2, step / 2)) % step;     // 目標附近一定有一條
@@ -88,7 +94,7 @@
         if (c < -w || c > span + w) continue;
         L.push(vert ? { shape: "rect", x: c, y: 0, ang: Math.PI / 2, length: A.h, width: w, noCover: true } : { shape: "rect", x: 0, y: c, ang: 0, length: A.w, width: w, noCover: true });
       }
-      await Promise.all(L.map((s, i) => b.wait((M.stagger ?? 0.05) * i).then(() => alive(b, u) && tg(b, u, M, s))));
+      await Promise.all(L.map((s, i) => b.wait((M.stagger ?? 0.05) * i).then(() => alive(b, u) && tg(b, u, M, s, { once }))));
     },
     async half(b, u, M, t) {
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
@@ -141,6 +147,7 @@
       }
     },
     async route(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 報出了路線——「${M.name}」`);
       const pts = [{ x: u.x, y: u.y }], A = b.cfg.arena;
       // 三段折線：第一段指向目標附近，之後左右轉彎
@@ -152,7 +159,7 @@
         a += (Math.random() < 0.5 ? 1 : -1) * rnd(1.2, 1.9);
       }
       const segs = pts.slice(1).map((q, i) => { const p0 = pts[i]; return { shape: "rect", x: p0.x, y: p0.y, ang: Math.atan2(q.y - p0.y, q.x - p0.x), length: dist(p0.x, p0.y, q.x, q.y), width: M.width || 90, lunge: true }; });
-      const hits = segs.map((s) => tg(b, u, M, s));
+      const hits = segs.map((s) => tg(b, u, M, s, { once }));
       await Promise.all(hits);
       // 沿著路線開過去（畫面）
       for (const q of pts.slice(1)) { if (!alive(b, u)) return; const to = b.travel(u, u, q, "dash"); b.emit({ type: "leap", unit: u, from: { x: u.x, y: u.y }, to, duration: 0.16 }); await b.wait(0.16); if (u.alive) { u.x = to.x; u.y = to.y; } }
@@ -178,16 +185,34 @@
       })));
     },
     async rotor(b, u, M, t) {
+      const once = { hit: false };
       b.enemySpend(u, M.ap); say(b, u, M, ` 的${M.name}！`);
       const n = M.arms || 2, steps = M.steps || 4, half = ((M.half || 14) * Math.PI) / 180, dir = Math.random() < 0.5 ? 1 : -1;
       let a0 = Math.atan2(t.y - u.y, t.x - u.x) - dir * half * 2;
       const L = [];
       for (let s = 0; s < steps && alive(b, u); s++) {
-        for (let k = 0; k < n; k++) { const a = a0 + (k * Math.PI * 2) / n; L.push(tg(b, u, M, { shape: "sector", x: u.x, y: u.y, ang: a, half, radius: M.radius || 360 })); }
+        for (let k = 0; k < n; k++) { const a = a0 + (k * Math.PI * 2) / n; L.push(tg(b, u, M, { shape: "sector", x: u.x, y: u.y, ang: a, half, radius: M.radius || 360 }, { once })); }
         a0 += dir * half * 2;
         await b.wait(M.gap ?? 0.35);
       }
       await Promise.all(L);
+    },
+    // 架勢：這回合不出手，下次輪到牠之前被打到就立刻反擊（大範圍直線）——等牠的回合過了再打
+    async stance(b, u, M) {
+      b.enemySpend(u, M.ap);
+      u.state.stance = M;
+      say(b, u, M, ` 擺出了架勢——「${M.name}」（現在出手，會被反擊！）`);
+      b.emit({ type: "buff", unit: u, text: M.name, color: "#c62828" });
+      b.emit({ type: "sfx", sound: M.sound });
+      u.ap = 0;
+    },
+    // 發明（點子幽靈）：每次從清單裡抽一種「發明」來用
+    async invent(b, u, M, t) {
+      const L = M.pool || [], X = L[Math.floor(Math.random() * L.length)];
+      if (!X) return;
+      b.say(`${u.name} 的靈光一閃——「${X.name}」！`);
+      b.emit({ type: "buff", unit: u, text: X.name, color: "#d8a820" });
+      return MOVES[X.use](b, u, Object.assign({ ap: M.ap }, X), t);
     },
     async web(b, u, M) { await R.AI._webBurst(b, u, Object.assign({}, u.def.web || {}, { ap: M.ap })); },
     async call(b, u, M) {
@@ -229,6 +254,7 @@
       const K = this.kit(u);
       if (!K) return R.AI.captain.takeTurn(b, u);
       for (const k in u.state.cd) if (u.state.cd[k] > 0) u.state.cd[k]--;
+      if (u.state.stance) { u.state.stance = null; b.say(`${u.name} 收起了架勢`); }
       // 第二階段：生命剩一半
       if (K.phase2 && !u.state.p2 && u.hp <= u.maxHp * (K.phase2.at || 0.5)) {
         u.state.p2 = true;
@@ -259,6 +285,18 @@
       if (K.replay) u.state.last = (u.state.rec || []).slice(0, 6);
       u.state.rec = null;
       u.ap = 0;
+    },
+    // 架勢被打到：反擊
+    onHurt(b, u) {
+      const S = u.state.stance;
+      if (!S || u.state.countering || !u.alive) return;
+      u.state.stance = null; u.state.countering = true;
+      const C = S.counter || {}, t = b.player, ang = Math.atan2(t.y - u.y, t.x - u.x);
+      u.facing = ang;
+      b.say(`${u.name} 的反擊——「${C.name || "反擊"}」！`);
+      b.emit({ type: "bossUlt", unit: u, text: C.name || "反擊" });
+      b.telegraph(u, { shape: "rect", x: u.x - Math.cos(ang) * 40, y: u.y - Math.sin(ang) * 40, ang, length: C.length || 700, width: C.width || 200, reaction: C.reaction ?? 0.6, bigSlash: true }, { base: C.base || S.base, sound: C.sound || S.sound, label: `${u.name} 的${C.name || "反擊"}` })
+        .finally(() => { u.state.countering = false; b.emit({ type: "bossUltEnd" }); b.emit(); });
     },
     // 蓋章／雲：在牠的回合開始時結算
     async resolveCharge(b, c) {

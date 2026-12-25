@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225182553" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225183757" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1077,7 +1077,8 @@
     // 先顯示範圍、等 reaction 秒，再判定玩家有沒有在範圍內
     // 回傳 "hit" / "miss"，被中斷時回傳 false。noDamage：只判定不扣血（教學示範用）
     // quiet：沒打中時不顯示 MISS、不寫紀錄（一次放很多發的攻擊用）
-    async telegraph(owner, t, { base, sound, label, missText, hitText, mult = 1, onHit, onAny, noDamage, quiet } = {}) {
+    // once：同一招好幾個範圍共用的物件（{ hit: false }）——其中一個打中玩家之後，其他的不再打玩家（例如一排落點、十字交叉點）
+    async telegraph(owner, t, { base, sound, label, missText, hitText, mult = 1, onHit, onAny, noDamage, quiet, once } = {}) {
       t.owner = owner;
       t.total = t.reaction;
       t.deadline = performance.now() + t.reaction * 1000;
@@ -1097,7 +1098,9 @@
       // 躲在掩體後面：直線的攻擊（長方形）被擋住（高、矮都擋；t.throw＝投擲物，只有高掩體擋）
       const cov = t.shape === "rect" && !t.noCover ? this.coverHit({ x: t.x, y: t.y }, p, t.throw ? "throw" : "line") : null;
       if (cov && p.alive && this.hitTest(t, p)) { this.say(`${p.name} 躲在${this.coverName(cov)}後面，${label || "攻擊"}被擋住了！`); this.emit({ type: "miss", x: p.x, y: p.y, text: "掩護" }); }
+      else if (p.alive && once?.hit && this.hitTest(t, p)) { /* 同一招已經打中過了 */ }
       else if (p.alive && this.hitTest(t, p)) {
+        if (once) once.hit = true;
         if (noDamage) { result = "hit"; this.emit({ type: "miss", x: p.x, y: p.y, text: hitText || "被打中了" }); onHit?.(p); }
         else {
           const amount = this.damage(owner, p, base, mult);

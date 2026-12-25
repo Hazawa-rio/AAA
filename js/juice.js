@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/juice.js": "20261225182553" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/juice.js": "20261225183757" });
 // 動畫手感層（使用者 11/23：畫面簡約、動畫更好）——戰鬥畫面共用的「打擊感」工具
 //   補間＋緩動：R.Juice.tween(物件, {屬性: 目標}, 毫秒, 緩動, {delay, done})
 //   畫面震動（創傷值）：shake(0～1)；越大震得越兇，平滑地衰減（取代舊的固定隨機震動）
