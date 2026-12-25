@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261225220746" });
 // 冒險的行囊（道具欄 20 格）：任務道具、消耗品、素材
 // 地圖探索、地圖上的戰鬥、酒館（酒保烤肉）都會用到
 // use：{ hp: 回復最大生命的比例, mp: 回復最大魔力的比例 }；field = 地圖上可以用、battle = 戰鬥中可以用（花 1 行動點）
@@ -10,6 +10,7 @@
     herb: { use: {} },
     potionHp: { use: {} },
     potionMp: { use: {} },
+    platsMeatballs: { use: {} }, platsSalmon: { use: {} }, platsSoftServe: { use: {} }, platsHotdog: { use: {} },      // 無人家具城的餐廳（12/25）
     roastMeat: { use: {} },
     slimeGel: { use: {} },
     wolfFang: { use: {} },

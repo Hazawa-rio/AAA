@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261225220746" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -12,6 +12,7 @@
 
   // 每個時空會出現的物種（新增敵人時記得加在這裡）
   const BY_WORLD = {
+    PLATS: ["platsSofa", "platsBed", "platsWardrobe", "platsBookshelf", "platsLamp", "platsChair", "platsTable", "platsDrawer", "platsFlatpack", "platsBathtub"],      // 無人家具城（12/25）
     CB00064: ["cbBPawn", "cbBRook", "cbBBishop", "cbBKnight", "cbBQueen", "cbBKing", "cbWPawn", "cbWRook", "cbWBishop", "cbWKnight", "cbWQueen", "cbWKing"],      // 黑白迷城（12/25）
     CI00001: ["slime", "wolf", "alphaWolf", "jelly", "pirate", "pirateGunner", "pirateCaptain", "wildSlime", "wildSlimeKing"],      // 野生史萊姆：東邊的草原（12/24 併進奇儂鎮）
     HW01031: ["ghostActor", "werewolfActor", "mummyActor", "zombieActor", "bat", "vampire", "samuraiArmor", "greatWhite", "reaper"],

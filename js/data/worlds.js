@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261225220746" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -148,6 +148,21 @@ RPG.Data.add("worlds", {
     "rank": "B",
     "level": "建議 Lv 10～20",
     "color": "#8a6a3a",
+    "ready": true
+  },
+  "PLATS": {
+    "code": "#PLATS",
+    "name": "PLATS 無人家具城",
+    "summary": "一座大得離譜的家具賣場，燈全亮著、音樂一直放，卻一個店員、一個客人都沒有。地上的黃色箭頭帶你走過一間又一間樣品屋，可是走著走著就會迷路。有些家具被擺在不該在的地方——浴缸出現在客廳、床出現在廚房——它們會撲上來。想出去，正門和後門都在，只是門口總有家具守著。餐廳還開著，肉丸是熱的。",
+    "geography": [
+      "北側：樣品屋（客廳、書房、臥室、衣櫃收納、兒童房、廚房、浴室、餐桌區）",
+      "中央：餐廳、生活用品區",
+      "南側：自助倉庫、結帳區、正門",
+      "東側：倉庫的卸貨口（後門）"
+    ],
+    "rank": "A",
+    "level": "建議 Lv 25～35",
+    "color": "#2a5aa8",
     "ready": true
   },
   "CB00064": {

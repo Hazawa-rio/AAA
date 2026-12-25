@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261225220746" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -258,6 +258,26 @@ RPG.Data.add("bag.items", {
     "battle": true,
     "price": 60,
     "sell": 20
+  },
+  "platsMeatballs": {
+    "name": "肉丸套餐",
+    "desc": "無人家具城餐廳的招牌：十五顆肉丸、馬鈴薯泥、越橘果醬。沒有店員，但菜一直是熱的。回復 50% 生命",
+    "color": "#8a5a2a", "icon": "bottle", "stack": 9, "use": { "hp": 0.5 }, "field": true, "battle": true, "price": 45, "sell": 15
+  },
+  "platsSalmon": {
+    "name": "鮭魚排",
+    "desc": "無人家具城餐廳的鮭魚排，旁邊附一小杯沒人看得懂說明的醬汁。回復 35% 生命、30% 魔力",
+    "color": "#e8805a", "icon": "bottle", "stack": 9, "use": { "hp": 0.35, "mp": 0.3 }, "field": true, "battle": true, "price": 70, "sell": 20
+  },
+  "platsSoftServe": {
+    "name": "霜淇淋",
+    "desc": "出口旁邊的霜淇淋機，自己會擠。回復 40% 魔力",
+    "color": "#f4ecd8", "icon": "bottle", "stack": 9, "use": { "mp": 0.4 }, "field": true, "battle": true, "price": 30, "sell": 8
+  },
+  "platsHotdog": {
+    "name": "熱狗",
+    "desc": "便宜到不知道怎麼賺錢的熱狗。回復 25% 生命",
+    "color": "#c8502a", "icon": "bottle", "stack": 9, "use": { "hp": 0.25 }, "field": true, "battle": true, "price": 12, "sell": 4
   },
   "hotCocoa": {
     "name": "熱可可",

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261225220746" });
 // Boss 的差異化打法（使用者 12/25：遊戲流程裡遇得到、但攻擊模式單一、重複性高的 Boss，改變戰鬥方式，讓 Boss 之間有差異）
 //   原本二十幾隻 Boss 共用 R.AI.captain（橫掃＋直線射擊＋叫小弟）。現在每隻 Boss 有自己的一組招式（js/data/boss-kits.js），
 //   這裡是共用的招式積木＋出招的 AI（ai: "bossKit"，有招式表的 Boss 會自動換成這個 AI）
@@ -244,7 +244,7 @@
 
   R.AI.bossKit = {
     MOVES,
-    kit(u) { return KITS()[u.kind] || KITS()[u.def.kitOf] || null; },
+    kit(u) { return u.def.kit || KITS()[u.kind] || KITS()[u.def.kitOf] || null; },        // def.kit：敵人自己帶的招式表（例如家具城的家具）
     init(b, u) {
       u.state.cd = {};
       const K = this.kit(u); if (!K) return;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225215218" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261225220746" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1855,7 +1855,7 @@
     setTimeout(() => openPanel("嚇破膽了", `<p class="wx-p">回過神來，你已經回到了大廳，渾身發抖。</p>
       <p class="tv-note">在這裡全員嚇破膽不算戰敗，冒險不會結束；但這一趟還沒完成的委託都算失敗（照進度拿時空幣），這輪冒險也不能再接。只能從酒館的門回去結算。</p>`), 300);
   }
-  else if (!run.arrived) { run.arrived = true; save(); toast(W0.transit ? `抵達 ${W0.code} ${W0.name}（過渡時空：找到出口離開這裡）` : `抵達 ${W0.code} ${W0.name}。先去找委託人吧（右上角「委託」可以看下一步）`); }
+  else if (!run.arrived) { run.arrived = true; save(); toast(W0.transit ? `抵達 ${W0.code} ${W0.name}（過渡時空：找到出口離開這裡）` : !CM.ofWorld(trip.world).length ? `抵達 ${W0.code} ${W0.name}` : `抵達 ${W0.code} ${W0.name}。先去找委託人吧（右上角「委託」可以看下一步）`); }     // 使用者 12/25：不是每個時空都有委託
   requestAnimationFrame(frame);
 
   R.explore = { get hook() { return HOOK; }, useItem, basicAttack, useQ, openPortal, me, enemies, run, trip, battle, MAP, blocked, questSpots, talk, openShop, openSpot, folk, qd, stageOf, openStall, askFolk, marketOf, guards, get seller() { return seller; } };   // 除錯用
