@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261225230615" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261225231823" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：8×8 棋盤上的戰鬥
 //   敵我都只能停在 64 個格子上（玩家照原本的移動距離、停在最近的空格子：battle.js 的 gridSnap／gridFix）
 //   棋子照西洋棋的規則移動和攻擊，攻擊都有紅框預告：
@@ -122,11 +122,11 @@
       b.say(`${u.name} 的${M.name}！`);
       await Promise.all(L.map((l) => {
         const p0 = center(cellOf(u).c, cellOf(u).r), ang = Math.atan2(l.d[1], l.d[0]), step = Math.hypot(l.d[0], l.d[1]) * G.sq;
-        return b.telegraph(u, { shape: "rect", x: p0.x, y: p0.y, ang, length: step * (l.cells.length + 0.5), width: G.sq * 0.8, reaction: M.reaction, shot: true, noCover: true }, { base: M.base, label: `${u.name} 的${M.name}`, quiet: true, once });
+        return b.telegraph(u, { shape: "rect", x: p0.x, y: p0.y, ang, length: step * (l.cells.length + 0.5), width: G.sq * 0.8, reaction: M.reaction, shot: true, noCover: true, vis: "beam" }, { base: M.base, label: `${u.name} 的${M.name}`, quiet: true, once });
       }));
     } else {
       b.say(`${u.name} 的${M.name}！`);
-      await Promise.all(A.cells.map(([c, r]) => b.telegraph(u, Object.assign(sqShape(c, r), { reaction: M.reaction }), { base: M.base, label: `${u.name} 的${M.name}`, quiet: true, once })));
+      await Promise.all(A.cells.map(([c, r]) => b.telegraph(u, Object.assign(sqShape(c, r), { reaction: M.reaction, vis: "quake" }), { base: M.base, label: `${u.name} 的${M.name}`, quiet: true, once })));
     }
   }
   async function moveTo(b, u, mv, type) {
@@ -207,7 +207,7 @@
       if (!u.alive || !L.length) return;
       b.say(`${u.name} 留下的${ch.move.name}炸開了！`);
       const once = { hit: false };
-      await Promise.all(L.map((x) => b.telegraph(u, Object.assign(sqShape(x.c, x.r), { reaction: x.move.reaction ?? 0.5 }), { base: x.base, label: `${u.name} 的${x.move.name}`, quiet: true, once })));
+      await Promise.all(L.map((x) => b.telegraph(u, Object.assign(sqShape(x.c, x.r), { reaction: x.move.reaction ?? 0.5, vis: "quake" }), { base: x.base, label: `${u.name} 的${x.move.name}`, quiet: true, once })));
     },
   };
 })();

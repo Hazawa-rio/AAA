@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225230615" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225231823" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -599,6 +599,8 @@
         else if (ev.shape === "sector") fx.push({ k: "sector", ...ev, t, dur: 450 });
         else if (ev.shape === "circle") fx.push({ k: "ring", x: ev.x, y: ev.y, r: ev.radius, color: "#e53935", t, dur: 600 });
         else fx.push({ k: "rect", ...ev, t });
+        // 預覽時間到了，對應的攻擊出現（使用者 12/25）：照 vis（招式自己指定）或形狀，畫出真正打下來的那一下
+        strikeVis(ev, t);
         if (ev.lunge) fx.push({ k: "lunge", unit: ev.owner, ang: ev.ang, len: ev.length * 0.55, t, dur: 320 });
         if (ev.shot) fx.push({ k: "tracer", x: ev.owner.x, y: ev.owner.y, ang: ev.ang, length: ev.length, r: ev.owner.r, t, dur: 260 });
         if (ev.bigSlash) { fx.push({ k: "bigSlash", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, width: ev.width, t, dur: 700 }); shakeUntil = t + 350; }
@@ -2784,12 +2786,83 @@
     }
   }
 
+  // ===== 攻擊出現（strike）=====
+  //   vis：drop（東西從天上砸下來）、quake（地面震裂）、whirl（繞著出手的人揮一圈）、beam（光束／砲擊）、wave（一道衝擊從起點掃到終點）、slash（刀光劃過）
+  function strikeVis(ev, t) {
+    const own = ev.owner, atOwner = own && ev.shape === "circle" && Math.hypot(ev.x - own.x, ev.y - own.y) < 8;
+    const vis = ev.vis || (ev.shape === "circle" ? (atOwner ? "whirl" : ev.burst ? "drop" : "quake") : ev.shape === "sector" ? "slash" : ev.shot ? "beam" : ev.lunge ? null : "wave");
+    if (!vis) return;
+    const col = own?.def?.color || "#e53935";
+    if (vis === "drop") { fx.push({ k: "sDrop", x: ev.x, y: ev.y, r: ev.radius, col, t, dur: 520 }); fx.push({ k: "sQuake", x: ev.x, y: ev.y, r: ev.radius, t: t + 160, dur: 520, seed: Math.random() * 1000 }); }
+    else if (vis === "quake") { const rc = ev.shape === "rect" ? { x: ev.x + Math.cos(ev.ang) * ev.length / 2, y: ev.y + Math.sin(ev.ang) * ev.length / 2, r: ev.width / 2 } : { x: ev.x, y: ev.y, r: ev.radius }; fx.push({ k: "sQuake", ...rc, t, dur: 560, seed: Math.random() * 1000 }); }
+    else if (vis === "whirl") fx.push({ k: "sWhirl", x: ev.x, y: ev.y, r: ev.radius, col, t, dur: 420 });
+    else if (vis === "slash") fx.push({ k: "sSlash", x: ev.x, y: ev.y, ang: ev.ang, half: ev.half, r: ev.radius, t, dur: 360 });
+    else if (vis === "beam") fx.push({ k: "sBeam", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, width: ev.width, col, t, dur: 380 });
+    else if (vis === "wave") fx.push({ k: "sWave", x: ev.x, y: ev.y, ang: ev.ang, length: ev.length, width: ev.width, t, dur: 360 });
+    if (vis === "drop" || vis === "quake" || (ev.shape === "circle" && ev.radius > 140)) shakeUntil = Math.max(shakeUntil, t + 160);
+  }
+  function drawStrike(f, k) {
+    const ease = 1 - (1 - k) * (1 - k);
+    if (f.k === "sDrop") {
+      // 東西從上面砸下來：影子變大、一團東西落地
+      const fall = Math.min(1, k / 0.3), y = f.y - (1 - fall) * 260;
+      ctx.globalAlpha = 1; ctx.fillStyle = `rgba(0,0,0,${0.25 * fall})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * 0.5 * fall, f.r * 0.18 * fall, 0, 0, Math.PI * 2); ctx.fill();
+      if (k < 0.32) { ctx.fillStyle = f.col; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, y - 20, Math.max(12, f.r * 0.28), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      return true;
+    }
+    if (f.k === "sQuake") {
+      // 地面震裂：白色的閃光、往外擴的衝擊波、裂痕、碎片
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      if (k < 0.25) { ctx.fillStyle = `rgba(255,250,235,${0.7 * (1 - k / 0.25)})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 6 * (1 - k); ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.3 + ease * 0.9), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(60,40,30,.6)"; ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i++) { const a = f.seed + i * 0.9, L = f.r * (0.5 + ((f.seed * (i + 3)) % 1) * 0.5); ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + Math.cos(a) * L * 0.5, f.y + Math.sin(a) * L * 0.5 + 4); ctx.lineTo(f.x + Math.cos(a + 0.2) * L, f.y + Math.sin(a + 0.2) * L); ctx.stroke(); }
+      ctx.fillStyle = "rgba(120,100,80,.8)";
+      for (let i = 0; i < 10; i++) { const a = f.seed * 2 + i * 0.63, d = f.r * (0.2 + ease * 0.9), h = Math.sin(k * Math.PI) * 30; ctx.fillRect(f.x + Math.cos(a) * d - 3, f.y + Math.sin(a) * d - h - 3, 6, 6); }
+      return true;
+    }
+    if (f.k === "sWhirl") {
+      // 繞著出手的人揮一圈：兩道弧形的刀光
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      for (let j = 0; j < 2; j++) { const a0 = ease * Math.PI * 2.2 + j * Math.PI; ctx.strokeStyle = j ? "rgba(255,255,255,.85)" : f.col; ctx.lineWidth = 10 * (1 - k) + 2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.6 + 0.35 * ease), a0, a0 + 1.6); ctx.stroke(); }
+      return true;
+    }
+    if (f.k === "sSlash") {
+      // 刀光：一道新月從一邊劃到另一邊
+      const a = f.ang - f.half + 2 * f.half * Math.min(1, k / 0.55);
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, a - 0.5, a); ctx.arc(f.x, f.y, f.r * 0.72, a, a - 0.5, true); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(229,57,53,.8)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, a - 0.5, a); ctx.stroke();
+      return true;
+    }
+    if (f.k === "sBeam") {
+      // 光束：粗的光、白色的芯，往外縮
+      const c = Math.cos(f.ang), s2 = Math.sin(f.ang), w = Math.max(10, f.width) * (1 - k * 0.8);
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = f.col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + c * f.length, f.y + s2 * f.length); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = w * 0.4; ctx.stroke();
+      ctx.lineCap = "butt";
+      return true;
+    }
+    if (f.k === "sWave") {
+      // 衝擊波：一道亮帶從起點快速掃到終點
+      const c = Math.cos(f.ang), s2 = Math.sin(f.ang), hw = f.width / 2, d = f.length * Math.min(1, k / 0.6), band = Math.min(80, f.length * 0.25);
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      const x1 = f.x + c * Math.max(0, d - band), y1 = f.y + s2 * Math.max(0, d - band), x2 = f.x + c * d, y2 = f.y + s2 * d;
+      const g = ctx.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,245,230,.9)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x1 - s2 * hw, y1 + c * hw); ctx.lineTo(x2 - s2 * hw, y2 + c * hw); ctx.lineTo(x2 + s2 * hw, y2 - c * hw); ctx.lineTo(x1 + s2 * hw, y1 - c * hw); ctx.closePath(); ctx.fill();
+      return true;
+    }
+    return false;
+  }
   function drawFx(now) {
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i], dur = f.dur || 700, k = (now - f.t) / dur;
       if (k >= 1) { fx.splice(i, 1); continue; }
       if (k < 0) continue;
       ctx.globalAlpha = 1 - k;
+      if (f.k[0] === "s" && f.k.length > 2 && f.k[1] === f.k[1].toUpperCase() && drawStrike(f, k)) { ctx.globalAlpha = 1; continue; }
       switch (f.k) {
         case "ring": circle(f.x, f.y, f.r * (0.4 + k * 0.6), f.color, null, 4); break;
         case "web": {

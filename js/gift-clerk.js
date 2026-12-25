@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261225230615" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261225231823" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -113,66 +113,89 @@
   R.GiftArt = { box: giftBox, clerk };
 
   // ===== 財團永的登場字幕（使用者 12/25）=====
-  //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動 → 停在這位成員 → 成員自己的特效
-  //   永逸：「逸」從弄臣帽（紅、橘、綠的帽子＋黃色鈴鐺）裡伴隨彩帶出現
-  //   show({ name: "永逸", fx: "hat" }, 台詞) → Promise（點一下關掉）
+  //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動、越來越慢 → 這位成員自己的特效 → 台詞一個字一個字打出來
+  //   永逸（fx: "hat"）：弄臣帽落下來，剛好罩住第二個字的位置 → 抖一抖、鈴鐺響 → 帽子掀起來，「逸」伴隨彩帶出現 → 帽子轉著飛走、消失
+  //   show({ name: "永逸", fx: "hat" }, 台詞) → Promise（點一下：先跳過動畫，再點一下關掉）
   const EI = ["遠", "動", "存", "恆", "逝", "寧", "逸"];
   R.EiCaption = {
     show(m, text) {
       return new Promise((done) => {
         const ov = document.createElement("div");
         ov.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,8,20,.35);cursor:pointer";
-        ov.innerHTML = `<div style="position:relative;width:min(760px,94vw);margin-bottom:6vh;background:linear-gradient(180deg,#1c1830,#120f20);border:2px solid #c8a040;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:18px 24px 22px 210px;min-height:150px;color:#f4ecd8;font-family:'Noto Sans TC',sans-serif">
-          <canvas width="200" height="200" style="position:absolute;left:6px;bottom:6px;width:200px;height:200px"></canvas>
-          <div class="ei-name" style="font-size:34px;font-weight:900;letter-spacing:6px;color:#f2d27a;text-shadow:0 0 12px rgba(242,210,122,.5);height:46px"><span class="a" style="opacity:0;transition:opacity .5s">永</span><span class="b" style="display:inline-block;min-width:1em"></span></div>
+        ov.innerHTML = `<div class="ei-box" style="position:relative;width:min(720px,94vw);margin-bottom:6vh;background:linear-gradient(180deg,#1c1830,#120f20);border:2px solid #c8a040;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:22px 28px 24px;min-height:140px;color:#f4ecd8;font-family:'Noto Sans TC',sans-serif">
+          <div class="ei-name" style="position:relative;display:inline-block;font-size:38px;font-weight:900;letter-spacing:6px;color:#f2d27a;text-shadow:0 0 12px rgba(242,210,122,.5);height:52px"><span class="a" style="opacity:0;transition:opacity .5s">永</span><span class="b" style="display:inline-block;width:1.05em;text-align:center"></span></div>
           <div class="ei-sub" style="font-size:12px;color:#a89ac8;margin-top:2px;opacity:0;transition:opacity .4s">財團永</div>
-          <div class="ei-text" style="font-size:20px;line-height:1.6;margin-top:10px;min-height:1.6em"></div></div>`;
+          <div class="ei-text" style="font-size:20px;line-height:1.6;margin-top:10px;min-height:1.6em"></div>
+          <canvas width="300" height="300" style="position:absolute;width:300px;height:300px;pointer-events:none"></canvas></div>`;
         document.body.appendChild(ov);
-        const A = ov.querySelector(".a"), B = ov.querySelector(".b"), T = ov.querySelector(".ei-text"), SUB = ov.querySelector(".ei-sub"), cv = ov.querySelector("canvas"), g = cv.getContext("2d");
+        const A = ov.querySelector(".a"), B = ov.querySelector(".b"), T = ov.querySelector(".ei-text"), SUB = ov.querySelector(".ei-sub"), cv = ov.querySelector("canvas"), g = cv.getContext("2d"), box = ov.querySelector(".ei-box");
+        // 畫布的中心對準第二個字
+        const place = () => { const bx = box.getBoundingClientRect(), r = B.getBoundingClientRect(); cv.style.left = `${r.left - bx.left + r.width / 2 - 150}px`; cv.style.top = `${r.top - bx.top + r.height / 2 - 150}px`; };
         const sec = m.name[1], t0 = performance.now();
-        let landed = 0, conf = [], typed = 0, alive = true, named = 0;
-        setTimeout(() => (A.style.opacity = 1), 50);
+        let landed = 0, conf = [], typed = 0, alive = true, named = 0, fxEnd = 0;
+        setTimeout(() => { A.style.opacity = 1; place(); }, 50);
         function frame(now) {
           if (!alive) return;
           const el = now - t0;
-          // 第二個字：先高速捲動，越來越慢，停在這位成員
           if (!landed) {
             if (el < 600) B.textContent = "";
             else if (el < 2100) { const sp = 40 + ((el - 600) / 1500) ** 2 * 260; if (!frame.last || now - frame.last > sp) { frame.last = now; frame.i = ((frame.i || 0) + 1) % EI.length; B.textContent = EI[frame.i]; B.style.transform = "translateY(-4px)"; setTimeout(() => (B.style.transform = ""), sp * 0.5); } }
-            else { landed = now; B.textContent = ""; SUB.style.opacity = 1; }
+            else { landed = now; B.textContent = ""; SUB.style.opacity = 1; place(); }
           }
-          // 特效：弄臣帽的帽子把戲（帽子翻過來，「逸」伴隨彩帶飛出來，落到名字的位置）
-          g.clearRect(0, 0, 200, 200);
-          if (landed && m.fx === "hat") {
-            const k = Math.min(1, (now - landed) / 900);
-            hat(g, 100, 150, 1 + Math.sin(k * Math.PI) * 0.1, k < 0.35 ? -k * 1.2 : -0.42 + (k - 0.35) * 0.65);
-            if (k > 0.3 && !frame.burst) { frame.burst = 1; for (let i = 0; i < 70; i++) conf.push({ x: 100, y: 120, vx: (Math.random() - 0.5) * 5, vy: -2 - Math.random() * 5, c: ["#e81e1e", "#f4c000", "#b8e020", "#3a8ae0", "#fff"][i % 5], r: Math.random() * 6, a: Math.random() * 6 }); }
-            if (k > 0.3) {
-              const q = Math.min(1, (k - 0.3) / 0.6), yy = 120 - q * 70;
-              g.save(); g.globalAlpha = named ? Math.max(0, 1 - (now - named) / 400) : 1; g.font = `900 ${Math.round(30 + q * 14)}px 'Noto Sans TC',sans-serif`; g.textAlign = "center"; g.fillStyle = "#f2d27a"; g.shadowColor = "#f2d27a"; g.shadowBlur = 14; g.fillText(sec, 100 + Math.sin(q * 9) * (1 - q) * 10, yy); g.restore();
-              if (q >= 1 && !named) { named = now; B.textContent = sec; B.style.transition = "transform .25s"; B.style.transform = "scale(1.3)"; setTimeout(() => (B.style.transform = ""), 250); }
+          g.clearRect(0, 0, 300, 300);
+          if (landed && m.fx === "hat" && !fxEnd) {
+            const k = (now - landed) / 1000, cx = 150, cy = 150;     // (cx, cy)＝第二個字的中心
+            let hx = cx, hy = cy + 4, rot = 0, sc = 1, alpha = 1;           // 帽帶下緣在字的底部：整頂帽子剛好罩住這個字
+            if (k < 0.35) { const q = k / 0.35; hy = cy + 4 - (1 - q * q) * 160; }                                  // 落下來
+            else if (k < 0.45) { const q = (k - 0.35) / 0.1; sc = 1 + Math.sin(q * Math.PI) * 0.12; }               // 落地壓扁一下
+            else if (k < 0.85) { rot = Math.sin((k - 0.45) * 40) * 0.12; }                                          // 抖一抖
+            else if (k < 1.1) { const q = (k - 0.85) / 0.25; rot = -q * 0.7; hy = cy + 4 - q * 60; hx = cx - q * 18; }   // 掀起來
+            else if (k < 1.7) { const q = (k - 1.1) / 0.6; rot = -0.7 - q * 6; hy = cy - 40 - q * 120; hx = cx - 18 + q * 70; sc = 1 - q * 0.6; alpha = 1 - q; }   // 轉著飛走
+            else { fxEnd = now; }
+            if (k >= 0.85 && !named) {
+              named = now; B.textContent = sec; B.style.transition = "transform .25s"; B.style.transform = "scale(1.35)"; setTimeout(() => (B.style.transform = ""), 260);
+              for (let i = 0; i < 80; i++) conf.push({ x: cx, y: cy - 10, vx: (Math.random() - 0.5) * 7, vy: -2 - Math.random() * 6, c: ["#e81e1e", "#f4c000", "#b8e020", "#3a8ae0", "#fff"][i % 5], a: Math.random() * 6, w: 4 + Math.random() * 6 });
             }
+            if (!fxEnd) { g.save(); g.globalAlpha = Math.max(0, alpha); jesterHat(g, hx, hy, 0.42 * sc, rot, now); g.restore(); }
           } else if (landed && !named) { named = now; B.textContent = sec; }
-          for (const p of conf) { p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.a += 0.2; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-4, -2, 8, 4); g.restore(); }
-          conf = conf.filter((p) => p.y < 220);
-          // 台詞：名字出現之後一個字一個字打出來
+          for (const p of conf) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.a += 0.25; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.w / 2, -2, p.w, 4); g.restore(); }
+          conf = conf.filter((p) => p.y < 320);
           if (named && typed < text.length) { if (!frame.tt || now - frame.tt > 45) { frame.tt = now; typed++; T.textContent = `「${text.slice(0, typed)}${typed >= text.length ? "」" : ""}`; } }
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
-        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; landed = landed || performance.now(); named = named || performance.now(); return; } alive = false; ov.remove(); done(); });
+        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
       });
     },
   };
-  // 弄臣帽（使用者的第二張設計圖：紅、橘、紅、綠的四個尖角＋黃色的鈴鐺）
-  function hat(g, x, y, s, rot) {
-    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.lineWidth = 3; g.strokeStyle = "#111";
-    const lobe = (col, pts, bell) => { g.fillStyle = col; g.beginPath(); g.moveTo(pts[0], pts[1]); g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.quadraticCurveTo(pts[6], pts[7], pts[8], pts[9]); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#f4e800"; g.fillRect(bell[0] - 7, bell[1] - 7, 14, 14); g.strokeRect(bell[0] - 7, bell[1] - 7, 14, 14); };
-    lobe("#e81e1e", [-10, -10, -40, -70, -78, -44, -40, -48, -30, -6], [-80, -44]);
-    lobe("#b8e020", [0, -14, 10, -70, 46, -78, 20, -50, 10, -10], [50, -80]);
-    lobe("#f4c000", [-6, 0, -66, -36, -60, 30, -46, -2, 0, 4], [-60, 34]);
-    lobe("#e81e1e", [6, -6, 50, -40, 64, 26, 46, -12, 10, 2], [64, 30]);
-    g.fillStyle = "#e81e1e"; g.fillRect(-40, -4, 84, 26); g.strokeRect(-40, -4, 84, 26);
+  // 弄臣帽（使用者的第二張設計圖：紅、橘、紅、綠的四個尖角＋黃色的鈴鐺）：漸層、高光、縫線、菱格帽帶、會晃的圓鈴鐺
+  //   (x, y)＝帽帶下緣的中心；s＝大小（1 ≈ 帽帶寬 120）
+  function jesterHat(g, x, y, s, rot, now) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+    g.lineJoin = "round"; g.lineWidth = 3.5; g.strokeStyle = "#1a1010";
+    const t = now / 1000;
+    const lobe = (c1, c2, p, tip, k) => {
+      const sw = Math.sin(t * 6 + k) * 4;
+      const gr = g.createLinearGradient(p[0], p[1], tip[0], tip[1]); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[2], p[3], tip[0] + sw, tip[1]); g.quadraticCurveTo(p[4], p[5], p[6], p[7]); g.closePath(); g.fill(); g.stroke();
+      // 高光、縫線
+      g.save(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0] * 0.8, p[1] - 6); g.quadraticCurveTo(p[2] * 0.9, p[3] * 0.9, tip[0] * 0.8 + sw, tip[1] * 0.85); g.stroke();
+      g.strokeStyle = "rgba(0,0,0,.25)"; g.setLineDash([4, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo((p[0] + p[6]) / 2, (p[1] + p[7]) / 2); g.quadraticCurveTo((p[2] + p[4]) / 2, (p[3] + p[5]) / 2, tip[0] + sw, tip[1]); g.stroke(); g.restore();
+      // 鈴鐺
+      const bx = tip[0] + sw, by = tip[1], br = 9;
+      const bg = g.createRadialGradient(bx - 3, by - 3, 1, bx, by, br); bg.addColorStop(0, "#fffbd0"); bg.addColorStop(0.5, "#f4d800"); bg.addColorStop(1, "#c89a00");
+      g.fillStyle = bg; g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.strokeStyle = "#5a4000"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 5, by + 2); g.lineTo(bx + 5, by + 2); g.stroke(); g.lineWidth = 3.5; g.strokeStyle = "#1a1010";
+    };
+    lobe("#c81414", "#ff4a3a", [-30, -24, -60, -95, -55, -50, -10, -30], [-104, -58], 0);    // 左後：紅
+    lobe("#8ac000", "#d4f040", [-2, -30, 20, -110, 30, -70, 18, -28], [62, -112], 1.3);       // 中：綠
+    lobe("#e89a00", "#ffd040", [-20, -6, -96, -40, -66, 10, -40, -2], [-100, 40], 2.1);       // 左前：橘
+    lobe("#c81414", "#ff4a3a", [14, -14, 80, -70, 62, 0, 36, -4], [98, 30], 3.4);            // 右前：紅
+    // 帽帶：紅色＋金色菱格
+    const bw = 120, bh = 34;
+    const bandG = g.createLinearGradient(0, -bh, 0, 0); bandG.addColorStop(0, "#e83030"); bandG.addColorStop(1, "#a01010");
+    g.fillStyle = bandG; g.beginPath(); g.moveTo(-bw / 2, -bh); g.quadraticCurveTo(0, -bh - 8, bw / 2, -bh); g.lineTo(bw / 2 - 4, 0); g.quadraticCurveTo(0, 6, -bw / 2 + 4, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f4c000"; for (let i = -2; i <= 2; i++) { const dx = i * 22; g.beginPath(); g.moveTo(dx, -bh + 6); g.lineTo(dx + 7, -bh / 2); g.lineTo(dx, -5); g.lineTo(dx - 7, -bh / 2); g.closePath(); g.fill(); }
     g.restore();
   }
 

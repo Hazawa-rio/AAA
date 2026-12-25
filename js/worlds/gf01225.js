@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261225230615" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261225231823" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）
 //   1. 跟櫃台的「壞脾氣店員」說話 → 打工開始（限時）：照單子把指定顏色、圖案的禮物盒拿到櫃台（一次拿一個）
 //      拿起架上的箱子：可能掉出小道具／金幣，也可能爆炸（扣血、箱子沒了）
@@ -121,6 +121,8 @@
         if (armed && d < 60 && !api.isBusy()) { if (won(run)) leave(); else if (!g.doorSaid || Date.now() - g.doorSaid > 4000) { g.doorSaid = Date.now(); toast("門鎖著。門上掛著牌子：「工讀生下班前不得離開」"); } }
       },
       click(p) {
+        // 店員：點櫃台上的禮物盒（或櫃台前面）一大塊都算（使用者 12/25：互動的地方太小）
+        if (Math.abs(p.x - MAP.clerk.x) < 110 && p.y > MAP.clerk.y - 190 && p.y < MAP.deliver.y + 40) { const n = MAP.npcs[0]; api.goTo({ x: MAP.deliver.x, y: MAP.deliver.y }, { type: "hook", reach: 60, fn: () => R.explore.talk(n) }); return true; }
         const b = boxes.find((q) => !g.opened[q.id] && dist(q.x, q.y, p.x, p.y) < 30);
         if (b) { api.goTo({ x: b.x, y: b.y + 135 }, { type: "hook", reach: 40, fn: () => pick(b) }); return true; }
         return false;
@@ -158,7 +160,7 @@
         if (n.id !== "clerk") return false;
         const peek = Math.sin(now / 900) > 0.92 ? 0.25 : 0.06;
         const pop = won(run) ? 0.12 : now < popUntil ? 1 : peek;
-        G.clerk(ctx, MAP.clerk.x, MAP.clerk.y, 30, { pop, talk: now < talkUntil, now });
+        G.clerk(ctx, MAP.clerk.x, MAP.clerk.y + 10, 44, { pop, talk: now < talkUntil, now });
         return true;
       },
       drawTop(now) {
