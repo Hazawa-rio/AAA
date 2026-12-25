@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261226034746" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/gf01225.js": "20261226040058" });
 // #GF01225 危害禮品店（使用者 12/25，B 級）
 //   1. 跟櫃台的「壞脾氣店員」說話 → 打工開始（限時）：照單子把指定顏色、圖案的禮物盒拿到櫃台（一次拿一個）
 //      拿起架上的箱子：可能掉出小道具／金幣，也可能爆炸（扣血、箱子沒了）
@@ -169,6 +169,16 @@
         // 貨架＋上面的禮物盒
         for (const s of MAP.shelves) { ctx.fillStyle = "#7a4a2a"; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.fillStyle = "#5a3418"; ctx.fillRect(s.x, s.y + s.h - 12, s.w, 12); }
         for (const b of boxes) if (!g.opened[b.id]) G.box(ctx, b.x, b.y, 22, b.color, b.pattern);
+        // 門口（使用者 12/26：門口要有標示）：雙開的玻璃門＋上面的招牌；打贏之前掛著鎖、牌子寫「工讀生下班前不准走」
+        { const D0 = MAP.door, open = won(run), x = D0.x, y = D0.y;
+          ctx.fillStyle = "#4a2a18"; ctx.fillRect(x - 96, y - 46, 192, 60);                              // 門框
+          for (const k of [-1, 1]) { ctx.fillStyle = open ? "#bfe0e8" : "#8aa8b0"; ctx.fillRect(x + (k < 0 ? -88 : 4), y - 38, 84, 50); ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.strokeRect(x + (k < 0 ? -88 : 4), y - 38, 84, 50); ctx.fillStyle = "#e8c040"; ctx.fillRect(x + k * 12 - 2, y - 18, 4, 14); }
+          // 招牌
+          ctx.fillStyle = open ? "#2a8a4a" : "#a01818"; api.rr(x - 70, y - 92, 140, 36, 6); ctx.fill(); ctx.strokeStyle = "#f4e8c8"; ctx.lineWidth = 2; ctx.stroke();
+          api.text(open ? "出口" : "出口（上鎖）", x, y - 74, "#fff8e0", 18, 900);
+          if (!open) { ctx.fillStyle = "#c8a040"; ctx.beginPath(); ctx.arc(x, y - 14, 10, Math.PI, 0); ctx.lineWidth = 4; ctx.strokeStyle = "#c8a040"; ctx.stroke(); ctx.fillRect(x - 12, y - 14, 24, 20); api.text("工讀生下班前不准走", x, y + 24, "#f4e8c8", 13, 700); }
+          else { api.text("推門離開 ▼", x, y + 24 + Math.sin(now / 300) * 3, "#bff0c8", 14, 900); }
+        }
         // 計時
         if (g.t0 && !g.over && !won(run)) { const L = Math.max(0, Math.ceil(timeLeft())); api.text(`剩 ${L} 秒`, MAP.clerk.x, MAP.counter.y - 120, L <= 15 ? "#e53935" : "#f4e8c8", 22, 900); }
       },
@@ -179,6 +189,7 @@
         G.clerk(ctx, MAP.clerk.x, MAP.clerk.y + 10, 44, { pop, talk: now < talkUntil, now });
         return true;
       },
+      mini(dot) { dot(MAP.door.x, MAP.door.y, 5, won(run) ? "#2a8a4a" : "#a01818"); },
       drawTop(now) {
         if (g.carry) G.box(ctx, me.x, me.y - 46, 15, g.carry.color, g.carry.pattern);
       },

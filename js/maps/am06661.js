@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/am06661.js": "20261226034746" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/am06661.js": "20261226040058" });
 // 地圖：#AM06661 憎恨量身訂製（S 級）——共同地獄＝一個夜晚的郊區（使用者 11/25～26 的設計；11/26 試做場景）
 //   中央：紡紗機（巨大的紡車＋機櫃，打不倒）和旁邊的線團（包著傳送門；之後咬開罐頭的戰鬥要打碎它）
 //   西北：公路邊的樹林（柯莉）——北邊的樹林（野獸造成的意外）／公路／南邊的樹林（總機處）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226034746" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226040058" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -14,7 +14,7 @@
   //   打贏一場戰鬥 WIN、第一次跟一個人說話 TALK、委託推進一個進度 STEP、走進地圖上一塊新的區域 CELL（地圖切成大約 CELLS 塊）
   //   使用者 12/24 再補：正規化進度要更嚴格——委託時空要 60（走一圈地圖頂多 40，一定要再打幾場、跟人說話或推進委託）
   //   險地（從入口跑到出口）不用：跑到出口本身就是考驗；時空自己的玩法用 tx.bonus 加分
-  const EXPLORE = { need: 60, needTransit: 20, WIN: 10, TALK: 3, STEP: 8, CELL: 1, CELLS: 40 };
+  const EXPLORE = { need: 60, needTransit: 20, WIN: 10, TALK: 3, STEP: 8, CELL: 1, CELLS: 40, CELL_MAX: 15 };      // CELL_MAX：走路最多只算 15 分（使用者 12/26：不用走遍整張地圖才滿）
   const NO_ENTER = ["SW00003", "AM06661"];          // 出發前有特別步驟的時空（推薦信、警告）：先不從通道進去
   const RANKS = ["C", "B", "A", "S", "SS", "SSS"];
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -25,7 +25,7 @@
       const tx = trip.tx || {}, CM = R.Commissions;
       let k = 0; for (const id of [...new Set([...(trip.accepted || []), ...(trip.done || [])])]) k += CM.progressOf(trip, id) || 0;
       // tx.bonus：時空自己的玩法加的（例如微波爐裡每撐過一個事件 +4）
-      return (tx.wins || 0) * EXPLORE.WIN + (tx.talked || []).length * EXPLORE.TALK + k * EXPLORE.STEP + (tx.cells || []).length * EXPLORE.CELL + (tx.bonus || 0);
+      return (tx.wins || 0) * EXPLORE.WIN + (tx.talked || []).length * EXPLORE.TALK + k * EXPLORE.STEP + Math.min(EXPLORE.CELL_MAX, (tx.cells || []).length * EXPLORE.CELL) + (tx.bonus || 0);
     },
     exploreNeed(world) { const n = this.node(world); if (!n) return EXPLORE.need; return n.kind === "danger" ? 0 : EXPLORE.needTransit; },
     // 時空自己的正規化條件（例如黑白迷城：打倒敵方國王）：地圖的 normalized(trip)
