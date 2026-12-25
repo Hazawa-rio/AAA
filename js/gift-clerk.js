@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261225231823" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261225232112" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -110,7 +110,7 @@
     c.restore();
     c.restore();
   }
-  R.GiftArt = { box: giftBox, clerk };
+  R.GiftArt = { box: giftBox, clerk, hat: (...a) => jesterHat(...a) };
 
   // ===== 財團永的登場字幕（使用者 12/25）=====
   //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動、越來越慢 → 這位成員自己的特效 → 台詞一個字一個字打出來
@@ -172,32 +172,46 @@
   //   (x, y)＝帽帶下緣的中心；s＝大小（1 ≈ 帽帶寬 120）
   function jesterHat(g, x, y, s, rot, now) {
     g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-    g.lineJoin = "round"; g.lineWidth = 3.5; g.strokeStyle = "#1a1010";
-    const t = now / 1000;
-    const lobe = (c1, c2, p, tip, k) => {
-      const sw = Math.sin(t * 6 + k) * 4;
-      const gr = g.createLinearGradient(p[0], p[1], tip[0], tip[1]); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
-      g.fillStyle = gr; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[2], p[3], tip[0] + sw, tip[1]); g.quadraticCurveTo(p[4], p[5], p[6], p[7]); g.closePath(); g.fill(); g.stroke();
+    g.lineJoin = "round"; g.lineCap = "round"; g.lineWidth = 3.5; g.strokeStyle = "#1a1010";
+    const t = now / 1000, bw = 120, bh = 34, top = -bh;
+    // 每一個角：從帽沿上的兩個點（a、b）長出去，彎到尖端（tip）；根部被帽沿蓋住，角和帽沿接在一起
+    const lobe = (c1, c2, a, b, tip, bulge, k) => {
+      const sw = Math.sin(t * 6 + k) * 4, T = [tip[0] + sw, tip[1]];
+      const mx1 = (a[0] + T[0]) / 2, my1 = (a[1] + T[1]) / 2, mx2 = (b[0] + T[0]) / 2, my2 = (b[1] + T[1]) / 2;
+      const dx = T[0] - (a[0] + b[0]) / 2, dy = T[1] - (a[1] + b[1]) / 2, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      const [b1, b2] = Array.isArray(bulge) ? bulge : [bulge, bulge * 0.35];      // 兩條邊各自往外彎多少（[a 那條, b 那條]）
+      const c1x = mx1 + nx * b1, c1y = my1 + ny * b1, c2x = mx2 + nx * b2, c2y = my2 + ny * b2;
+      const gr = g.createLinearGradient(a[0], a[1], T[0], T[1]); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(c1x, c1y, T[0], T[1]); g.quadraticCurveTo(c2x, c2y, b[0], b[1]); g.closePath(); g.fill(); g.stroke();
       // 高光、縫線
-      g.save(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(p[0] * 0.8, p[1] - 6); g.quadraticCurveTo(p[2] * 0.9, p[3] * 0.9, tip[0] * 0.8 + sw, tip[1] * 0.85); g.stroke();
-      g.strokeStyle = "rgba(0,0,0,.25)"; g.setLineDash([4, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo((p[0] + p[6]) / 2, (p[1] + p[7]) / 2); g.quadraticCurveTo((p[2] + p[4]) / 2, (p[3] + p[5]) / 2, tip[0] + sw, tip[1]); g.stroke(); g.restore();
-      // 鈴鐺
-      const bx = tip[0] + sw, by = tip[1], br = 9;
+      g.save(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(a[0] * 0.7 + b[0] * 0.3, a[1] * 0.7 + b[1] * 0.3 - 4); g.quadraticCurveTo(c1x * 0.85 + c2x * 0.15, c1y * 0.85 + c2y * 0.15, T[0] * 0.85 + a[0] * 0.15, T[1] * 0.85 + a[1] * 0.15); g.stroke();
+      g.strokeStyle = "rgba(0,0,0,.28)"; g.setLineDash([4, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); g.quadraticCurveTo((c1x + c2x) / 2, (c1y + c2y) / 2, T[0], T[1]); g.stroke(); g.restore();
+      return T;
+    };
+    const bell = (T) => {
+      const bx = T[0], by = T[1], br = 9;
       const bg = g.createRadialGradient(bx - 3, by - 3, 1, bx, by, br); bg.addColorStop(0, "#fffbd0"); bg.addColorStop(0.5, "#f4d800"); bg.addColorStop(1, "#c89a00");
       g.fillStyle = bg; g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.strokeStyle = "#5a4000"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 5, by + 2); g.lineTo(bx + 5, by + 2); g.stroke(); g.lineWidth = 3.5; g.strokeStyle = "#1a1010";
+      g.save(); g.strokeStyle = "#5a4000"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 5, by + 2); g.lineTo(bx + 5, by + 2); g.stroke(); g.restore();
     };
-    lobe("#c81414", "#ff4a3a", [-30, -24, -60, -95, -55, -50, -10, -30], [-104, -58], 0);    // 左後：紅
-    lobe("#8ac000", "#d4f040", [-2, -30, 20, -110, 30, -70, 18, -28], [62, -112], 1.3);       // 中：綠
-    lobe("#e89a00", "#ffd040", [-20, -6, -96, -40, -66, 10, -40, -2], [-100, 40], 2.1);       // 左前：橘
-    lobe("#c81414", "#ff4a3a", [14, -14, 80, -70, 62, 0, 36, -4], [98, 30], 3.4);            // 右前：紅
-    // 帽帶：紅色＋金色菱格
-    const bw = 120, bh = 34;
-    const bandG = g.createLinearGradient(0, -bh, 0, 0); bandG.addColorStop(0, "#e83030"); bandG.addColorStop(1, "#a01010");
-    g.fillStyle = bandG; g.beginPath(); g.moveTo(-bw / 2, -bh); g.quadraticCurveTo(0, -bh - 8, bw / 2, -bh); g.lineTo(bw / 2 - 4, 0); g.quadraticCurveTo(0, 6, -bw / 2 + 4, 0); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = "#f4c000"; for (let i = -2; i <= 2; i++) { const dx = i * 22; g.beginPath(); g.moveTo(dx, -bh + 6); g.lineTo(dx + 7, -bh / 2); g.lineTo(dx, -5); g.lineTo(dx - 7, -bh / 2); g.closePath(); g.fill(); }
+    // 帽身（角的根部後面的一塊，填滿角和角之間的縫）
+    g.fillStyle = "#9a1010"; g.beginPath(); g.moveTo(-bw / 2 + 4, top + 6); g.quadraticCurveTo(-bw / 2 + 6, top - 34, 0, top - 40); g.quadraticCurveTo(bw / 2 - 6, top - 34, bw / 2 - 4, top + 6); g.closePath(); g.fill(); g.stroke();
+    // 四個角（先畫後面的，再畫前面的）；根部都在帽沿上
+    const tips = [];
+    tips.push(lobe("#c81414", "#ff4a3a", [-52, top + 8], [-6, top - 30], [-108, -64], -22, 0));     // 左後：紅，往左上
+    tips.push(lobe("#8ac000", "#d4f040", [-14, top - 32], [30, top - 6], [60, -118], -20, 1.3));     // 中間：綠，往右上
+    tips.push(lobe("#e89a00", "#ffd040", [-30, top + 2], [-56, -4], [-104, 38], [34, -20], 2.1));     // 左前：橘，垂到左下（根部是帽沿左半邊）
+    tips.push(lobe("#c81414", "#ff4a3a", [30, top + 2], [56, -4], [100, 32], [-34, 20], 3.4));      // 右前：紅，垂到右下（根部是帽沿右半邊）
+    // 帽沿：紅色＋金色菱格（蓋住所有角的根部）
+    const bandG = g.createLinearGradient(0, top, 0, 0); bandG.addColorStop(0, "#e83030"); bandG.addColorStop(1, "#a01010");
+    g.fillStyle = bandG; g.beginPath(); g.moveTo(-bw / 2, top); g.quadraticCurveTo(0, top - 8, bw / 2, top); g.lineTo(bw / 2 - 4, 0); g.quadraticCurveTo(0, 6, -bw / 2 + 4, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f4c000"; for (let i = -2; i <= 2; i++) { const dx = i * 22; g.beginPath(); g.moveTo(dx, top + 6); g.lineTo(dx + 7, top / 2); g.lineTo(dx, -5); g.lineTo(dx - 7, top / 2); g.closePath(); g.fill(); }
+    // 鈴鐺最後畫（在最上面）
+    for (const T of tips) bell(T);
     g.restore();
   }
+
 
   // ===== Boss 戰：壞脾氣店員 =====
   if (R.CONFIG) {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-ship.js": "20261225231823" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-ship.js": "20261225232112" });
 // 地圖：#KN59810 飛船遺骸（窒礙難行號只是一台探測機；修好之後它的紀錄指向洞穴更深處的一艘墜毀的飛船）
 //   約 2200×1600：氣閘（下）→ 中央走道 → 艦橋 → 引擎室；兩側通往左右艙。船體斷裂，到處是殘骸（solids）。
 (function () {
