@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/net-map.js": "20261224043158" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/net-map.js": "20261225174704" });
 // 時空網的頁面（net.html；注意：js/net.js 是連線用的 PeerJS，不要搞混）：把 js/world-net.js 的資料畫成同心圓的網狀圖（使用者 12/4 的參考圖）
 //   圈＝執照等級（內 C → 外 SSS，最外面是混沌）；點＝時空（圓點＝委託時空、星＝戰役、菱形＝延伸／變體／休息／素材／險地、方形＝主題轉接站／驛站、六角＝大轉接站／夾縫）
 //   線＝可能有的通道（手繪感的藍色細線）；點一個時空：亮起它的通道，右邊顯示說明

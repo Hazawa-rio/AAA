@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-warp.js": "20261224043158" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-warp.js": "20261225174704" });
 // #KN59810 扭曲次元的戰機玩法（使用者 11/25）：進入後先是飛機玩法，可飛行的空間比射擊小遊戲大很多（自由飛行、鏡頭跟著飛機）
 //   敵人：隕石、黑洞，主要是「漏洞」和「千禧蟲」
 //     漏洞：不會移動的色塊團（圖：青、紫、黃、粉的圓角方塊疊在一起）；要用子彈打碎才過得去，否則撞上也會扣血

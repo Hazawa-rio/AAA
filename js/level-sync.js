@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261224043158" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261225174704" });
 // 等級同步（使用者 12/6：「降低 C 到 SSS 之間被等級綁死」）
 //   地圖探索的戰鬥：敵人的強度照「玩家的等級」動態調整（多人＝取最高的那位），
 //   所以等級高的人回到前面的時空也不能輾壓；等級低的人跑到後面的時空，敵人也會照他的等級來——
@@ -20,7 +20,10 @@
     // 打贏地圖戰鬥的執照經驗（使用者 12/24：鋌而走險也能讓執照快速提升）：照時空等級給，越級 ×（1 ＋ LIC_RISK × 越級數）；
     //   時空比執照低：只給 LIC_LOW 倍（魔物會重生，不能靠刷低級時空升執照）
     LICENSE: { C: 10, B: 25, A: 60, S: 150, SS: 350, SSS: 800 }, LIC_RISK: 1, LIC_LOW: 0.2,
-    MIN: 0.45, MAX: 3,
+    // 使用者 12/25：執照只會增加跨級的挑戰，不是等級上去了打前面的就比較容易
+    //   所以倍率不設實際的上限（原本 MAX 3：Lv 60 回到 C 級時空，敵人的傷害會被壓在 ×3，比該有的 ×3.5 弱）；10 只是防呆
+    //   MIN 0.45：等級很低的人去高級時空，敵人最多只弱到這樣（跨級的挑戰）
+    MIN: 0.45, MAX: 10,
     // 時空的等級：委託時空看 WORLDS；過渡時空看在時空網的第幾圈
     rankOf(world) {
       const w = R.Commissions?.WORLDS?.[world]; if (w?.rank) return w.rank;

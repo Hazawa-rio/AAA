@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-hunt.js": "20261224043158" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-hunt.js": "20261225174704" });
 // #LB51726 洛比遊戲秀：通風管＋整間後台（使用者 11/28；11/29 起先收起來——目前沒有入口，留給之後的後台用）
 //   中場休息時，從家屬休息區牆上的通風口爬進通風管（裡面是安全的），從網子下到後台的房間。
 //   後台由洛比做出來的守衛毛毛蟲「蓋德」看守：藍色的三節，每節都是一張眼睛被塗掉、咧嘴大笑的臉。蓋德沒有視力，靠聲音找人；碰到你＝jumpscare＋這輪冒險結束。
