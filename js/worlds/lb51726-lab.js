@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-lab.js": "20261225175648" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-lab.js": "20261225180400" });
 // #LB51726 洛比遊戲秀：第四關的後台（back4）＋第四個遊戲「博士的對對碰」（lab）（使用者 11/29）
 //   博士：洛比做出來的毛毛蟲裡最聰明的一隻，會正常說話。身體是 12 個螢幕（3×4），不會移動。
 //   玩法：圖形對對碰。點一個螢幕＝翻開一張圖（鳳梨、蘋果、葡萄、紅蘿蔔、檸檬、西瓜，還有「！」），兩張一樣的就配成一對。

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261225175648" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261225180400" });
 // C 圈附近的過渡時空（使用者 12/4 選的十個裡的九個；煎熬長廊在 js/maps/er00120.js）
 //   每個：一個固定入口（MAP.arrive）、幾個固定出口（MAP.exits：永遠通往同一個時空，每次開一半）、隨機出口的位置（MAP.randomSpots）
 //   出口什麼時候出現、能不能走進去：各自的 exitGate／exitReady（js/transit.js）
@@ -736,7 +736,7 @@
   //      膨脹（變慢）、時間倒轉（回到 6 秒前的位置）、轉盤失控（反轉、變快）、杯麵漲水（轉盤外圈變成滾水）、
   //      好東西：一碗熱湯（回血、金幣）
   //    撐到倒數結束「叮」＝被彈到隨機的出口，撐過的事件越多拿越多金幣；生命掉到只剩 1＝被烤焦，提早被彈出去、沒有獎勵
-  //    每撐過一個事件，探索度 +4（js/transit.js 的 exploreScore 讀 tx.bonus）
+  //    每撐過一個事件，正規化進度 +4（js/transit.js 的 exploreScore 讀 tx.bonus）
   // ======================================================================
   {
     const W = 1500, H = 1500, C = { x: 750, y: 750 }, RAD = 620, TIME = 90, GAP = [5, 8];
