@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225180400" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261225181201" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -541,6 +541,7 @@
         return;
       }
       if (u.team === "player") this.unstick(u);
+      if (u === this.player) this.perfectLeft = this.cfg.perfectDodge?.max ?? 2;       // 完美閃避的次數：每到自己的回合重算
       if (u.team === "player") {
         this.phase = "player";
         this.emit({ type: "turn", unit: u });
@@ -649,7 +650,9 @@
     move(x, y) {
       this.requireCanAct("move");
       const cost = this.freeAP ? 0 : this.cfg.moveCost * this.costMult();   // freeAP：教學中不消耗行動點
+      const from = { x: this.player.x, y: this.player.y };
       this._move(this.player, x, y, cost);
+      if (this.offTurn()) this.noteEvade(from);       // 應急移動：完美閃避的判定用（移動成功才記；移動前的位置、時間）
       this.countAction(this.player, "move", cost);
       this.char.onAction?.(this, this.player, "move", cost);     // 角色強化的「行動後」效果
       this.enemyAfterPlayer("move");
@@ -680,6 +683,7 @@
       if (u.ap < cost) throw new ActionError(`行動點不足（需要 ${cost}）`);
       const mp = Math.round((st.mp || 0) * (u.fate?.mpCost || 1));      // 魔力消耗（命路可以改）
       if (u.mp < mp) throw new ActionError(`魔力不足（需要 ${mp}）`);
+      if (this.offTurn()) { const from = { x: u.x, y: u.y }; queueMicrotask(() => { if (u.x !== from.x || u.y !== from.y) this.noteEvade(from); }); }   // 應急使用的位移技能也算閃避
       this.currentSkill = id;           // 讓 NPC 知道被哪一招打到
       this.skillSeq = (this.skillSeq || 0) + 1;
       // 有智力的敵人看得出攻擊會打到自己，會在結算前花行動點閃避
@@ -1102,11 +1106,36 @@
           if (amount > 0) onAny?.(p);
         }
       }
-      else if (!quiet) { this.say(missText || `${label || "攻擊"}落空了！`); this.emit({ type: "miss", x: p.x, y: p.y }); }
+      else {
+        if (!quiet) { this.say(missText || `${label || "攻擊"}落空了！`); this.emit({ type: "miss", x: p.x, y: p.y }); }
+        this.perfectDodge(t, p);
+      }
       // 我方召喚物也會被打到
       if (!noDamage) for (const a of this.allies()) if (this.hitTest(t, a) && this.damage(owner, a, base, mult) > 0) onAny?.(a);
       this.checkEnd();
       return result;
+    }
+
+    // 完美閃避（使用者 12/25）：本來會被打中（移動前站在範圍裡），在打下來前的最後 window 秒內才用應急移動閃出去
+    //   → 回賺 refund 點行動點；兩次自己的回合之間最多 max 次
+    //   應急移動、應急使用的位移技能都會記一筆（noteEvade）；視窗裡任何一筆的起點在範圍裡就算，一次閃避只給一次
+    noteEvade(from) {
+      const now = performance.now();
+      this.evades = (this.evades || []).filter((e) => now - e.t < 2000);
+      this.evades.push({ t: now, x: from.x, y: from.y });
+    }
+    perfectDodge(t, p) {
+      const P = this.cfg.perfectDodge;
+      if (!P || !p.alive || !this.evades?.length) return false;
+      const ok = this.evades.some((ev) => ev.t >= t.deadline - P.window * 1000 && ev.t <= t.deadline + 50 && this.hitTest(t, { ...p, x: ev.x, y: ev.y }));   // 本來會被打到、而且是最後一刻才閃
+      if (!ok) return false;
+      this.evades = [];
+      if ((this.perfectLeft ?? P.max) <= 0) { this.emit({ type: "buff", unit: p, text: "完美閃避（這輪的回饋用完了）", color: "#b8a070" }); return true; }
+      this.perfectLeft = (this.perfectLeft ?? P.max) - 1;
+      const was = p.ap; p.ap = Math.min(p.maxAp || p.ap + P.refund, p.ap + P.refund);
+      this.say(`完美閃避！${p.name} 回復了 ${p.ap - was} 行動點`);
+      this.emit({ type: "perfectDodge", unit: p, n: p.ap - was });
+      return true;
     }
 
     // ---------- 地形：草叢 ----------

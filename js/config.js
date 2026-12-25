@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261225180400" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261225181201" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -13,6 +13,9 @@ RPG.CONFIG = {
   lowPriRange: 260,     // 幽靈魚這類低優先召喚物：玩家在敵人這個距離內，敵人先打玩家
   moveCost: 1,          // 自己回合移動一次的行動點
   offTurnMultiplier: 2, // 非自己回合也能行動（大招除外），行動點消耗 × 2
+  // 完美閃避（使用者 12/25：鼓勵閃避、優化戰鬥手感）：敵人的預告攻擊快打下來的最後 window 秒內，用應急移動從範圍裡閃出去
+  //   ＝完美閃避，回賺 refund 點行動點；兩次自己的回合之間最多 max 次（js/battle.js 的 telegraph）
+  perfectDodge: { window: 0.35, refund: 2, max: 2 },
   initiativeDie: 20,    // 行動順序 = 1d20 + 速度，只在第一回合擲一次，之後沿用
   aiDelay: 0.55,        // 敵人每個動作之間的停頓（秒），只影響觀感
   slamLeapTime: 0.45,   // 壓制時史萊姆跳到中心點的時間（秒）

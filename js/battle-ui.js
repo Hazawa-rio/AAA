@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225180400" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261225181201" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -629,6 +629,13 @@
         // 攻擊靠近時才開始移動：在這之前畫面維持原位
         for (const m of ev.group || [ev.unit]) hold.set(m.id, t + ev.delay * 1000);
         fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - ev.unit.r - 24, text: ev.failed ? "閃避失敗" : "閃避！", color: ev.failed ? "#8a8478" : "#3d7fe0", t: t + ev.delay * 1000, dur: 900 });
+        break;
+      case "perfectDodge":
+        // 完美閃避：金色的光圈＋字，畫面頓一下
+        fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 70, color: "#ffc83a", t, dur: 450 });
+        fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 120, color: "#fff2b0", t: t + 80, dur: 520 });
+        fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - ev.unit.r - 34, text: `完美閃避！+${ev.n} 行動點`, color: "#e8a81a", t, dur: 1300 });
+        playSound("sounds/guan-chime.mp3", 1.25);      // 借觀知命的鈴聲（沒有專屬音效）
         break;
       case "bossUlt":
         fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 260, color: "#e8262c", t, dur: 700 });
