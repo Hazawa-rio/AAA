@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261226003724" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/decor.js": "20261226013133" });
 // 地圖的分層貼圖設定（使用者 12/23；機制在 js/decor.js）。一整個 JSON：
 //   themes：主題。grain＝顆粒（0～1 的淡度）、blot＝大塊深淺斑、edge＝牆邊陰影、ao＝擋路的東西下面的陰影、
 //           props＝地面小物 [種類, 比重, [顏色…], 大小, 一群幾個]、density＝每一格撒的機率、step＝格子大小（像素）、

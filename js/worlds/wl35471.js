@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226003724" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226013133" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -481,6 +481,20 @@
       ctx.fillStyle = "#1a1a1a"; ctx.fillRect(x + 20, y - 62, 26, 36); ctx.beginPath(); ctx.moveTo(x - 20, y + 18); ctx.lineTo(x, y - 6); ctx.lineTo(x, y + 18); ctx.fill();
       for (let i = 0; i < 4; i++) { const k = ((now / 1200 + i / 4) % 1); ctx.fillStyle = `rgba(240,240,240,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(x + 33 - k * 40, y - 70 - k * 90, 12 + k * 26, 0, Math.PI * 2); ctx.fill(); }
     }
+    // 地圖上的敵人：手下＝戴牛仔帽、蒙面巾的方塊（使用者 12/26：亡命徒不要用狼的圖）；動物用各自的樣子
+    function drawEnemy(e, now, red) {
+      const G = DD.groups[e.kind]; if (!G) return false;
+      const L = G.list.map(([k]) => k), n = L.length, bob = (i) => Math.sin(now / 120 + i) * (e.chasing ? 2.5 : 0.6);
+      L.forEach((k, i) => {
+        const a = (i / n) * Math.PI * 2 + e.hx, ox = n > 1 ? Math.cos(a) * 32 : 0, oy = n > 1 ? Math.sin(a) * 20 : 0, F = DD.enemies[k], x = e.x + ox, y = e.y + oy + bob(i);
+        if (k === "wlGunman" || k === "wlBrawler") A.person(ctx, x, y, 18, F.color, F.face, k === "wlBrawler" ? "#3a2a1a" : "#5a4632", { bandana: "#a82a2a" });
+        else if (k === "wlCoyote") A.coyote(ctx, x, y, 16, F.color, now);
+        else if (k === "wlRattler") A.snake(ctx, x - 8, y - 6, 14, F.color, now);
+        else if (k === "wlVulture") A.vulture(ctx, x, y - (e.chasing ? 10 : 4), 15, F.color, now);
+      });
+      if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 48, 0, Math.PI * 2); ctx.stroke(); }
+      return true;
+    }
     function mini(dot, now, M) {
       M.rect(0, 0, MAP.w, MAP.h, "#e2c48e");
       M.rect(0, 0, 1500, 3300, "#c8845a"); M.rect(2200, 0, MAP.w - 2200, 1350, "#b8b07a"); M.rect(0, 3400, MAP.w, MAP.h - 3400, "#ddd0b0");
@@ -556,7 +570,7 @@
     for (const c of MAP.round) { const k0 = Math.floor((c.x - c.r - 40) / BK), k1 = Math.floor((c.x + c.r + 40) / BK), j0 = Math.floor((c.y - c.r - 40) / BK), j1 = Math.floor((c.y + c.r + 40) / BK); for (let i = k0; i <= k1; i++) for (let j = j0; j <= j1; j++) { const k = i * 1000 + j; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(c); } }
     function blocked(x, y, h) { const L = buckets.get(Math.floor(x / BK) * 1000 + Math.floor(y / BK)); if (!L) return false; for (const c of L) if (dist(x, y, c.x, c.y) < c.r + h * 0.8) return true; return false; }
     return {
-      drawFloor, blocked, draw, mini, click, talk, act,
+      drawFloor, blocked, drawEnemy, draw, mini, click, talk, act,
       update: (dt) => update(dt),
       speedMul: () => (wl.horse ? DD.horse.speed : 1),
       hideOnMini: () => false,

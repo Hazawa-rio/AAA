@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226003724" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/wildland.js": "20261226013133" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：敵人、戰鬥房間、畫法（R.WildArt：戰鬥、地圖共用）
 //   數值、招式表、台詞在 js/data/wildland.js；玩法在 js/worlds/wl35471.js
 //   亡命之徒的 Boss 用 js/ai-bosses.js 的 bossKit（每個人一組招式）；傑德・「獠牙」・摩根的 Boss 戰等使用者設計（這裡不註冊）
@@ -93,7 +93,8 @@
         persons[kind] = { face: P.face, color: P.color, hat: O.hat, big: true };
       }
       const help = list.map(({ P }) => `<b>${P.name}</b>：${P.kit.help}`).join("<br>");
-      variants[`o_${id}`] = { name: O.name, desc: `通緝：${O.name}`, xp: 600 + O.danger * 260, gold: [0, 0], playerStart: { x: 640, y: 600 }, wave: list.map(({ kind, x, y }) => ({ kind, x, y })), help, outlaw: id };
+      // 使用者 12/26：亡命徒的戰鬥用 Boss 戰音樂（決鬥的那首留給傑德）
+      variants[`o_${id}`] = { bgm: "sounds/boss-bgm.mp3", name: O.name, desc: `通緝：${O.name}`, xp: 600 + O.danger * 260, gold: [0, 0], playerStart: { x: 640, y: 600 }, wave: list.map(({ kind, x, y }) => ({ kind, x, y })), help, outlaw: id };
     }
     for (const [k, G] of Object.entries(D.groups)) {
       const kinds = G.list.map(([e]) => e).filter((e, i, a) => a.indexOf(e) === i);
@@ -102,7 +103,7 @@
     R.CONFIG.rooms.wildland = {
       name: "狂野之地", desc: "荒野", hidden: true,
       retreat: { min: 0.15, max: 0.9, near: 120, far: 650 },
-      bgm: "sounds/bgm-wildland.mp3", variants,
+      bgm: "sounds/bgm-battle.mp3", variants,       // 一般的戰鬥（手下、動物）用一般戰鬥音樂
       drawUnder(ctx, now, B) {
         const A = B.cfg.arena;
         const g = ctx.createLinearGradient(0, 0, 0, A.h); g.addColorStop(0, "#e8c890"); g.addColorStop(1, "#d8a868");
