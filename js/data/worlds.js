@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226180559" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226182934" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -81,6 +81,22 @@ RPG.Data.add("worlds", {
     "rank": "C",
     "level": "建議 Lv 1～10",
     "color": "#3a5a7a",
+    "ready": true
+  },
+  "ET11789": {
+    "code": "#ET11789",
+    "name": "熵的妥善處理方法",
+    "summary": "一座露天的熵處理場。熵在這裡看得見——地上一片一片亂碼樣的髒污：看不懂的字、五顏六色的雜訊、黏答答的錯誤碼、結塊的壞軌。放著不管只會越來越多。接上水泵、拿起高壓水槍和各種清理工具，把熵增區域清乾淨；清的時候，髒污偶爾會自己站起來。",
+    "geography": [
+      "南側：抵達點、酒館的門、處理所的辦公室、南側廣場（亂碼、雜訊）",
+      "西側：倉庫區（黏稠的錯誤）",
+      "東側：管線區（雜訊）；東南角是研究員的工作台",
+      "北側：壞軌堆（結塊的壞軌）",
+      "中央：熵源（錯化熵從這裡出來）"
+    ],
+    "rank": "C",
+    "level": "建議 Lv 1～10",
+    "color": "#2a8ab8",
     "ready": true
   },
   "KT33233": {
@@ -651,6 +667,7 @@ RPG.Data.add("transit.ST00001", {
   "ring": 0.8,
   "ang": 12,
   "links": [
+    "ET11789",
     "SM90142",
     "CI00001",
     "SN00512",
@@ -862,6 +879,7 @@ RPG.Data.add("transit.TR00089", {
   "ring": 0.6,
   "ang": 128,
   "links": [
+    "ET11789",
     "TR00088",
     "BC00003",
     "CI00001",
@@ -1251,6 +1269,7 @@ RPG.Data.add("transit.NM00001", {
   "ring": 0.7,
   "ang": 300,
   "links": [
+    "ET11789",
     "LB00042",
     "CD02016",
     "CI00001",

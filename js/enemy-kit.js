@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261226180559" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261226182934" });
 // 一般敵人的「攻擊方式」和「特有被動」（Boss 有自己的 AI，不在這裡）
 // 攻擊方式（style）：wolf／gunner 這兩種 AI 讀 def.style，沒設定就是原本的打法
 //   近戰（wolf）：charge 衝撞・hitRun 打帶跑・sweep 揮掃・frenzy 連咬
@@ -82,6 +82,7 @@
     huntYak: { style: "charge", trait: "thickHide" }, huntReindeer: { style: "hitRun", trait: "evasive" }, huntBear: { style: "sweep", trait: "thickHide" },
     ticketBot: { trait: "armor" }, dodger: { style: "hitRun", trait: "ambush" },
     rogueDrone: { style: "burst", trait: "deathBurst" },
+    etWaste: { trait: "regen" }, etPile: { trait: "thickHide" },
     jumpSpider: { trait: "ambush" }, aphid: { trait: "regen" },
     // B 級
     skyCatcher: { style: "spread", trait: "evasive" }, stitched: { style: "sweep", trait: "regen" },

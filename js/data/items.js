@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226180559" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226182934" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1578,6 +1578,7 @@ RPG.Data.add("items.list", {
 });
 RPG.Data.add("bestiary.name", {
   "blockBeast": "色塊野獸",
+  "etEcho": "錯化熵（分身）",
   "matrixNode": "能量矩陣"
 });
 // 圖鑑上的技能清單：自訂 AI、技能不在一般欄位裡的敵人（12/26 補）。[名字, 說明]
@@ -1589,6 +1590,10 @@ RPG.Data.add("bestiary.skills", {
   "matrixNode": [["能量矩陣", "核心周圍的矩陣；打破越多個，核心受到的傷害越高"]]
 });
 RPG.Data.add("bestiary.desc", {
+  "etWaste": "地上的熵堆久了，自己站起來的一團。五顏六色的雜訊黏成一塊，動起來跟史萊姆一樣。用水沖得掉。",
+  "etPile": "廢料堆著堆著，長出了觸角和腳。比廢料硬、比廢料重，一樣是跳著撞人。",
+  "etBoss": "熵源站起來的東西。紅色的邊、黑色的肚子、白色的眼睛。會一下在這裡、一下在那裡，還會變出好幾個自己。",
+  "etEcho": "錯化熵分裂出來的分身。長得一模一樣，但很脆；真的那隻倒下，分身就會散成亂碼。",
   "noFrozen": "凍在雪原上的人。不知道是極星七號的隊員，還是更早以前來的人。還會動。",
   "noWolf": "眼睛被風雪刺瞎的白狼。看不見，所以靠聲音找獵物——你停下來呼吸的聲音也算。",
   "noWaver": "雪裡提著燈、一直在揮的「人」——其實是罹難者從雪下伸出來的一根節肢，末端模擬成人影。極星七號的燈早就沒電了。",

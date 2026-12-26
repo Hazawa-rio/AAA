@@ -1,9 +1,10 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/transitions.js": "20261226180559" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/transitions.js": "20261226182934" });
 // 轉場動畫（使用者 12/26）：每個時空都有一個自己的進場動畫；原本的時空隧道改成「失敗、被沖回酒館」的動畫
 //   程式：js/transitions.js（R.Trans）。這裡是每個時空用哪一種動畫、什麼顏色
 //   s＝樣式（見 js/transitions.js 的 STYLES）；c＝三個顏色［底色、主色、亮色］；choice＝轉場途中要玩家選的東西（目前只有 #いI31252 的和諧模式）
 //   沒寫在這裡的時空：照時空的等級和代號自動挑一種
 RPG.Data.add("transitions", {
+  "ET11789": { "s": "ripple", "c": ["#0a141a", "#3ab8c8", "#e8fff8"] },
   "CI00001": { "s": "leaves", "c": ["#2a4a22", "#6aa84a", "#e8d870"] },
   "HW01031": { "s": "fog", "c": ["#1a1028", "#6a3a8a", "#f2a03a"] },
   "LB00042": { "s": "bubbles", "c": ["#2a1a10", "#e8a040", "#fff2c8"] },
