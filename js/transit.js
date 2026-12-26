@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226160614" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226161620" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -320,7 +320,7 @@
           const exits = tx.exits || [];
           // 使用者 12/6：出口出現時不做任何提示（聲音、文字都沒有），只記下已經出現過
           for (const e of exits) if (visible(e) && !(tx.seen || []).includes(key(e))) { tx.seen = [...(tx.seen || []), key(e)]; api.save(); }
-          near = exits.find((e) => visible(e) && Math.hypot(me.x - e.x, me.y - e.y) < 46) || null;
+          near = exits.find((e) => visible(e) && Math.hypot(me.x - e.x, me.y - e.y) < (e.r || MAP.exitR || 46)) || null;      // exitR：出口比較寬的地圖（例如列車的車門）
           if (near && !api.isBusy() && performance.now() > asked) {
             asked = performance.now() + 2500;
             if (ready(near)) enter(near); else api.toast(H().exitWhy?.(near) || "現在還過不去");

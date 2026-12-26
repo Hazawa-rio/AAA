@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261226160614" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261226161620" });
 // C 圈附近的過渡時空（使用者 12/4 選的十個裡的九個；煎熬長廊在 js/maps/er00120.js）
 //   每個：一個固定入口（MAP.arrive）、幾個固定出口（MAP.exits：永遠通往同一個時空，每次開一半）、隨機出口的位置（MAP.randomSpots）
 //   出口什麼時候出現、能不能走進去：各自的 exitGate／exitReady（js/transit.js）
@@ -64,6 +64,10 @@
     ];
     def("TR00089", {
       w: W, h: H, bgm: "sounds/bgm-post.mp3", noDelay: true,
+      exitR: 95,             // 使用者 12/26：車門的出口判定不到——車門有 140 寬，走到門前任何一處都算
+      // 使用者 12/26：車門開了卻走不出去——原本還要先把車廂「走遍」（正規化）才算數；列車的出口本來就由到站時間決定，不再另外要求正規化
+      normalized: () => true,
+      normalizeText: () => "列車到站、側面的車門打開時，走到門前就能下車",
       walk: [{ x: 60, y: TOP, w: W - 120, h: H - 240 }],
       arrive: { x: 200, y: H / 2 },
       exits: ex.map(([to, label]) => ({ to, label, x: SIDE, y: TOP + 30 })),
@@ -139,6 +143,8 @@
       }
       return {
         exitGate(e) { const c = cur(); return !!c && c.e === e && c.open; },
+        // 點車門（在牆上、走不到）＝走到門前
+        click(p) { if (Math.abs(p.x - SIDE) < 110 && p.y < TOP + 70) { api.goTo({ x: Math.max(SIDE - 60, Math.min(SIDE + 60, p.x)), y: TOP + 30 }); return true; } return false; },
         blocked(x, y, h) { for (const s of SOLID[type()] || []) if (x + h > s.x && x - h < s.x + s.w && y + h > s.y && y - h < s.y + s.h) return true; return false; },
         speedMul() { const T = type(); if (T === "pool" && Math.abs(me.x - 1300) < 560 && Math.abs(me.y - H / 2) < 140) return 0.55; return 1; },
         update(dt) {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back2.js": "20261226160614" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back2.js": "20261226161620" });
 // #LB51726 洛比遊戲秀：潛行的共用零件（R.LbStealth）＋第二關的後台（back2）（使用者 11/29）
 //   R.LbStealth(api, K, BK)：聲音（聲波）、格子路徑（BFS）、視線、躡手躡腳／跑、需要時間的動作、蓋德、小叮。之後的後台（back3）和躲貓貓都用這一份。
 //   back2＝托萊軌道上方的吊桿區：窄窄的貓道，底下看得到軌道、吊著的道具箱。從中場休息室的 STAFF ONLY 門進來（可以不來）。

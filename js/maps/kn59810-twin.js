@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-twin.js": "20261226160614" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-twin.js": "20261226161620" });
 // 地圖：#KN59810-3 孿神星（扭曲次元裡藏在漏洞底下的星球）
 // 地貌（照設計圖）：深紅色的不規則陸地；斜斜橫過的綠色「癸化鹼湖」（水源，盲蛇住在裡面）；三個洞穴口（延綿鱷住在裡面）；
 //   幾處白色的「固方陣」礦石（原生物種的食物和特別素材）。湖裡和洞穴裡還有特殊的固方陣、能打撈的遺留物。
