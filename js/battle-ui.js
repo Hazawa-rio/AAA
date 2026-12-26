@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226083913" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -187,7 +187,7 @@
     } catch (e) { console.error(e); }
     try { bgm?.pause(); } catch (e) { /* 忽略 */ }
     R.AmFailCut((src) => playSound(src), () => {
-      if (gone) { const t = R.Profile.trip(); if (t.preview) return R.AmRules.endPreview(); R.AmRules.leaveBehind(t); location.href = "tavern.html"; return; }
+      if (gone) { const t = R.Profile.trip(); if (t.preview) return R.AmRules.endPreview(); R.AmRules.leaveBehind(t); if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; return; }
       location.reload();          // 一切重來
     });
   }
@@ -270,7 +270,7 @@
       if (gone) {
         AM.leaveBehind(t);
         xpNote += `<span class="reward dim">理智歸零……你被留在這裡了。這輪冒險結束</span>`;
-        document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; });
+        document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; el.addEventListener("click", (e) => { if (R.Trans) { e.preventDefault(); R.Trans.washBack(); } }); });
         return;
       }
       AM.state(run).revives++;
@@ -296,7 +296,8 @@
       R.Profile.clearTrip();
       try { sessionStorage.setItem("rpg.lastReward", JSON.stringify({ failed: true, coins: st.coins, xp: st.xp, lines: st.lines, world: `${W.code} ${W.name}`, gold: run.gold, rank: adv?.rank || "C", cleared: adv?.cleared?.length || 0 })); } catch (e) { /* 忽略 */ }
       xpNote += `<span class="reward dim">委託失敗，這輪冒險結束。依委託進度獲得 ${st.coins} 時空幣</span>`;
-      document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; });
+      // 使用者 12/26：失敗＝被時空隧道沖回酒館（js/transitions.js）
+      document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; el.addEventListener("click", (e) => { if (R.Trans) { e.preventDefault(); R.Trans.washBack(); } }); });
       return;
     }
     run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now() };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）

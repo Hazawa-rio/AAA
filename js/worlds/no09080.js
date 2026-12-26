@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261226083913" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   地圖在 js/maps/no09080.js；敵人、戰鬥、罹難者在 js/noresponse.js；數值和文本在 js/data/noresponse.js
 //   核心：用無線電找方向
@@ -68,8 +68,8 @@
         sessionStorage.setItem("rpg.lastReward", JSON.stringify({ failed: true, frozen: true, coins: st.coins, xp: st.xp, lines: st.lines, world: `${W.code} ${W.name}`, gold: run.gold, rank: adv?.rank || "C", cleared: adv?.cleared?.length || 0 }));
       } catch (e) { console.error(e); }
       api.setBusy?.(true);
-      api.dlg("無人響應", { name: "……", face: "　", color: "#8aa8c8" }, L.die, `<button type="button" class="primary" onclick="location.href='tavern.html'">……</button>`);
-      setTimeout(() => { location.href = "tavern.html"; }, 6000);
+      api.dlg("無人響應", { name: "……", face: "　", color: "#8aa8c8" }, L.die, `<button type="button" class="primary" onclick="RPG.Trans ? RPG.Trans.washBack() : (location.href='tavern.html')">……</button>`);
+      setTimeout(() => { if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; }, 6000);
     }
 
     // ===== 無線電 =====

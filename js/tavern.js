@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226083913" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1238,7 +1238,8 @@ try {
         // 整個重建這一趟（不要帶到上一趟的出口、失敗紀錄）；沒有委託在身＝browse：到了再找地圖上的委託人接
         const acc = P.trip().accepted || [];
         P.setTrip({ status: "away", accepted: acc, browse: !acc.length, free: !acc.length, transit: false, done: [], progress: {}, qcount: {}, qdata: {}, char: curChar().id, world, scene: scene || null, run });
-        location.href = "world.html";
+        try { sessionStorage.setItem("rpg.tunnel", world); } catch (e) { /* 忽略 */ }
+        if (R.Trans) R.Trans.play(world, "in", () => { location.href = "world.html"; }); else location.href = "world.html";      // 使用者 12/26：每個時空自己的進場動畫
       };
       // 憎恨量身訂製：進入前的警告（可以開關和諧模式）
       if (world === "AM06661" && R.AmRules?.warn) { R.AmRules.warn(() => { try { sessionStorage.setItem("rpg.amWarned", "1"); } catch (e) { /* 忽略 */ } go(null, null); }, () => renderPanel()); return; }

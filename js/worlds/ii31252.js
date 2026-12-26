@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226083913" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -62,17 +62,20 @@
     function newLoc(prev) {
       const types = Object.keys(D.places).filter((k) => k !== prev?.type || Math.random() < 0.15);
       const type = pick(types), lay = LAYOUT[type](), stories = D.stories[type];
-      const story = Math.floor(Math.random() * stories.length);
-      let lines = stories[story].slice();
-      if (Math.random() < 0.5) { const i = 1 + Math.floor(Math.random() * (lines.length - 2)); [lines[i], lines[i + 1]] = [lines[i + 1], lines[i]]; }   // 順序有時被打亂
-      lines = lines.flatMap((l) => (Math.random() < D.narrate.repeat ? [l, l] : [l]));
+      const story = Math.floor(Math.random() * stories.length), S0 = stories[story], kind = S0.type || "say";
+      // 文本的類型：標題先出現；廣播、童謠加上記號（使用者 12/26：一句話裡不要有太近的矛盾——順序不打亂，矛盾留在隔好幾句之後）
+      const deco = (l) => (kind === "pa" ? `【廣播】${l}` : kind === "song" && !l.startsWith("（") ? `♪ ${l}` : l);
+      let lines = (S0.title ? [S0.title] : []).concat(S0.lines.map(deco));
+      lines = lines.flatMap((l, i) => (i > 0 && Math.random() < D.narrate.repeat ? [l, l] : [l]));
       const C = D.collapse, collapsed = Math.random() < Math.min(C.max, C.base + C.per * (st?.visited || 0));
       const spots = shuffle(lay.spots);
       const people = shuffle(D.people[type]).map((f, i) => ({ x: spots[i % spots.length].x + rnd(-20, 20), y: spots[i % spots.length].y + rnd(-10, 10), f, s: "ok" }));
       const loot = Array.from({ length: Math.floor(Math.random() * (D.loot.max + 1)) }, (_, i) => { const p = spots[(spots.length - 1 - i) % spots.length]; return { x: p.x + rnd(-40, 40), y: p.y + rnd(-30, 30), got: false }; });
       const entry = Math.floor(Math.random() * lay.doors.length);
+      // 散落的文字：貼在牆上、地上
+      const notes = shuffle(D.notes).slice(0, 2 + Math.floor(Math.random() * 2)).map(([k, t]) => { for (let g = 0; g < 30; g++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (!lay.solids.some((q) => x > q.x - 30 && x < q.x + q.w + 30 && y > q.y - 30 && y < q.y + q.h + 30) && !lay.doors.some((d) => dist(x, y, d.x, d.y) < 120)) return { x, y, k, t }; } return null; }).filter(Boolean);
       const sign = (() => { const o = lay.doors.map((_, i) => i).filter((i) => i !== entry); return pick(o.length ? o : [0]); })();
-      return { type, story, lines, shown: [], next: rnd(1.2, 2.2), done: false, doneT: 0, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
+      return { type, story, kind, notes, lines, shown: [], next: rnd(1.2, 2.2), done: false, doneT: 0, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
     }
     if (!st) { st = run.ii = { visited: 0, loc: null, nid: 1 }; st.loc = newLoc(null); placeAtEntry(); save(); setTimeout(() => toast(L.arrive), 900); }
     let lay = LAYOUT[st.loc.type]();
@@ -95,9 +98,9 @@
         const adv = R.Adventure.end(); R.Profile.clearTrip();
         sessionStorage.setItem("rpg.lastReward", JSON.stringify({ failed: true, coins: s.coins, xp: s.xp, lines: s.lines, world: `${W.code} ${W.name}`, gold: run.gold, rank: adv?.rank || "C", cleared: adv?.cleared?.length || 0 }));
       } catch (e) { console.error(e); }
-      music(false); api.setBusy?.(true);
-      api.dlg("……", { name: "……", face: "　", color: "#1a1a1a" }, esc(II.glitchText("你倒下了。字幕還在牆上一行一行地出現，只是已經沒有人在看了。", 0.3)), `<button type="button" class="primary" onclick="location.href='tavern.html'">……</button>`, "", true);
-      setTimeout(() => { location.href = "tavern.html"; }, 6000);
+      music(false); SND.stopAll(); api.setBusy?.(true);
+      api.dlg("……", { name: "……", face: "　", color: "#1a1a1a" }, esc(II.glitchText("你倒下了。字幕還在牆上一行一行地出現，只是已經沒有人在看了。", 0.3)), `<button type="button" class="primary" onclick="RPG.Trans ? RPG.Trans.washBack() : (location.href='tavern.html')">……</button>`, "", true);
+      setTimeout(() => { if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; }, 6000);
     }
     function hurt(k, note) {
       const dmg = Math.max(1, Math.round(api.maxHp() * k));
@@ -106,15 +109,70 @@
       if (run.hp <= 0) die();
     }
 
-    // ===== 聲音：日常近乎無聲；崩壞時切歌 =====
+    // ===== 聲音（使用者 12/26：沒有聲音）=====
+    //   日常的地點：用 Web Audio 合成的環境音（日光燈的嗡嗡聲、冰箱、遠處的車聲、樓梯間的風）；字幕出現時一聲很輕的「嗶」，廣播是叮咚
+    //   崩壞：環境音停掉，切成〈The Room That Locked Itself〉；蟻群沙沙聲、雨聲、蟬的鳴叫、怪物出現的刺耳聲
+    const SND = (() => {
+      let ac = null, master = null, amb = null; const loops = {};
+      const on = () => !api.isMuted?.();
+      const vol = () => (R.CONFIG?.bgmVolume ?? 0.4) * 1.2;
+      function ctx0() {
+        if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = vol(); master.connect(ac.destination); } catch (e) { return null; } }
+        if (ac.state === "suspended") ac.resume().catch(() => {});
+        return ac;
+      }
+      function nbuf(sec, brown) { const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; }
+      function noise(brown, type, freq, q, gain) { const n = ac.createBufferSource(); n.buffer = nbuf(2, brown); n.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ac.createGain(); g.gain.value = gain; n.connect(f); f.connect(g); n.start(); return { out: g, g, stop() { try { n.stop(); } catch (e) { /* 忽略 */ } } }; }
+      function osc(type, freq, gain) { const o = ac.createOscillator(); o.type = type; o.frequency.value = freq; const g = ac.createGain(); g.gain.value = gain; o.connect(g); o.start(); return { out: g, g, o, stop() { try { o.stop(); } catch (e) { /* 忽略 */ } } }; }
+      function stopAmb() { if (!amb) return; const A = amb; amb = null; try { A.bus.gain.cancelScheduledValues(ac.currentTime); A.bus.gain.linearRampToValueAtTime(0, ac.currentTime + 0.4); } catch (e) { /* 忽略 */ } setTimeout(() => A.parts.forEach((p) => p.stop()), 600); }
+      function ambient(type) {
+        stopAmb(); if (!on() || !ctx0()) return;
+        const bus = ac.createGain(); bus.gain.value = 0; bus.connect(master); const parts = [], add = (p) => { p.out.connect(bus); parts.push(p); };
+        if (type === "class") { add(osc("sine", 120, 0.035)); add(osc("sine", 240, 0.012)); add(noise(false, "bandpass", 600, 0.8, 0.025)); }
+        else if (type === "store") { add(osc("sine", 60, 0.05)); add(osc("triangle", 180, 0.012)); add(noise(true, "lowpass", 400, 0.7, 0.06)); }
+        else if (type === "apart") { add(osc("sine", 50, 0.04)); add(noise(true, "lowpass", 260, 0.7, 0.07)); }
+        else if (type === "stairs") { add(noise(true, "lowpass", 520, 0.7, 0.1)); add(osc("sine", 40, 0.03)); }
+        else { add(noise(true, "lowpass", 320, 0.7, 0.14)); add(noise(false, "highpass", 3000, 0.7, 0.008)); }
+        bus.gain.linearRampToValueAtTime(1, ac.currentTime + 1.5);
+        amb = { bus, parts, type };
+      }
+      function tone(freq, dur, type = "sine", gain = 0.08, at = 0) { if (!on() || !ctx0()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); }
+      function burst(dur, type, freq, gain) { if (!on() || !ctx0()) return; const n = ac.createBufferSource(); n.buffer = nbuf(dur, false); const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = ac.createGain(), t = ac.currentTime; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(f); f.connect(g); g.connect(master); n.start(); }
+      function loop(key, want, make) { if (want && !loops[key] && on() && ctx0()) { const p = make(); p.out.connect(master); loops[key] = p; } else if (!want && loops[key]) { loops[key].stop(); delete loops[key]; } return loops[key]; }
+      return {
+        ctx0, ambient, stopAmb, tone, burst, amb: () => amb,
+        blip() { tone(640 + Math.random() * 120, 0.14, "sine", 0.05); },
+        chime() { tone(659, 0.55, "sine", 0.08); tone(523, 0.8, "sine", 0.08, 0.38); },
+        thud() { tone(70, 0.25, "sine", 0.3); burst(0.08, "lowpass", 400, 0.18); },
+        stab() { burst(0.7, "bandpass", 900, 0.35); tone(55, 0.9, "sawtooth", 0.1); },
+        rumble() { tone(45, 1.3, "sawtooth", 0.09); tone(47, 1.3, "sawtooth", 0.06); },
+        ants(k) { const p = loop("ants", k > 0.02, () => noise(false, "highpass", 2600, 0.5, 0)); if (p) p.g.gain.value = 0.16 * k; },
+        rain(want) { loop("rain", want, () => noise(false, "bandpass", 1300, 0.4, 0.07)); },
+        cicada(want) { loop("cic", want, () => { const n = noise(false, "bandpass", 5200, 6, 0.02); const l = ac.createOscillator(); l.frequency.value = 32; const lg = ac.createGain(); lg.gain.value = 0.05; l.connect(lg); lg.connect(n.g.gain); l.start(); return { out: n.out, g: n.g, stop() { n.stop(); try { l.stop(); } catch (e) { /* 忽略 */ } } }; }); },
+        setVol() { if (master) master.gain.value = vol(); },
+        stopAll() { stopAmb(); for (const k in loops) { loops[k].stop(); delete loops[k]; } },
+      };
+    })();
     let au = null;
     function music(on) {
       if (on && !api.isMuted?.()) {
-        if (!au) { au = new Audio("sounds/bgm-ii31252.mp3"); au.loop = true; au.volume = 0.6; }
+        if (!au) { au = new Audio("sounds/bgm-ii31252.mp3"); au.loop = true; }
+        au.volume = Math.min(1, (R.CONFIG?.bgmVolume ?? 0.4) * 1.4);
         if (au.paused) { au.currentTime = Math.random() * 60; au.play().catch(() => {}); }
       } else if (au && !au.paused) au.pause();
     }
-    window.addEventListener("pagehide", () => au?.pause());
+    // 照現在的地點放對的聲音
+    function sound() {
+      if (dead || leaving) { music(false); SND.stopAll(); return; }
+      if (st.loc.collapsed) { SND.stopAmb(); music(true); }
+      else { music(false); if (SND.amb()?.type !== st.loc.type) SND.ambient(st.loc.type); }
+    }
+    window.addEventListener("pagehide", () => { au?.pause(); SND.stopAll(); });
+    window.addEventListener("rpg:volume", () => { SND.setVol(); if (au) au.volume = Math.min(1, (R.CONFIG?.bgmVolume ?? 0.4) * 1.4); });
+    // 瀏覽器要使用者先點一下才能出聲音：第一次點畫面時補上
+    const wake = () => { SND.ctx0(); sound(); };
+    document.addEventListener("pointerdown", wake);
+    document.addEventListener("keydown", wake);
 
     // ===== 外面的聲音（碰不到、偶爾聽得到；使用者 12/26：不要那麼容易得知缸中大腦這件事）=====
     //   平常什麼都沒有；偶爾浮出一句、幾秒後淡掉。看不出是誰、在哪裡
@@ -142,6 +200,7 @@
       Lc.next = rnd(D.narrate.gap[0], D.narrate.gap[1]);
       const raw = Lc.lines[Lc.shown.length];
       Lc.shown.push({ raw, g: Lc.collapsed ? II.glitchText(raw, 0.5) : null });
+      if (Lc.kind === "pa") SND.chime(); else SND.blip();
       if (Math.random() < 0.6) save();
     }
 
@@ -149,17 +208,18 @@
     function collapse() {
       const Lc = st.loc; if (Lc.collapsed) return;
       Lc.collapsed = true; for (const s of Lc.shown) s.g = II.glitchText(s.raw, 0.5);
-      music(true); hud(); afterQ = rnd(5, 9);
+      sound(); hud(); afterQ = rnd(5, 9);
     }
     function melt(kind) {
       const ok = st.loc.people.filter((p) => p.s === "ok"); if (!ok.length) return false;
       const p = pick(ok); p.s = "melting"; p.t = 0; p.into = kind;
       toast(kind === "crowd" ? L.crowd : L.melt);
+      if (kind === "crowd") SND.rumble(); else api.sfx?.("sounds/slime-move.mp3");
       if (!st.loc.collapsed) collapse();
       return true;
     }
     function spawnFace() {
-      for (let i = 0; i < 12; i++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (dist(x, y, me.x, me.y) > 550) { st.loc.threats.push({ id: st.nid++, k: "face", x, y, t: 0 }); toast(L.face); return; } }
+      for (let i = 0; i < 12; i++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (dist(x, y, me.x, me.y) > 550) { st.loc.threats.push({ id: st.nid++, k: "face", x, y, t: 0 }); toast(L.face); SND.stab(); return; } }
     }
     function spawnAnts() {
       const side = pick(["n", "s", "e", "w"]), x = side === "w" ? X + 60 : side === "e" ? X + 1940 : X + rnd(200, 1800), y = side === "n" ? Y + 60 : side === "s" ? Y + 1140 : Y + rnd(200, 1000);
@@ -181,7 +241,7 @@
     function fight(t) {
       if (fighting || api.isBusy()) return; fighting = true;
       st.loc.threats = st.loc.threats.filter((x) => x !== t); save();
-      music(false);
+      music(false); SND.stopAll();
       setTimeout(() => api.ambushBattle(t.k === "melt" ? "melt" : t.k === "crowd" ? "crowd" : "face"), 250);
     }
     function moveThreats(dt) {
@@ -198,13 +258,16 @@
       // 蟻群
       Lc.swarms = Lc.swarms.filter((s) => (s.life -= dt) > -3);
       for (const s of Lc.swarms) { if (s.life > 0) s.r = Math.min(s.max, s.r + D.ants.grow * dt); else s.r = Math.max(0, s.r - 160 * dt); s.x += s.vx * dt * 0.3; s.y += s.vy * dt * 0.3; }
+      // 聲音：蟻群越近越大聲、雨、蟬
+      SND.ants(Lc.swarms.reduce((m, s2) => Math.max(m, s2.r > 4 ? Math.max(0, 1 - Math.max(0, dist(me.x, me.y, s2.x, s2.y) - s2.r) / 500) : 0), 0));
+      SND.rain(Lc.rain > 0); SND.cicada(!!Lc.cicada?.flew);
       if (inAnts()) { antAcc += D.ants.dmg * dt; if (antAcc > 0.02) { hurt(antAcc); antAcc = 0; } }
       // 雨
       if (Lc.rain > 0) {
         Lc.rain -= dt;
         if (Math.random() < D.rain.n * dt) Lc.drops.push({ x: me.x + rnd(-260, 260), y: me.y + rnd(-200, 200), t: D.rain.warn });
       }
-      Lc.drops = Lc.drops.filter((q) => { q.t -= dt; if (q.t <= 0 && !q.hit) { q.hit = true; q.splash = 0.5; if (dist(q.x, q.y, me.x, me.y) < 32) hurt(D.rain.dmg); } if (q.hit) q.splash -= dt; return !q.hit || q.splash > 0; });
+      Lc.drops = Lc.drops.filter((q) => { q.t -= dt; if (q.t <= 0 && !q.hit) { q.hit = true; q.splash = 0.5; if (dist(q.x, q.y, me.x, me.y) < 420) SND.thud(); if (dist(q.x, q.y, me.x, me.y) < 32) hurt(D.rain.dmg); } if (q.hit) q.splash -= dt; return !q.hit || q.splash > 0; });
       // 蟬
       if (Lc.cicada) { const c = Lc.cicada; c.t += dt; if (c.t > 1.4 && !c.flew) { c.flew = true; api.sfx?.("sounds/passion-bell.mp3"); toast(L.cicada); } if (c.flew) for (const b of c.bugs) { b.x += b.vx * dt; b.y += b.vy * dt; } if (c.t > 1.4 + D.cicada.life) Lc.cicada = null; }
     }
@@ -219,10 +282,10 @@
       const E = D.exit, p = Math.min(E.max, E.base + E.per * st.visited) * (i === Lc.sign ? E.sign : 1);
       if (Math.random() < p) return escape();
       st.visited++; st.loc = newLoc(Lc); lay = LAYOUT[st.loc.type](); placeAtEntry(); api.resetPaths?.(); save(); hud();
-      music(st.loc.collapsed); toast(st.loc.collapsed ? II.glitchText(L.next, 0.4) : L.next);
+      sound(); toast(st.loc.collapsed ? II.glitchText(L.next, 0.4) : L.next);
     }
     function escape() {
-      leaving = true; music(false);
+      leaving = true; music(false); SND.stopAll();
       const RW = D.reward, n = st.visited + 1;
       const gold = RW.gold[0] + RW.gold[1] * n, xp = RW.xp[0] + RW.xp[1] * n, lic = RW.license[0] + RW.license[1] * n;
       run.gold += gold; if (R.Progress) R.Progress.addXp(trip.char, xp); R.Adventure?.addLicense?.(lic);
@@ -238,10 +301,11 @@
     }
 
     // ===== 每一幀 =====
-    let saveT = 0, started = false;
+    let saveT = 0, started = false, askedSoft = false;
     function update(dt) {
       if (dead || leaving) return;
-      if (!started) { started = true; music(st.loc.collapsed); hud(); if (!II.asked()) askSoft(); }
+      if (!started) { started = true; sound(); hud(); }
+      if (!askedSoft && !II.asked() && !R.Trans?.busy && st.loc.t > 0.6) { askedSoft = true; askSoft(); }      // 和諧模式平常在進場的轉場動畫裡選（js/transitions.js）；直接進來（測試）才問
       if ((logT -= dt) <= 0) { logT = rnd(45, 80); voice(pick(D.outside.logs)); }
       if (afterQ != null && (afterQ -= dt) <= 0) { afterQ = null; logT = rnd(30, 50); voice(pick(D.outside.after)); }
       if (showT > 0 && (showT -= dt) <= 0) el.classList.remove("on");
@@ -254,7 +318,8 @@
     function takeLoot(q) {
       q.got = true; const Lt = D.loot;
       if (Math.random() < Lt.treasure) {
-        const have = R.Progress?.load(api.CH.id).items || [], pool = Object.keys(R.Items.LIST).filter((id) => { const t = R.Items.LIST[id]; return !have.includes(id) && !t.sig && !t.shop && !t.plush && !t.handCannon && !id.startsWith("cx_") && t.rarity !== "common"; });
+        // 使用者 12/26：寶物只有這裡專屬的
+        const have = R.Progress?.load(api.CH.id).items || [], pool = D.reward.treasures.filter((id) => R.Items.LIST[id] && !have.includes(id));
         const id = pick(pool); if (id) { const g = R.Items.give(api.CH.id, id); toast(g.text || "撿到了什麼。"); save(); return; }
       }
       if (Math.random() < 0.5) { const id = pick(Lt.potion); if (R.Bag.add(run.items, id, 1)) { toast(`撿到了 ${R.Bag.get(id).name}`); save(); return; } }
@@ -326,9 +391,20 @@
         const age = show.length - 1 - i, t = Lc.collapsed ? (s.g || s.raw) : s.raw;
         let size = 26; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; while (ctx.measureText(t).width > W0.w && size > 12) { size--; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; }
         const y = W0.y - age * (size + 8), a = [1, 0.5, 0.25][age];
-        ctx.lineWidth = 4; ctx.strokeStyle = `rgba(0,0,0,${0.5 * a})`; ctx.strokeText(t, W0.x, y);
-        ctx.fillStyle = Lc.collapsed && !II.soft() ? `rgba(255,70,70,${a})` : `rgba(255,255,255,${a})`; ctx.fillText(t, W0.x, y);
+        // 文本的類型：簡訊＝對話框、公告＝一張紙、日記和作文＝米色的字
+        const tw = ctx.measureText(t).width;
+        if (Lc.kind === "sms") { const me2 = /^我 /.test(s.raw); ctx.fillStyle = `rgba(${me2 ? "60,140,90" : "40,40,48"},${0.55 * a})`; api.rr(W0.x - tw / 2 - 12, y - size / 2 - 6, tw + 24, size + 12, 10); ctx.fill(); }
+        else if (Lc.kind === "notice") { ctx.fillStyle = `rgba(244,242,236,${0.85 * a})`; ctx.fillRect(W0.x - tw / 2 - 14, y - size / 2 - 6, tw + 28, size + 12); }
+        ctx.lineWidth = 4; ctx.strokeStyle = `rgba(0,0,0,${(Lc.kind === "notice" ? 0 : 0.5) * a})`; ctx.strokeText(t, W0.x, y);
+        const base = Lc.kind === "notice" ? "40,40,48" : Lc.kind === "diary" || Lc.kind === "essay" ? "255,238,200" : "255,255,255";
+        ctx.fillStyle = Lc.collapsed && !II.soft() ? `rgba(255,70,70,${a})` : `rgba(${base},${a})`; ctx.fillText(t, W0.x, y);
       });
+      // 散落的文字
+      for (const n of Lc.notes || []) {
+        const pal = { 便利貼: "#f4e070", 塗鴉: null, 傳單: "#f4f2ee", 課表: "#e8f0f4", 收據: "#fbfbf6", 名牌: "#f4f0e8", 照片的背面: "#ece8e0", 公告: "#f4f2ee" }[n.k];
+        if (pal) { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.x) * 0.2); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-15, -11, 32, 26); ctx.fillStyle = pal; ctx.fillRect(-17, -13, 32, 26); ctx.fillStyle = "rgba(60,60,70,.55)"; for (let k = 0; k < 3; k++) ctx.fillRect(-12, -7 + k * 6, 22 - k * 5, 2); ctx.restore(); }
+        else { ctx.save(); ctx.font = "900 20px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,40,48,.55)"; ctx.fillText(n.t.slice(0, 6), n.x, n.y); ctx.restore(); }
+      }
       // 遺落物
       for (const q of Lc.loot) if (!q.got) { const g = 0.5 + 0.5 * Math.sin(now / 250 + q.x); ctx.fillStyle = `rgba(255,240,180,${0.35 + 0.4 * g})`; ctx.beginPath(); ctx.arc(q.x, q.y, 10 + g * 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#fff8e0"; ctx.fillRect(q.x - 3, q.y - 3, 6, 6); }
       // 蟻群（在地板上）
@@ -368,8 +444,13 @@
     function click(p) {
       const Lc = st.loc;
       for (let i = 0; i < lay.doors.length; i++) { const d = lay.doors[i]; if (dist(p.x, p.y, d.x, d.y) < 90) { api.goTo({ x: d.x, y: d.y }, { type: "hook", reach: 70, fn: () => door(i) }); return true; } }
+      for (const n of Lc.notes || []) if (dist(p.x, p.y, n.x, n.y) < 36) { api.goTo({ x: n.x, y: n.y + 50 }, { type: "hook", reach: 80, fn: () => readNote(n) }); return true; }
       for (const q of Lc.people) if (q.s === "ok" && dist(p.x, p.y, q.x, q.y) < 40) { api.goTo({ x: q.x, y: q.y + 60 }, { type: "hook", reach: 80, fn: () => talk(q) }); return true; }
       return false;
+    }
+    function readNote(n) {
+      const t = st.loc.collapsed ? II.glitchText(n.t, 0.35) : n.t;
+      api.dlg(n.k, { name: n.k, face: "紙", color: "#8a8478" }, esc(t), "", "", true);
     }
     function talk(q) {
       const rel = pick(D.relations), line = pick(D.talk);

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sm90142.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sm90142.js": "20261226083913" });
 // #SM90142 大採購的地方（A 級；使用者 12/26）
 //   使用者的設定（原文）：大型超市 從結帳的櫃檯窗口進入 櫃檯窗口有三滾閘 進去後拿一個購物車 這裡賣非常多東西 很多貨價
 //     能找到食物 道具 寶物 角色增幅寶物 甚至通往高等時空的鑰匙  但價格又是一回事 在這裡必須填滿購物車並買下來

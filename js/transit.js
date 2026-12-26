@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226081356" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261226083913" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -47,7 +47,7 @@
       return !!(w && w.ready !== false && !w.campaign && R.MAPS?.[id] && !NO_ENTER.includes(id));
     },
     name(id) { const n = this.node(id); if (n) return n.name; return R.Commissions?.WORLDS[id]?.name || id; },
-    code(id) { return "#" + id.replace(/^#/, ""); },
+    code(id) { return R.Commissions?.WORLDS?.[id]?.code || "#" + id.replace(/^#/, ""); },      // 有自己代號寫法的時空（例如 #いI31252）照資料
     // 委託時空：可能冒出哪些過渡時空的出口（時空網上連到這裡、而且做好了的過渡時空）
     //   enterFrom：只從這幾個時空進得去（例如南瓜王國：只有從萬聖節旅館的大門走出去才會到）
     worldCandidates(world) { return (R.WorldNet?.TRANSIT || []).filter((t) => (t.enterFrom ? t.enterFrom.includes(world) : t.links.includes(world)) && this.playable(t.id)); },
@@ -80,13 +80,15 @@
       const acc = opts.accepted || [], next = { status: "away", transit: this.isTransit(to), free: !this.isTransit(to) && !acc.length, browse: !this.isTransit(to) && !acc.length, accepted: acc.slice(), done: [], progress: {}, qcount: {}, qdata: {}, char: trip.char, scene: opts.scene || null, world: to, run: carry, lastResult: s.text || undefined };
       P.setTrip(next); this.leaving = true;
       try { sessionStorage.setItem("rpg.tunnel", to); } catch (e) { /* 忽略 */ }
-      this.tunnel("in", () => { location.href = "world.html"; });
+      // 使用者 12/26：每個時空自己的進場動畫（js/transitions.js）；時空隧道改成失敗被沖回酒館
+      if (R.Trans) R.Trans.play(to, "in", () => { location.href = "world.html"; }); else location.href = "world.html";
     },
 
     // ===== 時空隧道的轉場（使用者 12/4）＋抵達時的字幕 =====
     //   in：走進出口——畫面被拉進一條旋轉的光之隧道，越來越快，最後一片白光，然後換頁
     //   out：新的時空——從隧道的另一頭衝出來（白光散開、隧道往外退），接著顯示字幕「這裡是哪裡」
-    tunnel(mode, done) {
+    tunnel(mode, done) { if (R.Trans) return R.Trans.tunnel(mode, done); return this._tunnel(mode, done); },
+    _tunnel(mode, done) {
       const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
       cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none";
       const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }; fit();
@@ -138,7 +140,7 @@
     arrive(id) {
       let via = null; try { via = sessionStorage.getItem("rpg.tunnel"); sessionStorage.removeItem("rpg.tunnel"); } catch (e) { /* 忽略 */ }
       if (via !== id) return;
-      this.tunnel("out", () => this.caption(id));
+      if (R.Trans) R.Trans.play(id, "out", () => this.caption(id)); else this.caption(id);
     },
 
     // ===== 出入口的樣子：地圖上的門、某個物品搭起來的渠道（底部中央＝(x, y)，人站在前面）=====
