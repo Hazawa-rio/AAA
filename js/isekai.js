@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226234239" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226234707" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -319,6 +319,22 @@
     c.fillStyle = "rgba(90,140,255,.12)"; c.beginPath(); c.arc(x, y - 10 * s, 60 * s, 0, Math.PI * 2); c.fill();
   }
 
+  // ===== 魔王軍 =====
+  EA.isOrc = (c, u, p, now) => boxMon(c, u, p, now, "#7a9a5a", "#3a4a2a", (c, x, y, r) => {
+    c.fillStyle = "#5a5a64"; c.fillRect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 0.42); c.fillStyle = "#8a8a96"; c.fillRect(x - r * 0.1, y - r * 1.05, r * 0.2, r * 0.3);
+    c.fillStyle = "#f2e048"; for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * r * 0.32, y - r * 0.12, r * 0.1, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = "#f4f0e4"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.3, y + r * 0.35); c.lineTo(x + k * r * 0.38, y + r * 0.05); c.lineTo(x + k * r * 0.46, y + r * 0.35); c.fill(); }
+    c.strokeStyle = "#5a4a3a"; c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(x + r * 1.0, y + r * 0.7); c.lineTo(x + r * 1.3, y - r * 0.9); c.stroke(); c.fillStyle = "#9a9aa6"; c.beginPath(); c.moveTo(x + r * 1.3, y - r * 0.9); c.quadraticCurveTo(x + r * 1.9, y - r * 0.7, x + r * 1.3, y - r * 0.2); c.fill();
+  });
+  EA.isOrc.top = 26;
+  EA.isDarkArcher = (c, u, p, now) => boxMon(c, u, p, now, "#5a3a7a", "#2a1a3a", (c, x, y, r) => {
+    c.fillStyle = "#5a3a7a"; c.strokeStyle = "#2a1a3a"; c.lineWidth = 2; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.8, y - r * 0.3); c.lineTo(x + k * r * 1.35, y - r * 0.75); c.lineTo(x + k * r * 0.8, y + r * 0.05); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = "#e8e0f0"; c.fillRect(x - r * 0.5, y - r * 0.85, r, r * 0.25);
+    c.fillStyle = "#e84a8a"; for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * r * 0.3, y - r * 0.12, r * 0.09, 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = "#2a1a1a"; c.lineWidth = 3; c.beginPath(); c.arc(x + r * 1.1, y, r * 0.8, -1.2, 1.2); c.stroke();
+  });
+  EA.isDarkArcher.top = 24;
+
   // ===== 三月凶面（財團永的「永夜」；使用者 12/26 的圖：左邊一道「(」、中間一道往右下彎、右上一道、下面一道往右上翹的大弧＝嘴）=====
   //   taper(c, pts, w)：一條兩頭尖、中間粗的筆畫
   function taper(c, pts, w) { for (let k = 1; k < pts.length; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); } }
@@ -411,6 +427,7 @@
           ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const x = 100 + k * 220; ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + 40, 320); ctx.lineTo(x + 10, 460); ctx.stroke(); }
         }
         else if (g === "farm") { ground(ctx, "grass", 0, 0, A.w, A.h, now); for (let r = 0; r < 3; r++) { ground(ctx, "dirt", 0, 40 + r * 70, A.w, 40, now); for (let x = 40; x < A.w; x += 70) { ctx.fillStyle = "#4aa84a"; ctx.beginPath(); ctx.arc(x, 58 + r * 70, 14, 0, Math.PI * 2); ctx.fill(); } } }
+        else if (g === "camp") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); for (const [x, y] of [[90, 90], [A.w - 90, 90]]) { ctx.fillStyle = "#6a2a2a"; ctx.beginPath(); ctx.moveTo(x - 70, y + 40); ctx.lineTo(x, y - 50); ctx.lineTo(x + 70, y + 40); ctx.closePath(); ctx.fill(); } banner(ctx, A.w / 2, 90, "#3a1a3a", "魔", now); }
         else if (g === "grave") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,20,50,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (let k = 0; k < 8; k++) { const x = 90 + (k % 4) * 360 + (k > 3 ? 180 : 0), y = k > 3 ? A.h - 80 : 70; ctx.fillStyle = "#7a7a84"; rr(ctx, x - 18, y - 30, 36, 46, 14); ctx.fill(); ctx.fillStyle = "#5a5a64"; ctx.fillRect(x - 3, y - 22, 6, 18); ctx.fillRect(x - 9, y - 16, 18, 5); } }
         else if (g === "dungeon") { ground(ctx, "dungeon", 0, 0, A.w, A.h, now); for (const [x, y] of [[80, 80], [A.w - 80, 80]]) fire(ctx, x, y, now, 0.8); }
         else { ground(ctx, "cave", 0, 0, A.w, A.h, now); ground(ctx, "coin", A.w * 0.3, 0, A.w * 0.4, 120, now); ground(ctx, "lava", 0, 0, 120, A.h, now); ground(ctx, "lava", A.w - 120, 0, 120, A.h, now); }

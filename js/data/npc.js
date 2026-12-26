@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226234239" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226234707" });
 // 各時空 NPC 的名字、台詞（lines）、適格者的專屬對話選項（asks：{ 角色 id: [{ q: 角色問, a: NPC 回, back: 角色再回一句 }] }）、商店的招呼（greet）。
 // 名字是 npc.<地圖檔名>.<NPC id>；同一個檔案裡 id 重複時，第二個起加 #2、#3。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -1885,4 +1885,9 @@ RPG.Data.add("npc.el07070.elder", {
 RPG.Data.add("npc.el07070.child", {
   "name": "精靈的小孩",
   "lines": ["你是從外面來的？外面也有世界樹嗎？", "我數過喔，從森林的入口走到這裡要聽六次鈴聲。"]
+});
+RPG.Data.add("npc.mf06666.scout", {
+  "name": "王國的斥候",
+  "lines": ["圍牆南邊那個破洞，是我昨天晚上挖的。", "守衛前面那一片亮亮的，就是他們看得到的地方。帳篷和箱子後面看不到——一小步一小步走，他們就不容易注意到你。", "攻城計畫在中間那頂紫色的大帳篷裡。拿到了就從破洞逃出來。要不然……把那三台投石機弄壞也行。"],
+  "asks": { "guan": [{ "q": "你在這裡蹲了幾天？", "a": "三天。……我的腳已經麻到不像自己的了。" }], "hoffman": [{ "q": "魔王軍的投石機射程多遠？", "a": "剛好打得到王都的城牆。所以今天晚上一定要阻止它。" }] }
 });

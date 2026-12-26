@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226234239" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226234707" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -124,6 +124,13 @@ RPG.Data.add("worlds", {
     "summary": "一座永遠起霧的森林。路會自己換位置，走出去的那條路，不一定通到你以為的地方。精靈說：迷路的時候，就跟著發光的蝴蝶走——但不要跟著紫色的火。",
     "geography": ["一塊又一塊被霧和大樹圍住的空地（東西南北各一條路）", "最深處：世界樹底下的精靈之村"],
     "rank": "B", "level": "建議 Lv 10～20", "color": "#5ac8a8", "ready": true, "style": "isekai"
+  },
+  "MF06666": {
+    "code": "#MF06666",
+    "name": "魔王軍的前線要塞",
+    "summary": "魔王軍在山谷裡紮營的前線要塞。投石機已經對準了山另一頭的王都，指揮官的帳篷裡放著明天的攻城計畫。圍牆南邊有一個破洞——守衛還沒發現。",
+    "geography": ["南：山坡、圍牆的破洞", "中間：一頂頂帳篷、巡邏的守衛", "北：三台投石機", "中間偏北：指揮帳篷（攻城計畫）"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#5a2a3a", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -746,6 +753,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "MF06666",
     "UP00404",
     "DR66666",
     "DN10010",
