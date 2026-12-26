@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226162545" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226162752" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
 //   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
 //   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
@@ -140,7 +140,7 @@
     }
   }
   // ===== 怪物的精神污染（使用者 12/26：SSS 的怪物長得不夠精神污染）=====
-  //   還是使用者畫的那三張圖，但疊上：切片扭動、紅藍錯位、殘影、長出來的眼睛、會眨的眼睛越來越多、繞著轉的字、偶爾抽搐（拉長、反色、消失一格）、雜訊光暈
+  //   還是使用者畫的那三張圖，但疊上：切片扭動、殘影、真實的身體部位（眼睛越來越多）、偶爾抽搐（拉長、反色、消失一格）、雜訊光暈（紅藍錯位、繞著轉的字：使用者 12/26 拿掉了）
   //   monster(c, k, x, y, h, now, { seed, flip, rot, alpha, n })：x, y＝腳底；h＝高度；n＝出現了多久（秒，越久越多眼睛）
   const TINT = {};
   function tint(k, col) {
@@ -193,11 +193,7 @@
     // 殘影（越來越淡、往旁邊偏）
     if (!S) for (let i = 3; i >= 1; i--) { c.globalAlpha = (o.alpha ?? 1) * 0.12 * (4 - i); c.drawImage(im, -W2 / 2 - i * 7 * Math.sin(now / 300 + sd), -H2 - i * 2, W2, H2); }
     c.globalAlpha = o.alpha ?? 1;
-    // 紅藍錯位
-    if (!S) { const off = 3 + Math.abs(Math.sin(now / 170 + sd)) * 6 + (twitch ? 10 : 0), red = tint(k, "#ff0030"), cy = tint(k, "#00e8ff");
-      c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.45 * (o.alpha ?? 1);
-      if (red) c.drawImage(red, -W2 / 2 - off, -H2, W2, H2); if (cy) c.drawImage(cy, -W2 / 2 + off, -H2, W2, H2);
-      c.globalCompositeOperation = "source-over"; c.globalAlpha = o.alpha ?? 1; }
+    // （紅藍錯位：使用者 12/26 拿掉了）
     // 手：畫在身體後面，手臂的斷口藏進身體裡（慢慢伸長、縮回、抓一下）
     for (const [hx, hy, hw, ha, hk, hf] of (PARTS[k] || PARTS.melt).hands) { const reach = 1 + Math.sin(now / 700 + hx * 9 + sd) * 0.14, grab = Math.sin(now / 300 + hy * 5) * 0.1;
       part(c, hk, hx * W2, hy * H2, hw * W2 * reach, ha + grab, 1, hf, S); }
@@ -219,10 +215,7 @@
     for (let i = 0; i < ne; i++) { const ex = (rnd1(i * 3 + sd) - 0.5) * W2 * 0.85, ey = -H2 * (0.15 + rnd1(i * 5 + sd) * 0.75), ew = W2 * (0.12 + rnd1(i + sd * 2) * 0.14);
       part(c, "eye", ex, ey, ew, (rnd1(i * 11) - 0.5) * 1.2, blink(i + 3), rnd1(i * 13) < 0.5, S); }
     c.restore();
-    // 繞著轉的字
-    if (!S) { c.save(); c.font = `900 ${Math.round(10 + h / 14)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
-      for (let i = 0; i < 3; i++) { const a = now / (900 + i * 300) * (i % 2 ? -1 : 1) + i * 2.1, rr = W2 * 0.75 + i * 10; c.fillStyle = `rgba(255,${30 + i * 40},${30 + i * 40},${0.35 + 0.3 * Math.sin(now / 200 + i)})`; c.fillText(WORDS[(i + Math.floor(now / 2400) + sd) % WORDS.length], x + Math.cos(a) * rr, y - H2 * 0.55 + Math.sin(a) * rr * 0.5); }
-      c.restore(); }
+    // （繞著轉的字：使用者 12/26 拿掉了）
     return true;
   }
   R.II = { IMG, sprite, monster, soft, setSoft, asked, glitchText, collapseFX, drawSwarm, pick };
