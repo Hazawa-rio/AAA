@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226224401" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226225006" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
@@ -97,13 +97,14 @@
       }
       if ((barT -= dt) <= 0) { barT = 0.2; renderBar(); }
     }
-    function startChase() { drg.rise = 0; drg.chase = true; drg.awake = 1; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); api.sfx?.("sounds/bird-wings.mp3"); toast("古龍展開翅膀飛了起來——牠在追你！把龍蛋送到洞口的祭壇！"); }
+    function startChase() { drg.rise = 0; drg.chase = true; drg.awake = 1; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); api.sfx?.("sounds/dragon-wings.mp3"); flapT = 5; toast("古龍展開翅膀飛了起來——牠在追你！把龍蛋送到洞口的祭壇！"); }
     function awakeTick(dt, now) {
       const d = dist(me.x, me.y, drg.x, drg.y);
       if (drg.chase) drg.awake = 1;                 // 追蛋的時候不會回去睡
       else if (d > 900) { drg.awake -= dt * 2; } else drg.awake = Math.max(drg.awake, 6);
       if (drg.awake <= 0) { drg.awake = 0; drg.noise = 40; drg.breath = null; toast("古龍噴了一口煙，又慢慢閉上了眼睛"); return; }
       // 慢慢追（不離開寶山太遠）
+      if (drg.chase && (flapT -= dt) <= 0) { flapT = 1.25; if (d < 1100) api.sfx?.("sounds/dragon-flap.mp3"); }          // 追的時候一下一下拍翅膀
       if (drg.chase) { if (d > 100 && !drg.breath) { const sp = CH.speed * dt; drg.x += ((me.x - drg.x) / d) * sp; drg.y += ((me.y - drg.y) / d) * sp; } }
       else if (d > 120 && !drg.breath) { const sp = 70 * dt, nx = drg.x + ((me.x - drg.x) / d) * sp, ny = drg.y + ((me.y - drg.y) / d) * sp; if (nx > HO.x - 200 && nx < HO.x + HO.w + 200 && ny > HO.y - 100 && ny < HO.y + HO.h + 260) { drg.x = nx; drg.y = ny; } }
       if (d < DG.r + 50 && !api.isBusy()) { api.ambushBattle("dragon"); return; }
@@ -118,7 +119,7 @@
       }
       if (flames) flames.t -= dt;
     }
-    let flames = null;
+    let flames = null, flapT = 0;
     function click(p) {
       if (alive() && dist(p.x, p.y, drg.x, drg.y) < DG.r + 20) {
         api.dlg("古龍", { name: "古龍", face: "龍", color: "#b8282a" }, drg.awake > 0 ? "古龍盯著你，喉嚨裡的火光一閃一閃。" : "古龍睡得很熟。每呼一口氣，金幣就被吹得嘩啦嘩啦響。<br>……要叫醒牠嗎？", `<button type="button" class="primary" data-act="drFight">正面挑戰古龍</button>`, "", true);

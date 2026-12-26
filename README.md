@@ -2748,6 +2748,7 @@ sounds/                  音效（通用的：explosion.mp3 爆炸、dice.mp3 �
 | `sounds/rex-roar.mp3` | 暗黑霸王龍之王的吼叫（叫出黑色方形）（Dragon Studio「dinosaur roar」，Pixabay；使用者 12/26 給的） |
 | `sounds/eagle-1.mp3`、`eagle-2.mp3` | 老鷹叫聲：LG00412 趕走老鷹、狂野之地的禿鷹在地圖上發現你、禿鷹俯衝（koiroylers「eagle」、u_jfkxueyart「eagle」，Pixabay） |
 | `sounds/bird-wings.mp3` | 鳥拍翅膀：禿鷹移動、老鷹被趕走（Dragon Studio「bird wings」，Pixabay） |
+| `sounds/dragon-wings.mp3`、`dragon-flap.mp3` | 龍拍翅膀（低沉、慢）：古龍展翅起飛（四下）、追蛋時一下一下拍、戰鬥裡古龍和幼龍移動、幼龍俯衝（Dragon Studio「dragon wings flapping」，Pixabay；使用者 12/26 給的，取代原本借鳥的短促翅膀聲） |
 | `sounds/snake-hiss.mp3` | 蛇信：響尾蛇在地圖上發現你、響尾蛇彈射（freesound_community「snake hissing」，Pixabay） |
 | `sounds/crowd-1.mp3`～`crowd-3.mp3` | 憤怒的人群（從 40 秒的錄音擷取三段 2 秒）：狂野之地的亡命徒在地圖上發現你（freesound_community「angry crowd」，Pixabay） |
 | `sounds/cough-1.mp3`、`cough-2.mp3` | 垂死的咳嗽：無人響應的凍僵遇難者在地圖上發現你、撲倒（freesound_community「wounded coughing」，Pixabay） |

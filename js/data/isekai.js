@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226224401" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226225006" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -28,11 +28,11 @@ RPG.Data.add("isekai", {
     "isLich": { "name": "地下城之主・巫妖", "ai": "bossKit", "color": "#7a4ab8", "hp": 980, "atk": 27, "df": 9, "spd": 11, "ap": 4, "r": 44, "bigBar": true, "meltOnDeath": ["isSkeleton", "isSkelArcher"] },
     "isWyrm": { "name": "幼龍", "ai": "wolf", "fly": true, "color": "#c8402a", "hp": 190, "atk": 31, "df": 10, "spd": 13, "ap": 3, "r": 28, "flank": 0.7, "style": "hitRun", "trait": "enrage",
       "bite": { "name": "咬", "ap": 1, "length": 110, "width": 70, "base": 24, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
-      "pounce": { "name": "俯衝", "ap": 2, "length": 340, "width": 70, "base": 26, "reaction": 0.95, "cooldown": 2, "sound": "sounds/bird-wings.mp3" },
-      "sounds": { "move": "sounds/bird-wings.mp3" } },
+      "pounce": { "name": "俯衝", "ap": 2, "length": 340, "width": 70, "base": 26, "reaction": 0.95, "cooldown": 2, "sound": "sounds/dragon-flap.mp3" },
+      "sounds": { "move": "sounds/dragon-flap.mp3" } },
     "isSalamander": { "name": "火蜥蜴", "ai": "gunner", "color": "#e8702a", "hp": 160, "atk": 30, "df": 8, "spd": 11, "ap": 3, "r": 26, "keep": 240, "style": "lob", "trait": "thorns",
       "shot": { "name": "吐火", "ranged": true, "ap": 2, "length": 480, "width": 40, "base": 23, "reaction": 1.0, "sound": "sounds/boss-laser.mp3" } },
-    "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true }
+    "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
     "isLich": {
