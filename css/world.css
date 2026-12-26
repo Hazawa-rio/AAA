@@ -271,4 +271,4 @@ body.world-page #fit { margin: 0 auto; }
 
 /* 使用者 12/26：對話框剛跳出來時暫時不能點（防連點跳過） */
 #wxPanel.guard .tv-card button { opacity: .55; transition: opacity .25s; cursor: wait; }
-/* build */ :root { --build-css-world-css: "20261226165011"; }
+/* build */ :root { --build-css-world-css: "20261226165554"; }

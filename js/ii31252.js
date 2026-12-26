@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226165011" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226165554" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
 //   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
 //   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
@@ -104,9 +104,7 @@
       c.fillStyle = "#c8c8c8"; for (let i = 0; i < 3; i++) c.fillRect(x + w.w - 14 - i * 14, y + 3, 10, 10);
       if (w.kind === "img") {
         c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); c.fillStyle = c.createPattern(flesh(), "repeat"); c.translate(x, y); c.fillRect(0, 0, w.w, w.h); c.restore();
-        // 視窗裡貼著一張身體部位（眼睛、嘴、手）
-        w.part = w.part || pick(["eye", "lips", "palm", "hand", "eye"]);
-        const im = IMG[w.part]; if (ok(im)) { c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); if (S) c.filter = "grayscale(1)"; const sc = Math.min((w.w - 8) / im.naturalWidth, (w.h - 24) / im.naturalHeight) * (1.1 + 0.08 * Math.sin(now / 300)); c.drawImage(im, x + w.w / 2 - (im.naturalWidth * sc) / 2, y + 20 + (w.h - 24) / 2 - (im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc); c.restore(); }
+        // 使用者 12/26：視窗裡只放背景的血肉（不貼身體部位的照片；那些留給怪物）
       }
       else if (w.kind === "player") {
         c.fillStyle = "#101010"; c.fillRect(x + 4, y + 20, w.w - 8, w.h - 50);

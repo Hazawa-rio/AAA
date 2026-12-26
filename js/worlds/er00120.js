@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/er00120.js": "20261226165011" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/er00120.js": "20261226165554" });
 // 玩法：#ER00120 煎熬長廊（過渡時空・險地；使用者 12/4）
 //   手術室的門：走到門前就打開（有的後面只是房間，有的又是一條筆直的長廊）
 //   停電的長廊：一走進去燈就滅了，只看得到身邊一小圈；「後悔也沒用」出現——

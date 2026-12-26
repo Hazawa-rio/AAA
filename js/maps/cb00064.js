@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/cb00064.js": "20261226165011" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/cb00064.js": "20261226165554" });
 // 地圖：#CB00064 黑白迷城（使用者 12/25，B 級）
 //   整座城是一張被放大的棋盤：黑白相間的石磚、像迷宮一樣的街道
 //   西邊＝白方的街區、東邊＝黑方的街區、北邊＝兩位國王的王座廳（大門鎖著，正規化到國王那一步才打開）、南邊＝入口廣場
