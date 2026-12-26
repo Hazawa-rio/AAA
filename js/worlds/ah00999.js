@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ah00999.js": "20261227052035" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ah00999.js": "20261227054930" });
 // #AH00999 勇者之後（S 級；「劍與魔法的異世界」風格；使用者 12/27）
 //   前置：一小張地圖——村口 → 被他的魔法弄壞的村子（點了有說明）→ 北邊山丘上的轉生勇者・悠久神藏
 //   Boss 戰：等使用者的設計（特效很多）；目前點他只會說話
@@ -22,7 +22,7 @@
       if (dist(p.x, p.y, H0.x, H0.y) < 50) {
         api.goTo({ x: H0.x, y: H0.y + 80 }, { type: "hook", reach: 60, fn: () => {
           const L = D.meet || [];
-          api.dlg("勇者之後", { name: H0.name, face: "勇", color: "#c8a02a" }, L.map((l) => api.esc(l)).join("<br><br>") + `<br><br><i>（Boss 戰還在準備中）</i>`, "", "", true);
+          api.dlg("勇者之後", { name: H0.name, face: "勇", color: "#c8a02a" }, L.map((l) => api.esc(l)).join("<br><br>") + `<br><i>（Boss 戰還在準備中）</i>`, "", "", true);
         } });
         return true;
       }

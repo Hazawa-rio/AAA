@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227052035" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227054930" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -903,10 +903,55 @@
         <b class="dlg-name" style="background:${c}">${esc(n.name || "")}</b><p class="dlg-text">${raw ? text : esc(text)}</p>${note ? `<p class="dlg-note">${esc(note)}</p>` : ""}${adv ? `<span class="dlg-next">▼ 點對話框繼續</span>` : ""}${pf}</div>`;
   }
   // 時空程式用的對話框（和委託人一樣的新手教學樣式）：一句話＋右上的選項
-  function dlg(title, n, text, opts = "", note = "", raw = false) { openPanel(title, dlgHtml(n, text, opts, note, "", raw), { dlg: true }); }
+  // 使用者 12/27：對話分成一段一段，不要一次一大段——段落（換行 <br>、空一行、<hr>）各一段；太長的一段（沒有 HTML 標籤的）再照句子切
+  const SEG = { max: 40, cut: 32 };
+  function splitLong(text) {
+    const paras = String(text ?? "").split(/\s*(?:<br\s*\/?>|<hr>|\n\s*\n)\s*/).map((s) => s.trim()).filter(Boolean);
+    const out = [];
+    for (const p of paras) {
+      const plain = p.replace(/<[^>]+>/g, "");
+      if (plain.length <= SEG.max || /<(?!\/?(?:b|i)>)[^>]+>/.test(p)) { out.push(p); continue; }
+      // 整段都是一句「……」：拿掉外面的引號切，每一段再包回去
+      const mq = /^「([^「」]*)」$/.exec(p);
+      if (mq) { for (const t of splitLong(mq[1])) out.push(`「${t}」`); continue; }
+      // 照句子切（引號裡的句號不切），一段湊到 cut 個字左右
+      const sents = []; let cur = "", depth = 0;
+      let prev = "";
+      for (const ch of p) {
+        cur += ch;
+        if (ch === "「" || ch === "『") depth++; else if (ch === "」" || ch === "』") depth = Math.max(0, depth - 1);
+        // 句號、驚嘆號、問號才算一句的結尾；引號只有裡面是一句話結束時才算（「咕嘟咕嘟」地……不切）
+        if (!depth && (/[。！？]/.test(ch) || (/[」』]/.test(ch) && /[。！？…]/.test(prev)))) { sents.push(cur); cur = ""; }
+        prev = ch;
+      }
+      if (cur.trim()) sents.push(cur);
+      // 一句還是太長：再照逗號、破折號切
+      for (let i = 0; i < sents.length; i++) {
+        if (sents[i].replace(/<[^>]+>/g, "").length <= SEG.max) continue;
+        const bits = []; let c2 = "", d2 = 0;
+        for (const ch of sents[i]) { c2 += ch; if (ch === "「" || ch === "『") d2++; else if (ch === "」" || ch === "』") d2 = Math.max(0, d2 - 1); if (!d2 && /[，、；：]/.test(ch) && c2.length >= 12) { bits.push(c2); c2 = ""; } }
+        if (c2) bits.push(c2);
+        const grouped = []; let g = "";
+        for (const bt of bits) { if (g && (g + bt).length > SEG.cut) { grouped.push(g); g = ""; } g += bt; }
+        if (g) grouped.push(g);
+        for (let k = 0; k < grouped.length - 1; k++) grouped[k] = grouped[k].replace(/[，、；：]$/, "");      // 切開的地方不留逗號
+        sents.splice(i, 1, ...grouped); i += grouped.length - 1;
+      }
+      let buf = "";
+      for (const s of sents) { if (buf && (buf + s).replace(/<[^>]+>/g, "").length > SEG.cut) { out.push(buf.trim()); buf = ""; } buf += s; }
+      if (buf.trim()) out.push(buf.trim());
+    }
+    return out.length ? out : [String(text ?? "")];
+  }
+  function dlg(title, n, text, opts = "", note = "", raw = false) {
+    const parts = splitLong(text);
+    if (parts.length > 1) return dlgSeq(title, parts.map((t, i) => ({ n, text: t, raw, note: i === parts.length - 1 ? note : "" })), opts);
+    openPanel(title, dlgHtml(n, text, opts, note, "", raw), { dlg: true });
+  }
   // 一句一句的對話：steps＝[{ n, text, note, raw }]，點對話框繼續；最後一句顯示 endOpts（沒給就是「結束對話」）
   let seqNext = () => {};
   function dlgSeq(title, steps, endOpts) {
+    steps = steps.flatMap((st) => splitLong(st.text).map((t, k, a) => ({ ...st, text: t, note: k === a.length - 1 ? st.note : "" })));
     let i = 0;
     const show = () => {
       const st = steps[i], last = i >= steps.length - 1;
@@ -921,7 +966,7 @@
   function story(id) {
     const c = CM.get(id), st = CM.stage(trip, id), n = MAP.npcs.find((x) => x.id === st.npc) || {};
     // linesBy：依委託的結果（trip.qdata[委託].result）說不同的話
-    const lines = st.linesBy?.[trip.qdata?.[id]?.result] || st.lines || Object.values(st.linesBy || {})[0] || [""];
+    const lines = (st.linesBy?.[trip.qdata?.[id]?.result] || st.lines || Object.values(st.linesBy || {})[0] || [""]).flatMap((l) => splitLong(l));
     let i = 0;
     const show = () => {
       const last = i >= lines.length - 1;
@@ -1073,7 +1118,10 @@
   }
   const GUARD = { dlg: 650, panel: 350 };
   let guardUntil = 0, guardTimer = 0;
-  function closePanel() { panel.classList.add("hidden"); panel.classList.remove("dlg"); busy = false; setTrackHidden(); renderHud(); }
+  function closePanel() { panel.classList.add("hidden"); panel.classList.remove("dlg"); busy = false; setTrackHidden(); renderHud(); const fs = closeFns.splice(0); for (const f of fs) { try { f(); } catch (e) { console.error(e); } } }
+  // 對話框（可能分成好幾段）全部看完、關掉之後才做的事（例如開戰）
+  var closeFns = [];
+  function afterClose(fn) { closeFns.push(fn); }
   // 右上角的委託指示：可以收起來（記在瀏覽器裡）；對話框開著的時候也先藏起來，免得點到
   let trackCollapsed = false;
   try { trackCollapsed = localStorage.getItem("rpg.trackHidden") === "1"; } catch (e) { /* 忽略 */ }
@@ -1877,7 +1925,7 @@
   // 時空程式初始化失敗時，顯示真正的錯誤訊息（不然瀏覽器只會說 Script error.），遊戲照樣能走
   let API = null;
   API = {
-    R, MAP, trip, run, me, CH, BAG, CM, save, heal, maxHp, toast, say, bark, dlg, dlgSeq, openPanel, closePanel, goTo, dist, esc, renderHud, panel,
+    R, MAP, trip, run, me, CH, BAG, CM, save, heal, maxHp, toast, say, bark, dlg, dlgSeq, afterClose, openPanel, closePanel, goTo, dist, esc, renderHud, panel,
     ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, shortStep: () => !!me.target && (me.stride ?? 999) <= SNEAK_STEP, SNEAK_STEP, mouse: () => mouse, wolfIcon, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; }, enemies, battle,
   };
   if (R.WorldHooks?.[trip.world]) try { HOOK = R.WorldHooks[trip.world](API) || {}; } catch (e) { console.error(e); showError(`時空程式（${trip.world}${trip.scene ? "/" + trip.scene : ""}）：${e?.message || e}`); HOOK = {}; }

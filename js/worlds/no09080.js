@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261227052035" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/no09080.js": "20261227054930" });
 // #NO09080 無人響應（SS 級；使用者 12/26：放開來設計這個荒蕪絕望的冰原，玩法不被委託綁著）
 //   地圖在 js/maps/no09080.js；敵人、戰鬥、罹難者在 js/noresponse.js；數值和文本在 js/data/noresponse.js
 //   核心：用無線電找方向
@@ -277,7 +277,7 @@
       if (catching) return true; catching = true;
       const F = no.fake; F.mode = "hidden"; F.x = me.x + 900; F.y = me.y - 500; feet = null; save();
       api.dlg("無人響應", { name: "？？？", face: "　", color: "#5a6a7a" }, L.caught, "", "", true);
-      setTimeout(() => { api.closePanel(); api.ambushBattle("boss"); }, 1800);
+      api.afterClose(() => setTimeout(() => api.ambushBattle("boss"), 200));      // 對話看完、關掉才開戰
       return true;
     }
     // 畫：腳從雪地一路伸到看不見的高處（本體在畫面上方很遠的地方）

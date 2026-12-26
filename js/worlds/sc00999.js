@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sc00999.js": "20261227052035" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sc00999.js": "20261227054930" });
 // #SC00999 被詛咒的沉沒王城（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   潮汐（畫面下方的量表）：退潮 → 漲潮 → 滿潮 → 退潮，一輪 40 秒
 //   退潮：四個角落的廣場、王塔外的護城河露出來，可以走進去撿王家的印璽
@@ -49,7 +49,7 @@
         api.goTo({ x: A.x, y: A.y + 60 }, { type: "hook", reach: 40, fn: () => {
           if (got() < 4) { toast(`祭壇上有四個凹槽（${got()} / 4）`); return; }
           api.dlg("王塔的祭壇", { name: "沉沒的國王", face: "王", color: "#2a6a8a" }, "你把四枚印璽放進祭壇的凹槽。<br>海水從塔底「咕嘟咕嘟」地冒了上來——一個戴著王冠、全身滴著水的人影，從水裡慢慢站起。<br><br>「……是誰，把我的印璽撿回來了？」", "", "", true);
-          setTimeout(() => { api.closePanel?.(); api.ambushBattle("drownedKing"); }, 2600);
+          api.afterClose(() => setTimeout(() => api.ambushBattle("drownedKing"), 200));      // 對話一段一段看完、關掉才開戰
         } });
         return true;
       }
