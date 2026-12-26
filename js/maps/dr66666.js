@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261226212858" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261226213157" });
 // 地圖：#DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   火山底下的大洞窟。南邊是洞口（祭壇＝把龍蛋放上去的地方）；中間有兩條熔岩河，各有一座石橋
 //   北邊是古龍的寶山：一整片金幣（走在上面會發出聲音），古龍睡在正中間，龍蛋在古龍背後的巢裡
@@ -24,13 +24,17 @@
     { x: 40, y: 1060, w: 2060, h: 100 }, { x: 2260, y: 1060, w: 500, h: 100 },          // 北邊那條（橋在 2100～2260）
   ];
   const bridges = [{ x: 1220, y: 1490, w: 160, h: 130 }, { x: 2100, y: 1050, w: 160, h: 120 }];
+  // 使用者 12/26：一路上沒什麼阻礙——兩條熔岩河中間用岩壁隔成之字形的通道，路上有會噴發的熔岩泉，橋頭和路上多了巡邏的魔物
+  const walls = [{ x: 1460, y: 1160, w: 70, h: 250 }, { x: 1720, y: 1250, w: 70, h: 250 }, { x: 1960, y: 1160, w: 70, h: 240 },
+    { x: 1100, y: 1700, w: 260, h: 60 }, { x: 1440, y: 1840, w: 260, h: 60 }, { x: 2060, y: 760, w: 60, h: 290 }];
+  const geysers = [[1300, 1960], [1250, 1790], [1560, 1760], [1600, 1300], [1850, 1420], [2160, 1300], [2180, 960], [1980, 900], [2000, 1000]].map(([x, y], i) => ({ x, y, ph: i * 0.37 }));
   const rocks = [[300, 400], [520, 700], [2400, 380], [2550, 760], [400, 1300], [900, 1280], [2000, 1320], [2500, 1300], [300, 1900], [700, 2100], [2100, 1950], [2500, 2150], [1800, 1800]].map(([x, y]) => ({ x, y }));
   R.MAPS.DR66666 = {
     indoor: true, battleRoom: "isField",
     bgm: "sounds/bgm-mm.mp3",               // 暫用（洞窟）
-    w: W, h: H, hoard, dragon, nest, altar, lava, bridges, rocks, slabs,
+    w: W, h: H, hoard, dragon, nest, altar, lava, bridges, rocks, slabs, walls, geysers,
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
-    solids: [...lava, ...rocks.map((r) => ({ x: r.x - 26, y: r.y - 18, w: 52, h: 32 }))],
+    solids: [...lava, ...walls, ...rocks.map((r) => ({ x: r.x - 26, y: r.y - 18, w: 52, h: 32 }))],
     arrive: { x: 1400, y: 2040 },
     portal: null,
     zone: { dy: 62, r: 46 },
@@ -44,6 +48,10 @@
       { id: "w4", kind: "wyrms", x: 2400, y: 1300 },
       { id: "w5", kind: "salamanders", x: 450, y: 600 },
       { id: "w6", kind: "lairMix", x: 2450, y: 600 },
+      { id: "w7", kind: "salamanders", x: 1300, y: 1680 },          // 南邊的橋頭
+      { id: "w8", kind: "wyrms", x: 1620, y: 1330 },                // 之字形通道裡
+      { id: "w9", kind: "lairMix", x: 2180, y: 1240 },              // 北邊的橋頭
+      { id: "w10", kind: "wyrms", x: 2050, y: 980 },                // 往寶山的路上
     ],
     // 正規化：龍蛋放上洞口的祭壇，或打倒古龍
     normalizeProgress: (trip) => { const q = trip?.qdata?.dr; return q?.egg === "done" || q?.dragon === "down" ? 1 : q?.egg === "carry" ? 0.6 : 0; },

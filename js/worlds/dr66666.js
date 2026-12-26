@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226212858" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226213157" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
@@ -72,6 +72,13 @@
         if (drg.awake <= 0 && drg.noise >= LZ.wake) { drg.awake = LZ.awake; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); toast("古龍睜開了眼睛——！"); }
         if (drg.awake > 0) awakeTick(dt, now);
       }
+      // 熔岩泉
+      const GY = LZ.geyser;
+      for (const g of MAP.geysers) {
+        const t = ((now / 1000 + g.ph * GY.cycle) % GY.cycle), bursting = t > GY.cycle - GY.burst;
+        if (bursting && !g.hit && dist(me.x, me.y, g.x, g.y) < GY.r) { g.hit = true; const n = Math.max(1, Math.round(api.maxHp() * GY.dmg)); run.hp = Math.max(1, run.hp - n); save(); api.renderHud(); api.fx.push({ k: "num", x: me.x, y: me.y - 40, text: `-${n}`, color: "#e53935", t: performance.now(), dur: 900 }); toast("腳下的熔岩噴了上來！"); }
+        if (!bursting) g.hit = false;
+      }
       if ((barT -= dt) <= 0) { barT = 0.2; renderBar(); }
     }
     function awakeTick(dt, now) {
@@ -111,6 +118,14 @@
       for (const Lv of MAP.lava) { ctx.fillStyle = `rgba(255,120,30,${0.1 + 0.05 * Math.sin(now / 400)})`; ctx.fillRect(Lv.x, Lv.y - 20, Lv.w, Lv.h + 40); }
       for (const B of MAP.bridges) { ctx.fillStyle = "#6a6058"; ctx.fillRect(B.x, B.y, B.w, B.h); ctx.strokeStyle = "#3a342e"; ctx.lineWidth = 4; ctx.strokeRect(B.x, B.y, B.w, B.h); for (let y = B.y + 16; y < B.y + B.h; y += 22) { ctx.beginPath(); ctx.moveTo(B.x + 6, y); ctx.lineTo(B.x + B.w - 6, y); ctx.stroke(); } }
       for (const r of MAP.rocks) IS.rock(ctx, r.x, r.y, 1, "#6a6058");
+      for (const Wl of MAP.walls) { ctx.fillStyle = "#4a423a"; ctx.fillRect(Wl.x, Wl.y, Wl.w, Wl.h); ctx.fillStyle = "#5e554b"; ctx.fillRect(Wl.x, Wl.y, Wl.w, Math.min(18, Wl.h)); ctx.strokeStyle = "#2a241e"; ctx.lineWidth = 3; ctx.strokeRect(Wl.x, Wl.y, Wl.w, Wl.h); }
+      // 熔岩泉：平常是一圈暗紅的裂縫；快噴的時候發紅；噴的時候一道火柱
+      const GY = LZ.geyser;
+      for (const g of MAP.geysers) {
+        const t = ((now / 1000 + g.ph * GY.cycle) % GY.cycle), warn = t > GY.cycle - GY.burst - GY.warn && t <= GY.cycle - GY.burst, burst = t > GY.cycle - GY.burst;
+        ctx.fillStyle = "#2a1410"; ctx.beginPath(); ctx.ellipse(g.x, g.y, 30, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#a83a1a"; ctx.lineWidth = 3; ctx.stroke();
+        if (warn) { ctx.fillStyle = `rgba(229,57,53,${0.15 + 0.2 * Math.sin(now / 50)})`; ctx.beginPath(); ctx.arc(g.x, g.y, GY.r, 0, Math.PI * 2); ctx.fill(); }
+      }
       // 巢
       const N = MAP.nest; ctx.fillStyle = "#6a4a2a"; ctx.beginPath(); ctx.ellipse(N.x, N.y + 10, 70, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#4a3018"; ctx.lineWidth = 6; ctx.stroke();
       if (!q.egg) egg(N.x, N.y - 6, now);
@@ -138,7 +153,14 @@
       // 抱著龍蛋
       if (q.egg === "carry") egg(me.x + 22, me.y - 30, now);
     }
-    function drawTop() { for (const n of MAP.npcs) if (n.job) IS.person(ctx, n.x, n.y, n.job, n.color, n.face || n.name[0]); }
+    function drawTop(now) {
+      const GY = LZ.geyser;
+      for (const g of MAP.geysers) {
+        const t = ((now / 1000 + g.ph * GY.cycle) % GY.cycle); if (t <= GY.cycle - GY.burst) continue;
+        const k = (t - (GY.cycle - GY.burst)) / GY.burst, h = 160 * Math.sin(k * Math.PI);
+        const gr = ctx.createLinearGradient(g.x, g.y, g.x, g.y - h); gr.addColorStop(0, "rgba(255,90,20,.95)"); gr.addColorStop(1, "rgba(255,230,120,0)");
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(g.x - 26, g.y); ctx.quadraticCurveTo(g.x, g.y - h * 1.1, g.x + 26, g.y); ctx.fill();
+      } for (const n of MAP.npcs) if (n.job) IS.person(ctx, n.x, n.y, n.job, n.color, n.face || n.name[0]); }
     function drawEnemy(e, now, red) {
       const k = e.kind === "salamanders" ? "isSalamander" : "isWyrm";
       R.EnemyArt[k](ctx, { r: 24, x: e.x, alive: true, def: {} }, { x: e.x, y: e.y }, now);
@@ -149,6 +171,7 @@
     function mini(dot, now, M) {
       M?.rect(HO.x, HO.y, HO.w, HO.h, "rgba(216,168,42,.5)");
       for (const Lv of MAP.lava) M?.rect(Lv.x, Lv.y, Lv.w, Lv.h, "rgba(232,90,30,.8)");
+      for (const Wl of MAP.walls) M?.rect(Wl.x, Wl.y, Wl.w, Wl.h, "#3a342e");
       if (alive()) dot(drg.x, drg.y, 6, drg.awake > 0 ? `rgba(255,40,40,${0.6 + 0.4 * Math.sin(now / 150)})` : "#b8282a");
       if (!q.egg) dot(MAP.nest.x, MAP.nest.y, 3.5, "#f2e2c0");
       dot(MAP.altar.x, MAP.altar.y, 4, "#f2d048");
