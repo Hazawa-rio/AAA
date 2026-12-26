@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226211106" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
@@ -29,7 +29,8 @@
 
     // 古龍擋路
     const blocked = (x, y, h) => alive() && dist(x, y, drg.x, drg.y) < DG.r + h * 0.6;
-    const speedMul = () => (q.egg === "carry" ? LZ.eggSpeed : 1);
+    const sneak = () => api.shortStep();          // 使用者 12/26：潛行＝點比較近的距離（小步走：慢、聲音小很多）
+    const speedMul = () => (sneak() ? LZ.sneakSpeed : 1) * (q.egg === "carry" ? LZ.eggSpeed : 1);
     const onSlab = (x, y) => MAP.slabs.some((s) => dist(x, y, s.x, s.y) < s.r);
 
     // ===== 畫面上的量表 =====
@@ -53,7 +54,7 @@
       if (q.egg === "carry" && dist(me.x, me.y, MAP.altar.x, MAP.altar.y) < 80) { q.egg = "done"; save(); toast("龍蛋放上了洞口的祭壇。祭壇亮了一下，龍蛋安靜地發著光"); }
       if (alive()) {
         // 聲音
-        const mult = q.egg === "carry" ? LZ.egg : 1;
+        const mult = (sneak() ? LZ.sneak : 1) * (q.egg === "carry" ? LZ.egg : 1);
         if (moved) drg.noise += (inHoard(me.x, me.y) && !onSlab(me.x, me.y) ? LZ.coin : dist(me.x, me.y, drg.x, drg.y) < 900 ? LZ.walk : 0) * mult * dt;
         drg.noise = Math.max(0, drg.noise - LZ.decay * dt * (drg.awake > 0 ? 0 : 1));
         if (drg.awake <= 0 && drg.noise >= LZ.wake) { drg.awake = LZ.awake; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); toast("古龍睜開了眼睛——！"); }

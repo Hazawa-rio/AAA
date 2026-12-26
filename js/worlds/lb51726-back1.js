@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back1.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back1.js": "20261226211106" });
 // #LB51726 洛比遊戲秀：第一關的通風管（vent1）→ 第一關舞台的後台（back1）→ 中場休息室（lounge）（使用者 11/29）
 //   洛比在一二三之後現身，門關上；從攝影棚牆上的通風口爬進來（洛比進不來）。
 //   back1：洛比（羽化失敗的蝴蝶）守在中場休息室的門口。他**看得到也聽得到**：前方的扇形是他的視線（地上淡淡的紅色），被看到會先「？」再「！」然後追過來。
-//     後台裡自動躡手躡腳（很小聲、比較慢）；按住 Shift（或畫面下方的按鈕）用跑的：快，但很大聲。
+//     點近的地方＝躡手躡腳（很小聲、比較慢）；點遠的地方＝用跑的：快，但很大聲（使用者 12/26：不用按鍵）。
 //     道具倉庫的「舞台提示鈴」按下去會響很久——把洛比引過去，趁他不在，溜進中場休息室。
 //     三間鎖著的休息間（鑰匙圈在器材室，離洛比很近）：A＝一號阿傑（自己從通風管走）、B＝空的（淘汰者處理流程）、C＝阿哲（扶著他一起走，比較大聲）。
 //     走廊中間地上的圓蓋子是蓋德的特殊通道：偶爾聽得到下面有東西爬過去（蓋德之後的後台才會出來）。
@@ -21,7 +21,6 @@
   function setup(api) {
     const K = R.LbKit(api), BK = R.BKit(api);
     const miniEl = document.getElementById("mini"); if (miniEl && api.MAP.noMini) miniEl.style.visibility = "hidden";
-    window.addEventListener("keydown", (e) => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { api.me.target = null; e.preventDefault(); } });
     return { K, BK, Q: K.Q, ctx: api.ctx() };
   }
   function ductDraw(ctx, MAP) {
@@ -96,16 +95,8 @@
     const { K, BK, Q, ctx } = setup(api);
     const now0 = () => performance.now();
     Q.unlocked = Q.unlocked || [];
-    // ---- 跑步（Shift／按鈕）；預設躡手躡腳 ----
-    let shift = false, runLock = false;
-    const running = () => shift || runLock;
-    window.addEventListener("keydown", (e) => { if (e.key === "Shift") shift = true; });
-    window.addEventListener("keyup", (e) => { if (e.key === "Shift") shift = false; });
-    window.addEventListener("blur", () => { shift = false; });
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "lb-sneak"; btn.textContent = "用跑的：關（Shift）";
-    btn.addEventListener("click", () => { runLock = !runLock; btn.textContent = `用跑的：${runLock ? "開" : "關"}（Shift）`; btn.classList.toggle("on", runLock); });
-    document.body.appendChild(btn);
+    // ---- 跑步／躡手躡腳（使用者 12/26：不用按鍵——點近的地方＝躡手躡腳，點遠的地方＝用跑的）----
+    const running = () => !api.shortStep();
 
     // ---- 聲音 ----
     const rings = [];
@@ -307,7 +298,7 @@
       const c = K.camC(), gd = dist(RB.x, RB.y, me.x, me.y);
       if (gd < 480) { const beat = Math.pow(Math.max(0, Math.sin(now / (gd < 240 ? 160 : 260))), 6), a = (1 - gd / 480) * 0.45 * beat; const v = ctx.createRadialGradient(c.x, c.y, 260, c.x, c.y, 760); v.addColorStop(0, "rgba(160,0,20,0)"); v.addColorStop(1, `rgba(160,0,20,${a})`); ctx.fillStyle = v; ctx.fillRect(c.x - 640, c.y - 360, 1280, 720); }
       if (S.act) { const k = S.act.t / S.act.dur; ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(me.x - 50, me.y - 64, 100, 12); ctx.fillStyle = "#ffd84a"; ctx.fillRect(me.x - 48, me.y - 62, 96 * k, 8); text(S.act.label, me.x, me.y - 74, "#ffd84a", 12, 900); }
-      text(running() ? "用跑的（很大聲）" : "躡手躡腳", me.x, me.y + 32, running() ? "#ff8a8a" : "#8ad4f0", 11, 900);
+      if (api.moving()) text(running() ? "用跑的（很大聲）" : "躡手躡腳", me.x, me.y + 32, running() ? "#ff8a8a" : "#8ad4f0", 11, 900);
     }
     function click(p) {
       if (S.act) return true;

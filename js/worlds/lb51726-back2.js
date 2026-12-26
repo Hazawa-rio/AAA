@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back2.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-back2.js": "20261226211106" });
 // #LB51726 洛比遊戲秀：潛行的共用零件（R.LbStealth）＋第二關的後台（back2）（使用者 11/29）
 //   R.LbStealth(api, K, BK)：聲音（聲波）、格子路徑（BFS）、視線、躡手躡腳／跑、需要時間的動作、蓋德、小叮。之後的後台（back3）和躲貓貓都用這一份。
 //   back2＝托萊軌道上方的吊桿區：窄窄的貓道，底下看得到軌道、吊著的道具箱。從中場休息室的 STAFF ONLY 門進來（可以不來）。
@@ -16,16 +16,8 @@
     const ctx = api.ctx();
     const now0 = () => performance.now();
     const E = { rings: [], listeners: [], act: null };
-    // ---- 跑步（Shift／按鈕）；預設躡手躡腳 ----
-    let shift = false, runLock = false;
-    E.running = () => shift || runLock;
-    window.addEventListener("keydown", (e) => { if (e.key === "Shift") shift = true; if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { me.target = null; e.preventDefault(); } });
-    window.addEventListener("keyup", (e) => { if (e.key === "Shift") shift = false; });
-    window.addEventListener("blur", () => { shift = false; });
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "lb-sneak"; btn.textContent = "用跑的：關（Shift）";
-    btn.addEventListener("click", () => { runLock = !runLock; btn.textContent = `用跑的：${runLock ? "開" : "關"}（Shift）`; btn.classList.toggle("on", runLock); });
-    document.body.appendChild(btn);
+    // ---- 跑步／躡手躡腳（使用者 12/26：不用按鍵——點近的地方＝躡手躡腳，點遠的地方＝用跑的）----
+    E.running = () => !api.shortStep();
     E.speed = () => (E.running() ? 1 : 0.55);
     // ---- 聲音 ----
     E.noise = (x, y, r) => { E.rings.push({ x, y, r, t: now0() }); for (const l of E.listeners) l.hear(x, y, r); };
@@ -75,7 +67,7 @@
       ctx.save(); const g = ctx.createRadialGradient(me.x, me.y, darkR * 0.35, me.x, me.y, darkR); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.62)"); ctx.fillStyle = g; ctx.fillRect(c.x - 660, c.y - 380, 1320, 760); ctx.restore();
       if (threatD < 460) { const beat = Math.pow(Math.max(0, Math.sin(now / (threatD < 230 ? 160 : 260))), 6), a = (1 - threatD / 460) * 0.45 * beat; const v = ctx.createRadialGradient(c.x, c.y, 260, c.x, c.y, 760); v.addColorStop(0, "rgba(160,0,20,0)"); v.addColorStop(1, `rgba(160,0,20,${a})`); ctx.fillStyle = v; ctx.fillRect(c.x - 640, c.y - 360, 1280, 720); }
       if (E.act) { const k = E.act.t / E.act.dur; ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(me.x - 50, me.y - 64, 100, 12); ctx.fillStyle = "#ffd84a"; ctx.fillRect(me.x - 48, me.y - 62, 96 * k, 8); text(E.act.label, me.x, me.y - 74, "#ffd84a", 12, 900); }
-      text(E.running() ? "用跑的（很大聲）" : "躡手躡腳", me.x, me.y + 32, E.running() ? "#ff8a8a" : "#8ad4f0", 11, 900);
+      if (api.moving()) text(E.running() ? "用跑的（很大聲）" : "躡手躡腳", me.x, me.y + 32, E.running() ? "#ff8a8a" : "#8ad4f0", 11, 900);
     };
 
     // ================= 蓋德 =================

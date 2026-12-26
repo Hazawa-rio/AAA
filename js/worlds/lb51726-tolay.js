@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-tolay.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-tolay.js": "20261226211106" });
 // #LB51726 洛比遊戲秀：第二個遊戲「和托萊一起玩」（使用者 11/29）
 //   托萊：紅色圓臉的火車（V 字的觸角、瞇眼笑），橘色屋頂、黃色輪子的車廂——其實有七節。
 //   玩法：鬼腳圖，一共三段（往下捲）。三個目的地一開始就知道（糖果站→星星站→冠軍站）。拉一根轉轍桿＝托萊從那一條軌道出發，照鬼腳圖（碰到橫的就轉過去）開到這一段最底的車站；到了就在那一站的月台上再選一次（使用者 11/29）。
@@ -20,7 +20,6 @@
     const K = R.LbKit(api), BK = R.BKit(api), Q = K.Q;
     const now0 = () => performance.now();
     const miniEl = document.getElementById("mini"); if (miniEl) miniEl.style.visibility = "hidden";
-    window.addEventListener("keydown", (e) => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { me.target = null; e.preventDefault(); } });
     const C = MAP.cols, P = MAP.P, BD = MAP.boards, TOP = P[0];
     Q.phase = "tolay"; save();
     const sab = (Q.sab || []).length;

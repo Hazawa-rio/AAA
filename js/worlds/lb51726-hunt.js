@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-hunt.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-hunt.js": "20261226211106" });
 // #LB51726 洛比遊戲秀：通風管＋整間後台（使用者 11/28；11/29 起先收起來——目前沒有入口，留給之後的後台用）
 //   中場休息時，從家屬休息區牆上的通風口爬進通風管（裡面是安全的），從網子下到後台的房間。
 //   後台由洛比做出來的守衛毛毛蟲「蓋德」看守：藍色的三節，每節都是一張眼睛被塗掉、咧嘴大笑的臉。蓋德沒有視力，靠聲音找人；碰到你＝jumpscare＋這輪冒險結束。
-//   聲音：一般走路很大聲；按住 Shift（或畫面下方的按鈕）躡手躡腳（慢、很小聲）；站著不動沒有聲音；踩到空罐子、拿東西、爬網子都有聲音；背著阿哲比較大聲。
+//   聲音：一般走路很大聲；點近的地方＝躡手躡腳（慢、很小聲；使用者 12/26：不用按鍵）；站著不動沒有聲音；踩到空罐子、拿東西、爬網子都有聲音；背著阿哲比較大聲。
 //   每把一份資料帶回通風管＝蓋德防守失敗一次；失敗三次之後再下去，會撞見蓋德被洛比滅口，之後換洛比巡邏（lb51726-robbie 的部分，看得到也聽得到）。
 //   數值暫定。
 (function () {
@@ -85,16 +85,8 @@
     Q.docs = Q.docs || []; Q.fails = Q.fails || 0;
     const rng = (i) => { const x = Math.sin(i * 127.1 + 31.7) * 43758.5453; return x - Math.floor(x); };
 
-    // ===== 躡手躡腳（Shift 或按鈕）=====
-    let shift = false, sneakLock = false;
-    const sneaking = () => shift || sneakLock;
-    window.addEventListener("keydown", (e) => { if (e.key === "Shift") shift = true; if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { me.target = null; e.preventDefault(); } });
-    window.addEventListener("keyup", (e) => { if (e.key === "Shift") shift = false; });
-    window.addEventListener("blur", () => { shift = false; });
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "lb-sneak"; btn.textContent = "躡手躡腳：關（Shift）";
-    btn.addEventListener("click", () => { sneakLock = !sneakLock; btn.textContent = `躡手躡腳：${sneakLock ? "開" : "關"}（Shift）`; btn.classList.toggle("on", sneakLock); });
-    if (!VENT) document.body.appendChild(btn);
+    // ===== 躡手躡腳（使用者 12/26：不用按鍵——點近的地方＝躡手躡腳）=====
+    const sneaking = () => api.shortStep();
 
     // ===== 聲音 =====
     const rings = [];          // 畫出來的聲波

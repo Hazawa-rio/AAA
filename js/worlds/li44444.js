@@ -1,11 +1,11 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/li44444.js": "20261226210534" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/li44444.js": "20261226211106" });
 // #LI44444 李家大宅（A 級：中式恐怖、規則怪談）
 //   時辰：戌 → 亥 → 子 → 丑 一直輪（一輪約 4 分鐘；子時 70 秒）。子時喜轎會從正廳飄出來，繞前院三圈，再從後門出去
 //   陰氣（0～100）：違反規矩、被幻影碰到、子時待在正廳都會上升；站在長明燈旁會慢慢散掉
 //     陰氣越高看得越少；70 以上開始看到不該看到的東西；滿了就昏過去（失去 25% 生命，醒來在大門外）
 //   宅中規矩（門上貼的五條；第四條是假的）：子時莫叩門、二房的簾子不可揭、廚房的紅花不可摘、（假）子時到正廳避一避、有人叫全名不要應
 //   幻影（紅衣鬼、無頭鬼、斷腿鬼、斷臂鬼）：打不了，碰到會受傷（戰鬥外）。完成「好冤呀」之後就安息了
-//   八卦鏡（第七位道士的遺物）：照一下（M）6 秒內看得見幻影和血案的痕跡，陰氣 +6
+//   八卦鏡（第七位道士的遺物）：照一下（左下角的按鈕）6 秒內看得見幻影和血案的痕跡，陰氣 +6
 //   LI44444-01 第七位道士的遺物：找到三張道士的筆記 → 到正廳供桌下拿八卦鏡
 //   LI44444-02 子時的喜轎：子時跟著喜轎繞前院三圈（不能擋在轎子前面）→ 後門外打試煉 Boss「囍」（王小妹的骨和皮肉）
 //   LI44444-03 好冤呀：用八卦鏡找到童謠裡的五個痕跡 → 回答孩子李家血案的始末
@@ -252,16 +252,11 @@
     function setupButtons() {
       const bar = document.querySelector(".wx-hud.bl");
       if (!bar) return;
-      if (!document.getElementById("liRules")) { const b = document.createElement("button"); b.id = "liRules"; b.type = "button"; b.className = "ghost"; b.textContent = "規矩（R）"; b.addEventListener("click", () => { if (!api.isBusy()) rulesPanel(); }); bar.appendChild(b); }
-      if (BAG.count(run.items, "baguaMirror") && !document.getElementById("liMirror")) { const b = document.createElement("button"); b.id = "liMirror"; b.type = "button"; b.className = "ghost"; b.textContent = "八卦鏡（M）"; b.addEventListener("click", () => { if (!api.isBusy()) useMirror(); }); bar.appendChild(b); }
+      if (!document.getElementById("liRules")) { const b = document.createElement("button"); b.id = "liRules"; b.type = "button"; b.className = "ghost"; b.textContent = "規矩"; b.addEventListener("click", () => { if (!api.isBusy()) rulesPanel(); }); bar.appendChild(b); }
+      if (BAG.count(run.items, "baguaMirror") && !document.getElementById("liMirror")) { const b = document.createElement("button"); b.id = "liMirror"; b.type = "button"; b.className = "ghost"; b.textContent = "八卦鏡"; b.addEventListener("click", () => { if (!api.isBusy()) useMirror(); }); bar.appendChild(b); }
     }
     setupButtons();
-    window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || api.isBusy()) return;
-      const k = e.key.toLowerCase();
-      if (k === "m") useMirror();
-      if (k === "r") rulesPanel();
-    });
+    // 使用者 12/26：地圖探索不要額外的按鍵——規矩、八卦鏡只用左下角的按鈕
     // 觀知命：李守仁認得他
     if (CH.id === "guan") { const ls = MAP.npcs.find((n) => n.id === "lishouren"); ls.lines = ["……觀先生？您又來了。上次的事，鎮上的人到現在都還記得。", ...ls.lines]; }
     // 第一次來：先看門上的規矩
