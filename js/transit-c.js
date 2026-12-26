@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261226083913" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261226160230" });
 // C 圈附近的過渡時空（使用者 12/4 選的十個裡的九個；煎熬長廊在 js/maps/er00120.js）
 //   每個：一個固定入口（MAP.arrive）、幾個固定出口（MAP.exits：永遠通往同一個時空，每次開一半）、隨機出口的位置（MAP.randomSpots）
 //   出口什麼時候出現、能不能走進去：各自的 exitGate／exitReady（js/transit.js）
@@ -688,8 +688,9 @@
           if (!vis) return true;                    // 黑暗裡看不到（碰到還是會打起來）
           const fade = Math.min(1, (SEEN - (now - (seen[e.id] || 0))) / 800);
           c.save(); c.globalAlpha = Math.max(0.25, fade);
-          if (e.kind === "huntBear" && R.EnemyArt?.blockBear) {       // 熊用現成的圖（js/enemy-art-c.js）
-            R.EnemyArt.blockBear(c, { r: 15, x: e.x, facing: e.face, alive: true, def: {} }, { x: e.x, y: e.y }, now);
+          const ART = { huntBear: "blockBear", huntYak: "huntYak", huntReindeer: "huntReindeer" }[e.kind];
+          if (ART && R.EnemyArt?.[ART]) {       // 熊、犛牛、馴鹿都用 js/enemy-art-c.js 的圖（犛牛、馴鹿：使用者 12/26 補上）
+            R.EnemyArt[ART](c, { r: e.kind === "huntYak" ? 17 : e.kind === "huntReindeer" ? 14 : 15, x: e.x, facing: e.face, alive: true, def: {} }, { x: e.x, y: e.y }, now);
             if (red) { c.strokeStyle = "#e53935"; c.lineWidth = 3; c.strokeRect(e.x - 40, e.y - 36, 80, 72); }
             c.restore(); return true;
           }

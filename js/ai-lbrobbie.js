@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-lbrobbie.js": "20261226083913" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-lbrobbie.js": "20261226160230" });
 // Boss：洛比（#LB51726 洛比遊戲秀・最後一個遊戲；使用者 11/29）
 //   羽化失敗的蝴蝶吊著威亞在攝影棚的天上飛。
 //   威亞：在天上的時候，打洛比的傷害全部算在威亞上（redirect）。威亞壞掉 → 洛比掉下來摔暈 wire.stun 次行動（不能動、受到的傷害 ×1.5）→ 醒來重新掛上威亞（威亞回到 regrab 的比例）

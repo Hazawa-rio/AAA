@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261226083913" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261226160230" });
 // #YR00001 永® 休息站（過渡時空；使用者 12/26）：地圖在 js/maps/yr00001.js，懸賞、任務在 js/bounty.js，台詞、廣告在 js/data/stations.js
 //   未來風格，永駐投資建立；到處是永生計畫的廣告（看不出全貌）
 //   沒有懸賞單、不能用委託決定出口——查詢終端：查某個魔物或物品在哪個時空，付連線費（每輪冒險第一次免費）就連過去＝出口

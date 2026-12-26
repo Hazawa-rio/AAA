@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-c.js": "20261226083913" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-c.js": "20261226160230" });
 // C 級時空（燈塔小鎮、不停歇的月台、黑原市、巨人的生態盒）的戰鬥造型和戰鬥背景
 // R.EnemyArt[kind](ctx, u, p, now)：p＝畫面上的位置；R.Terrains[terrain]：bg(g, W, H) 畫一次、draw(ctx, now, W, H) 每一格都畫
 // 地圖上也會用 R.EnemyArt 畫小一點的魔物（js/worlds/*.js 的 drawEnemy）
@@ -75,6 +75,54 @@
   A.blockBear = (ctx, u, p, now) => bear(ctx, u, p, now, false); A.blockBear.top = 34;
   A.blockBearMom = (ctx, u, p, now) => bear(ctx, u, p, now, true); A.blockBearMom.top = 52;
   A.huntBear = A.blockBear;      // 暴風雪停的一晚（#SN00513）針葉林的熊：用同一張熊的圖
+
+  // ===== 暴風雪停的一晚（#SN00513）針葉林的犛牛、馴鹿（使用者 12/26：原本沒有貼圖）：和熊一樣是方方的動物 =====
+  //   犛牛：深褐色、身體兩側垂著長長的毛、往上彎的白色牛角、米色的口鼻；馴鹿：淺棕色、白色的胸口、分叉的大鹿角、黑鼻子
+  function yak(ctx, u, p, now) {
+    const r = u.r, { x } = p, y = p.y + Math.sin(now / 520 + (u.x || 0)) * 1.2, f = fx(u) * r;
+    alive(ctx, u);
+    const fur = "#4a3624", dark = "#22160c", shag = "#3a2a1a";
+    // 牛角（往外再往上彎）
+    ctx.strokeStyle = "#efe6d4"; ctx.lineWidth = r * 0.2; ctx.lineCap = "round";
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * r * 0.55, y - r * 0.7); ctx.quadraticCurveTo(x + s * r * 1.35, y - r * 0.85, x + s * r * 1.2, y - r * 1.45); ctx.stroke(); }
+    ctx.strokeStyle = dark; ctx.lineWidth = 2; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * r * 0.55, y - r * 0.7); ctx.quadraticCurveTo(x + s * r * 1.35, y - r * 0.85, x + s * r * 1.2, y - r * 1.45); ctx.stroke(); }
+    ctx.lineCap = "butt";
+    box(ctx, x - r * 1.05, y - r * 0.85, r * 2.1, r * 1.8, fur, dark, 4, 6);
+    // 垂下來的長毛（左右兩側、下襬）
+    ctx.fillStyle = shag;
+    for (let i = 0; i < 7; i++) { const sx = x - r * 1.05 + (i / 6) * r * 2.1, len = r * (0.35 + ((i * 37) % 5) * 0.06) + Math.sin(now / 300 + i) * 1.5; ctx.fillRect(sx - r * 0.12, y + r * 0.85, r * 0.24, len); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) ctx.fillRect(x + s * r * 1.05 - (s > 0 ? 0 : r * 0.18), y - r * 0.3 + i * r * 0.38, r * 0.18, r * 0.42);
+    // 頭頂一撮毛
+    ctx.fillStyle = shag; ctx.fillRect(x - r * 0.5, y - r * 0.95, r, r * 0.25);
+    box(ctx, x - r * 0.45 + f, y + r * 0.05, r * 0.9, r * 0.58, "#cbb89a", dark, 2.5, 4);   // 口鼻
+    ctx.fillStyle = dark; ctx.fillRect(x - r * 0.26 + f, y + r * 0.22, r * 0.14, r * 0.14); ctx.fillRect(x + r * 0.12 + f, y + r * 0.22, r * 0.14, r * 0.14);
+    ctx.fillRect(x - r * 0.55 + f, y - r * 0.35, r * 0.17, r * 0.17); ctx.fillRect(x + r * 0.38 + f, y - r * 0.35, r * 0.17, r * 0.17);
+    ctx.globalAlpha = 1;
+  }
+  function reindeer(ctx, u, p, now) {
+    const r = u.r, { x } = p, y = p.y + Math.sin(now / 300 + (u.x || 0)) * 1.8, f = fx(u) * r;
+    alive(ctx, u);
+    const fur = "#9a6a3a", dark = "#3a2410", ant = "#d8c098";
+    // 鹿角：左右各一支，往上分好幾叉
+    ctx.strokeStyle = ant; ctx.lineWidth = r * 0.14; ctx.lineCap = "round";
+    for (const s of [-1, 1]) {
+      const bx = x + s * r * 0.4, by = y - r * 0.8, tx = x + s * r * 1.15, ty = y - r * 2.0;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(x + s * r * 1.2, y - r * 1.1, tx, ty); ctx.stroke();
+      for (const k of [0.35, 0.6, 0.85]) { const px = bx + (tx - bx) * k + s * r * 0.08, py = by + (ty - by) * k; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - s * r * 0.35, py - r * 0.35); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(x + s * r * 0.95, y - r * 1.5); ctx.lineTo(x + s * r * 1.5, y - r * 1.75); ctx.stroke();
+    }
+    ctx.lineCap = "butt";
+    // 耳朵
+    box(ctx, x - r * 1.2, y - r * 0.75, r * 0.45, r * 0.3, fur, dark, 2.5, 3); box(ctx, x + r * 0.75, y - r * 0.75, r * 0.45, r * 0.3, fur, dark, 2.5, 3);
+    box(ctx, x - r * 0.9, y - r * 0.85, r * 1.8, r * 1.75, fur, dark, 4, 6);
+    ctx.fillStyle = "#f2ead8"; ctx.fillRect(x - r * 0.55, y + r * 0.5, r * 1.1, r * 0.36);       // 白色的胸口
+    box(ctx, x - r * 0.38 + f, y - r * 0.02, r * 0.76, r * 0.5, "#c8a070", dark, 2.5, 4);   // 口鼻
+    ctx.fillStyle = "#1a1210"; ctx.fillRect(x - r * 0.14 + f, y + r * 0.04, r * 0.28, r * 0.18);     // 黑鼻子
+    ctx.fillStyle = dark; ctx.fillRect(x - r * 0.48 + f, y - r * 0.4, r * 0.16, r * 0.16); ctx.fillRect(x + r * 0.32 + f, y - r * 0.4, r * 0.16, r * 0.16);
+    ctx.globalAlpha = 1;
+  }
+  A.huntYak = (ctx, u, p, now) => yak(ctx, u, p, now); A.huntYak.top = 50;
+  A.huntReindeer = (ctx, u, p, now) => reindeer(ctx, u, p, now); A.huntReindeer.top = 60;
 
   // ===== 不停歇的月台：剪票機、逃票客 =====
   A.ticketBot = function (ctx, u, p, now) {

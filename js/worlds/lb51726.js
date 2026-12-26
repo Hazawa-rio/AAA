@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726.js": "20261226083913" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726.js": "20261226160230" });
 // #LB51726 洛比遊戲秀（S 級；使用者 11/28 改版）
 //   酒館的參加券 → 海選現場（這個檔案）→ 攝影棚的第一個遊戲（lb51726-stage.js）→ 洛比現身 → 通風管、後台（lb51726-hunt.js）→ 逃出去
 //   被洛比碰到＝jumpscare（lb51726-scare.js）＋這輪冒險結束（照委託進度結算）。
