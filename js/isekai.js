@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226231849" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226233730" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -11,7 +11,7 @@
   const R = (window.RPG = window.RPG || {});
   const D = R.Data?.get("isekai");
   if (!D) return;
-  const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
+  const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0), IS_hash = hash;
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 
   // ===== 地面 =====
@@ -293,7 +293,7 @@
     for (let k = 0; k < 3; k++) { const a = now / 600 + (k * Math.PI * 2) / 3; c.fillStyle = "rgba(106,248,168,.8)"; c.beginPath(); c.arc(x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 0.6 - r * 0.3, r * 0.14, 0, Math.PI * 2); c.fill(); }
   });
   EA.isNecro.top = 40;
-  // 不死之王：大方塊、破爛的紫色披風、骷髏臉、藍色的眼睛、王冠、權杖
+  // 骷髏王：大方塊、破爛的紫色披風、骷髏臉、藍色的眼睛、王冠、權杖
   EA.isUndeadKing = (c, u, p, now) => {
     const r = u.r || 50, x = p.x, y = p.y - 10;
     al(c, u); shadow(c, x, p.y + r * 0.9, r);
@@ -318,7 +318,68 @@
     c.fillStyle = "rgba(90,140,255,.12)"; c.beginPath(); c.arc(x, y - 10 * s, 60 * s, 0, Math.PI * 2); c.fill();
   }
 
-  R.Isekai = { D, soulFire, ground, tree, house, chest, banner, fire, crystal, circle, rock, water, person, dragon, shadow, hash, rr };
+  // ===== 三月凶面（財團永的「永夜」；使用者 12/26 的圖：左邊一道「(」、中間一道往右下彎、右上一道、下面一道往右上翹的大弧＝嘴）=====
+  //   taper(c, pts, w)：一條兩頭尖、中間粗的筆畫
+  function taper(c, pts, w) { for (let k = 1; k < pts.length; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); } }
+  const arcPts = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, k) => { const a = a0 + ((a1 - a0) * k) / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+  // 四筆的相對位置（s＝大小；以臉的中心為原點）
+  const MOON_STROKES = [
+    (s) => arcPts(-0.55 * s, 0.05 * s, 0.42 * s, 0.62 * s, Math.PI * 0.62, Math.PI * 1.42),              // 左：「(」
+    (s) => arcPts(0.02 * s, 0.12 * s, 0.28 * s, 0.22 * s, Math.PI * 1.15, Math.PI * 1.95),               // 中：往右下彎
+    (s) => arcPts(0.72 * s, -0.12 * s, 0.32 * s, 0.6 * s, Math.PI * 0.9, Math.PI * 1.45),                // 右上
+    (s) => arcPts(0.42 * s, -0.12 * s, 0.45 * s, 0.6 * s, Math.PI * 0.05, Math.PI * 0.78),              // 下：嘴（右邊往上翹）
+  ];
+  function threeMoon(c, x, y, s, alpha = 1, k = 4, color = "#e8202a") {
+    c.save(); c.translate(x, y); c.globalAlpha *= alpha; c.strokeStyle = color; c.lineCap = "round";
+    c.shadowColor = color; c.shadowBlur = s * 0.12;
+    MOON_STROKES.slice(0, k).forEach((f) => taper(c, f(s), s * 0.11));
+    c.restore();
+  }
+
+  // ===== 魔皇的手掌（使用者 12/26 的圖：有角的骷髏頭、張開的大嘴、兩側藍色的鬼火翅膀、細長的骨頭身體和手腳；拿著鬼火劍）=====
+  function ghostSword(c, x, y, s, now, rot = 0) {
+    c.save(); c.translate(x, y); c.rotate(rot);
+    const fl = (k) => Math.sin(now / 90 + k) * s * 0.03;
+    c.fillStyle = "#3a48c8"; c.beginPath(); c.moveTo(-s * 0.06, s * 0.05); c.quadraticCurveTo(-s * 0.1 + fl(1), s * 0.6, -s * 0.02 + fl(2), s * 1.25); c.lineTo(s * 0.06, s * 0.05); c.closePath(); c.fill();
+    c.fillStyle = "#3ab8f0"; c.beginPath(); c.moveTo(-s * 0.015, s * 0.08); c.quadraticCurveTo(-s * 0.03 + fl(3), s * 0.6, 0, s * 1.05); c.lineTo(s * 0.02, s * 0.08); c.closePath(); c.fill();
+    c.fillStyle = "#4a48c8"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(k * s * 0.2, -s * 0.06 + fl(k), k * s * 0.34, -s * 0.02); c.quadraticCurveTo(k * s * 0.2, s * 0.04, 0, s * 0.04); c.fill(); }
+    c.fillStyle = "#f4f0e4"; c.strokeStyle = "#1a1a20"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, -s * 0.04, s * 0.09, s * 0.08, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#1a1a20"; c.beginPath(); c.arc(-s * 0.03, -s * 0.05, s * 0.022, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#f4f0e4"; c.fillRect(-s * 0.025, -s * 0.38, s * 0.05, s * 0.3); c.strokeRect(-s * 0.025, -s * 0.38, s * 0.05, s * 0.3); c.fillRect(-s * 0.05, -s * 0.44, s * 0.1, s * 0.07);
+    c.restore();
+  }
+  function demonPalm(c, x, y, r, now, sword = true) {
+    const fl = (k) => Math.sin(now / 160 + k) * r * 0.08;
+    // 鬼火翅膀
+    for (const k of [-1, 1]) {
+      c.fillStyle = "rgba(0,160,230,.85)"; c.beginPath(); c.moveTo(x + k * r * 0.45, y - r * 0.7);
+      c.bezierCurveTo(x + k * r * 1.4, y - r * 1.5 + fl(k), x + k * r * 1.8, y - r * 0.9 + fl(k + 1), x + k * r * 2.2, y - r * 0.6 + fl(k + 2));
+      c.bezierCurveTo(x + k * r * 1.7, y - r * 0.4, x + k * r * 2.1, y + fl(k + 3), x + k * r * 2.0, y + r * 0.3);
+      c.bezierCurveTo(x + k * r * 1.4, y + r * 0.2, x + k * r * 1.2, y + r * 0.7 + fl(k), x + k * r * 0.5, y + r * 0.1); c.closePath(); c.fill();
+      c.fillStyle = "#4a48c8"; c.beginPath(); c.ellipse(x + k * r * 0.62, y - r * 0.15, r * 0.08, r * 0.14, 0, 0, Math.PI * 2); c.fill();
+    }
+    // 身體、手腳（細骨頭）
+    c.strokeStyle = "#1a1a20"; c.fillStyle = "#f4f0e4"; c.lineWidth = 2;
+    const bone = (x1, y1, x2, y2, w) => { c.save(); c.lineWidth = w + 3; c.strokeStyle = "#1a1a20"; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.lineWidth = w; c.strokeStyle = "#f4f0e4"; c.stroke(); c.restore(); };
+    c.beginPath(); c.moveTo(x - r * 0.45, y + r * 0.3); c.quadraticCurveTo(x - r * 0.4, y + r * 1.1, x, y + r * 1.25); c.quadraticCurveTo(x + r * 0.4, y + r * 1.1, x + r * 0.45, y + r * 0.3); c.closePath(); c.fill(); c.stroke();
+    bone(x - r * 0.4, y + r * 0.5, x - r * 0.7, y + r * 1.5 + fl(1) * 0.3, r * 0.08); bone(x - r * 0.7, y + r * 1.5, x - r * 0.62, y + r * 2.2, r * 0.07);
+    bone(x + r * 0.4, y + r * 0.5, x + r * 0.75, y + r * 1.3, r * 0.08); bone(x + r * 0.75, y + r * 1.3, x + r * 0.95, y + r * 1.95, r * 0.07);
+    bone(x - r * 0.05, y + r * 1.2, x - r * 0.12, y + r * 1.75, r * 0.08); bone(x - r * 0.12, y + r * 1.75, x - r * 0.05, y + r * 2.5, r * 0.07);
+    // 頭：角、骷髏、張開的大嘴
+    c.fillStyle = "#f4f0e4";
+    for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.35, y - r * 0.95); c.quadraticCurveTo(x + k * r * 0.9, y - r * 1.3, x + k * r * 0.72, y - r * 1.95); c.quadraticCurveTo(x + k * r * 0.62, y - r * 1.35, x + k * r * 0.2, y - r * 1.05); c.closePath(); c.fill(); c.stroke(); }
+    c.beginPath(); c.ellipse(x, y - r * 0.75, r * 0.6, r * 0.45, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - r * 0.52, y - r * 0.5); c.lineTo(x - r * 0.48, y + r * 0.45); c.quadraticCurveTo(x, y + r * 0.62, x + r * 0.48, y + r * 0.45); c.lineTo(x + r * 0.52, y - r * 0.5); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = "#0a0a10"; c.beginPath(); c.moveTo(x - r * 0.42, y - r * 0.3); c.lineTo(x + r * 0.42, y - r * 0.3); c.lineTo(x + r * 0.38, y + r * 0.35); c.quadraticCurveTo(x, y + r * 0.5, x - r * 0.38, y + r * 0.35); c.closePath(); c.fill();
+    c.fillStyle = "#f4f0e4"; for (let k = 0; k < 6; k++) { const tx = x - r * 0.36 + k * r * 0.144; c.fillRect(tx, y - r * 0.3, r * 0.07, r * 0.18); c.fillRect(tx, y + r * 0.2 - (k % 2) * r * 0.04, r * 0.07, r * 0.14); }
+    c.fillStyle = "#0a0a10"; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(x + k * r * 0.28, y - r * 0.8, r * 0.17, r * 0.13, 0, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = `rgba(255,40,40,${0.7 + 0.3 * Math.sin(now / 200)})`; c.beginPath(); c.arc(x + r * 0.32, y - r * 0.8, r * 0.04, 0, Math.PI * 2); c.fill();
+    if (sword) ghostSword(c, x + r * 0.98, y + r * 1.9, r * 1.6, now, Math.PI + 0.25);
+  }
+  EA.isDemonPalm = (c, u, p, now) => { const r = (u.r || 56) * 0.62; al(c, u); shadow(c, p.x, p.y + r * 2.4, r * 1.1, 0.2); demonPalm(c, p.x, p.y - r * 0.9 + Math.sin(now / 400) * 5, r, now, true); c.globalAlpha = 1; };
+  EA.isDemonPalm.top = 120;
+
+  R.Isekai = { D, soulFire, threeMoon, demonPalm, ghostSword, ground, tree, house, chest, banner, fire, crystal, circle, rock, water, person, dragon, shadow, hash, rr };
 
   // ===== 敵人、戰鬥場地 =====
   if (R.CONFIG) {
@@ -341,6 +402,13 @@
         const A = B.cfg.arena, g = B.room?.ground || "forest";
         if (g === "forest") { ground(ctx, "grass", 0, 0, A.w, A.h, now); for (const [x, y] of [[60, 80], [1220, 90], [40, 620], [1240, 640], [640, 30]]) tree(ctx, x, y + 60, 0.9, "round", now); }
         else if (g === "palace") { ground(ctx, "brick", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,10,40,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (const [x, y] of [[80, 80], [A.w - 80, 80], [80, A.h - 60], [A.w - 80, A.h - 60]]) soulFire(ctx, x, y, now, 0.9); }
+        else if (g === "ruin") {
+          ctx.fillStyle = "#0a0614"; ctx.fillRect(0, 0, A.w, A.h);
+          threeMoon(ctx, A.w / 2, 110, 110, 0.85, 4);
+          ground(ctx, "brick", 0, 200, A.w, A.h - 200, now); ctx.fillStyle = "rgba(60,0,10,.45)"; ctx.fillRect(0, 200, A.w, A.h - 200);
+          for (let k = 0; k < 14; k++) { const h0 = IS_hash(k, 7), x = (h0 % A.w), y = 220 + (h0 >> 8) % (A.h - 260); ctx.fillStyle = "#4a4458"; ctx.beginPath(); ctx.moveTo(x - 20, y + 12); ctx.lineTo(x - 8, y - 14); ctx.lineTo(x + 18, y - 6); ctx.lineTo(x + 22, y + 12); ctx.closePath(); ctx.fill(); }
+          ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const x = 100 + k * 220; ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + 40, 320); ctx.lineTo(x + 10, 460); ctx.stroke(); }
+        }
         else if (g === "grave") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,20,50,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (let k = 0; k < 8; k++) { const x = 90 + (k % 4) * 360 + (k > 3 ? 180 : 0), y = k > 3 ? A.h - 80 : 70; ctx.fillStyle = "#7a7a84"; rr(ctx, x - 18, y - 30, 36, 46, 14); ctx.fill(); ctx.fillStyle = "#5a5a64"; ctx.fillRect(x - 3, y - 22, 6, 18); ctx.fillRect(x - 9, y - 16, 18, 5); } }
         else if (g === "dungeon") { ground(ctx, "dungeon", 0, 0, A.w, A.h, now); for (const [x, y] of [[80, 80], [A.w - 80, 80]]) fire(ctx, x, y, now, 0.8); }
         else { ground(ctx, "cave", 0, 0, A.w, A.h, now); ground(ctx, "coin", A.w * 0.3, 0, A.w * 0.4, 120, now); ground(ctx, "lava", 0, 0, 120, A.h, now); ground(ctx, "lava", A.w - 120, 0, 120, A.h, now); }

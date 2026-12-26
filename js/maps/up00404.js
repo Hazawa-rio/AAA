@@ -1,11 +1,11 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/up00404.js": "20261226231849" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/up00404.js": "20261226233730" });
 // 地圖：#UP00404 不死者的宮殿（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   使用者 12/26：用多利島那樣「很大、要先抵達」的大地圖，混合地牢的模式
 //   ① 外面（主場景，很大）：亡國的城下町（南，抵達點）→ 墓園（西）、枯萎的庭園（東）→ 護城河＋吊橋 → 宮殿大門（北）
 //      吊橋是收起來的：點燃三座聖火盆（城下町的鐘樓廣場、墓園的禮拜堂、庭園的噴水池）才會放下來
 //      黑夜：只看得見身邊一圈；點燃的聖火盆附近會亮
-//   ② 宮殿裡面（場景 "palace"，地牢模式）：照 seed 產生的三層（共用的地牢 R.Isekai.Dungeon），最深處是不死之王的王座廳
-//   正規化＝打倒不死之王（兩個場景的地圖都用同一個判斷）
+//   ② 宮殿裡面（場景 "palace"，地牢模式）：照 seed 產生的三層（共用的地牢 R.Isekai.Dungeon），最深處是骷髏王的王座廳
+//   正規化＝打倒骷髏王（兩個場景的地圖都用同一個判斷）
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.MAPS = R.MAPS || {};
@@ -28,7 +28,7 @@
   const norm = {
     normalizeProgress: (trip) => (won(trip) ? 1 : Math.min(0.9, ((trip?.qdata?.upw?.lit?.length || 0) / 3) * 0.5 + ((trip?.qdata?.up?.deepest || 0) / 3) * 0.4)),
     normalized: won,
-    normalizeText: (trip) => (won(trip) ? "不死之王倒下了。宮殿裡的魂火一盞一盞熄掉" : (trip?.qdata?.upw?.lit?.length || 0) < 3 ? `點燃三座聖火盆，放下護城河的吊橋（${trip?.qdata?.upw?.lit?.length || 0} / 3）` : "進入宮殿，打倒最深處的不死之王"),
+    normalizeText: (trip) => (won(trip) ? "骷髏王倒下了。宮殿裡的魂火一盞一盞熄掉" : (trip?.qdata?.upw?.lit?.length || 0) < 3 ? `點燃三座聖火盆，放下護城河的吊橋（${trip?.qdata?.upw?.lit?.length || 0} / 3）` : "進入宮殿，打倒最深處的骷髏王"),
   };
   R.MAPS.UP00404 = {
     indoor: true, battleRoom: "isField",

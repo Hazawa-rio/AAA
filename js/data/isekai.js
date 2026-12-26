@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226231849" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226233730" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -49,7 +49,8 @@ RPG.Data.add("isekai", {
     "isMimicS": { "name": "寶箱怪", "ai": "wolf", "color": "#c8922a", "hp": 220, "atk": 33, "df": 12, "spd": 10, "ap": 3, "r": 28, "flank": 0.3, "style": "charge", "trait": "ambush",
       "bite": { "name": "蓋子一咬", "ap": 1, "length": 100, "width": 80, "base": 26, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "跳過來", "ap": 2, "length": 280, "width": 80, "base": 28, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
-    "isUndeadKing": { "name": "不死之王", "ai": "bossKit", "color": "#4a6ab8", "hp": 3000, "atk": 34, "df": 13, "spd": 11, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDeathKnight", "isBoneS"] },
+    "isUndeadKing": { "name": "骷髏王", "ai": "bossKit", "color": "#4a6ab8", "hp": 3000, "atk": 34, "df": 13, "spd": 11, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDeathKnight", "isBoneS"] },
+    "isDemonPalm": { "name": "魔皇的手掌", "ai": "bossKit", "fly": true, "color": "#3ab8f0", "hp": 4400, "atk": 37, "df": 14, "spd": 13, "ap": 4, "r": 56, "bigBar": true },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
@@ -75,6 +76,18 @@ RPG.Data.add("isekai", {
         { "use": "call", "kind": "isDeathKnight", "ap": 2, "max": 1, "line": "起來吧，朕的騎士。" }
       ],
       "phase2": { "line": "……朕的國家，早就沒有活人了。朕只是不肯承認而已。", "ap": 1 }
+    },
+    "isDemonPalm": {
+      "help": "鬼火斬：鬼火劍揮出的扇形；鬼火劍・突：沿著一條直線衝過來；三月之雨：紅色的新月一排排落下；順移到你背後；第二階段「永夜的凝視」：場上打開好幾個紅色的眼（下次輪到牠時引爆，先離開）",
+      "keep": 220,
+      "moves": [
+        { "use": "fan", "name": "鬼火斬", "n": 5, "spread": 80, "length": 600, "width": 46, "ap": 2, "cd": 1, "base": 29, "reaction": 1.05, "sound": "sounds/boss-laser.mp3" },
+        { "use": "line", "name": "鬼火劍・突", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 90, "base": 31, "reaction": 1.1, "sound": "sounds/dragon-flap.mp3" },
+        { "use": "rain", "name": "三月之雨", "pattern": "around", "n": 6, "radius": 76, "spread": 300, "stagger": 0.1, "ap": 2, "cd": 0, "base": 26, "reaction": 1.0, "sound": "sounds/boss-electric.mp3" },
+        { "use": "blink", "name": "手掌的影子", "ap": 2, "cd": 1, "behind": 90, "half": 60, "radius": 160, "base": 30, "reaction": 0.95 },
+        { "use": "stamp", "name": "永夜的凝視", "p2": true, "n": 3, "radius": 110, "ap": 2, "cd": 1, "base": 32, "sound": "sounds/slime-slam.mp3" }
+      ],
+      "phase2": { "line": "（手掌沒有聲音。天上的三月凶面，在笑。）", "ap": 1 }
     },
     "isDragon": {
       "help": "龍息：扇形散開的火焰；甩尾：自己周圍的大圓；落石：圍著你落下好幾塊石頭；第二階段會先報出一條衝撞的路線再沿著衝過去",
@@ -108,7 +121,8 @@ RPG.Data.add("isekai", {
     "ghouls": { "name": "食屍鬼", "ground": "grave", "xp": 560, "list": [["isGhoul", 400, 190], ["isGhoul", 880, 190], ["isWraith", 640, 120]] },
     "necros": { "name": "死靈法師的儀式", "ground": "palace", "xp": 620, "list": [["isNecro", 640, 120], ["isBoneS", 420, 210], ["isBoneS", 860, 210]] },
     "mimicS": { "name": "寶箱怪", "ground": "palace", "xp": 560, "list": [["isMimicS", 640, 180]] },
-    "undeadKing": { "name": "不死之王", "ground": "palace", "xp": 2800, "boss": true, "list": [["isUndeadKing", 640, 210]] },
+    "undeadKing": { "name": "骷髏王", "ground": "palace", "xp": 2800, "boss": true, "list": [["isUndeadKing", 640, 210]] },
+    "demonPalm": { "name": "魔皇的手掌", "ground": "ruin", "xp": 4200, "boss": true, "list": [["isDemonPalm", 640, 200]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -130,6 +144,18 @@ RPG.Data.add("isekai", {
   "mech": { "spikes": 4, "spikeCycle": 2.4, "spikeUp": 0.9, "spikeDmg": 0.08, "fireCycle": 3.4, "fireWarn": 0.9, "fireDur": 0.6, "fireDmg": 0.1, "boulderSpeed": 380, "boulderDmg": 0.16, "cracks": 3, "crackTime": 0.7, "fallDmg": 0.08, "runeDmg": 0.05, "symbols": ["☀", "☾", "★", "◆", "♆", "☥"] },
   "dungeon": { "floors": 4, "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [2, 4], "gold": [40, 80] },
   "// palace": "不死者的宮殿（#UP00404）：palace＝宮殿裡面（地牢模式）的房間數、寶箱、陷阱、敵人數、金幣；braziers＝外面三座聖火盆（點燃時周圍的亡者會醒來：guard＝那一場戰鬥）；graveR＝靠近會爬出白骨兵的墳墓的距離；light＝黑夜裡看得見的半徑",
+  "// ritual": "骷髏王的儀式（使用者 12/26）：宮殿裡有發光的祭壇（儀式機關）；主動去碰（點祭壇、把手放上去）會回復生命 heal，但儀式會因此完成——骷髏王溝通天外之神（財團永的永夜），被煉化成「魔皇的手掌」，城堡崩塌，變成更強的 Boss",
+  "ritual": {
+    "heal": 0.35,
+    "altar": "一座散發著藍光的祭壇，刻著王的紋章。溫暖的光從祭壇裡流出來——把手放上去，好像就能恢復力氣。",
+    "touch": "你把手放上祭壇。藍光流進身體，傷口一下子不痛了。<br>……王座廳的方向，傳來一聲低沉的笑。",
+    "drained": "祭壇的光熄了。上面的紋章變成了紅色。",
+    "king": ["……儀式完成了。", "朕的國民，朕的騎士，朕的三百年——全都獻給你！", "天外之神啊！聽見朕的聲音了嗎！給朕力量——比魔王更強的力量！"],
+    "god": "有意思……那麼我來試試看，作為手掌你夠不夠格吧！",
+    "refine": "骷髏王的身體被看不見的手捏碎、揉合——王座廳的天花板裂開，城堡一層一層崩塌。<br>崩開的缺口外面，月亮變成了三道紅色的新月：三月凶面。",
+    "palm": "從瓦礫裡站起來的東西，已經不是骷髏王了。牠是「魔皇的手掌」。<br>手掌把手伸進地面，拔出了一把燃著鬼火的劍。",
+    "down": "魔皇的手掌碎成了藍色的火星。天上的三月凶面慢慢闔上——最後只剩一個「夜」字，然後也散掉了。"
+  },
   "palace": { "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [3, 5], "gold": [90, 150] },
   "undeadLand": { "graveR": 150, "light": 360, "braziers": [{ "id": "town", "name": "鐘樓廣場的聖火盆", "guard": "wraiths" }, { "id": "grave", "name": "墓園禮拜堂的聖火盆", "guard": "graveRise" }, { "id": "garden", "name": "枯萎庭園的聖火盆", "guard": "ghouls" }] },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",

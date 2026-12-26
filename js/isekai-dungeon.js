@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-dungeon.js": "20261226231849" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-dungeon.js": "20261226233730" });
 // 「劍與魔法的異世界」的共用地牢（使用者 12/26）：R.Isekai.Dungeon(api, C)
 //   從 #DN10010 無盡的地下城抽出來的，給「地牢模式」的地圖共用（無盡的地下城、不死者宮殿的宮殿內部……）
 //   每趟照 seed 產生：每層幾個房間＋走廊（第一個房間一定在左邊中間）、寶箱（有些是寶箱怪）、看不見的陷阱、敵人；
@@ -76,7 +76,7 @@
 
     // 回來時：剛打贏巫妖
     const LB = run.lastBattle;
-    if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; if (LB.variant === C.boss.variant && LB.result === "win" && !q.boss) { q.boss = true; save(); setTimeout(() => toast(C.boss.down), 900); C.onBossDown?.(); } }
+    if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; if ((LB.variant === C.boss.variant || C.boss.alt?.includes(LB.variant)) && LB.result === "win" && !q.boss) { q.boss = true; save(); setTimeout(() => toast(C.boss.downOf?.(LB.variant) || C.boss.down), 900); C.onBossDown?.(LB.variant); } }
 
     // ===== 看過的格子 =====
     for (let f = 0; f < NF; f++) if (typeof q.seen[f] !== "string" || q.seen[f].length !== COLS * ROWS) q.seen[f] = "0".repeat(COLS * ROWS);
@@ -152,6 +152,9 @@
       } else { D0.seq = []; hurt(MC.runeDmg, `「${P.sym}」不對——石柱噴出一陣刺鼻的灰，亮著的符文全熄了`); }
     }
 
+    // 給設定用的工具（C.update／drawFloor／drawTop／click／bossTouch／drawBoss 的最後一個參數）
+    const H = { q, L, M, wx, wy, floorOf, tileOf, open, seen: () => seen, hurt, T, COLS, ROWS, floors, ctx, roomAt };
+
     // ===== 移動到別層 =====
     let stairCd = 0;
     function goFloor(f, at) {
@@ -200,11 +203,13 @@
         save();
       }
       // 巫妖
-      if (!q.boss && Lf.boss && dist(me.x, me.y, wx(f, Lf.boss[0]), wy(Lf.boss[1])) < 90 && !api.isBusy()) api.ambushBattle(C.boss.variant);
+      if (!q.boss && Lf.boss && dist(me.x, me.y, wx(f, Lf.boss[0]), wy(Lf.boss[1])) < 90 && !api.isBusy()) { if (C.bossTouch) C.bossTouch(H); else api.ambushBattle(C.boss.variant); }
+      C.update?.(dt, f, i, j, H);
       if ((saveT += dt) > 3) { saveT = 0; flushSeen(); save(); }
     }
     let saveT = 0;
     function click(p) {
+      if (C.click?.(p, floorOf(me.x), H)) return true;
       const f = floorOf(me.x), D0 = M[f].door; if (!D0 || q.runes[f]) return false;
       const k = D0.pillars.findIndex((P) => dist(wx(f, P.i), wy(P.j), p.x, p.y) < 40);
       if (k >= 0) { const P = D0.pillars[k]; if (dist(me.x, me.y, wx(f, P.i), wy(P.j)) < 90) pressPillar(f, k); else api.goTo({ x: wx(f, P.i), y: wy(P.j) + 50 }, { type: "hook", reach: 60, fn: () => pressPillar(f, k) }); return true; }
@@ -258,10 +263,13 @@
       for (const t of F.traps) if (t.hit) { const X = Fr.x + t.i * T + T / 2, Y = Fr.y + t.j * T + T / 2; ctx.fillStyle = "#8a8a96"; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 18 - 5, Y + Math.sin(a) * 14 + 6); ctx.lineTo(X + Math.cos(a) * 18, Y + Math.sin(a) * 14 - 14); ctx.lineTo(X + Math.cos(a) * 18 + 5, Y + Math.sin(a) * 14 + 6); ctx.fill(); } }
       for (const c of F.chests) if (S[c.j * COLS + c.i]) IS.chest(ctx, Fr.x + c.i * T + T / 2, Fr.y + c.j * T + T / 2, c.open, now);
       if (Lf.boss) { const X = wx(f, Lf.boss[0]), Y = wy(Lf.boss[1]); if (q.boss) { IS.circle(ctx, X, Y, 46, "#8ad8ff", now); text(C.circleLabel || "回到地面", X, Y - 60, "#bfe8ff", 13, 900); } }
+      C.drawFloor?.(now, f, H);
     }
     function draw(now) {
       const f = floorOf(me.x), Lf = L[f];
-      if (Lf.boss && !q.boss && seen[f][Lf.boss[1] * COLS + Lf.boss[0]]) { R.EnemyArt[C.boss.art](ctx, { r: C.boss.r || 40, alive: true }, { x: wx(f, Lf.boss[0]), y: wy(Lf.boss[1]) }, now); text(C.boss.name, wx(f, Lf.boss[0]), wy(Lf.boss[1]) - (C.boss.labelDy || 110), C.boss.color || "#c8a8ff", 14, 900); }
+      C.drawTop?.(now, f, H);
+      if (C.drawBoss && Lf.boss && !q.boss && seen[f][Lf.boss[1] * COLS + Lf.boss[0]]) C.drawBoss(now, wx(f, Lf.boss[0]), wy(Lf.boss[1]), H);
+      else if (Lf.boss && !q.boss && seen[f][Lf.boss[1] * COLS + Lf.boss[0]]) { R.EnemyArt[C.boss.art](ctx, { r: C.boss.r || 40, alive: true }, { x: wx(f, Lf.boss[0]), y: wy(Lf.boss[1]) }, now); text(C.boss.name, wx(f, Lf.boss[0]), wy(Lf.boss[1]) - (C.boss.labelDy || 110), C.boss.color || "#c8a8ff", 14, 900); }
     }
     function drawEnemy(e, now, red) {
       const f = floorOf(e.x), [, i, j] = tileOf(e.x, e.y);
@@ -285,6 +293,6 @@
       c.fillStyle = "#e8e0f0"; c.font = "900 12px 'Noto Sans TC',sans-serif"; c.textAlign = "left"; c.textBaseline = "top"; c.fillText(`第 ${f + 1} 層 / ${NF}`, 6, 4);
       return true;
     }
-    return { update, click, draw, drawFloor, drawEnemy, blocked, hideOnMini, miniOverride, _api: api, dbg: { q, L, M, goFloor, wx, wy, floorOf, pressPillar } };
+    return { update, click, draw, drawFloor, drawEnemy, blocked, hideOnMini, miniOverride, _api: api, dbg: { q, L, M, H, goFloor, wx, wy, floorOf, pressPillar } };
   };
 })();
