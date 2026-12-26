@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/up00404.js": "20261226235555" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/up00404.js": "20261227001925" });
 // #UP00404 不死者的宮殿（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   外面（大地圖）：黑夜，只看得見身邊；點燃三座聖火盆（點下去就點燃，但周圍的亡者會醒來＝一場戰鬥），吊橋放下來 → 走到宮殿大門 → 進入宮殿
 //   墓園裡有些墳墓靠近就會爬出白骨兵（每座只會爬一次）
@@ -185,46 +185,29 @@
       return baseAct ? baseAct(a, b) : false;
     };
 
-    // ===== 永夜的動畫（全畫面）=====
+    // ===== 永夜登場（使用者 12/27：永夜也只是財團永的對話框特效 → R.EiCaption，fx: "moon"）→ 煉化（全畫面）=====
     function cutscene(done) {
-      api.pauseBgm?.();
+      api.pauseBgm?.(); api.sfx?.("sounds/rex-roar.mp3");
+      const say = R.EiCaption ? R.EiCaption.show({ name: "永夜", fx: "moon" }, RT.god) : Promise.resolve();
+      say.then(() => refine(done));
+    }
+    function refine(done) {
       const cv = document.createElement("canvas"), c = cv.getContext("2d");
       Object.assign(cv.style, { position: "fixed", inset: "0", width: "100vw", height: "100vh", zIndex: 9999, background: "#000" });
       const W = (cv.width = 1280), Hh = (cv.height = 720);
       document.body.appendChild(cv);
       const skip = document.createElement("button"); skip.textContent = "跳過"; skip.className = "ghost";
       Object.assign(skip.style, { position: "fixed", right: "18px", bottom: "18px", zIndex: 10000 }); document.body.appendChild(skip);
-      const t0 = performance.now(); let end = false;
+      const t0 = performance.now() - 13000; let end = false;          // 時間軸接在原本的 13 秒之後
       const finish = () => { if (end) return; end = true; cv.remove(); skip.remove(); api.resumeBgm?.(); done(); };
       skip.addEventListener("click", finish);
       const caption = (str, a = 1) => { c.save(); c.globalAlpha = a; c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(0, Hh - 130, W, 130); c.fillStyle = "#f4ecf8"; c.font = "900 24px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; const L2 = str.replace(/<br>/g, "\n").split("\n"); L2.forEach((l, k) => c.fillText(l, W / 2, Hh - 70 - (L2.length - 1) * 18 + k * 36)); c.restore(); };
-      const stars = Array.from({ length: 120 }, (_, k) => [IS.hash(k, 3) % W, (IS.hash(k, 5) % 500), (k % 3) + 1]);
-      const sky = (red = 0) => { c.fillStyle = red ? `rgb(${10 + red * 30},4,${16 - red * 6})` : "#05040c"; c.fillRect(0, 0, W, Hh); for (const [x, y, z] of stars) { c.fillStyle = `rgba(255,255,255,${0.3 + 0.2 * z})`; c.fillRect(x, y, z, z); } };
       const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
-      const MX = W / 2, MY = 300, MR = 130;
+      const MX = W / 2;
       function frame(now) {
         if (end) return;
         const t = (now - t0) / 1000;
-        if (t < 13) {
-          sky(t > 4.5 ? ease((t - 4.5) / 1.5) : 0);
-          if (t < 6) {
-            // 一輪月相：眉月 → 滿月 → 新月（停在新月、轉紅）
-            const p = Math.min(1, t / 4.5), d = MR * 0.16 + (MR * 2.1 - MR * 0.16) * (1 - Math.abs(2 * p - 1)), dir = p < 0.5 ? -1 : 1;
-            const red = ease((t - 4.5) / 1);
-            c.save(); c.beginPath(); c.arc(MX, MY, MR, 0, Math.PI * 2); c.clip();
-            c.fillStyle = `rgb(${242 - red * 10},${236 - red * 200},${210 - red * 180})`; c.fillRect(MX - MR, MY - MR, MR * 2, MR * 2);
-            c.fillStyle = t > 4.5 ? `rgb(${10 + red * 30},4,${16 - red * 6})` : "#05040c"; c.beginPath(); c.arc(MX + dir * d, MY, MR * 1.02, 0, Math.PI * 2); c.fill();
-            c.restore();
-          } else if (t < 13) {
-            // 紅色的新月轉成嘴巴，再長出另外三道 → 三月凶面 → 變成「夜」字
-            const k = ease((t - 6) / 1.4), rot = -Math.PI / 2 * k;
-            const face = ease((t - 7.4) / 1.4), toNight = ease((t - 11) / 1.6);
-            if (face < 1) { c.save(); c.translate(MX - 40 * k, MY + 60 * k); c.rotate(rot); c.globalAlpha = 1 - face * 0.9; c.fillStyle = "#e8202a"; c.shadowColor = "#e8202a"; c.shadowBlur = 30; c.beginPath(); c.arc(0, 0, MR, Math.PI * 0.55, Math.PI * 1.45); c.arc(MR * 0.2, 0, MR * 0.9, Math.PI * 1.4, Math.PI * 0.6, true); c.closePath(); c.fill(); c.restore(); }
-            if (face > 0) { c.save(); c.globalAlpha = face * (1 - toNight); IS.threeMoon(c, MX, MY, 210 * (1 + Math.sin(t * 3) * 0.02), 1, 4); c.restore(); }
-            if (toNight > 0) { c.save(); c.globalAlpha = toNight; c.fillStyle = "#e8202a"; c.shadowColor = "#e8202a"; c.shadowBlur = 40; c.font = `900 ${Math.round(220 + 40 * toNight)}px 'Noto Serif TC','Noto Sans TC',serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("夜", MX, MY + 10); c.restore(); }
-            if (t > 8.6) caption(`永夜：「${RT.god}」`, ease((t - 8.6) / 0.6));
-          }
-        } else if (t < 22) {
+        if (t < 22) {
           // 煉化：城堡崩塌、外面的月亮是三月凶面、手掌從瓦礫裡站起來、拔出鬼火劍
           const sh = t < 16.5 ? Math.sin(t * 60) * 10 * (1 - (t - 13) / 3.5) : 0;
           c.save(); c.translate(sh, sh * 0.6);
@@ -245,7 +228,7 @@
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
-      api.sfx?.("sounds/rex-roar.mp3"); setTimeout(() => !end && api.sfx?.("sounds/slime-slam.mp3"), 13200); setTimeout(() => !end && api.sfx?.("sounds/dragon-wings.mp3"), 16000);
+      api.sfx?.("sounds/slime-slam.mp3"); setTimeout(() => !end && api.sfx?.("sounds/dragon-wings.mp3"), 3000);
     }
     h.dbg = Object.assign(h.dbg || {}, { cutscene, altarAt: (H, f) => altarAt(H, f) });
     return h;

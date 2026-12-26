@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261226235555" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261227001925" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -116,7 +116,8 @@
   //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動、越來越慢 → 這位成員自己的特效 → 台詞一個字一個字打出來
   //   永逸（fx: "hat"）：弄臣帽落下來，剛好罩住第二個字的位置 → 抖一抖、鈴鐺響 → 帽子掀起來，「逸」伴隨彩帶出現 → 帽子轉著飛走、消失
   //   show({ name: "永逸", fx: "hat" }, 台詞) → Promise（點一下：先跳過動畫，再點一下關掉）
-  const EI = ["遠", "動", "存", "恆", "逝", "寧", "逸"];
+  //   永夜（fx: "moon"；使用者 12/27：永夜也只是財團永的對話框特效）：第二個字的位置出現月亮 → 一輪月相 → 停在新月、轉紅 → 紅色新月轉向、變成兇面的嘴，長出另外三筆＝三月凶面（新月本身就是嘴，不會同時有新月和兇面）→ 變成紅色的「夜」字
+  const EI = ["遠", "動", "存", "恆", "逝", "寧", "逸", "夜"];
   R.EiCaption = {
     show(m, text) {
       return new Promise((done) => {
@@ -157,6 +158,24 @@
               for (let i = 0; i < 80; i++) conf.push({ x: cx, y: cy - 10, vx: (Math.random() - 0.5) * 7, vy: -2 - Math.random() * 6, c: ["#e81e1e", "#f4c000", "#b8e020", "#3a8ae0", "#fff"][i % 5], a: Math.random() * 6, w: 4 + Math.random() * 6 });
             }
             if (!fxEnd) { g.save(); g.globalAlpha = Math.max(0, alpha); jesterHat(g, hx, hy, 0.42 * sc, rot, now); g.restore(); }
+          } else if (landed && m.fx === "moon" && !fxEnd) {
+            const k = (now - landed) / 1000, cx = 150, cy = 150, MR = 22, IS = R.Isekai;
+            const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x)), red = ease((k - 1.6) / 0.5);
+            if (k < 2.1) {                                                     // 一輪月相：眉月 → 滿月 → 新月，停在新月、轉紅
+              const p = Math.min(1, k / 1.6), d = MR * 0.16 + (MR * 2.1 - MR * 0.16) * (1 - Math.abs(2 * p - 1)), dir = p < 0.5 ? -1 : 1;
+              g.save(); g.beginPath(); g.arc(cx, cy, MR, 0, Math.PI * 2); g.clip();
+              g.fillStyle = `rgb(${242 - red * 10},${236 - red * 200},${210 - red * 180})`; g.fillRect(cx - MR, cy - MR, MR * 2, MR * 2);
+              g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(cx + dir * d, cy, MR * 1.02, 0, Math.PI * 2); g.fill(); g.restore();
+            } else if (k < 4.2) {                                              // 紅色新月轉向，就是兇面的嘴；接著長出另外三筆＝三月凶面 → 「夜」（新月和兇面不會同時出現：新月本身變成嘴）
+              const q = ease((k - 2.1) / 0.6), grow = (k - 2.7) / 0.8, toNight = ease((k - 3.6) / 0.5), S = 38, Mo = IS.moonStroke.mouth;
+              g.save(); g.globalAlpha = 1 - toNight;
+              // 嘴：一開始弧心在月亮的中心、開口朝右（像「(」的新月），轉到兇面上嘴的位置和方向
+              const s0 = MR / 0.5, sc = s0 + (S - s0) * q, rot = (Math.PI - Mo.mid) * (1 - q);
+              const ax = cx + Mo.cx * S * q, ay = cy + Mo.cy * S * q;
+              g.translate(ax, ay); g.rotate(rot); IS.moonStroke(g, -Mo.cx * sc, -Mo.cy * sc, sc, Mo.idx, 1); g.restore();
+              if (grow > 0) { g.save(); g.globalAlpha = 1 - toNight; for (let i = 0; i < 3; i++) IS.moonStroke(g, cx, cy, S * (1 + Math.sin(k * 6) * 0.02), i, grow * 3 - i); g.restore(); }
+              if (toNight > 0 && !named) { named = now; B.textContent = sec; B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.transition = "transform .3s, opacity .5s"; B.style.opacity = 0; requestAnimationFrame(() => { B.style.opacity = 1; B.style.transform = "scale(1.3)"; setTimeout(() => (B.style.transform = ""), 320); }); }
+            } else fxEnd = now;
           } else if (landed && !named) { named = now; B.textContent = sec; }
           for (const p of conf) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.a += 0.25; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.w / 2, -2, p.w, 4); g.restore(); }
           conf = conf.filter((p) => p.y < 320);
@@ -164,7 +183,7 @@
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
-        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
+        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; if (m.fx === "moon") { B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.opacity = 1; } landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
       });
     },
   };

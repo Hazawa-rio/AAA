@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226235555" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261227001925" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -388,6 +388,15 @@
     (s) => arcPts(0.72 * s, -0.12 * s, 0.32 * s, 0.6 * s, Math.PI * 0.9, Math.PI * 1.45),                // 右上
     (s) => arcPts(0.42 * s, -0.12 * s, 0.45 * s, 0.6 * s, Math.PI * 0.05, Math.PI * 0.78),              // 下：嘴（右邊往上翹）
   ];
+  // 單獨一筆（idx＝第幾筆、frac＝畫到多長；粗細照整筆的比例，不會因為畫一半就變形）：給永夜的「新月轉向變成兇面」用
+  function moonStroke(c, x, y, s, idx, frac = 1, color = "#e8202a") {
+    const pts = MOON_STROKES[idx](s), n = Math.max(1, Math.round((pts.length - 1) * Math.max(0, Math.min(1, frac)))), w = s * 0.11;
+    c.save(); c.translate(x, y); c.strokeStyle = color; c.lineCap = "round"; c.shadowColor = color; c.shadowBlur = s * 0.12;
+    for (let k = 1; k <= n; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); }
+    c.restore();
+  }
+  // 嘴那一筆的弧心（以臉的中心為原點，乘上 s）
+  moonStroke.mouth = { idx: 3, cx: 0.42, cy: -0.12, mid: Math.PI * 0.415 };
   function threeMoon(c, x, y, s, alpha = 1, k = 4, color = "#e8202a") {
     c.save(); c.translate(x, y); c.globalAlpha *= alpha; c.strokeStyle = color; c.lineCap = "round";
     c.shadowColor = color; c.shadowBlur = s * 0.12;
@@ -438,7 +447,7 @@
   EA.isDemonPalm = (c, u, p, now) => { const r = (u.r || 56) * 0.62; al(c, u); shadow(c, p.x, p.y + r * 2.4, r * 1.1, 0.2); demonPalm(c, p.x, p.y - r * 0.9 + Math.sin(now / 400) * 5, r, now, true); c.globalAlpha = 1; };
   EA.isDemonPalm.top = 120;
 
-  R.Isekai = { D, soulFire, threeMoon, demonPalm, ghostSword, ground, tree, house, chest, banner, fire, crystal, circle, rock, water, person, dragon, shadow, hash, rr };
+  R.Isekai = { D, soulFire, threeMoon, moonStroke, demonPalm, ghostSword, ground, tree, house, chest, banner, fire, crystal, circle, rock, water, person, dragon, shadow, hash, rr };
 
   // ===== 敵人、戰鬥場地 =====
   if (R.CONFIG) {
