@@ -1,10 +1,11 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226081112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226081356" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
 //         可能是外面（逃出去＝SSS 的報酬），也可能只是下一個地點（下一段故事）；逃生指示燈指的門機率比較高，但不保證
 //   每走進一個地點，崩壞與否是隨機的；沒崩壞的地點也可能突然崩壞（沒有前兆）。崩壞＝濾鏡＋切歌＋各種東西出現
 //   倒下（地圖上被螞蟻、雨扣光生命）＝這輪冒險結束；被融化的人、推擠的東西、那張臉碰到＝戰鬥
+//   外面的事（使用者 12/26）：不要那麼容易得知——畫面上沒有任何標題、讀數，只偶爾浮出一句沒頭沒尾的話
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.WorldHooks = R.WorldHooks || {};
@@ -115,27 +116,23 @@
     }
     window.addEventListener("pagehide", () => au?.pause());
 
-    // ===== 缸外（碰不到、看得到）=====
+    // ===== 外面的聲音（碰不到、偶爾聽得到；使用者 12/26：不要那麼容易得知缸中大腦這件事）=====
+    //   平常什麼都沒有；偶爾浮出一句、幾秒後淡掉。看不出是誰、在哪裡
     let el = document.getElementById("iiHud");
     if (!el) {
       el = document.createElement("div"); el.id = "iiHud"; el.className = "ii-hud";
-      el.innerHTML = `<div class="ii-head"><b>缸外</b><span>受試者 #いI31252</span></div><canvas width="200" height="44"></canvas><div class="ii-log"></div><button type="button" data-ii="soft"></button>`;
+      el.innerHTML = `<div class="ii-log"></div>`;
       document.body.appendChild(el);
-      el.addEventListener("click", (e) => { if (e.target.closest("[data-ii=soft]")) { II.setSoft(!II.soft()); hud(); } });
     }
-    const eeg = el.querySelector("canvas").getContext("2d");
-    let logT = 4, logText = pick(D.outside.logs), eegPts = Array(100).fill(0), afterQ = null;
-    function hud() {
-      el.querySelector(".ii-log").textContent = logText;
-      el.querySelector("[data-ii=soft]").textContent = II.soft() ? "和諧模式：開" : "和諧模式：關";
-      el.classList.toggle("bad", !!st.loc.collapsed && !II.soft());
+    let sw = document.getElementById("iiSoftBtn");
+    if (!sw) {
+      sw = document.createElement("button"); sw.id = "iiSoftBtn"; sw.type = "button"; sw.className = "ii-soft";
+      document.body.appendChild(sw);
+      sw.addEventListener("click", () => { II.setSoft(!II.soft()); hud(); });
     }
-    function drawEEG() {
-      eegPts.shift(); eegPts.push((Math.random() - 0.5) * (st.loc.collapsed ? 36 : 8) + Math.sin(performance.now() / 180) * 4);
-      eeg.fillStyle = "#0a0f0c"; eeg.fillRect(0, 0, 200, 44); eeg.strokeStyle = st.loc.collapsed ? "#e83a3a" : "#5ad88a"; eeg.lineWidth = 1.5; eeg.beginPath();
-      eegPts.forEach((v, i) => { const x = i * 2, y = 22 + v; i ? eeg.lineTo(x, y) : eeg.moveTo(x, y); }); eeg.stroke();
-    }
-
+    let logT = rnd(25, 45), logText = "", showT = 0, afterQ = null;
+    function hud() { sw.textContent = II.soft() ? "和諧模式：開" : "和諧模式：關"; }
+    function voice(t) { logText = t; showT = 9; el.querySelector(".ii-log").textContent = t; el.classList.add("on"); el.classList.toggle("bad", !!st.loc.collapsed && !II.soft()); }
     // ===== 敘事者 =====
     function narrate(dt) {
       const Lc = st.loc;
@@ -152,7 +149,7 @@
     function collapse() {
       const Lc = st.loc; if (Lc.collapsed) return;
       Lc.collapsed = true; for (const s of Lc.shown) s.g = II.glitchText(s.raw, 0.5);
-      music(true); hud(); afterQ = 4;
+      music(true); hud(); afterQ = rnd(5, 9);
     }
     function melt(kind) {
       const ok = st.loc.people.filter((p) => p.s === "ok"); if (!ok.length) return false;
@@ -245,9 +242,9 @@
     function update(dt) {
       if (dead || leaving) return;
       if (!started) { started = true; music(st.loc.collapsed); hud(); if (!II.asked()) askSoft(); }
-      if ((logT -= dt) <= 0) { logT = rnd(28, 45); logText = pick(D.outside.logs); hud(); }
-      if (afterQ != null && (afterQ -= dt) <= 0) { afterQ = null; logText = pick(D.outside.after); logT = rnd(20, 30); hud(); }
-      drawEEG();
+      if ((logT -= dt) <= 0) { logT = rnd(45, 80); voice(pick(D.outside.logs)); }
+      if (afterQ != null && (afterQ -= dt) <= 0) { afterQ = null; logT = rnd(30, 50); voice(pick(D.outside.after)); }
+      if (showT > 0 && (showT -= dt) <= 0) el.classList.remove("on");
       if (api.isBusy()) return;
       st.loc.t += dt;
       narrate(dt); danger(dt); moveThreats(dt);

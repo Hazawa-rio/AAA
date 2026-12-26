@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226081112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261226081356" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）

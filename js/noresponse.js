@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/noresponse.js": "20261226081112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/noresponse.js": "20261226081356" });
 // #NO09080 無人響應（SS 級；使用者 12/26）：敵人、戰鬥房間、畫法（R.NoArt：戰鬥、地圖共用）、罹難者的 AI
 //   資料在 js/data/noresponse.js；玩法在 js/worlds/no09080.js
 //   畫風：人形＝方塊＋特徵（凍僵的遇難者＝結霜的方塊；揮手的人＝白色的方塊，頭上一盞搖晃的提燈——不畫手）
