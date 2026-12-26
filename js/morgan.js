@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227022904" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227023405" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -23,6 +23,9 @@
   function taunt(b, u, key) {
     const T = M.taunts?.[key];
     if (!T?.lines?.length || Math.random() > (T.chance ?? 1)) return;
+    const last = (u.state.tauntAt = u.state.tauntAt || {}), now = performance.now();
+    if (key !== "cigar" && key !== "twoGuns" && key !== "start" && now - (last[key] || -1e9) < (M.tauntGap ?? 3.5) * 1000) return;   // 同一個時機不連續洗版
+    last[key] = now;
     const line = pick(T.lines);
     u.state.talk = { text: line, until: performance.now() + 2600 };
     b.say(`傑德：「${line}」`);
@@ -185,16 +188,14 @@
 
   // ===== 第二階段 =====
   async function phase2(b, u) {
+    // 使用者 12/27：轉階段不用大招橫幅、不描述動作——只有他自己說的話（畫面上的雪茄、雙槍照畫）
     u.state.p2 = true;
-    b.emit({ type: "bossUlt", unit: u, text: "用槍點燃雪茄" });
-    b.say("傑德把槍口湊到嘴邊的雪茄上——砰。他深深吸了一口。");
     u.state.cigar = performance.now();
     taunt(b, u, "cigar");
     await b.wait(0.9);
     b.heal(u, Math.round(u.maxHp * B0.phase2.heal), "（雪茄）");
     u.maxAp = (u.maxAp || u.def.ap) + B0.phase2.ap; u.ap += B0.phase2.ap;
     await b.wait(0.4);
-    b.say("傑德從腰後抽出第二把左輪——雙槍。");
     taunt(b, u, "twoGuns");
     await b.wait(0.5);
   }

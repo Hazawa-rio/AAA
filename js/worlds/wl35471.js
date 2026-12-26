@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227022904" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227023405" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -113,18 +113,18 @@
     }
 
     // ===== 打完仗回來：抓到了誰、逼問手下 =====
-    let pendingMsg = [];
+    let pendingMsg = [], fangMsg = "", fangWho = null;
     for (const id of wl.roster) {
       if (wl.caught.includes(id) || !(run.defeated || []).includes(`wlO_${id}`)) continue;
       const O = outlawDef(id); wl.caught.push(id); wl.o[id].state = "caught";
       if (wl.target === id) wl.target = null;
       run.gold += O.bounty;
       if (id === "morgan") {
-        // 傑德不會被逮捕：放話、交出斷牙項鍊後逃走（使用者 12/26）
+        // 傑德不會被逮捕：他自己說完話就走了（使用者 12/26 原文；12/27：說話人是他、不描述動作；項鍊只是拿去交差的，不是寶物）
         const you = R.Net?.peers?.length ? "你們" : "你";
-        let gift = "";
-        if (R.Items && O.necklace) { const r = R.Items.give(api.CH.id, O.necklace); gift = `<br><br>得到寶物「${esc(R.Items.get(O.necklace).name)}」${r.ok ? "" : "（" + esc(r.text) + "）"}`; }
-        pendingMsg.push(O.defeat.map((l) => `「${esc(l.replace("{you}", you))}」`).join("<br>") + `<br><br><i>${esc(O.defeatNote)}</i><br>賞金 <b>${O.bounty}</b> 金幣。` + gift);
+        fangMsg = O.defeat.map((l) => `「${esc(l.replace("{you}", you))}」`).join("<br><br>");
+        fangWho = { name: O.name, face: O.face, color: O.color };
+        pendingMsg.push(`「${esc((O.defeatSheriff || "").replace("{bounty}", O.bounty))}」`);
         continue;
       }
       let msg = `${O.name} 落網！${O.lose || ""}<br>警長把賞金 <b>${O.bounty}</b> 金幣送來了。`;
@@ -146,7 +146,9 @@
       const l = clue(id, ["excludeMost"], `手下招了（${outlawDef(id).short}）`);
       pendingMsg.push(`你揪住最後一個還站得起來的手下逼問——<br>「別、別開槍！我說！」<br><i>${esc(l || "……他知道的也不多。")}</i>`);
     }
-    if (pendingMsg.length) { save(); setTimeout(() => api.dlg("狂野之地", { name: "警長・哈蘭", face: "警", color: "#4a4a5a" }, pendingMsg.join("<hr>"), "", "", true), 700); }
+    const sheriffDlg = () => api.dlg("狂野之地", { name: "警長・哈蘭", face: "警", color: "#4a4a5a" }, pendingMsg.join("<hr>"), "", "", true);
+    if (fangMsg) { save(); setTimeout(() => { api.dlg("狂野之地", fangWho, fangMsg, "", "", true); const pnl = document.getElementById("wxPanel"); if (!pendingMsg.length || !pnl) return; const mo = new MutationObserver(() => { if (pnl.classList.contains("hidden")) { mo.disconnect(); setTimeout(sheriffDlg, 300); } }); mo.observe(pnl, { attributes: true, attributeFilter: ["class"] }); }, 700); }
+    else if (pendingMsg.length) { save(); setTimeout(sheriffDlg, 700); }
 
     // ===== 足跡（選了搜查對象才會出現：在真正的藏身處附近）=====
     function makeTracks(id) {

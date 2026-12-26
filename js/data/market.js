@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/market.js": "20261227022904" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/market.js": "20261227023405" });
 // #SM90142 大採購的地方（A 級；使用者 12/26）的數值、商品、雜物、廣播
 //   程式：js/maps/sm90142.js（地圖）、js/worlds/sm90142.js（玩法）
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -42,7 +42,7 @@ RPG.Data.add("market", {
     { "item": "exitGoldfish", "price": 320, "slots": 1 }
   ],
   "// treasures": "精品玻璃櫃：每次來隨機擺 count 件寶物（還沒有的、不是專武／紀念品／手炮；exclude＝Boss 親手給的、不賣）；價格照稀有度",
-  "treasures": { "count": 5, "exclude": ["wlFangNecklace", "noRadio"], "price": { "common": 90, "rare": 170, "epic": 290, "legendary": 480 } },
+  "treasures": { "count": 5, "exclude": ["noRadio"], "price": { "common": 90, "rare": 170, "epic": 290, "legendary": 480 } },
 
   "// junk": "沒用的低價雜物（使用者 12/26：為了把控價格，要去找這些東西把購物車塞滿）。結帳之後丟進出口的回收箱，不會放進行囊。每次來隨機挑 junkPerVisit 個地點，每個地點放 1 個（兩成機會 2 個）——要滿賣場找",
   "junk": [

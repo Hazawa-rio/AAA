@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261227022904" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261227023405" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1054,12 +1054,6 @@ RPG.Data.add("items.list", {
     "desc": "極星七號的手提收音機，指針停在 7.15。偶爾會自己說一聲「收到」。攻擊 +5、速度 +1；完美閃避時回復 10% 生命",
     "stats": { "atk": 5, "spd": 1 }, "heal": 0.1, "source": "無人響應・打倒罹難者",
     "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"22\" height=\"15\" rx=\"3\" fill=\"#8aa8c0\" stroke=\"#2a3a4a\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"18.5\" r=\"4\" fill=\"#2a3a4a\"/><rect x=\"18\" y=\"15\" width=\"6\" height=\"2\" fill=\"#2a3a4a\"/><rect x=\"18\" y=\"19\" width=\"6\" height=\"2\" fill=\"#2a3a4a\"/><path d=\"M10 11 L22 3\" stroke=\"#2a3a4a\" stroke-width=\"2\"/></svg>"
-  },
-  "wlFangNecklace": {
-    "id": "wlFangNecklace", "name": "獠牙的斷牙項鍊", "rarity": "legendary",
-    "desc": "傑德・「獠牙」・摩根脖子上那顆斷掉的犬齒，用皮繩串著。「往後的路我罩著你們。」攻擊 +6、速度 +1；每場戰鬥第一次受到致命傷害時，留下 1 點生命",
-    "stats": { "atk": 6, "spd": 1 }, "source": "狂野之地・打贏傑德・「獠牙」・摩根（他不會被逮捕，會把項鍊交給你）",
-    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M6 6 Q16 20 26 6\" fill=\"none\" stroke=\"#6a4422\" stroke-width=\"2.5\"/><path d=\"M13 13 L16 28 L19 13 Z\" fill=\"#f4ecd8\" stroke=\"#3a2a1a\" stroke-width=\"1.6\"/><path d=\"M16 20 L19 13\" stroke=\"#3a2a1a\" stroke-width=\"1.2\"/><path d=\"M14 19 L18 21\" stroke=\"#a83a2a\" stroke-width=\"1.4\"/></svg>"
   },
   "gfSpring": {
     "id": "gfSpring", "name": "彈簧小丑的發條", "rarity": "epic",
