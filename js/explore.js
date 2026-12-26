@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226164046" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226165011" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1047,6 +1047,7 @@
     P.addCoins(st.coins);
     if (st.xp && R.Progress) R.Progress.addXp(trip.char, st.xp);
     const rk = R.Adventure.finishTrip({ world: trip.world, done: trip.done, license: st.license, gold: run.gold, items: run.items, flags: trip.flags, failed: [...(run.scared ? trip.accepted.filter((x) => !trip.done.includes(x)) : []), ...(trip.failedQ || [])] });
+    if (!trip.transit && R.Transit?.explored(trip)) { const adv = R.Adventure.get(); if (adv) { adv.sealed = [...new Set([...(adv.sealed || []), trip.world])]; R.Adventure.save(adv); } }      // 使用者 12/26：正規化完畢並離開的非過渡時空不能再進
     P.clearTrip();
     try { sessionStorage.setItem("rpg.lastReward", JSON.stringify({ coins: st.coins, xp: st.xp, license: st.license, world: W0.code + " " + W0.name, gold: run.gold, rank: rk, scared: !!run.scared, lines: run.scared || trip.failedQ?.length ? st.lines : undefined })); } catch (e) { /* 忽略 */ }
     location.href = "tavern.html";

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226164046" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226165011" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -970,7 +970,7 @@ try {
         <button type="button" class="ghost small" data-act="boardRefresh" ${t.status === "plan" ? "" : "disabled"}>刷新委託牆</button>
         ${rank !== "C" ? `<label class="tv-note" style="margin:0;display:flex;align-items:center;gap:4px"><input type="checkbox" data-act="hideLow" ${hideLow() ? "checked" : ""}>隱藏低於 ${rank} 級的時空</label>` : ""}</div>
         <p class="tv-note" style="margin:0 0 8px">執照不限制能接哪張委託；比你的執照（${rank}）高的時空比較危險，回報也比較多。</p>`;
-      html += `<div class="banners">${[...boardWorlds(), ...boardCampaigns()].map((wid) => [wid, CM.WORLDS[wid]]).map(([wid, W], i) => {
+      html += `<div class="banners">${[...boardWorlds(), ...boardCampaigns()].filter((wid) => !R.Adventure.get()?.sealed?.includes(wid)).map((wid) => [wid, CM.WORLDS[wid]]).map(([wid, W], i) => {
         const n = CM.ofWorld(wid).length, mine = t.accepted.filter((x) => CM.get(x).world === wid).length, camp = !!W.campaign;
         return `<button type="button" class="banner${W.ready === false ? " soon" : ""}${camp ? " campaign" : ""}" style="--wc:${W.color};--tilt:${tilt[i % tilt.length]}deg" data-act="wtab" data-w="${wid}" aria-label="${camp ? "戰役 " : ""}${W.code} ${esc(W.name)}">
           <span class="pin" aria-hidden="true"></span>
@@ -1097,6 +1097,7 @@ try {
     const CM = R.Commissions, RK = CM.RANKS, ri = RK.indexOf(rank);
     const ranks = CM.ofWorld(wid).map((c) => RK.indexOf(c.rank || CM.WORLDS[wid].rank || "C"));
     if (!ranks.length) return false;
+    if (R.Adventure.get()?.sealed?.includes(wid)) return false;      // 正規化完畢並離開過的時空（這輪冒險不能再進）
     if (hideLow() && ri > 0 && !ranks.includes(ri)) return false;   // 隱藏低於執照等級的時空
     return true;
   }

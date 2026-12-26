@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/gf01225.js": "20261226164046" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/gf01225.js": "20261226165011" });
 // 地圖：#GF01225 危害禮品店（使用者 12/25，B 級）
 //   北：櫃台（壞脾氣店員＝櫃台上的禮物盒）；中：一排一排的貨架，上面堆滿禮物盒；南：門口（進來、離開）
 //   玩法在 js/worlds/gf01225.js；店員的畫法、Boss 戰在 js/gift-clerk.js；數值、台詞在 js/data/gift.js
