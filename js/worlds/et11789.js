@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226182934" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226191702" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）：清理熵增區域＝正規化（看得到的正規化）
 //   地上的熵＝亂碼樣的髒污，一格一格（js/data/entropy.js 的 cell）。四種熵：亂碼污漬、雜訊斑、黏稠的錯誤、結塊的壞軌
 //   清理工具（1／2／3 切換，0 收起；拿著工具時按住左鍵往滑鼠的方向清，點一下還是走路）：
@@ -196,6 +196,10 @@
     function renderBar() {
       if (!bar) {
         bar = document.createElement("div"); bar.className = "et-bar"; document.body.appendChild(bar);
+        // 使用者 12/26：工具列擋住對話框——面板、對話框開著時先藏起來（地圖的 update 在面板開著時不會跑，所以用 MutationObserver 盯著面板）
+        const pnl = document.getElementById("wxPanel"), sync = () => bar.classList.toggle("hide", !!pnl && !pnl.classList.contains("hidden"));
+        if (pnl) new MutationObserver(sync).observe(pnl, { attributes: true, attributeFilter: ["class"] });
+        sync();
         bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b && !api.isBusy()) { if (b.dataset.tool === "none") { q.tool = null; save(); renderBar(); } else setTool(b.dataset.tool); } });
       }
       const pump = q.pump >= 0 ? `水管：${q.pump + 1} 號水泵` : "水管：沒接";
@@ -238,6 +242,8 @@
       if (!normSaid && q.frac >= D.need) { normSaid = true; toast(L.norm); }
       quests();
       if ((barT -= dt) <= 0) { barT = 0.25; renderBar(); }
+      // 使用者 12/26：工具列擋住對話框——有面板、對話框開著時先藏起來
+      if (bar) bar.classList.toggle("hide", !!document.querySelector("#wxPanel:not(.hidden)") || api.isBusy());
       if ((saveT += dt) > 3) { saveT = 0; q.soft = [...soft]; save(); }
     }
 
