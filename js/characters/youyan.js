@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261227043712" });
 // 角色：悠魘（洋紅色的「悠」，卡池角色）
 // 表面上：來自■■■■的魔法少女，和使魔咕哩咕妞簽了契約，用魔法守護愛與正義
 // 隱藏簡介（酒館名牌架滑鼠移到簡介上才看得到）：鮫島事件時空的少女，人格被那裡的「異常現象」吃掉，成了高危異常現象的容器
@@ -171,7 +171,7 @@
       if (!early) b.bark(u, z.yan ? "yanBeam" : "beam");
       b.emit({ type: "yyBeam", x: z.x, y: z.y, r: z.r, yan: z.yan, weak: early && !R.upHas(up, "chain") });
       const name = z.yan ? "血肉囚牢" : "魔導法陣";
-      for (const e of b.targetsFor(u)) if (e.alive && R.dist(e.x, e.y, z.x, z.y) <= z.r + e.r * 0.5) b.damage(u, e, base, 1, `（${name}的光束${early ? "・提早噴發" : ""}）`);
+      for (const e of b.targetsFor(u)) if (e.alive && R.dist(e.x, e.y, z.x, z.y) <= z.r + e.r * 0.5) b.damageOnce(u, e, base, 1, `（${name}的光束${early ? "・提早噴發" : ""}）`);
     },
     // 被關在法陣裡的敵人走不出去：被推回法陣裡，順便撞法陣
     onEnemyAction(b, e, from) {
@@ -200,7 +200,7 @@
       if (!yan(u) || upg(u).w1 !== "mine" || id === "dream" || id === "move") return;
       const r = 130;
       b.emit({ type: "yyStarRing", x: u.x, y: u.y, r });
-      for (const e of b.targetsFor(u)) if (e.alive && R.dist(e.x, e.y, u.x, u.y) <= r + e.r) b.damage(u, e, 4 + u.atk * 0.3, 1, "（我的夢想・粉紅星星）");
+      for (const e of b.targetsFor(u)) if (e.alive && R.dist(e.x, e.y, u.x, u.y) <= r + e.r) b.damageOnce(u, e, 4 + u.atk * 0.3, 1, "（我的夢想・粉紅星星）");
     },
 
     skills: {
@@ -247,10 +247,10 @@
           b.emit({ type: "yyStar", x1: u.x, y1: u.y, x2: p.x2, y2: p.y2, dur: fly, yan: y, blast: R.upHas(upg(u), "spread") ? this.starBlast : 0 });
           if (!p.hits.length) b.say(`${nm}沒有打中任何敵人`);
           b.hitDelay = fly;
-          for (const e of p.hits) if (e.alive) b.damage(u, e, base, 1, `（${nm}）`);
+          for (const e of p.hits) if (e.alive) b.damageOnce(u, e, base, 1, `（${nm}）`);
           if (R.upHas(upg(u), "spread") && p.hits.length) {
             const h = p.hits[p.hits.length - 1];
-            for (const e of b.targetsFor(u)) if (e.alive && !p.hits.includes(e) && R.dist(e.x, e.y, h.x, h.y) <= this.starBlast + e.r) b.damage(u, e, base * 0.5, 1, `（${nm}炸開）`);
+            for (const e of b.targetsFor(u)) if (e.alive && !p.hits.includes(e) && R.dist(e.x, e.y, h.x, h.y) <= this.starBlast + e.r) b.damageOnce(u, e, base * 0.5, 1, `（${nm}炸開）`);
           }
           b.hitDelay = 0;
         },
@@ -265,7 +265,7 @@
           b.emit({ type: "yySwing", x: u.x, y: u.y, ang: s.ang, half: s.half, radius: s.radius, yan: y });
           const hits = b.targetsFor(u).filter((e) => R.geo.inSector(e.x, e.y, s, e.r));
           if (!hits.length) b.emit({ type: "miss", x: u.x + Math.cos(s.ang) * s.radius * 0.7, y: u.y + Math.sin(s.ang) * s.radius * 0.7 });
-          for (const e of hits) b.damage(u, e, y ? this.yanBase + u.atk * this.yanScale : this.base + u.atk * this.atkScale);
+          for (const e of hits) b.damageOnce(u, e, y ? this.yanBase + u.atk * this.yanScale : this.base + u.atk * this.atkScale);
         },
       },
 
@@ -353,7 +353,7 @@
             }
             path.push({ x: t.x, y: t.y });
             b.hitDelay = 0.3 + i * 0.16;
-            const n = b.damage(u, t, this.base + u.atk * this.atkScale, 1, `（觸手・第 ${i + 1} 下）`);
+            const n = b.damageOnce(u, t, this.base + u.atk * this.atkScale, 1, `（觸手・第 ${i + 1} 下）`);
             const got = b.heal(u, Math.round(n * gain), "（觸手吸取）");
             healed += got;
             if (healed >= want || u.hp >= u.maxHp) { i++; break; }
@@ -386,7 +386,7 @@
           b.say("……咕哩咕妞。");
           const spent = u.hp, foes = b.targetsFor(u).filter((e) => e.alive);
           b.hitDelay = total;
-          for (const e of foes) b.damage(u, e, spent * 1.1 + u.atk * 1.5, 1, `（咕哩咕妞・消耗 ${spent} 生命）`);
+          for (const e of foes) b.damageOnce(u, e, spent * 1.1 + u.atk * 1.5, 1, `（咕哩咕妞・消耗 ${spent} 生命）`);
           b.hitDelay = 0;
           setTimeout(() => {
             if (b.phase === "over" || !u.alive) return;

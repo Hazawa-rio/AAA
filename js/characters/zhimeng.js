@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261227043712" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過最大生命 25% 的傷害時，射程內的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -201,9 +201,12 @@
     },
 
     // ===== 傷害的小工具（hitDelay：傷害數字照舞步的時間錯開出現）=====
+    //   使用者 12/27：人偶技能的傷害要有成長曲線（攻擊力高才不會白費）——每一下＝基礎 ×（c0＋攻擊力×c1），攻擊力只算這一次（damageOnce）
+    //   Lv1（攻擊 20）和原本差不多、Lv60（攻擊 85）大約原本的 2 倍；數值在 js/data/characters.js 的 zhimeng.dollGrow
     hit(b, u, e, base, mult, note, delay) {
       b.hitDelay = delay || 0;
-      const n = b.damage(u, e, base, mult, note);
+      const G = this.dollGrow || { c0: 0.306, c1: 0.0392 };
+      const n = b.damageOnce(u, e, base * (G.c0 + u.atk * G.c1), mult, note);
       b.hitDelay = 0;
       return n;
     },

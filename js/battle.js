@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227043712" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -167,6 +167,8 @@
       clearInterval(this._projTimer);
       this.projectiles = [];
     }
+    // 攻擊力只算一次的傷害（見 damage 的 atkOnce）
+    damageOnce(src, dst, base, mult = 1, note = "") { this.atkOnce = true; try { return this.damage(src, dst, base, mult, note); } finally { this.atkOnce = false; } }
     wait(s) {
       return new Promise((res) => {
         const id = setTimeout(() => { this._timers.delete(id); res(); }, s * 1000);
@@ -917,7 +919,10 @@
       const df = this.defOf(dst);
       if (df < dst.df) note += "（破防）";
       if (mult === 0) { this.emit({ type: "miss", x: dst.x, y: dst.y, text: "無效" }); this.say(`${dst.name} 沒有受到傷害${note}`); return 0; }   // 倍率 0：完全無效（例如今日祕寶）
-      let amount = Math.max(1, Math.round(this.cfg.damage(base, src.atk, df) * mult * k));
+      // atkOnce：基礎值裡已經加了攻擊力（「base＋攻擊力×係數」，例如瑪莉卡、悠魘、織夢的人偶），公式就不再乘一次攻擊力（使用者 12/27：不然攻擊力會算兩次、變成平方成長）
+      //   改成乘一個固定的 atkOnceK（讓前期的傷害和原本差不多）；防禦照扣
+      const once = this.atkOnce && src;
+      let amount = Math.max(1, Math.round(this.cfg.damage(once ? base * (this.cfg.atkOnceK ?? 1.1) : base, once ? 0 : src.atk, df) * mult * k));
       if (guardK > 0) this.char.onGuard?.(this, dst, src, Math.round(amount * (1 - guardK) / guardK));
       // 護盾先吸收
       if (dst.shield > 0) {

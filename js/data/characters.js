@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261227043712" });
 // 適格者的資料與數值：簡介、基礎數值（stats）、成長（growth）、技能的名字、說明、數值（傷害 base、範圍、冷卻…）、被動、強化樹的說明、測試數值面板（tune）。
 // 一個角色一份：RPG.Data.add("char.<角色 id>", { ... })。程式（js/characters/<id>.js）裡只剩函式。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -4043,6 +4043,8 @@ RPG.Data.add("char.zhimeng", {
       1
     ]
   ],
+  "// dollGrow": "人偶技能（一同共舞、優雅躍動、重回舞台、真夢劇團）每一下的傷害＝基礎 ×（c0＋攻擊力×c1），攻擊力只算這一次（使用者 12/27：成長曲線）；乘上 atkOnceK 1.1 之後，Lv1 約 ×1.2（和原本一樣）、Lv60 約 ×4",
+  "dollGrow": { "c0": 0.306, "c1": 0.0392 },
   "skills": {
     "dance": {
       "name": "一同共舞",

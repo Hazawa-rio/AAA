@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227043712" });
 // 角色：瑪莉卡（索德綜合學院埃里托德分校的優秀畢業生，用蛇腹劍）
 // 魔力角色：只有在「燃火狀態」下，普攻和所有技能才會花魔力
 // 被動「烈火之舞」：燃火狀態下，所有攻擊都會在攻擊範圍留下火焰；敵人在火焰裡移動、或回合開始時站在火焰裡，就會被燒傷（傷害隨攻擊力提高）
@@ -126,7 +126,7 @@
           const hits = b.targetsFor(u).filter((e) => R.geo.inSector(e.x, e.y, sec, e.r));
           if (!hits.length) { b.say("……揮空了"); b.emit({ type: "miss", x: u.x + Math.cos(sec.ang) * sec.radius * 0.7, y: u.y + Math.sin(sec.ang) * sec.radius * 0.7 }); }
           // 每一下的傷害數字跟著動畫一下一下跳出來
-          for (let i = 0; i < n; i++) { b.hitDelay = i * 0.26 + 0.12; for (const e of hits) if (e.alive) b.damage(u, e, fire ? this.fireBase + u.atk * this.fireScale : this.base + u.atk * this.atkScale, 1, n > 1 ? `（第 ${i + 1} 下）` : ""); }
+          for (let i = 0; i < n; i++) { b.hitDelay = i * 0.26 + 0.12; for (const e of hits) if (e.alive) b.damageOnce(u, e, fire ? this.fireBase + u.atk * this.fireScale : this.base + u.atk * this.atkScale, 1, n > 1 ? `（第 ${i + 1} 下）` : ""); }
           b.hitDelay = 0;
           if (fire) for (const k of [0.45, 0.85]) C.leaveFire(b, u, u.x + Math.cos(sec.ang) * sec.radius * k, u.y + Math.sin(sec.ang) * sec.radius * k, 0.8);
         },
@@ -246,8 +246,8 @@
           C._blaze = { tid: t.id, until: performance.now() + B.air * 1000 };
           const splash = b.targetsFor(u).filter((e) => e !== t && e.alive && R.dist(e.x, e.y, at.x, at.y) <= B.splash + e.r);
           b.hitDelay = B.air;
-          if (t.alive) b.damage(u, t, total, 1, "（炙熱燃焰）");
-          for (const e of splash) if (e.alive) b.damage(u, e, total * B.splashMult, 1, "（炙熱燃焰・波及）");
+          if (t.alive) b.damageOnce(u, t, total, 1, "（炙熱燃焰）");
+          for (const e of splash) if (e.alive) b.damageOnce(u, e, total * B.splashMult, 1, "（炙熱燃焰・波及）");
           b.hitDelay = 0;
           setTimeout(() => { if (b.phase !== "over") { C.leaveFire(b, u, at.x, at.y, 1.6); b.emit(); } }, B.air * 1000);
         },
@@ -264,7 +264,7 @@
           b.emit({ type: "leap", unit: u, from: { x: u.x, y: u.y }, to: { x: u.x, y: u.y }, duration: air, height: 64 });
           b.emit({ type: "lash", x: u.x, y: u.y, ang: c.ang, half: 0.7, radius: this.dist + this.radius, hits: n, fire, circle: c, multi: 3, lift: 64 });
           const hits = this.predict(b, u, arg);
-          for (let i = 0; i < n; i++) { b.hitDelay = i * 0.26 + 0.12; for (const e of hits) if (e.alive) b.damage(u, e, base, 1, `（第 ${i + 1} 下）`); }
+          for (let i = 0; i < n; i++) { b.hitDelay = i * 0.26 + 0.12; for (const e of hits) if (e.alive) b.damageOnce(u, e, base, 1, `（第 ${i + 1} 下）`); }
           b.hitDelay = 0;
           if (fire) C.leaveFire(b, u, c.x, c.y, c.radius / C.passive.radius);
         },

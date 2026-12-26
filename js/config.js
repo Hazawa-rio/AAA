@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227025442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227043712" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -24,6 +24,7 @@ RPG.CONFIG = {
   turnSound: "sounds/turn-start.mp3",   // 輪到自己回合的提示音
   enemyTurnSound: "sounds/enemy-turn.mp3", // 輪到怪物時的警告音效
   enemyTurnDelay: 0.8,                   // 輪到怪物時先停頓幾秒才動手
+  atkOnceK: 1.1,                         // 攻擊力只算一次的傷害（基礎值已經加了攻擊力：瑪莉卡、悠魘、織夢的人偶）乘的固定倍率（使用者 12/27）
 
   // 傷害公式：技能寫的「基礎 × 攻擊力%」解讀為 基礎 × (1 + 攻擊力/100)，再扣防禦，最少 1
   // 要換公式只改這裡
