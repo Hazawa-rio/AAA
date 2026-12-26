@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226235112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226235555" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -351,6 +351,32 @@
   });
   EA.isSkyGuard.top = 32;
 
+  // ===== 沉沒王城 =====
+  EA.isDrowned = (c, u, p, now) => boxMon(c, u, p, now, "#7aa8b0", "#2a4a5a", (c, x, y, r) => {
+    c.fillStyle = "#5a6a6a"; c.fillRect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 0.55); c.fillStyle = "#1a2a2a"; c.fillRect(x - r * 0.7, y - r * 0.5, r * 1.4, r * 0.12);
+    c.fillStyle = "#8af0e8"; for (const k of [-1, 1]) c.fillRect(x + k * r * 0.32 - r * 0.1, y - r * 0.5, r * 0.2, r * 0.1);
+    c.strokeStyle = "#3a8a4a"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - r * 0.6, y - r * 0.35); c.quadraticCurveTo(x - r * 0.8, y + r * 0.3, x - r * 0.5, y + r * 0.8); c.moveTo(x + r * 0.5, y - r * 0.35); c.quadraticCurveTo(x + r * 0.75, y + r * 0.2, x + r * 0.6, y + r * 0.7); c.stroke();
+    c.fillStyle = "rgba(160,220,240,.7)"; c.beginPath(); c.arc(x + r * 0.9, y - r * (0.9 + ((now / 900) % 1)), r * 0.1, 0, Math.PI * 2); c.fill();
+  });
+  EA.isDrowned.top = 28;
+  EA.isSerpent = (c, u, p, now) => {
+    const r = u.r || 28, x = p.x, y = p.y; c.lineCap = "round";
+    c.strokeStyle = "#1a5a50"; c.lineWidth = r * 0.9; c.beginPath(); for (let k = 0; k <= 8; k++) { const t = k / 8, px = x - r * 1.6 + t * r * 2.6, py = y + Math.sin(now / 200 + t * 6) * r * 0.35; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+    c.strokeStyle = "#2a9a8a"; c.lineWidth = r * 0.6; c.stroke(); c.lineCap = "butt";
+    const hx = x + r * 1.0, hy = y + Math.sin(now / 200 + 6) * r * 0.35; c.fillStyle = "#2a9a8a"; c.beginPath(); c.ellipse(hx, hy - r * 0.2, r * 0.6, r * 0.45, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#f2e048"; c.beginPath(); c.arc(hx + r * 0.2, hy - r * 0.35, r * 0.1, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#e84a4a"; c.lineWidth = 2; c.beginPath(); c.moveTo(hx + r * 0.55, hy - r * 0.1); c.lineTo(hx + r * 0.85, hy - r * 0.05); c.stroke();
+  };
+  EA.isSerpent.top = 26;
+  EA.isDrownedKing = (c, u, p, now) => boxMon(c, u, p, now, "#5a9ab0", "#1a3a4a", (c, x, y, r) => {
+    c.fillStyle = "#c8a838"; c.beginPath(); c.moveTo(x - r * 0.7, y - r * 0.85); for (let k = 0; k < 5; k++) { c.lineTo(x - r * 0.7 + (k + 0.5) * r * 0.28, y - r * (k % 2 ? 1.05 : 1.35)); c.lineTo(x - r * 0.7 + (k + 1) * r * 0.28, y - r * 0.85); } c.closePath(); c.fill();
+    c.fillStyle = "#3a7a4a"; c.beginPath(); c.arc(x - r * 0.35, y - r * 1.0, r * 0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#8af0e8"; c.shadowColor = "#8af0e8"; c.shadowBlur = 10; for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * r * 0.3, y - r * 0.15, r * 0.1, 0, Math.PI * 2); c.fill(); } c.shadowBlur = 0;
+    c.strokeStyle = "rgba(200,220,220,.8)"; c.lineWidth = 2; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(x + k * r * 0.15, y + r * 0.15); c.quadraticCurveTo(x + k * r * 0.2, y + r * 0.6, x + k * r * 0.1, y + r * 0.9); c.stroke(); }
+    c.strokeStyle = "#c8a838"; c.lineWidth = 4; c.beginPath(); c.moveTo(x + r * 1.15, y + r * 0.9); c.lineTo(x + r * 1.15, y - r * 1.0); for (const dx of [-0.2, 0, 0.2]) { c.moveTo(x + r * (1.15 + dx), y - r * 1.0); c.lineTo(x + r * (1.15 + dx), y - r * 1.35); } c.stroke();
+  });
+  EA.isDrownedKing.top = 50;
+
   // ===== 三月凶面（財團永的「永夜」；使用者 12/26 的圖：左邊一道「(」、中間一道往右下彎、右上一道、下面一道往右上翹的大弧＝嘴）=====
   //   taper(c, pts, w)：一條兩頭尖、中間粗的筆畫
   function taper(c, pts, w) { for (let k = 1; k < pts.length; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); } }
@@ -443,6 +469,7 @@
           ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const x = 100 + k * 220; ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + 40, 320); ctx.lineTo(x + 10, 460); ctx.stroke(); }
         }
         else if (g === "farm") { ground(ctx, "grass", 0, 0, A.w, A.h, now); for (let r = 0; r < 3; r++) { ground(ctx, "dirt", 0, 40 + r * 70, A.w, 40, now); for (let x = 40; x < A.w; x += 70) { ctx.fillStyle = "#4aa84a"; ctx.beginPath(); ctx.arc(x, 58 + r * 70, 14, 0, Math.PI * 2); ctx.fill(); } } }
+        else if (g === "sunken") { ground(ctx, "brick", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(30,90,110,.35)"; ctx.fillRect(0, 0, A.w, A.h); ctx.strokeStyle = "rgba(160,230,240,.35)"; ctx.lineWidth = 2; for (let k = 0; k < 7; k++) { const y = 40 + k * (A.h / 7); ctx.beginPath(); for (let x = 0; x <= A.w; x += 20) { const yy = y + Math.sin(x / 50 + now / 500 + k) * 5; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke(); } ctx.fillStyle = "#3a8a4a"; for (let k = 0; k < 10; k++) { const x = 60 + k * 130, y = k % 2 ? A.h - 30 : 30; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.quadraticCurveTo(x + Math.sin(now / 400 + k) * 10, y - 30, x + 4, y - 50); ctx.lineTo(x + 6, y); ctx.fill(); } }
         else if (g === "sky") { const gr = ctx.createLinearGradient(0, 0, 0, A.h); gr.addColorStop(0, "#7ac0f0"); gr.addColorStop(1, "#d8f0ff"); ctx.fillStyle = gr; ctx.fillRect(0, 0, A.w, A.h); ctx.fillStyle = "rgba(255,255,255,.8)"; for (let k = 0; k < 6; k++) { const cx = ((k * 260 + now / 40) % (A.w + 200)) - 100, cy = 40 + (k % 3) * (A.h / 3); ctx.beginPath(); ctx.ellipse(cx, cy, 90, 22, 0, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = "#c8c0a8"; rr(ctx, 60, 50, A.w - 120, A.h - 100, 40); ctx.fill(); ground(ctx, "path", 80, 70, A.w - 160, A.h - 140, now); }
         else if (g === "camp") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); for (const [x, y] of [[90, 90], [A.w - 90, 90]]) { ctx.fillStyle = "#6a2a2a"; ctx.beginPath(); ctx.moveTo(x - 70, y + 40); ctx.lineTo(x, y - 50); ctx.lineTo(x + 70, y + 40); ctx.closePath(); ctx.fill(); } banner(ctx, A.w / 2, 90, "#3a1a3a", "魔", now); }
         else if (g === "grave") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,20,50,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (let k = 0; k < 8; k++) { const x = 90 + (k % 4) * 360 + (k > 3 ? 180 : 0), y = k > 3 ? A.h - 80 : 70; ctx.fillStyle = "#7a7a84"; rr(ctx, x - 18, y - 30, 36, 46, 14); ctx.fill(); ctx.fillStyle = "#5a5a64"; ctx.fillRect(x - 3, y - 22, 6, 18); ctx.fillRect(x - 9, y - 16, 18, 5); } }

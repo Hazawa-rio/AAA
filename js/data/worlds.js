@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226235112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226235555" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -138,6 +138,13 @@ RPG.Data.add("worlds", {
     "summary": "雲海上漂著一群浮空島，島和島之間只靠一陣一陣的風連著。最高的那座島上有一座古老的神殿，傳說敲響神殿的鐘，風就會回到地上。",
     "geography": ["南：起點的島、守風的神官", "中間：一座座浮空島、會停的風之橋", "北：天空神殿、天空之鐘", "最下面：雲之島、上升氣流"],
     "rank": "A", "level": "建議 Lv 25～35", "color": "#6ab0e8", "ready": true, "style": "isekai"
+  },
+  "SC00999": {
+    "code": "#SC00999",
+    "name": "被詛咒的沉沒王城",
+    "summary": "一夜之間被海吞掉一半的王城。潮水一天漲退好幾次，退潮的時候，淹在水底的廣場和石板路會露出來——還有在水裡守城守了一百年的騎士們。",
+    "geography": ["南：碼頭、擺渡人", "四個角落：低窪的廣場（退潮才露出來）", "中間：王塔、環繞王塔的護城河", "王塔頂：祭壇"],
+    "rank": "S", "level": "建議 Lv 35～45", "color": "#2a6a8a", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -760,6 +767,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "SC00999",
     "SK07777",
     "MF06666",
     "UP00404",
@@ -836,6 +844,7 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "SC00999",
     "SK07777",
     "EL07070",
     "UP00404",

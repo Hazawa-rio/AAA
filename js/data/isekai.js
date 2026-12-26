@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226235112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226235555" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -62,9 +62,28 @@ RPG.Data.add("isekai", {
     "isSkyGuard": { "name": "神殿的守護石像", "ai": "wolf", "color": "#d8d0b8", "hp": 260, "atk": 30, "df": 14, "spd": 8, "ap": 3, "r": 32, "flank": 0.3, "style": "charge", "trait": "armor",
       "bite": { "name": "石拳", "ap": 1, "length": 120, "width": 100, "base": 24, "reaction": 0.9, "sound": "sounds/slime-slam.mp3" },
       "pounce": { "name": "風壓", "ap": 2, "length": 300, "width": 120, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/dragon-wings.mp3" } },
+    "isDrowned": { "name": "溺死的騎士", "ai": "wolf", "color": "#4a7a8a", "hp": 210, "atk": 32, "df": 12, "spd": 9, "ap": 3, "r": 28, "flank": 0.5, "style": "charge", "trait": "armor",
+      "bite": { "name": "生鏽的劍", "ap": 1, "length": 130, "width": 90, "base": 25, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "拖進水裡", "ap": 2, "length": 300, "width": 80, "base": 26, "reaction": 1.0, "cooldown": 2, "sound": "sounds/cough-2.mp3" } },
+    "isSerpent": { "name": "海蛇", "ai": "wolf", "color": "#2a8a7a", "hp": 230, "atk": 34, "df": 9, "spd": 14, "ap": 3, "r": 28, "flank": 0.9, "style": "hitRun", "trait": "ambush",
+      "bite": { "name": "咬", "ap": 1, "length": 120, "width": 80, "base": 26, "reaction": 0.9, "sound": "sounds/snake-hiss.mp3" },
+      "pounce": { "name": "竄出水面", "ap": 2, "length": 380, "width": 70, "base": 28, "reaction": 1.0, "cooldown": 2, "sound": "sounds/snake-hiss.mp3" } },
+    "isDrownedKing": { "name": "沉沒的國王", "ai": "bossKit", "color": "#2a6a8a", "hp": 3400, "atk": 35, "df": 13, "spd": 10, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDrowned"] },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
+    "isDrownedKing": {
+      "help": "潮浪：橫跨全場的平行長條（站在縫隙）；漩渦：把你拉過去再爆開；水滴：跟著你落下（一直移動）；會叫出溺死的騎士；生命剩一半時會用「海嘯」清掉半個場地（跨到另一邊）",
+      "keep": 240,
+      "moves": [
+        { "use": "lanes", "name": "潮浪", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 21, "reaction": 1.1, "sound": "sounds/slime-slam.mp3", "words": ["潮水會帶走一切。", "跪在水裡吧。"] },
+        { "use": "pull", "name": "漩渦", "dist": 160, "radius": 150, "ap": 2, "cd": 1, "range": 540, "base": 20, "reaction": 1.0, "words": ["過來。到海底來。"] },
+        { "use": "follow", "name": "冰冷的水滴", "n": 4, "gap": 0.5, "radius": 70, "ap": 2, "cd": 0, "base": 9, "reaction": 0.8 },
+        { "use": "half", "name": "海嘯", "p2": true, "margin": 90, "ap": 2, "cd": 1, "base": 24, "reaction": 1.3, "sound": "sounds/dragon-wings.mp3", "words": ["這座城，早就屬於海了！"] },
+        { "use": "call", "kind": "isDrowned", "ap": 2, "max": 2, "line": "起來吧，我的騎士們——再守一次城。" }
+      ],
+      "phase2": { "line": "……我把王冠獻給了海。海卻沒有放過我的人民。", "ap": 1 }
+    },
     "isLich": {
       "help": "死者的十字：穿過你的十字長條（往斜的方向躲）；靈魂之雨：一排落點從牠排向你；會叫出骷髏兵；生命剩一半時開始在場上蓋「詛咒的法陣」（下次輪到牠時引爆，先離開）",
       "keep": 260,
@@ -141,6 +160,9 @@ RPG.Data.add("isekai", {
     "harpies": { "name": "鷹身女妖", "ground": "sky", "xp": 380, "list": [["isHarpy", 470, 170], ["isHarpy", 810, 170]] },
     "harpies3": { "name": "鷹身女妖的群", "ground": "sky", "xp": 520, "list": [["isHarpy", 380, 190], ["isHarpy", 640, 120], ["isHarpy", 900, 190]] },
     "skyGuard": { "name": "神殿的守護石像", "ground": "sky", "xp": 560, "list": [["isSkyGuard", 640, 150], ["isHarpy", 420, 220]] },
+    "drowned": { "name": "溺死的騎士", "ground": "sunken", "xp": 600, "list": [["isDrowned", 470, 180], ["isDrowned", 810, 180]] },
+    "serpents": { "name": "海蛇", "ground": "sunken", "xp": 640, "list": [["isSerpent", 470, 170], ["isSerpent", 810, 170]] },
+    "drownedKing": { "name": "沉沒的國王", "ground": "sunken", "xp": 3000, "boss": true, "list": [["isDrownedKing", 640, 200]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -180,6 +202,8 @@ RPG.Data.add("isekai", {
   "farm": { "waves": 3, "dur": 50, "every": 1.7, "everyDec": 0.35, "speed": 46, "speedInc": 10, "eat": 2.2, "rest": 10, "big": ["farmSlimes", "farmSlimes3", "farmSlimes3"], "goldPerCrop": 2 },
   "// mist": "精靈的迷霧森林（#EL07070）：steps 要走對幾次才到精靈之村；wrongBack 走錯退回幾步；decoyFrom 從第幾步開始出現假的鬼火；bellFrom 從第幾步開始蝴蝶不見、只剩鈴聲；fight 每個空地冒出哥布林的機率",
   "mist": { "steps": 6, "wrongBack": 2, "decoyFrom": 2, "bellFrom": 4, "fight": 0.35 },
+  "// tide": "被詛咒的沉沒王城（#SC00999）：潮汐 cycle 秒一輪；low＝退潮的比例、rise／fall＝漲退要幾成時間；水位過 flood 就淹掉低處（不能走、海蛇出來）；被困在淹水的地方會被沖到高處並扣 sweepDmg",
+  "tide": { "cycle": 40, "low": 0.42, "rise": 0.1, "high": 0.38, "flood": 0.5, "sweepDmg": 0.1 },
   "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉",
   "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5 },
   "// fort": "魔王軍的前線要塞（#MF06666）：守衛的視線 range（小步走時 sneakRange；站著不動 stillRange）、half 半角（度）；被看到時警戒值每秒 +see（走動時 ×moveMul），沒被看到每秒 -calm；滿了＝警鐘（戰鬥）；破壞投石機 sabotage 秒、會讓警戒 +noise",
