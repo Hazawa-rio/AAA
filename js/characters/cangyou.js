@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261227075727" });
 // 角色：蒼幽（神秘的少年，似乎來自某個水族館，和幽靈一樣的魚兒作伴）
 // 魔力角色。方塊比較小（和霍夫曼相反）：身體的判定也比較小，比較難被打中
 // 被動「安慰劑」：泡泡被魚群吃掉時，自己少量回血
@@ -347,7 +347,7 @@
         slots(u) { return R.upHas(upg(u), "trio") ? 3 : 2; },
         status(b, u) {
           const cd = u.cd.school || 0, n = fishOf(u).length, label = n >= this.slots(u) ? "魚群出擊" : n ? "補充小魚" : this.name;
-          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label, note: `${this.mp} MP`, aim: { type: "none" } };
         },
@@ -376,7 +376,7 @@
         },
         status(b, u) {
           const cd = u.cd.seahorse || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, aim: b.allies().length ? { type: "point", range: this.range } : { type: "none" } };
         },
@@ -399,7 +399,7 @@
             sound: SND.bubble,
         path(u, arg, b) { const d = dirOf(u, arg), z = { x: u.x + d.dx * this.range, y: u.y + d.dy * this.range }, c = b ? b.clipLine(u, z) : z; return { d, x2: c.x, y2: c.y }; },     // 蝠鱝＝直線：碰到掩體就停在前面
         status(b, u) {
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, aim: { type: "direction" } };
         },

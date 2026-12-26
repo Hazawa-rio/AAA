@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227075727" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -40,7 +40,7 @@
   function moveTo(b, u, pt) {
     const from = { x: u.x, y: u.y }, to = b.travel(u, from, clampPt(b, pt.x, pt.y), "dash");
     if (dist(to.x, to.y, from.x, from.y) < 10 || b.blocked(u, to.x, to.y)) return false;
-    u.x = to.x; u.y = to.y; u.facing = Math.atan2(to.y - from.y, to.x - from.x);
+    u.x = to.x; u.y = to.y; if (!u.helper) b.spendMv?.(u, dist(to.x, to.y, from.x, from.y));       // 新規則：移動扣移動條 u.facing = Math.atan2(to.y - from.y, to.x - from.x);
     b.emit({ type: "leap", unit: u, from, to, duration: 0.18 }); b.emit({ type: "move", unit: u });
     return true;
   }
@@ -124,8 +124,10 @@
     u.state.speedBoost = B0.smoke.speed;
     await b.wait(0.4);
   }
+  // 新規則（使用者 12/27）：移動不花行動點、扣移動條；移動條不夠就只能放棄這一步（花 1 點，免得一直原地打轉）
+  const moveAp = (b, u) => { if (!b.barOn || b.mvLeft(u) < 20) u.ap -= 1; };
   async function reposition(b, u, t, keep = 380) {
-    u.ap -= 1;
+    moveAp(b, u);
     const a = Math.atan2(u.y - t.y, u.x - t.x) + rnd(-1.1, 1.1) * (Math.random() < 0.5 ? 1 : -1);
     const mv = b.moveRadius(u), want = { x: t.x + Math.cos(a) * keep, y: t.y + Math.sin(a) * keep };
     const d = dist(u.x, u.y, want.x, want.y), k = Math.min(1, mv / (d || 1));
@@ -173,7 +175,7 @@
     await b.enemyLunge(u, t, { ap: P.ap, length: P.length, width: P.width, base: Math.round(P.base * mult(u)), reaction: P.reaction, sound: "sounds/wolf-pounce.mp3" }, label, true);
   }
   async function backstep(b, u, t) {
-    u.ap -= 1;
+    moveAp(b, u);
     const a = Math.atan2(u.y - t.y, u.x - t.x);
     moveTo(b, u, { x: u.x + Math.cos(a) * B0.knife.back, y: u.y + Math.sin(a) * B0.knife.back });
     b.say("傑德突然往後一跳——");
@@ -234,7 +236,7 @@
           await shootNormal(b, u, t); continue;
         }
         // 短刀
-        if (d > 260) { if (u.ap >= 2) { await pounce(b, u, t); continue; } u.ap -= 1; moveTo(b, u, { x: u.x + ((t.x - u.x) / d) * Math.min(b.moveRadius(u), d - 90), y: u.y + ((t.y - u.y) / d) * Math.min(b.moveRadius(u), d - 90) }); await b.wait(0.2); continue; }
+        if (d > 260) { if (u.ap >= 2) { await pounce(b, u, t); continue; } moveAp(b, u); moveTo(b, u, { x: u.x + ((t.x - u.x) / d) * Math.min(b.moveRadius(u), d - 90), y: u.y + ((t.y - u.y) / d) * Math.min(b.moveRadius(u), d - 90) }); await b.wait(0.2); continue; }
         const r = Math.random();
         if (r < 0.35 && u.ap >= 2) { await feint(b, u, t); continue; }
         if (r < 0.75) { await combo(b, u, t); continue; }

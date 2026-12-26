@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261227075727" });
 // 角色：弗爾斯勒
 // 每個技能提供：
 //   status(battle, unit) → { ready, cost, label, note, reason, aim }
@@ -167,7 +167,7 @@
             };
           }
           const cd = u.cd.load || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           // 命路「藏身霧幕」：站在煙霧裡上膛不花行動點
           if (R.upHas(upg(u), "fs_veil") && inSmoke(b, u.x, u.y)) return { ready: true, cost: 0, label: this.name, note: "霧中免費", aim: { type: "none" } };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "none" } };
@@ -280,7 +280,7 @@
         durationFor(u) { return this.duration + (R.upHas(upg(u), "linger") ? 1 : 0); },
         status(b, u) {
           const cd = u.cd.smoke || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, note: `${smokes(b).length}/${this.maxFor(u)}`,
             aim: { type: "point", range: this.range, radius: this.radius, preview: "smoke", max: this.maxFor(u) } };
         },
@@ -311,7 +311,7 @@
       // ---------- W 大招 煙霧爆發 ----------
       burst: {
         status(b, u) {
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (!smokes(b).length) return { ready: false, cost: this.ap, label: this.name, note: "沒有煙霧", reason: "場上至少要有一團煙霧" };
           const preview = upg(u).w1 === "finale" ? "finale" : "spikes";
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "point", range: this.range, radius: 14, preview } };

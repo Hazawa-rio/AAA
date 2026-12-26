@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261227075727" });
 // 角色：彌華姬（卡池角色・若色組組長・毒）
 // 三代目若色組組長。男扮女裝隱藏自己是被肅清的初代組長長子的身分；唯一信任的是親手「培養」的人造人最高顧問・渡冥隱子（簡介是使用者寫的）
 // 中毒（這個角色帶進來的狀態）：每層每回合扣「姬的最大生命 × 1.2%」，最多 50 層；被中毒的單位在自己的回合開始時扣血，之後少 1 層
@@ -197,7 +197,7 @@
         },
         status(b, u) {
           const cd = u.cd.plume || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "point", range: this.rng(u) } };
         },
         predict(b, u, arg) { const p = this.path(b, u, arg); return [...new Set([p.hit, ...this.burst(b, u, p).list].filter(Boolean))]; },
@@ -257,7 +257,7 @@
         },
         status(b, u) {
           const cd = u.cd.river || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "direction", range: this.radius } };
         },
         predict(b, u, arg) { const h = this.hits(b, u, arg); return [...h.a, ...h.bb]; },
@@ -308,7 +308,7 @@
         status(b, u) {
           const lb = { base: this.name, sparrow: "啼哭之雀", dark: "黑冥散華" }[this.mode(u)];
           if (u.state.yayoi) return { ready: false, cost: this.ap, label: lb, note: "蓄力中", reason: "正在蓄力（下一次輪到自己時發動）" };
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: lb, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: lb, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           const n = this.marks(b, u).length;
           if (!n) return { ready: false, cost: this.ap, label: lb, note: "沒有目標", reason: "範圍裡沒有中毒的敵人" };
           return { ready: true, cost: this.ap, label: lb, note: `中毒 ${n} 個`, aim: { type: "none" } };

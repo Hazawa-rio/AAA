@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261227075727" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：8×8 棋盤上的戰鬥
 //   敵我都只能停在 64 個格子上（玩家照原本的移動距離、停在最近的空格子：battle.js 的 gridSnap／gridFix）
 //   棋子照西洋棋的規則移動和攻擊，攻擊都有紅框預告：
@@ -52,7 +52,7 @@
         wave: rm.pieces.map(([t, c, r]) => Object.assign({ kind: kindOf(side, t) }, center(c, r))),
       };
     }
-    R.CONFIG.rooms.chess = {
+    R.CONFIG.rooms.chess = { legacyMove: true,        // 黑白迷城：維持舊的移動規則（使用者 12/27）
       name: "黑白迷城的棋盤", desc: "8×8 的棋盤", hidden: true, grid: G,
       walk: { x: G.x0, y: G.y0, w: G.sq * N, h: G.sq * N },
       help: D.help, variants,

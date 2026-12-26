@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261227075727" });
 // 角色：悠魘（洋紅色的「悠」，卡池角色）
 // 表面上：來自■■■■的魔法少女，和使魔咕哩咕妞簽了契約，用魔法守護愛與正義
 // 隱藏簡介（酒館名牌架滑鼠移到簡介上才看得到）：鮫島事件時空的少女，人格被那裡的「異常現象」吃掉，成了高危異常現象的容器
@@ -275,7 +275,7 @@
         r(u) { return (yan(u) ? this.yanRadius : this.radius) * (R.upHas(upg(u), "wide") ? 1.25 : 1); },
         status(b, u) {
           const c = C.cost(b, u, this.mp, this.yanHp), cd = u.cd.circle || 0, label = yan(u) ? this.yanName : this.name;
-          if (cd > 0) return { ready: false, cost: this.ap, mp: c.mp, label, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp: c.mp, label, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (!c.ok) return { ready: false, cost: this.ap, mp: c.mp, label, note: c.note, reason: c.reason };
           return { ready: true, cost: this.ap, mp: c.mp, label, note: c.note, aim: { type: "point", range: this.range, radius: this.r(u) } };
         },
@@ -326,7 +326,7 @@
           if (yan(u)) return { ready: false, cost: this.ap, label: this.hiddenName, note: "魘", reason: "魘型態不能使用大招" };
           if ((u.state.dreamUses || 0) >= 3) return { ready: false, cost: this.ap, label: this.name, note: "3/3", reason: "夢想變身一場最多用三次" };
           const need = C.chargeNeed(b, u), label = C.ultLabel(u);
-          if (u.charge < need) return { ready: false, cost: this.ap, label, note: `${u.charge}/${need}`, reason: upg(u).w1 === "guri" && u.charge >= 12 ? `大招被侵蝕中……（還要 ${need - u.charge} 次行動）` : `還要 ${need - u.charge} 次行動才能使用` };
+          if (u.charge < need) return { ready: false, cost: this.ap, label, note: `${u.charge}/${need}`, reason: upg(u).w1 === "guri" && u.charge >= 12 ? `大招被侵蝕中……（還要 ${need - u.charge} 回合）` : `還要 ${need - u.charge} 回合才能使用` };
           return { ready: true, cost: this.ap, label, aim: { type: "enemy", range: this.range } };
         },
         predict(b, u, arg) {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227075727" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -10,8 +10,9 @@
   function dodge(b, u, hits, info) {
     const mine = hits.filter((h) => h === u || h.parent === u);
     if (!mine.length) return;
-    const cost = u.def.moveCost * b.cfg.offTurnMultiplier;
-    if (u.ap < cost) return;
+    // 新規則（使用者 12/27）：閃避花的是牠剩下的移動條（1 倍），不是行動點；舊規則的房間照舊花雙倍行動點
+    const cost = b.barOn ? 0 : u.def.moveCost * b.cfg.offTurnMultiplier;
+    if (b.barOn ? b.mvLeft(u) < 40 : u.ap < cost) return;
     // 不是每次都閃：攻擊從越遠的地方飛來，越來得及反應；近身攻擊很難閃。連續閃避會越來越難
     const V = u.def.dodge;
     const near = Math.min(...mine.flatMap((h) => info.origins.map((o) => Math.max(0, R.dist(o.x, o.y, h.x, h.y) - h.r))));
@@ -42,9 +43,10 @@
       pick = good[Math.floor(Math.random() * good.length)];
     } else pick = opts[Math.floor(Math.random() * opts.length)];
     b.shiftGroup(u, pick.dx, pick.dy);
-    u.ap -= cost;
+    u.ap -= cost; b.spendMv(u, Math.hypot(pick.dx, pick.dy));
     u.state.dodges = (u.state.dodges || 0) + 1;
-    b.say(pick.left ? `${u.name} 消耗 ${cost} 點行動點閃避……但沒有完全躲開！` : `${u.name} 消耗 ${cost} 點行動點閃避了攻擊！`);
+    const how = cost ? `消耗 ${cost} 點行動點` : "用剩下的移動";
+    b.say(pick.left ? `${u.name} ${how}閃避……但沒有完全躲開！` : `${u.name} ${how}閃避了攻擊！`);
     b.emit({ type: "move", unit: u });
     b.emit({ type: "enemyDodge", unit: u, group: b.group(u), delay, failed: !!pick.left });
   }
@@ -172,7 +174,7 @@
     // 整體移動到離目標約 want 的位置
     moveToward(b, u, target, want) {
       const D = u.def;
-      if (u.ap < D.moveCost) return false;
+      if (b.barOn ? b.mvLeft(u) < 15 : u.ap < D.moveCost) return false;
       const d = R.dist(u.x, u.y, target.x, target.y);
       const ang0 = Math.atan2(target.y - u.y, target.x - u.x);
       const step0 = Math.min(b.moveRadius(u), Math.max(0, d - want));
@@ -386,7 +388,7 @@
         }
         const f = this.fingertip(u);
         add("suffering", R.dist(f.x, f.y, p.x, p.y) <= D.suffering.radius + 60 ? D.suffering.weight + 2 : D.suffering.weight * 0.5);
-        if (this.p2(u) && moves < 2 && R.dist(u.x, u.y, p.x, p.y) > D.preferDist + 60 && u.ap >= D.moveCost) opts.push(["approach", 4]);
+        if (this.p2(u) && moves < 2 && R.dist(u.x, u.y, p.x, p.y) > D.preferDist + 60 && (b.barOn ? b.mvLeft(u) >= 15 : u.ap >= D.moveCost)) opts.push(["approach", 4]);
         if (!opts.length) break;
         const pick = weighted(opts);
         last = pick;
@@ -739,7 +741,7 @@
       if (d <= reach && u.ap >= M.bite.ap) {
         await b.enemyLunge(u, t, M.bite, M.bite.name || "撕咬", false);
         // 打帶跑：咬完往後退開
-        if (D.style === "hitRun" && u.alive && u.ap >= D.moveCost) {
+        if (D.style === "hitRun" && u.alive && (b.barOn ? b.mvLeft(u) >= 15 : u.ap >= D.moveCost)) {
           const a = Math.atan2(u.y - t.y, u.x - t.x);
           if (b.enemyMoveToward(u, { x: u.x + Math.cos(a) * 220, y: u.y + Math.sin(a) * 220 }, 0)) b.say(`${u.name} 咬完就退開了`);
           u.ap = 0;

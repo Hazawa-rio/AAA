@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227075727" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -148,7 +148,11 @@
       }
     }
 
-    add(u) { this.units.push(u); return u; }
+    add(u) { if (u.mv == null) u.mv = this.cfg.moveBar; this.units.push(u); return u; }
+    // 移動條（使用者 12/27）：這場戰鬥用不用（黑白迷城 legacyMove、護送戰、即時行動的房間不用）
+    get barOn() { return !!this.cfg.moveBar && !this.room.legacyMove && !this.room.escort && !this.realtime && !this.freeAP; }
+    mvLeft(u) { return this.barOn ? Math.max(0, u.mv ?? this.cfg.moveBar) : Infinity; }
+    spendMv(u, d) { if (this.barOn) u.mv = Math.max(0, (u.mv ?? this.cfg.moveBar) - d); }
     on(fn) { this.listeners.add(fn); }
     // 畫面那邊就算出錯，也不能讓戰鬥流程卡住
     emit(ev) {
@@ -190,7 +194,8 @@
     inCage(c, x, y, margin = 0) { return Math.abs(x - c.x) <= c.size / 2 - margin && Math.abs(y - c.y) <= c.size / 2 - margin; }
     // 移動半徑 = 速度 × 13；speedBoost 是暫時的速度倍率（例如游擊作戰）
     // 移動半徑：速度 × 倍率（游擊作戰加速、麻痺減速…）
-    moveRadius(u) { if (u.state?.rooted) return 0; return u.spd * this.cfg.movePerSpd * (u.state?.speedBoost || 1) * (this.slowed(u) ? u.state.slowMult : 1); }
+    moveRadius(u) { if (u.state?.rooted) return 0; return Math.min(this.mvLeft(u), this.stepRadius(u)); }        // 移動條剩多少，就最多走多少
+    stepRadius(u) { if (u.state?.rooted) return 0; return u.spd * this.cfg.movePerSpd * (u.state?.speedBoost || 1) * (this.slowed(u) ? u.state.slowMult : 1); }   // 速度決定的「一次最多走多遠」
     // 麻痺（減速）、破防：在 until 那一回合結束前有效
     slowed(u) { return !!u.state && u.state.slowUntil >= this.round; }
     defOf(u) { return u.state?.defDownUntil >= this.round ? Math.round(u.df * u.state.defDownMult) : u.df; }
@@ -403,7 +408,7 @@
     skill(id) { return this.char.skills[id]; }
 
     // ---------- 回合流程 ----------
-    start() { this.room.onStart?.(this); if (this.room.escort) this.startEscort(); else this.nextTurn(); }      // onStart：房間自己的玩法（例如酒神的酒杯）
+    start() { this.room.onStart?.(this); if (this.room.escort) { this.freeAP = true; this.startEscort(); } else this.nextTurn(); }      // 護送戰：行動點無限（使用者 12/27）      // onStart：房間自己的玩法（例如酒神的酒杯）
 
     // ---------- 護送戰（特殊戰鬥）：沒有回合 ----------
     // 行動點每 apEvery 秒 +1；每 tickEvery 秒算一次「玩家回合開始」（魔力回復、煙霧計時…）
@@ -501,6 +506,7 @@
       }
       const u = this.current;
       u.ap = u.maxAp;
+      u.mv = this.cfg.moveBar; u.turnSpent = 0; u.ticked = false; u._cdSet?.clear?.();          // 移動條補滿；這回合花掉的行動點從 0 算
       // 上一次被扣的「下回合行動點」（例如沉重試煉）
       if (u.state.apPenalty) {
         const n = Math.min(u.ap, u.state.apPenalty);
@@ -679,7 +685,9 @@
     move(x, y) {
       this.requireCanAct("move");
       if (this.room.grid) ({ x, y } = this.gridSnap(this.player, x, y));
-      const cost = this.freeAP ? 0 : this.cfg.moveCost * this.costMult();   // freeAP：教學中不消耗行動點
+      // 新規則：移動不花行動點、扣移動條（走多遠扣多少，敵人回合也是 1 倍）；legacyMove 的房間照舊
+      const cost = this.freeAP || this.barOn ? 0 : this.cfg.moveCost * this.costMult();   // freeAP：教學中不消耗行動點
+      if (this.barOn && this.mvLeft(this.player) < 6) throw new ActionError("移動條用完了");
       const from = { x: this.player.x, y: this.player.y };
       this._move(this.player, x, y, cost);
       if (this.offTurn()) this.noteEvade(from);       // 應急移動：完美閃避的判定用（移動成功才記；移動前的位置、時間）
@@ -695,7 +703,8 @@
       this.requirePlayerTurn();
       if (!f || !f.alive || !f.ctrl || f.owner !== this.player) throw new ActionError("不能操控這個單位");
       if ((f.ap || 0) < 1) throw new ActionError(`${f.name} 沒有行動點了`);
-      this._move(f, x, y, 1);
+      if (this.barOn && this.mvLeft(f) < 6) throw new ActionError(`${f.name} 的移動條用完了`);
+      this._move(f, x, y, 1);      // 新規則：人偶也扣自己的移動條（人偶的行動點＝這回合能移動幾次，是織夢的機制，留著）
       this.char.onSummonMove?.(this, f);
       this.emit();
       this.afterPlayerAction();
@@ -789,6 +798,13 @@
     countAction(u, actionId, apSpent) {
       u.actions++;
       if (this.offTurn() || !(apSpent > 0 || this.freeAP)) { u._cdSet.clear(); return; }
+      // 新規則（使用者 12/27）：這回合花掉的行動點到上限的 50%，冷卻 −1、大招 +1 充能——一回合最多一次
+      if (!this.room.legacyMove && !this.freeAP) {
+        u.turnSpent = (u.turnSpent || 0) + apSpent;
+        if (u.ticked || u.turnSpent < (u.maxAp || u.def.ap) * (this.cfg.tickAt ?? 0.5)) { return; }       // 還沒到一半（剛設的冷卻先留著，到一半那次才一起算）
+        u.ticked = true;
+        this.emit({ type: "buff", unit: u, text: "冷卻 −1・充能 +1", color: "#2f8fd6" });
+      }
       for (const k of Object.keys(u.cd)) if (u.cd[k] > 0 && !u._cdSet.has(k)) u.cd[k]--;
       u._cdSet.clear();
       const ult = u.def.ultimate;
@@ -818,6 +834,7 @@
       u.facing = Math.atan2(y - u.y, x - u.x);
       u.x = x; u.y = y;
       u.ap -= cost;
+      this.spendMv(u, d);
       this.emit({ type: "move", unit: u });
       if (u === this.player) this.room.onPlayerMove?.(this, u);          // 房間自己的玩法（例如走到酒杯上就喝掉）
     }
@@ -1103,7 +1120,9 @@
     // 敵人每做一次行動，自己的冷卻少 1
     // from：移動前的位置（移動時，起點或終點在煙霧裡都算）
     enemySpend(u, cost, from) {
-      u.ap -= cost;
+      // 新規則：有 from＝這是一次移動——扣移動條（照走的距離），不扣行動點
+      if (from && this.barOn) this.spendMv(u, dist(from.x, from.y, u.x, u.y));
+      else u.ap -= cost;
       if (u.state.slamCd > 0) u.state.slamCd--;
       this.char.onEnemyAction?.(this, u, from);     // 玩家角色的強化對「敵人行動」的效果（例如慘白瘟疫）
     }
@@ -1304,7 +1323,7 @@
     // ---------- 史萊姆用的動作 ----------
     enemyMoveToward(u, target, stopAt) {
       const cost = u.def.moveCost;
-      if (u.ap < cost) return false;
+      if (this.barOn ? this.mvLeft(u) < 6 : u.ap < cost) return false;
       const d = dist(u.x, u.y, target.x, target.y);
       const ang0 = Math.atan2(target.y - u.y, target.x - u.x);
       const B = this.cfg.body, A = this.cfg.arena;

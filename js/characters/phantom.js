@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261227075727" });
 // 角色：魅影（卡池角色・怪盜・近戰突進）
 // 本名不詳，以「魅影」為代號的怪盜。利用穿梭時空的能力來往各個時空盜竊（簡介是使用者寫的）
 // 被動「掠奪本能」：每件寶物（寶物欄）讓造成的傷害 +6%；無法接受任何來自隊友給予的道具（連線時：隊友不能從背包給她東西）
@@ -147,7 +147,7 @@
             return { ready: true, cost: 0, label: `偷來的「${sk.name}」`, note: "免費一次", aim: st.aim || { type: "none" } };
           }
           const cd = u.cd.grapple || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "direction", range: this.rng(u) } };
         },
         predict(b, u, arg, st) {
@@ -221,7 +221,7 @@
         },
         status(b, u) {
           const cd = u.cd.notice || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "direction", range: this.range } };
         },
         predict(b, u, arg) { const d = dirOf(u, arg), f = this.first(b, u, d, u); return f.hit && f.hit.team === "enemy" ? [f.hit] : []; },
@@ -284,7 +284,7 @@
         mode(u) { return upg(u).w1 || "base"; },
         status(b, u) {
           const lb = { base: this.name, spoils: "豐厚戰果", dawn: "清晨終幕" }[this.mode(u)];
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: lb, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: lb, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           return { ready: true, cost: this.ap, label: lb, note: `寶物 ${loot(u)}`, aim: this.mode(u) === "spoils" ? { type: "direction", range: this.coinRange } : { type: "enemy", range: this.range } };
         },
         // 突進到目標身邊（從自己這一側）

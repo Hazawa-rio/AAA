@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tutorial.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tutorial.js": "20261227075727" });
 // 新手引導房的劇本：NPC 羽澤璃央一步一步教戰鬥系統
 // 由 battle-ui.js 在房間設定 script: "tutorial" 時呼叫 RPG.Tutorial.attach(battle, ui)
 //   ui.dialog(lines) → Promise（玩家點完所有對話後 resolve）
@@ -24,9 +24,9 @@
     intro: "你好啊，歡迎來到占位符AAA的戰鬥系統教學，因為我現在只做了戰鬥系統所以只有戰鬥系統的教學",
     move: "首先 你是一個方塊，這個藍色圈圈是你的移動範圍，你可以任意點擊來移動，要到下個階段的時候在我旁邊按E就好了",
     demon: "這是伊爾舒的角色被動，擊殺這些心魔就可以為你疊加陰霾，只要在虛線範圍內就可以點擊心魔來使用普攻",
-    ap: "接下來是最重要的行動值，你可以在你的回合內消耗行動值做出不同行動，無論移動、普攻、使用技能都需要行動值，此外，你的大招和技能的冷卻都是按照行動次數去計算的。",
+    ap: "接下來是最重要的行動值，普攻和技能都需要行動值。移動不花行動值，而是扣血條下面那條藍色的移動條，走多遠扣多少，每回合補滿。這回合花掉一半的行動值時，技能冷卻會減一回合、大招充能加一格，一回合最多一次。",
     skills: "你的Q技能可以把心魔拉過來 E技能可以引爆心魔，試試看在你的行動值內疊滿陰霾",
-    emergency: "當然，其實你也不一定要在你的回合內行動，如果現在不是你的回合，你還是可以消耗2倍的行動值做出「應急行動」除了大招都能夠應急，不過應急行動是不能減少技能冷卻和充能大招的。",
+    emergency: "當然，不是你的回合也能行動：用剩下的移動條閃開攻擊，或是消耗2倍的行動值使用技能，大招除外。不過這時候花的行動值，不會減少技能冷卻、也不會充能大招。所以自己的回合別把移動條走光了。",
     fight: "那麼看來你也差不多知道戰鬥機制了，接下來打光我的血條就沒有後續了",
     end: "這個房間就這樣了，你可以換房間測試了。",
     hit: ["你打我幹啥?", "你不會喜歡我吧？", "我只寫了三條文本，別試了"],
@@ -59,7 +59,7 @@
         case "walk": return "自由移動，走到羽澤璃央旁邊按 E 繼續";
         case "demon1": return "點擊心魔，用普攻（長劍突刺）擊殺它";
         case "challenge": return `在 ${this.P.maxAp} 點行動值內疊滿陰霾（${this.P.state.gloom} / ${this.maxGloom}）`;
-        case "demo": return "羽澤璃央要揮鐮刀了！在倒數結束前移出紅色範圍（應急移動消耗 ×2）";
+        case "demo": return "羽澤璃央要揮鐮刀了！在倒數結束前移出紅色範圍（用剩下的移動條）";
         case "post": return "教學結束，可以自由測試（行動值無限）";
         default: return null;
       }
@@ -103,7 +103,7 @@
       await this.ui.dialog([LINES.ap, LINES.skills]);
       this.startChallenge();
       await this.waitFor("challengeDone");
-      P.ap = P.maxAp;               // 完成後回復所有行動值
+      P.ap = P.maxAp; P.mv = b.cfg.moveBar;               // 完成後回復所有行動值
       for (const d of b.demons()) { d.hp = 0; b.units = b.units.filter((x) => x !== d); }
       this.stage = "talk";
       b.allowed = new Set();
@@ -118,7 +118,7 @@
       b.fixedOrder = true;          // 順序固定：NPC 先，玩家後
       b.order = [this.npc, P];
       b.round = 0; b.idx = -1;
-      P.ap = P.maxAp;
+      P.ap = P.maxAp; P.mv = b.cfg.moveBar;
       b.nextTurn();
     }
 
@@ -173,7 +173,7 @@
       this.stage = "challenge";
       b.freeAP = false;
       b.allowed = new Set(["move", P.def.basic, "trial", "karma"]);
-      P.ap = P.maxAp;
+      P.ap = P.maxAp; P.mv = b.cfg.moveBar;
       P.state.gloom = 0;
       P.cd = {};
       for (const d of b.demons()) { d.hp = 0; b.units = b.units.filter((x) => x !== d); }

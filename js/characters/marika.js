@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227075727" });
 // 角色：瑪莉卡（索德綜合學院埃里托德分校的優秀畢業生，用蛇腹劍）
 // 魔力角色：只有在「燃火狀態」下，普攻和所有技能才會花魔力
 // 被動「烈火之舞」：燃火狀態下，所有攻擊都會在攻擊範圍留下火焰；敵人在火焰裡移動、或回合開始時站在火焰裡，就會被燒傷（傷害隨攻擊力提高）
@@ -144,7 +144,7 @@
         },
         status(b, u) {
           const cd = u.cd.grab || 0, mp = C.costOf(b, u, this.mp);
-          if (cd > 0) return { ready: false, cost: this.ap, mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, mp, label: this.name, note: mp ? `${mp} MP` : undefined, aim: { type: "enemy", range: this.rng(u), free: true } };
         },
         predict(b, u, arg) { const p = this.path(b, u, arg); return p.hit ? [p.hit] : []; },
@@ -212,7 +212,7 @@
         circle(u, arg) { const d = dirOf(u, arg); return { shape: "circle", x: u.x + d.dx * this.dist, y: u.y + d.dy * this.dist, radius: this.radius, ang: d.ang }; },
         status(b, u) {
           const mp = C.costOf(b, u, this.mp);
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (this.isBlaze(u)) return { ready: true, cost: this.ap, mp, label: "炙熱燃焰", note: mp ? `${mp} MP` : undefined, aim: { type: "enemy", range: this.blaze.range } };
           return { ready: true, cost: this.ap, mp, label: this.name, note: mp ? `${mp} MP` : undefined, aim: { type: "direction" } };
         },

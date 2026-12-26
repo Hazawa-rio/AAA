@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227075727" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -925,11 +925,11 @@
     if (mode !== "move") return effCost(statusOf(mode));
     if (!mouse.in) return 0;
     const h = unitAt(mouse);
-    return h && h.team === "enemy" ? effCost(statusOf(CH.basic)) : (B.swFreeMove?.() ? 0 : C.moveCost * mult());
+    return h && h.team === "enemy" ? effCost(statusOf(CH.basic)) : (B.swFreeMove?.() || B.barOn ? 0 : C.moveCost * mult());      // 新規則：移動不花行動點
   }
   // 頭上的行動點：藍色小菱形，要花掉的那幾點變紅；教學中不消耗時顯示 ∞
   function drawApPips(u, x, y) {
-    if (B.freeAP) { label("∞", x, y, "#1aa3e8", 14); return; }
+    if (B.freeAP) { if (!B.room.escort) label("∞", x, y, "#1aa3e8", 14); return; }      // 護送戰：行動點無限、不顯示（使用者 12/27）
     const cost = previewCost(), n = Math.max(u.maxAp, u.ap), gap = 11;     // 霍夫曼的加速機：行動點可以超過上限
     for (let i = 0; i < n; i++) {
       const on = i < u.ap, spend = on && cost > 0 && cost <= u.ap && i >= u.ap - cost;
@@ -1994,15 +1994,16 @@
       return;
     }
     if (canAct() && mode === "move") {
-      const cost = (B.swFreeMove?.() ? 0 : C.moveCost * mult());
-      const ok = u.ap >= cost;
+      const cost = (B.swFreeMove?.() || B.barOn ? 0 : C.moveCost * mult());
       const r = B.moveRadius(u);
+      const ok = B.barOn ? r >= 6 : u.ap >= cost;
       circle(p.x, p.y, r, ok ? "#1aa3e8" : "#c9c4b9", ok ? "rgba(26,163,232,.06)" : null, 3);
       const basic = CH.skills[CH.basic];
       const bAim = statusOf(CH.basic).aim || {};
       const bRange = bAim.type === "enemy" || bAim.type === "point" ? bAim.range ?? basic.range : 9999;   // 霍夫曼的亞光速撞擊：不限距離
       if (bRange < 9999) circle(p.x, p.y, bRange, "rgba(29,29,31,.25)", null, 1, [4, 5]);
       if (ok && mouse.in && !hover && dist(p.x, p.y, mouse.x, mouse.y) <= r) {
+        if (B.barOn) { const d = dist(p.x, p.y, mouse.x, mouse.y); line(p.x, p.y, mouse.x, mouse.y, "rgba(26,163,232,.6)", 2, [6, 5]); label(`移動 −${Math.round(d)}（剩 ${Math.round(B.mvLeft(u) - d)}）`, mouse.x, mouse.y - BD - 12, "#1a7ab8", 11); }
         ctx.globalAlpha = 0.35; roundRect(mouse.x - BD, mouse.y - BD, BD * 2, BD * 2, 8);
         ctx.strokeStyle = "#1d1d1f"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
       }
@@ -2775,6 +2776,16 @@
       }
       if (u.shield > 0) { ctx.fillStyle = "rgba(47,143,214,.85)"; ctx.fillRect(bx, by - 4, bw * Math.min(1, u.shield / u.maxHp), 3); }
     }
+      // 移動條（使用者 12/27：敵我都顯示）：血條下面一條細的藍色；預覽移動時要扣的那一截變淡
+    if (B.barOn && u.alive && !u.part && !u.def.host && !u.def.noTurn) {
+        const bw = 46, bx = p.x - bw / 2, by = p.y + BL + 5 + (u.def.bigBar ? -2 : 0);
+        const M = B.cfg.moveBar, left = B.mvLeft(u) / M;
+        let spend = 0;
+        if (u === B.player && mode === "move" && mouse.in && canAct() && !unitAt(mouse)) spend = Math.min(B.mvLeft(u), dist(p.x, p.y, mouse.x, mouse.y)) / M;
+        ctx.fillStyle = "#e4eef6"; ctx.fillRect(bx, by + 7, bw, 3);
+        ctx.fillStyle = "#1aa3e8"; ctx.fillRect(bx, by + 7, bw * Math.max(0, left - spend), 3);
+        if (spend > 0) { ctx.fillStyle = "rgba(26,163,232,.35)"; ctx.fillRect(bx + bw * (left - spend), by + 7, bw * spend, 3); }
+      }
     ctx.globalAlpha = 1;
 
     if (u.alive && u.team === "player" && !u.ownArt) {

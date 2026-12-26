@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-mosasaur.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-mosasaur.js": "20261227075727" });
 // Boss：滄游・滄龍（#AQ00618 如此靜謐的蔚藍・原始水域；蒼幽成為原始獵手之後）
 // 使用者 11/22 重做：
 //   出場：地圖飄出大量泡沫，背景一道黑影竄出、變成滄龍（樣子照使用者的圖３）
@@ -184,7 +184,7 @@
   R.AI.mosaFish = {
     async takeTurn(b, u) {
       const m = b.mainEnemies().find((e) => e.def.ai === "mosasaur" && e.alive);
-      if (m && u.ap >= u.def.moveCost) {
+      if (m && (b.barOn ? b.mvLeft(u) >= 6 : u.ap >= u.def.moveCost)) {
         const a = Math.random() * Math.PI * 2, tgt = { x: m.x + Math.cos(a) * (m.r + 90), y: m.y + Math.sin(a) * (m.r + 70) };
         b.enemyMoveToward(u, tgt, 10);
       }

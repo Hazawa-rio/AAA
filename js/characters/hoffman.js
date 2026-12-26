@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261227075727" });
 // 角色：霍夫曼（怪鼠機關屋的主人）
 // 被動「時間壓縮」：回合結束時消耗所有剩下的行動點存起來（最多 5）；滿了也照樣消耗
 // 大招「壓縮加速機」：把存起來的行動點換回來，展開齒輪領域，普攻變成在領域裡直線來回撞擊
@@ -185,7 +185,7 @@
         len(u) { return this.dash * (this.pumped(u) ? 1.6 : 1); },
         status(b, u) {
           const cd = u.cd.jet || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           const sq = R.upHas(upg(u), "hf_squeeze");
           return { ready: true, cost: this.ap + (sq ? 1 : 0), label: this.name, note: [this.pumped(u) ? "泵動" : "", sq ? "擠壓" : "", R.upHas(upg(u), "hf_hedge") && b.offTurn() ? "避險" : ""].filter(Boolean).join("・") || undefined, aim: { type: "point", range: this.len(u) } };
         },
@@ -229,7 +229,7 @@
         status(b, u) {
           const cd = u.cd.gear || 0;
           if (u.state.disc) return { ready: false, cost: this.ap, label: this.name, note: "飛行中", reason: "飛盤還沒回來" };
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "direction" } };
         },
         end(b, u, arg) {
@@ -310,7 +310,7 @@
       compress: {
         rad(u) { return this.radius * (upg(u).w1 === "shuttle" ? 1.3 : 1); },
         status(b, u) {
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (domainOf(b, u)) return { ready: false, cost: this.ap, label: this.name, note: "領域中", reason: "領域已經展開了" };
           return { ready: true, cost: this.ap, label: this.name, note: `+${u.state.stored || 0} ★`, aim: { type: "none" } };
         },

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261227075727" });
 // 角色：伊爾舒
 // 被動「直面心魔」：場上會有一隻只有伊爾舒打得到的心魔（1 血、不會自己動）。
 // 打倒心魔獲得一層陰霾（最多 5 層），然後在地圖上隨機的位置再出現一隻。
@@ -137,7 +137,7 @@
       trial: {
         status(b, u) {
           const cd = u.cd.trial || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (!demonOf(b, u)) return { ready: false, cost: this.ap, label: this.name, note: "沒有心魔", reason: "場上沒有心魔" };
           return { ready: true, cost: this.ap, label: R.upHas(upg(u), "reverse") ? "逆行試煉" : R.upHas(upg(u), "heavy") ? "千鈞試煉" : this.name, aim: { type: "none" } };
         },
@@ -231,7 +231,7 @@
       karma: {
         status(b, u) {
           const cd = u.cd.karma || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (!demonOf(b, u)) return { ready: false, cost: this.ap, label: this.name, note: "沒有心魔", reason: "場上沒有心魔" };
           const note = R.upHas(upg(u), "abyss") && u.state.gloom ? `半徑 ${this.radiusFor(u)}` : "";
           return { ready: true, cost: this.ap, label: this.name, note, aim: { type: "none" } };
@@ -272,7 +272,7 @@
       ult: {
         sounds: {},
         status(b, u) {
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           return { ready: true, cost: this.ap, label: this.name,
             aim: { type: "direction", range: this.radius, sector: { radius: this.radius, half: this.halfDeg * DEG } } };
         },

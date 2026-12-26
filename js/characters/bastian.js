@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261227075727" });
 // 角色：巴斯提安（近戰・塔盾）
 // 一座已經陷落的城的守門人，背著比門板還寬的塔盾和一把短矛
 // 被動「不退之門」：面向的正前方（±60°）受到的傷害 ×0.65；擋下來的傷害累積成「壓力」（上限 60）
@@ -178,7 +178,7 @@
         },
         status(b, u) {
           const cd = u.cd.charge || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "direction", range: this.rng(u) } };
         },
         predict(b, u, arg) { const p = this.path(b, u, arg); return p.hit ? [p.hit] : []; },
@@ -219,7 +219,7 @@
         amount(u) { return Math.round(u.df * this.dfScale * (R.upHas(upg(u), "plate") ? 1.5 : 1)); },
         status(b, u) {
           const cd = u.cd.brace || 0;
-          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           return { ready: true, cost: this.ap, label: this.name, note: `護盾 ${this.amount(u)}`, aim: { type: "direction" } };
         },
         predict() { return []; },
@@ -261,7 +261,7 @@
         rad(u) { return this.radius; },
         power(u) { return this.base + (u.state.pressure || 0) * this.perPressure; },
         status(b, u) {
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           // 我即城門：用滑鼠決定城門的方向（使用者 11/22）
           return { ready: true, cost: this.ap, label: this.name, note: `壓力 ${u.state.pressure || 0}`, aim: upg(u).w1 === "gate" ? { type: "direction" } : { type: "none" } };
         },

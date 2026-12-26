@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261227075727" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過最大生命 25% 的傷害時，射程內的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -150,7 +150,7 @@
       }
       u.state.moveSeq = 0;
       for (const f of dolls(u)) {
-        f.ap = f.maxAp; f.moveOrder = 0;          // 這回合第幾個移動的（一同共舞的追擊次數）
+        f.ap = f.maxAp; f.mv = b.cfg.moveBar; f.moveOrder = 0;          // 這回合第幾個移動的（一同共舞的追擊次數）
         // 靈魂磨損會回復：上一輪沒跳舞的人偶退 2 層
         if (!f.danced && f.soul > 0) { f.soul = Math.max(0, f.soul - SOUL.heal); b.emit({ type: "buff", unit: f, text: f.soul ? `靈魂磨損 ${f.soul}` : "靈魂平靜了", color: "#8a7ab8" }); }
         f.danced = false;
@@ -289,7 +289,7 @@
         status(b, u) {
           const cd = u.cd.leap || 0;
           if (!dolls(u).length) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, reason: "沒有人偶" };
-          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, aim: { type: "direction" } };
         },
@@ -354,7 +354,7 @@
         status(b, u) {
           const cd = u.cd.recall || 0;
           if (!dolls(u).length) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, reason: "沒有人偶" };
-          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 次行動）` };
+          if (cd > 0) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `CD ${cd}`, reason: `冷卻中（還要 ${cd} 回合）` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, aim: { type: "none" } };
         },
@@ -408,7 +408,7 @@
             if (u.state.reopen) return { ready: false, cost: this.reopenAp, label: "重新開幕", note: "製作中", reason: "人偶製作中：下次輪到織夢時出場" };
             return { ready: true, cost: this.reopenAp, label: "重新開幕", note: "補齊人偶", aim: { type: "none" } };
           }
-          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 次行動才能使用` };
+          if (u.charge < this.charge) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (u.mp < this.mp) return { ready: false, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, reason: "魔力不足" };
           return { ready: true, cost: this.ap, mp: this.mp, label: this.name, note: `${this.mp} MP`, aim: { type: "none" } };
         },

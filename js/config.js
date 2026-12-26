@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227064112" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227075727" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -11,7 +11,12 @@ RPG.CONFIG = {
   body: 22,             // 單位碰撞半徑
   movePerSpd: 13,       // 移動半徑 = 速度 × 這個值
   lowPriRange: 260,     // 幽靈魚這類低優先召喚物：玩家在敵人這個距離內，敵人先打玩家
-  moveCost: 1,          // 自己回合移動一次的行動點
+  moveCost: 1,          // （舊規則；黑白迷城這類 legacyMove 的房間才用）移動一次的行動點
+  // 使用者 12/27：移動和行動點分開——每個單位一條「移動條」（大家一樣長），走多遠扣多少，可以分段走，自己回合開始補滿；
+  //   速度只決定一次最多走多遠；敵人回合閃躲照 1 倍扣；行動點只拿來出招。房間 legacyMove＝維持舊規則（黑白迷城）
+  moveBar: 400,
+  // 冷卻、大招充能：自己回合花掉的行動點到上限的 tickAt（50%）時，冷卻 −1、大招 +1 充能，一回合最多一次
+  tickAt: 0.5,
   offTurnMultiplier: 2, // 非自己回合也能行動（大招除外），行動點消耗 × 2
   // 完美閃避（使用者 12/25：鼓勵閃避、優化戰鬥手感）：敵人的預告攻擊快打下來的最後 window 秒內，用應急移動從範圍裡閃出去
   //   ＝完美閃避，回賺 refund 點行動點；兩次自己的回合之間最多 max 次（js/battle.js 的 telegraph）
