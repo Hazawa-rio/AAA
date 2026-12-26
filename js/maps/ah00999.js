@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ah00999.js": "20261227054930" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ah00999.js": "20261227061153" });
 // 地圖：#AH00999 勇者之後（S 級；「劍與魔法的異世界」風格；使用者 12/27：Boss 戰時空，放進時空網，前面是一小張地圖）
 //   魔王早就被打倒了。之後，天上又掉下來一個「轉生勇者」——悠久神藏：一身外掛、超級魔法，但完全沒腦子
 //   他「拯救」過的村子：南邊的村口（抵達點）→ 被隕石魔法砸出的大坑、整片凍住的麥田、被劈成兩半的小山、他自己訂做的金色雕像 → 北邊的山丘上，他在擺姿勢
@@ -20,7 +20,7 @@
     randomSpots: [{ x: 900, y: 1440, label: "村口" }, { x: 140, y: 400, label: "西邊的林子" }],
     enemyWander: 0, enemySpeed: 0, enemies: [], respawn: false,
     normalized: (trip) => !!trip?.qdata?.ah?.won,
-    normalizeText: (trip) => (trip?.qdata?.ah?.won ? "轉生勇者被打倒了" : "到北邊的山丘上找轉生勇者・悠久神藏（Boss 戰準備中）"),
+    normalizeText: (trip) => (trip?.qdata?.ah?.won ? "轉生勇者被打倒了" : "到北邊的山丘上，打倒轉生勇者・悠久神藏"),
     npcs: [
       window.RPG.Data.merge("npc.ah00999.chief", { id: "chief", x: 760, y: 1260, color: "#8a6a4a", job: "villager" }),
       window.RPG.Data.merge("npc.ah00999.farmer", { id: "farmer", x: 1260, y: 900, color: "#7a9a3a", job: "villager" }),

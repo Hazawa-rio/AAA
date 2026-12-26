@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ah00999.js": "20261227054930" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ah00999.js": "20261227061153" });
 // #AH00999 勇者之後（S 級；「劍與魔法的異世界」風格；使用者 12/27）
 //   前置：一小張地圖——村口 → 被他的魔法弄壞的村子（點了有說明）→ 北邊山丘上的轉生勇者・悠久神藏
 //   Boss 戰：等使用者的設計（特效很多）；目前點他只會說話
@@ -10,6 +10,11 @@
     const ctx = api.ctx(), IS = R.Isekai, D = R.Data.get("npc.ah00999.hero") || {};
     trip.qdata = trip.qdata || {};
     const q = (trip.qdata.ah = trip.qdata.ah || { won: false, seen: [] });
+    const run = api.run, LB = run.lastBattle;
+    if (LB && LB.room === "isField" && LB.variant === "kamikura" && LB.at > (q.lastAt || 0)) {
+      q.lastAt = LB.at;
+      if (LB.result === "win" && !q.won) { q.won = true; api.save(); setTimeout(() => api.dlg("勇者之後", { name: "轉生勇者・悠久神藏", face: "勇", color: "#c8a02a" }, (D.lose || []).map((l) => api.esc(l)).join("<br>"), "", "", true), 700); }
+    }
     const spots = [
       { id: "crater", x: MAP.crater.x, y: MAP.crater.y, r: MAP.crater.r, name: "大坑" },
       { id: "ice", x: MAP.ice.x + MAP.ice.w / 2, y: MAP.ice.y + MAP.ice.h / 2, r: 160, name: "凍住的麥田" },
@@ -21,8 +26,9 @@
       const H0 = MAP.npcs.find((n) => n.id === "hero");
       if (dist(p.x, p.y, H0.x, H0.y) < 50) {
         api.goTo({ x: H0.x, y: H0.y + 80 }, { type: "hook", reach: 60, fn: () => {
+          if (q.won) { api.dlg("勇者之後", { name: H0.name, face: "勇", color: "#c8a02a" }, (D.after || []).map((l) => api.esc(l)).join("<br>"), "", "", true); return; }
           const L = D.meet || [];
-          api.dlg("勇者之後", { name: H0.name, face: "勇", color: "#c8a02a" }, L.map((l) => api.esc(l)).join("<br><br>") + `<br><i>（Boss 戰還在準備中）</i>`, "", "", true);
+          api.dlg("勇者之後", { name: H0.name, face: "勇", color: "#c8a02a" }, L.map((l) => api.esc(l)).join("<br>"), `<button type="button" class="primary" data-act="ahFight">開戰</button><button type="button" class="ghost" data-close>先不要</button>`, "", true);
         } });
         return true;
       }
@@ -61,6 +67,7 @@
       }
     }
     function mini(dot) { const H0 = MAP.npcs.find((n) => n.id === "hero"); dot(H0.x, H0.y, 5, "#f2c040"); }
-    return { click, draw, drawFloor, mini, _api: api };
+    function act(a) { if (a !== "ahFight") return false; api.closePanel(); api.ambushBattle("kamikura"); return true; }
+    return { click, act, draw, drawFloor, mini, _api: api };
   };
 })();

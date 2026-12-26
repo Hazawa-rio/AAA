@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227054930" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227061153" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -69,6 +69,7 @@ RPG.Data.add("isekai", {
       "bite": { "name": "咬", "ap": 1, "length": 120, "width": 80, "base": 26, "reaction": 0.9, "sound": "sounds/snake-hiss.mp3" },
       "pounce": { "name": "竄出水面", "ap": 2, "length": 380, "width": 70, "base": 28, "reaction": 1.0, "cooldown": 2, "sound": "sounds/snake-hiss.mp3" } },
     "isDrownedKing": { "name": "沉沒的國王", "ai": "bossKit", "color": "#2a6a8a", "hp": 3400, "atk": 35, "df": 13, "spd": 10, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDrowned"] },
+    "ahHero": { "name": "轉生勇者・悠久神藏", "ai": "ahHero", "color": "#c8a02a", "hp": 3600, "atk": 34, "df": 12, "spd": 11, "ap": 5, "r": 40, "bigBar": true },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
@@ -163,6 +164,7 @@ RPG.Data.add("isekai", {
     "drowned": { "name": "溺死的騎士", "ground": "sunken", "xp": 600, "list": [["isDrowned", 470, 180], ["isDrowned", 810, 180]] },
     "serpents": { "name": "海蛇", "ground": "sunken", "xp": 640, "list": [["isSerpent", 470, 170], ["isSerpent", 810, 170]] },
     "drownedKing": { "name": "沉沒的國王", "ground": "sunken", "xp": 3000, "boss": true, "list": [["isDrownedKing", 640, 200]] },
+    "kamikura": { "name": "轉生勇者・悠久神藏", "ground": "forest", "xp": 3400, "boss": true, "list": [["ahHero", 640, 190]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -202,6 +204,20 @@ RPG.Data.add("isekai", {
   "farm": { "waves": 3, "dur": 50, "every": 1.7, "everyDec": 0.35, "speed": 46, "speedInc": 10, "eat": 2.2, "rest": 10, "big": ["farmSlimes", "farmSlimes3", "farmSlimes3"], "goldPerCrop": 2 },
   "// mist": "精靈的迷霧森林（#EL07070）：steps 要走對幾次才到精靈之村；wrongBack 走錯退回幾步；decoyFrom 從第幾步開始出現假的鬼火；bellFrom 從第幾步開始蝴蝶不見、只剩鈴聲；fight 每個空地冒出哥布林的機率",
   "mist": { "steps": 6, "wrongBack": 2, "decoyFrom": 2, "bellFrom": 4, "fight": 0.35 },
+  "// hero": "勇者之後（#AH00999）的 Boss：轉生勇者・悠久神藏（使用者 12/27：大量複雜的魔法陣、複雜的魔法彈幕、魔法類型多樣；彈幕複雜但火力很不集中；一身外掛但完全沒腦子操作）。招式名、台詞是 Claude 寫的（NPC）。bullet＝彈幕每顆的傷害；p2＝生命剩多少進第二形態（彈幕變多、行動點 +ap2）；waste＝每次行動有多少機率做沒用的事（鑑定、時間停止……）",
+  "hero": { "bullet": 13, "speed": 230, "meteor": 26, "messiah": 36, "lance": 15, "p2": 0.5, "ap2": 2, "waste": 0.18,
+    "spells": {
+      "meteor": "天穹終焉擊墜", "annihilate": "萬劫廝滅", "messiah": "輝煌之城的彌賽亞", "seven": "七曜環繞・究極元素崩壞", "aurora": "無詠唱連發・極光審判之矢", "gate": "次元門・無限轉移", "abyss": "深淵螺旋・黑炎龍捲"
+    },
+    "lines": {
+      "start": ["戰鬥開始！看我的外掛！", "嘿嘿，這種程度的敵人，我閉著眼睛都打得贏！"],
+      "cast": ["接招吧——", "我的魔力是無限的！", "看好了，這是滿級魔法！", "不用瞄準，因為我是主角！"],
+      "waste": { "appraise": "鑑定！……嗯！是敵人！", "timestop": "時間停止！……咦？好像停的是我自己？", "pose": "（擺了一個很帥的姿勢）", "status": "狀態列打開！……哇，我好強喔。" },
+      "p2": ["第二形態！我的外掛還有隱藏能力！", "覺醒吧——我的真正力量！"],
+      "low": "等、等一下！我的血條怎麼在減少？！這不是劇本！",
+      "playerLow": "你看你看！果然是我贏了吧！"
+    }
+  },
   "// tide": "被詛咒的沉沒王城（#SC00999）：潮汐 cycle 秒一輪；low＝退潮的比例、rise／fall＝漲退要幾成時間；水位過 flood 就淹掉低處（不能走、海蛇出來）；被困在淹水的地方會被沖到高處並扣 sweepDmg",
   "tide": { "cycle": 40, "low": 0.42, "rise": 0.1, "high": 0.38, "flood": 0.5, "sweepDmg": 0.1 },
   "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉",
