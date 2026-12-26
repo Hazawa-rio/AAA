@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261227001925" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261227002402" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -381,26 +381,32 @@
   //   taper(c, pts, w)：一條兩頭尖、中間粗的筆畫
   function taper(c, pts, w) { for (let k = 1; k < pts.length; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); } }
   const arcPts = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, k) => { const a = a0 + ((a1 - a0) * k) / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
-  // 四筆的相對位置（s＝大小；以臉的中心為原點）
-  const MOON_STROKES = [
-    (s) => arcPts(-0.55 * s, 0.05 * s, 0.42 * s, 0.62 * s, Math.PI * 0.62, Math.PI * 1.42),              // 左：「(」
-    (s) => arcPts(0.02 * s, 0.12 * s, 0.28 * s, 0.22 * s, Math.PI * 1.15, Math.PI * 1.95),               // 中：往右下彎
-    (s) => arcPts(0.72 * s, -0.12 * s, 0.32 * s, 0.6 * s, Math.PI * 0.9, Math.PI * 1.45),                // 右上
-    (s) => arcPts(0.42 * s, -0.12 * s, 0.45 * s, 0.6 * s, Math.PI * 0.05, Math.PI * 0.78),              // 下：嘴（右邊往上翹）
+  // 三月凶面（使用者 12/27）：左邊的新月「(」轉向變成右下的嘴，所以凶面本身只有三筆（中、右上、嘴）；左邊那一筆只在永夜的動畫開頭出現
+  //   弧的參數 [cx, cy, rx, ry, a0, a1]（乘上 s；以凶面的中心為原點，DX 讓三筆置中）
+  const MOON_ARCS = [
+    [-0.55, 0.05, 0.42, 0.62, 0.62, 1.42],      // 0 新月「(」（動畫開頭；轉向後就是嘴）
+    [0.02, 0.12, 0.28, 0.22, 1.15, 1.95],       // 1 中：往右下彎
+    [0.72, -0.12, 0.32, 0.6, 0.9, 1.45],        // 2 右上
+    [0.42, -0.12, 0.45, 0.6, 0.05, 0.78],       // 3 下：嘴（右邊往上翹）
   ];
-  // 單獨一筆（idx＝第幾筆、frac＝畫到多長；粗細照整筆的比例，不會因為畫一半就變形）：給永夜的「新月轉向變成兇面」用
-  function moonStroke(c, x, y, s, idx, frac = 1, color = "#e8202a") {
-    const pts = MOON_STROKES[idx](s), n = Math.max(1, Math.round((pts.length - 1) * Math.max(0, Math.min(1, frac)))), w = s * 0.11;
+  const MOON_DX = -0.39, MOON_DY = -0.1;
+  const moonArc = (A, s) => arcPts((A[0] + MOON_DX) * s, (A[1] + MOON_DY) * s, A[2] * s, A[3] * s, Math.PI * A[4], Math.PI * A[5]);
+  const MOON_STROKES = MOON_ARCS.map((A) => (s) => moonArc(A, s));
+  // 單獨一筆（idx＝第幾筆、frac＝畫到多長；粗細照整筆的比例）；idx＝"turn" 時 t＝新月轉向成嘴的進度（0＝新月、1＝嘴）
+  function moonStroke(c, x, y, s, idx, frac = 1, color = "#e8202a", t = 0) {
+    const A0 = MOON_ARCS[0], A3 = MOON_ARCS[3];
+    const pts = idx === "turn" ? moonArc(A0.map((v, i) => v + (A3[i] - v) * t), s) : MOON_STROKES[idx](s);
+    const n = Math.max(1, Math.round((pts.length - 1) * Math.max(0, Math.min(1, frac)))), w = s * 0.11;
     c.save(); c.translate(x, y); c.strokeStyle = color; c.lineCap = "round"; c.shadowColor = color; c.shadowBlur = s * 0.12;
-    for (let k = 1; k <= n; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); }
+    for (let k = 1; k <= n; k++) { const tt = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * tt) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); }
     c.restore();
   }
-  // 嘴那一筆的弧心（以臉的中心為原點，乘上 s）
-  moonStroke.mouth = { idx: 3, cx: 0.42, cy: -0.12, mid: Math.PI * 0.415 };
-  function threeMoon(c, x, y, s, alpha = 1, k = 4, color = "#e8202a") {
+  // 新月那一筆的弧心、大小（給動畫把月亮放在新月的位置）
+  moonStroke.newMoon = { cx: MOON_ARCS[0][0] + MOON_DX, cy: MOON_ARCS[0][1] + MOON_DY, r: MOON_ARCS[0][3] };
+  function threeMoon(c, x, y, s, alpha = 1, k = 3, color = "#e8202a") {
     c.save(); c.translate(x, y); c.globalAlpha *= alpha; c.strokeStyle = color; c.lineCap = "round";
     c.shadowColor = color; c.shadowBlur = s * 0.12;
-    MOON_STROKES.slice(0, k).forEach((f) => taper(c, f(s), s * 0.11));
+    MOON_STROKES.slice(1, 1 + k).forEach((f) => taper(c, f(s), s * 0.11));
     c.restore();
   }
 

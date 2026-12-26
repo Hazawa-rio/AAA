@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261227001925" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261227002402" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -116,7 +116,7 @@
   //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動、越來越慢 → 這位成員自己的特效 → 台詞一個字一個字打出來
   //   永逸（fx: "hat"）：弄臣帽落下來，剛好罩住第二個字的位置 → 抖一抖、鈴鐺響 → 帽子掀起來，「逸」伴隨彩帶出現 → 帽子轉著飛走、消失
   //   show({ name: "永逸", fx: "hat" }, 台詞) → Promise（點一下：先跳過動畫，再點一下關掉）
-  //   永夜（fx: "moon"；使用者 12/27：永夜也只是財團永的對話框特效）：第二個字的位置出現月亮 → 一輪月相 → 停在新月、轉紅 → 紅色新月轉向、變成兇面的嘴，長出另外三筆＝三月凶面（新月本身就是嘴，不會同時有新月和兇面）→ 變成紅色的「夜」字
+  //   永夜（fx: "moon"；使用者 12/27：永夜也只是財團永的對話框特效）：第二個字的位置出現月亮 → 一輪月相 → 停在新月、轉紅 → 左邊的紅色新月轉向、變成右下的嘴（新月因此自然消失），再長出另外兩筆＝三月凶面→ 變成紅色的「夜」字
   const EI = ["遠", "動", "存", "恆", "逝", "寧", "逸", "夜"];
   R.EiCaption = {
     show(m, text) {
@@ -159,21 +159,19 @@
             }
             if (!fxEnd) { g.save(); g.globalAlpha = Math.max(0, alpha); jesterHat(g, hx, hy, 0.42 * sc, rot, now); g.restore(); }
           } else if (landed && m.fx === "moon" && !fxEnd) {
-            const k = (now - landed) / 1000, cx = 150, cy = 150, MR = 22, IS = R.Isekai;
+            const k = (now - landed) / 1000, IS = R.Isekai, S = 38, NM = IS.moonStroke.newMoon, MR = NM.r * S, ox = 150 - (NM.cx + NM.r - 0.42) * S, cx = 150, cy = 150 + NM.cy * S;   // 月亮在第二個字上；凶面的中心（ox）跟著往右挪，讓新月的位置剛好是月亮   // 
             const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x)), red = ease((k - 1.6) / 0.5);
             if (k < 2.1) {                                                     // 一輪月相：眉月 → 滿月 → 新月，停在新月、轉紅
               const p = Math.min(1, k / 1.6), d = MR * 0.16 + (MR * 2.1 - MR * 0.16) * (1 - Math.abs(2 * p - 1)), dir = p < 0.5 ? -1 : 1;
               g.save(); g.beginPath(); g.arc(cx, cy, MR, 0, Math.PI * 2); g.clip();
               g.fillStyle = `rgb(${242 - red * 10},${236 - red * 200},${210 - red * 180})`; g.fillRect(cx - MR, cy - MR, MR * 2, MR * 2);
               g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(cx + dir * d, cy, MR * 1.02, 0, Math.PI * 2); g.fill(); g.restore();
-            } else if (k < 4.2) {                                              // 紅色新月轉向，就是兇面的嘴；接著長出另外三筆＝三月凶面 → 「夜」（新月和兇面不會同時出現：新月本身變成嘴）
-              const q = ease((k - 2.1) / 0.6), grow = (k - 2.7) / 0.8, toNight = ease((k - 3.6) / 0.5), S = 38, Mo = IS.moonStroke.mouth;
+            } else if (k < 4.2) {                                              // 左邊的紅色新月轉向、滑到右下變成嘴，再長出另外兩筆＝三月凶面 → 「夜」
+              const q = ease((k - 2.1) / 0.7), grow = (k - 2.8) / 0.7, toNight = ease((k - 3.6) / 0.5), fx0 = ox, fy0 = 150, wob = 1 + Math.sin(k * 6) * 0.02;
               g.save(); g.globalAlpha = 1 - toNight;
-              // 嘴：一開始弧心在月亮的中心、開口朝右（像「(」的新月），轉到兇面上嘴的位置和方向
-              const s0 = MR / 0.5, sc = s0 + (S - s0) * q, rot = (Math.PI - Mo.mid) * (1 - q);
-              const ax = cx + Mo.cx * S * q, ay = cy + Mo.cy * S * q;
-              g.translate(ax, ay); g.rotate(rot); IS.moonStroke(g, -Mo.cx * sc, -Mo.cy * sc, sc, Mo.idx, 1); g.restore();
-              if (grow > 0) { g.save(); g.globalAlpha = 1 - toNight; for (let i = 0; i < 3; i++) IS.moonStroke(g, cx, cy, S * (1 + Math.sin(k * 6) * 0.02), i, grow * 3 - i); g.restore(); }
+              IS.moonStroke(g, fx0, fy0, S * wob, "turn", 1, "#e8202a", q);                                      // 左邊的新月轉向、滑到右下變成嘴（新月因此自然消失）
+              if (grow > 0) for (let i = 1; i <= 2; i++) IS.moonStroke(g, fx0, fy0, S * wob, i, grow * 2 - (i - 1));   // 再長出中間、右上兩筆＝三月凶面
+              g.restore();
               if (toNight > 0 && !named) { named = now; B.textContent = sec; B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.transition = "transform .3s, opacity .5s"; B.style.opacity = 0; requestAnimationFrame(() => { B.style.opacity = 1; B.style.transform = "scale(1.3)"; setTimeout(() => (B.style.transform = ""), 320); }); }
             } else fxEnd = now;
           } else if (landed && !named) { named = now; B.textContent = sec; }
