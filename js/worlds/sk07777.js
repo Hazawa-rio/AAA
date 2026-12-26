@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227061153" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227063102" });
 // #SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   風之橋：一陣一陣地吹，亮著＝可以走，快停之前會閃；走到沒有島也沒有風的地方＝掉下去 → 落在下面的雲之島（扣血），點上升氣流回起點
 //   三座島上的風之水晶（點一下）→ 中央的島到神殿的風之橋出現 → 點天空之鐘＝正規化
@@ -13,7 +13,7 @@
     const q = (trip.qdata.sk = trip.qdata.sk || { lit: [0, 0, 0], rung: false, falls: 0 });
     const lit = () => q.lit.filter(Boolean).length;
     const t0 = performance.now();
-    let falling = null, graceUntil = t0 + SK.grace * 1000;
+    let falling = null, graceUntil = t0 + SK.grace * 1000, ride = null, lastPos = { x: me.x, y: me.y };
     const phase = (b, now) => (b.always ? 0 : ((now / 1000) / SK.cycle + b.ph) % 1);
     const active = (b, now) => (b.gate && lit() < 3 ? false : b.always || phase(b, now) < SK.on);
     const warn = (b, now) => !b.always && active(b, now) && phase(b, now) > SK.on - SK.warn / SK.cycle;
@@ -40,8 +40,21 @@
     }
     function update(dt, now) {
       if (falling) { if (now - falling.at > 700) { const L0 = I.L; me.x = L0.x + (Math.random() - 0.5) * 120; me.y = L0.y - 40; me.target = null; me.path = null; falling = null; q.falls++; graceUntil = now + 800; hurt(SK.fallDmg, "掉下去了——落在下面的雲之島上（點上升氣流回到起點）"); } return; }
-      if (api.isBusy() || now < graceUntil) return;
-      if (!onGround(me.x, me.y, now)) { falling = { at: now, x: me.x, y: me.y }; me.target = null; me.path = null; api.sfx?.("sounds/bird-wings.mp3"); }
+      if (api.isBusy() || now < graceUntil) { lastPos = { x: me.x, y: me.y }; return; }
+      // 使用者 12/27：風之橋直接把人吹到另一頭——踏上去就照你走的方向自動送過去（途中風停了一樣會掉下去）
+      if (ride) {
+        const b0 = ride.b, A = I[b0.a], B = I[b0.b], to = ride.dir > 0 ? B : A, from = ride.dir > 0 ? A : B;
+        const L = dist(from.x, from.y, to.x, to.y), ux = (to.x - from.x) / L, uy = (to.y - from.y) / L;
+        const along = (me.x - from.x) * ux + (me.y - from.y) * uy + SK.ride * dt;
+        me.x = from.x + ux * along; me.y = from.y + uy * along; me.target = null; me.path = null;
+        if (dist(me.x, me.y, to.x, to.y) < to.r - 50) ride = null;      // 到了
+        if (ride && !active(b0, now)) ride = null;                        // 風停了：交給下面的「掉下去」
+      } else if (!onIsle(me.x, me.y)) {
+        const b0 = MAP.bridges.find((b) => active(b, now) && segD(b, me.x, me.y) < BW / 2);
+        if (b0) { const A = I[b0.a], B = I[b0.b], mv = { x: me.x - lastPos.x, y: me.y - lastPos.y }, dot = mv.x * (B.x - A.x) + mv.y * (B.y - A.y); ride = { b: b0, dir: dot >= 0 ? 1 : -1 }; api.sfx?.("sounds/bird-wings.mp3"); }
+      }
+      lastPos = { x: me.x, y: me.y };
+      if (!onGround(me.x, me.y, now)) { ride = null; falling = { at: now, x: me.x, y: me.y }; me.target = null; me.path = null; api.sfx?.("sounds/bird-wings.mp3"); }
     }
     function drawFloor(now, x0, y0) {
       const gr = ctx.createLinearGradient(0, y0, 0, y0 + 720); gr.addColorStop(0, "#6ab0e8"); gr.addColorStop(1, "#bfe4fa"); ctx.fillStyle = gr; ctx.fillRect(x0, y0, 1280, 720);
@@ -75,6 +88,7 @@
     }
     function draw(now) {
       for (const n of MAP.npcs) if (n.job) IS.person(ctx, n.x, n.y, n.job, n.color, n.face || n.name[0]);
+      if (ride) { ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const o = ((now / 3 + k * 40) % 160) - 80; ctx.beginPath(); ctx.moveTo(me.x - 30 + o * 0.2, me.y - 30 + k * 18); ctx.lineTo(me.x - 60 + o * 0.2, me.y - 30 + k * 18); ctx.stroke(); } }
       if (falling) { const k = Math.min(1, (now - falling.at) / 700); ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(falling.x, falling.y + k * 60, 30 * (1 - k * 0.6), 0, Math.PI * 2); ctx.fill(); }
     }
     function drawEnemy(e, now, red) { R.EnemyArt[e.kind === "skyGuard" ? "isSkyGuard" : "isHarpy"](ctx, { r: 22, x: e.x, alive: true, def: {} }, { x: e.x, y: e.y }, now); if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 30, 0, Math.PI * 2); ctx.stroke(); } return true; }

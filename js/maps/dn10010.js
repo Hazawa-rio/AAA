@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dn10010.js": "20261227061153" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dn10010.js": "20261227063102" });
 // 地圖：#DN10010 無盡的地下城（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   每次進來都重新產生的地下城：四層（並排放在同一張大地圖上，一層一塊；樓梯把人直接送到另一塊）
 //   房間、走廊、寶箱（有些是寶箱怪）、陷阱、敵人都在 js/worlds/dn10010.js 照存檔的 seed 產生

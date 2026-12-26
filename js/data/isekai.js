@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227061153" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227063102" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -74,10 +74,11 @@ RPG.Data.add("isekai", {
   },
   "kits": {
     "isDrownedKing": {
-      "help": "潮浪：橫跨全場的平行長條（站在縫隙）；漩渦：把你拉過去再爆開；水滴：跟著你落下（一直移動）；會叫出溺死的騎士；生命剩一半時會用「海嘯」清掉半個場地（跨到另一邊）",
+      "help": "海神的三叉戟：三根尖並排刺過來（站在縫隙），插進地裡炸出水花；潮浪：橫跨全場的平行長條（站在縫隙）；漩渦：把你拉過去再爆開；水滴：跟著你落下（一直移動）；會叫出溺死的騎士；生命剩一半時會用「海嘯」清掉半個場地（跨到另一邊）",
       "keep": 240,
       "moves": [
         { "use": "lanes", "name": "潮浪", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 21, "reaction": 1.1, "sound": "sounds/slime-slam.mp3", "words": ["潮水會帶走一切。", "跪在水裡吧。"] },
+        { "use": "trident", "name": "海神的三叉戟", "ap": 2, "cd": 1, "base": 24, "reaction": 1.0, "width": 44, "spread": 13, "length": 900, "splash": 120, "sound": "sounds/ilshu-slash.mp3", "w": 1.4, "words": ["跪下。", "這把戟，曾經守護過整座城。"] },
         { "use": "pull", "name": "漩渦", "dist": 160, "radius": 150, "ap": 2, "cd": 1, "range": 540, "base": 20, "reaction": 1.0, "words": ["過來。到海底來。"] },
         { "use": "follow", "name": "冰冷的水滴", "n": 4, "gap": 0.5, "radius": 70, "ap": 2, "cd": 0, "base": 9, "reaction": 0.8 },
         { "use": "half", "name": "海嘯", "p2": true, "margin": 90, "ap": 2, "cd": 1, "base": 24, "reaction": 1.3, "sound": "sounds/dragon-wings.mp3", "words": ["這座城，早就屬於海了！"] },
@@ -220,8 +221,8 @@ RPG.Data.add("isekai", {
   },
   "// tide": "被詛咒的沉沒王城（#SC00999）：潮汐 cycle 秒一輪；low＝退潮的比例、rise／fall＝漲退要幾成時間；水位過 flood 就淹掉低處（不能走、海蛇出來）；被困在淹水的地方會被沖到高處並扣 sweepDmg",
   "tide": { "cycle": 40, "low": 0.42, "rise": 0.1, "high": 0.38, "flood": 0.5, "sweepDmg": 0.1 },
-  "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉",
-  "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5 },
+  "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉；ride＝踏上風之橋後被風送過去的速度（像素／秒；使用者 12/27：自動送到走的方向）",
+  "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5, "ride": 420 },
   "// fort": "魔王軍的前線要塞（#MF06666）：守衛的視線 range（小步走時 sneakRange；站著不動 stillRange）、half 半角（度）；被看到時警戒值每秒 +see（走動時 ×moveMul），沒被看到每秒 -calm；滿了＝警鐘（戰鬥）；破壞投石機 sabotage 秒、會讓警戒 +noise",
   "fort": { "range": 340, "sneakRange": 200, "stillRange": 150, "half": 32, "see": 0.6, "moveMul": 1.8, "calm": 0.25, "sabotage": 2.6, "noise": 0.18, "guardSpeed": 70 },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
