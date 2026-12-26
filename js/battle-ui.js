@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226163541" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261226164046" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -144,10 +144,11 @@
   const growBtn = $("#growBtn");
   if (growBtn) {
     // 角色成長放在局外（地圖上的「角色成長」按鈕）：冒險中的戰鬥不顯示；單獨的測試戰鬥還留著方便調數值
+    let lvUp = false;
     if (CH.frozen || !R.BuildPanel || new URLSearchParams(location.search).get("from") === "world") growBtn.remove();
     else growBtn.addEventListener("click", () => {
       // 局內使用：關掉介面時立刻套用到目前的戰鬥
-      R.BuildPanel.open(CH.id, { onClose(changed) { if (changed && B) { B.applyGrowth(); renderUI(); } } });
+      R.BuildPanel.open(CH.id, { onClose(changed) { if (changed && B) { B.applyGrowth(); if (lvUp && B.player.alive) { B.player.hp = B.player.maxHp; B.player.mp = B.player.maxMp; } lvUp = false; renderUI(); } }, onLevelUp() { lvUp = true; } });
     });
   }
 

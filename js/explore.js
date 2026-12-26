@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226163541" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226164046" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1060,10 +1060,17 @@
     panel.classList.toggle("dlg", !!opt?.dlg);
     $("#wxPanelTitle").textContent = title;
     $("#wxPanelBody").innerHTML = html;
+    const wasOpen = !panel.classList.contains("hidden");
     panel.classList.remove("hidden");
     setTrackHidden();
     panel.querySelector("[data-close]").focus();
+    // 使用者 12/26：對話框剛跳出來的一小段時間不接受點擊（移動時連點、或對話一段接一段時，才不會一下子跳過、直接開戰）
+    const ms = opt?.guard ?? (opt?.dlg ? GUARD.dlg : wasOpen ? 0 : GUARD.panel);
+    guardUntil = performance.now() + ms;
+    panel.classList.toggle("guard", ms > 0); clearTimeout(guardTimer); if (ms > 0) guardTimer = setTimeout(() => panel.classList.remove("guard"), ms);
   }
+  const GUARD = { dlg: 650, panel: 350 };
+  let guardUntil = 0, guardTimer = 0;
   function closePanel() { panel.classList.add("hidden"); panel.classList.remove("dlg"); busy = false; setTrackHidden(); renderHud(); }
   // 右上角的委託指示：可以收起來（記在瀏覽器裡）；對話框開著的時候也先藏起來，免得點到
   let trackCollapsed = false;
@@ -1077,7 +1084,13 @@
   setTrackHidden();
   const shopById = (id) => MAP.shops.find((s) => s.id === id);
   panel.addEventListener("click", (e) => {
+    if (performance.now() < guardUntil) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.target === panel || e.target.closest("[data-close]")) return closePanel();
+    if (e.target.closest("[data-act=logTake]")) {       // 委託清單裡直接接委託（沒帶委託進來的時空）
+      const id = e.target.closest("[data-act]").dataset.id, max = R.Transit?.RULE?.maxAccept || 3;
+      if (trip.browse && !trip.accepted.includes(id) && trip.accepted.length < max && CM.canAccept(id, trip.accepted, R.Adventure.get()).ok) { trip.accepted.push(id); save(); renderHud(); toast(`接下了「${CM.get(id).title}」`); }
+      return openLog();
+    }
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const a = b.dataset.act, id = b.dataset.id;
@@ -1221,7 +1234,21 @@
           <div class="wx-prog" aria-label="進度 ${k} / ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? "on" : ""}"></i>`).join("")}<span>${done ? "完成" : st ? `下一步：${esc(stText(id, st))}${cnt}` : `進度 ${k} / ${n}`}</span></div>
           <footer><span class="rw">報酬：${esc(CM.rewardText(c.reward))}</span>${done ? "" : `<span><button type="button" class="ghost" data-act="step" data-id="${id}">（測試）推進</button> <button type="button" class="ghost" data-act="done" data-id="${id}">（測試）完成</button></span>`}</footer>
         </article>`;
-      }).join("")}</div>`);
+      }).join("")}</div>${browseHtml()}`);
+  }
+  // 使用者 12/26：沒帶委託進來（例如從時空驛站直接推門）的時空，在委託清單裡也能直接接（不用一定找到委託人）
+  function browseHtml() {
+    if (!trip.browse || trip.transit) return "";
+    const max = R.Transit?.RULE?.maxAccept || 3, adv = R.Adventure.get();
+    const L = CM.ofWorld(trip.world).filter((c) => !c.campaign && !c.retired && !trip.accepted.includes(c.id) && !trip.done.includes(c.id) && CM.canAccept(c.id, trip.accepted, adv).ok);
+    if (!L.length) return "";
+    const full = trip.accepted.length >= max;
+    return `<p class="tv-note" style="margin:14px 0 6px">這個時空還可以接的委託（已接 ${trip.accepted.length} / ${max} 張）：也可以直接去找頭上有委託單的人談。</p><div class="wx-quests">${L.map((c) => {
+      const npc = c.stages?.[0]?.npc && (MAP.npcs || []).find((n) => n.id === c.stages[0].npc);
+      return `<article class="slip" style="--wc:${W0.color}"><header><span class="stamp">${W0.code}</span><span class="wn">${esc(c.client || "")}</span></header>
+        <h3>${esc(c.title)}</h3><p class="wx-p">${esc(CM.contentOf(c, { ...(adv?.flags || {}), ...(trip.flags || {}) }))}</p>
+        <footer><span class="rw">報酬：${esc(CM.rewardText(c.reward))}${npc ? `・委託人：${esc(npc.name || c.client || "")}` : ""}</span><button type="button" class="primary" data-act="logTake" data-id="${c.id}"${full ? " disabled" : ""}>接下</button></footer></article>`;
+    }).join("")}</div>`;
   }
   function openBag() {
     const slots = Array.from({ length: BAG.SIZE }, (_, i) => {
@@ -1752,7 +1779,7 @@
   const growBtn = $("#growBtn");
   if (growBtn) {
     if (!R.BuildPanel || CH.frozen) growBtn.remove();
-    else growBtn.addEventListener("click", () => { if (!busy) R.BuildPanel.open(CH.id, { onClose() { renderHud(); } }); });
+    else growBtn.addEventListener("click", () => { if (!busy) R.BuildPanel.open(CH.id, { onClose() { renderHud(); }, onLevelUp() { run.hp = maxHp(); save(); renderHud(); } }); });
   }
   $("#logBtn").addEventListener("click", () => { if (!busy) openLog(); });
   $("#muteBtn").addEventListener("click", () => {

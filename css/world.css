@@ -268,3 +268,7 @@ body.world-page #fit { margin: 0 auto; }
 .ii-hud.bad { color: rgba(255,190,190,.9); }
 .ii-soft { position: fixed; left: 24px; top: 150px; z-index: 30; font-size: 12px; padding: 4px 10px; background: rgba(30,30,34,.8); color: #d8d8dc; border: 1px solid #4a4a52; border-radius: 4px; }
 /* build */ :root { --build-css-world-css: "20261226163541"; }
+
+/* 使用者 12/26：對話框剛跳出來時暫時不能點（防連點跳過） */
+#wxPanel.guard .tv-card button { opacity: .55; transition: opacity .25s; cursor: wait; }
+/* build */ :root { --build-css-world-css: "20261226164046"; }

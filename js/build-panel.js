@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261226163541" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261226164046" });
 // 角色成長介面：等級（可手動調整）、強化點分配、技能強化樹
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
 (function () {
@@ -151,7 +151,9 @@
   }
   function setLevel(v) {
     const L = Math.max(1, Math.min(P().MAX_LEVEL, Math.round(v)));
+    const old = P().derive(ch, build).level;
     const n = P().setLevel(ch, build, L);
+    if (L > old) opts.onLevelUp?.(L, old);         // 使用者 12/26：用測試功能升等也要補滿血（地圖、戰鬥自己決定怎麼補）
     P().save(ch.id, build);
     changed = true; notes = n;
     render();
