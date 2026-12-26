@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226160230" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261226160614" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -689,7 +689,7 @@ try {
   function starPanel(body) {
     starView?.destroy(); starView = null;
     body.innerHTML = `<div class="tv-npc"><span class="face">桑</span><p>門外是時空亂流。去過的地方，會在那張星空圖上亮起來——就算倒在半路，走過的路也不會忘。想去哪裡？</p></div>
-      <canvas id="starCanvas" style="width:100%;height:min(44vh,400px);display:block;border-radius:10px;background:#07061a"></canvas>
+      <canvas id="starCanvas" style="width:100%;height:min(56vh,520px);display:block;border-radius:10px;background:#07061a"></canvas>
       <div id="starInfo" class="depart" style="margin-top:8px"></div>
       <p class="tv-note">適格者：<b>${esc(curChar().name)}</b>${P.drink() ? `・特調：${esc(P.bonusText(P.drink()))}` : ""}・也可以先到<button type="button" class="ghost small" data-act="toBoard">委託欄</button>接委託再出發</p>`;
     requestAnimationFrame(() => {

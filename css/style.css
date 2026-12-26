@@ -358,3 +358,10 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .plate-skills .psk p { margin: 3px 0 0; font-size: 13px; line-height: 1.55; }
 .plate-skills .psk-k { display: inline-block; min-width: 30px; text-align: center; font-size: 11px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 1px 5px; }
 /* build */ :root { --build-css-style-css: "20261226160230"; }
+
+/* 星空圖的縮放鈕（使用者 12/26） */
+.star-zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; align-items: center; }
+.star-zoom button { width: 30px; height: 30px; padding: 0; font: 700 16px/1 "Noto Sans TC", sans-serif; color: #e8ecff; background: rgba(20,18,50,.75); border: 1px solid rgba(190,200,255,.35); border-radius: 6px; cursor: pointer; }
+.star-zoom button:hover { background: rgba(60,56,120,.85); }
+.star-zoom span { margin-left: 4px; font-size: 11px; color: rgba(200,206,240,.6); }
+/* build */ :root { --build-css-style-css: "20261226160614"; }

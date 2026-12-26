@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261226160230" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261226160614" });
 // 星空圖（使用者 12/24：時空網改成「星空圖」——不是一開始就攤開的固定環狀圖，玩家越玩、解鎖越多的星和星線，跨輪保留）
 //   星＝時空（委託時空、過渡時空）；星線＝走過的通道
 //   點亮：
@@ -81,7 +81,7 @@
       const a = ((n.ang ?? hash(n.id) % 360) * Math.PI) / 180, rr = RING_R(n.ring ?? 0);
       pos[n.id] = { x: Math.cos(a) * rr, y: Math.sin(a) * rr * ELL };
     }
-    let st = S.states(), sel = opt.sel || null, hov = null, view = { x: 0, y: 0, k: 1 }, raf = 0, alive = true;
+    let st = S.states(), sel = opt.sel || null, hov = null, view = { x: 0, y: 0, k: 1 }, raf = 0, alive = true, fitK = 1, zoomed = false;
     const bg = [];
     { let s = 12345; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 260; i++) bg.push({ x: rnd(), y: rnd(), r: rnd() * 1.3 + 0.2, a: rnd() * 0.6 + 0.15, p: rnd() * 6 }); }
     const rankColor = (id) => { const rk = S.rankOf(id), i = ["C", "B", "A", "S", "SS", "SSS"].indexOf(rk); return R.WorldNet.RINGS[Math.max(0, i)]?.color || "#fff"; };
@@ -91,7 +91,7 @@
       // 鏡頭框住看得到的星（至少框住酒館附近一圈）
       let x0 = -RING_R(0.9), x1 = RING_R(0.9), y0 = -RING_R(0.9) * ELL, y1 = RING_R(0.9) * ELL;
       for (const id of Object.keys(st)) { const p = pos[id]; if (!p) continue; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
-      const pad = 46; view.k = Math.min((r.width - pad * 2) / (x1 - x0), (r.height - pad * 2) / (y1 - y0), 2.2);
+      const pad = 46; view.k = fitK = Math.min((r.width - pad * 2) / (x1 - x0), (r.height - pad * 2) / (y1 - y0), 2.2); zoomed = false;
       view.x = r.width / 2 - ((x0 + x1) / 2) * view.k; view.y = r.height / 2 - ((y0 + y1) / 2) * view.k;
     }
     const scr = (p) => ({ x: view.x + p.x * view.k, y: view.y + p.y * view.k });
@@ -144,7 +144,7 @@
         ctx.globalAlpha = 1; ctx.fillStyle = big ? "#fff" : "#dfe6ff"; starShape(p.x, p.y, rr, big ? 4 : 4); ctx.fill();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 0.32, 0, Math.PI * 2); ctx.fill();
         if (id === sel) { ctx.strokeStyle = "#ffe2a8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, rr + 6 + Math.sin(now / 250) * 1.5, 0, Math.PI * 2); ctx.stroke(); }
-        if (big || id === hov || id === sel) { ctx.fillStyle = "rgba(235,238,255,.9)"; ctx.font = `${id === sel ? 700 : 500} 11px 'Noto Sans TC', sans-serif`; ctx.fillText(n.name, p.x, p.y + rr + 13); }
+        if (big || id === hov || id === sel || view.k > fitK * 1.7) { ctx.fillStyle = "rgba(235,238,255,.9)"; ctx.font = `${id === sel ? 700 : 500} 11px 'Noto Sans TC', sans-serif`; ctx.fillText(n.name, p.x, p.y + rr + 13); }
       }
       raf = requestAnimationFrame(draw);
     }
@@ -154,16 +154,54 @@
       for (const id of Object.keys(st)) { const p = scr(pos[id]), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = id; } }
       return best;
     }
-    const onMove = (e) => { hov = pick(e); cv.style.cursor = hov ? "pointer" : "default"; };
-    const onClick = (e) => { const id = pick(e); if (!id) return; sel = id; opt.onPick?.(id, st[id]); };
-    const onResize = () => fit();
-    cv.addEventListener("mousemove", onMove); cv.addEventListener("click", onClick); addEventListener("resize", onResize);
+    // ===== 縮放、拖曳（使用者 12/26：太密集、看不清楚出入口）=====
+    //   滾輪＝以滑鼠為中心縮放；按住拖曳＝移動；兩指＝縮放；右下角的 ＋／－／⟲（回到全部）
+    const KMIN = () => fitK * 0.7, KMAX = () => fitK * 7;
+    function zoomAt(f, cx, cy) {
+      const k = Math.max(KMIN(), Math.min(KMAX(), view.k * f)); if (k === view.k) return;
+      view.x = cx - (cx - view.x) * (k / view.k); view.y = cy - (cy - view.y) * (k / view.k); view.k = k; zoomed = true;
+    }
+    const center = () => { const r = cv.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+    const onWheel = (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); };
+    const ptrs = new Map(); let dragged = false, last = null, pinch = 0;
+    const onDown = (e) => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture?.(e.pointerId); dragged = false; last = { x: e.clientX, y: e.clientY }; pinch = 0; };
+    const onPMove = (e) => {
+      if (!ptrs.has(e.pointerId)) { onMove(e); return; }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size >= 2) {
+        const [p1, p2] = [...ptrs.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), r = cv.getBoundingClientRect();
+        if (pinch) zoomAt(d / pinch, (p1.x + p2.x) / 2 - r.left, (p1.y + p2.y) / 2 - r.top);
+        pinch = d; dragged = true; return;
+      }
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      if (!dragged && Math.hypot(dx, dy) < 5) return;
+      dragged = true; view.x += dx; view.y += dy; last = { x: e.clientX, y: e.clientY }; zoomed = true; cv.style.cursor = "grabbing";
+    };
+    const onUp = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) cv.style.cursor = "default"; };
+    const onMove = (e) => { hov = pick(e); cv.style.cursor = hov ? "pointer" : "grab"; };
+    const onClick = (e) => { if (dragged) { dragged = false; return; } const id = pick(e); if (!id) return; sel = id; opt.onPick?.(id, st[id]); };
+    const onResize = () => { if (!zoomed) fit(); };
+    cv.style.touchAction = "none";
+    cv.addEventListener("wheel", onWheel, { passive: false });
+    cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onPMove); cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
+    cv.addEventListener("click", onClick); addEventListener("resize", onResize);
+    // 縮放鈕
+    let ui = null;
+    if (cv.parentNode) {
+      const wrap = document.createElement("div"); wrap.className = "star-wrap"; wrap.style.cssText = "position:relative";
+      cv.parentNode.insertBefore(wrap, cv); wrap.appendChild(cv);
+      ui = document.createElement("div"); ui.className = "star-zoom";
+      ui.innerHTML = `<button type="button" data-z="in" title="放大">＋</button><button type="button" data-z="out" title="縮小">－</button><button type="button" data-z="fit" title="回到全部">⟲</button><span>滾輪縮放・拖曳移動</span>`;
+      wrap.appendChild(ui);
+      ui.addEventListener("click", (e) => { const b = e.target.closest("[data-z]"); if (!b) return; const [cx, cy] = center(); if (b.dataset.z === "in") zoomAt(1.4, cx, cy); else if (b.dataset.z === "out") zoomAt(1 / 1.4, cx, cy); else fit(); });
+    }
     fit(); raf = requestAnimationFrame(draw);
     return {
       select(id) { sel = id; },
       screenOf(id) { return pos[id] ? scr(pos[id]) : null; },        // 測試用
-      refresh() { st = S.states(); fit(); },
-      destroy() { alive = false; cancelAnimationFrame(raf); cv.removeEventListener("mousemove", onMove); cv.removeEventListener("click", onClick); removeEventListener("resize", onResize); },
+      refresh() { st = S.states(); if (!zoomed) fit(); },
+      zoom(f) { const [cx, cy] = center(); zoomAt(f, cx, cy); },          // 測試用
+      destroy() { alive = false; cancelAnimationFrame(raf); cv.removeEventListener("wheel", onWheel); cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointermove", onPMove); cv.removeEventListener("pointerup", onUp); cv.removeEventListener("click", onClick); removeEventListener("resize", onResize); },
       get states() { return st; },
     };
   };
