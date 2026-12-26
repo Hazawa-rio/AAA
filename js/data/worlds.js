@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226230910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226231849" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -103,6 +103,13 @@ RPG.Data.add("worlds", {
     "summary": "火山底下的大洞窟，一整座金幣堆成的山上，睡著一頭古龍。牠背後的巢裡有一顆龍蛋。金幣一踩就嘩啦嘩啦響——想偷走龍蛋，就得比金幣還安靜；不然，就只能把牠叫醒了。",
     "geography": ["南邊：洞口、祭壇", "中間：兩條熔岩河（各一座石橋）", "北邊：古龍的寶山、龍蛋的巢", "外圍：幼龍、火蜥蜴"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#b8282a", "ready": true, "style": "isekai"
+  },
+  "UP00404": {
+    "code": "#UP00404",
+    "name": "不死者的宮殿",
+    "summary": "一個早就沒有活人的王國。城下町的居民變成了幽靈，還在照著從前的習慣過日子；墓園的墳墓會自己打開；宮殿的窗戶整夜亮著藍色的魂火。王座上坐著一位不肯承認自己的國家已經滅亡的王。",
+    "geography": ["南：亡國的城下町（抵達點、鐘樓廣場）", "西：墓園、禮拜堂", "東：枯萎的庭園（樹籬迷宮、噴水池）", "北：護城河、吊橋、宮殿大門", "宮殿裡面：三層的地牢，最深處是王座廳"],
+    "rank": "S", "level": "建議 Lv 35～45", "color": "#4a6ab8", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -723,6 +730,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "UP00404",
     "DR66666",
     "DN10010",
     "SM90142",
@@ -796,6 +804,7 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "UP00404",
     "DR66666",
     "FY00721",
     "ER00119",

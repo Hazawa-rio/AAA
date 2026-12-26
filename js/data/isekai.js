@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226230910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226231849" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -32,6 +32,24 @@ RPG.Data.add("isekai", {
       "sounds": { "move": "sounds/dragon-flap.mp3" } },
     "isSalamander": { "name": "火蜥蜴", "ai": "gunner", "color": "#e8702a", "hp": 160, "atk": 30, "df": 8, "spd": 11, "ap": 3, "r": 26, "keep": 240, "style": "lob", "trait": "thorns",
       "shot": { "name": "吐火", "ranged": true, "ap": 2, "length": 480, "width": 40, "base": 23, "reaction": 1.0, "sound": "sounds/boss-laser.mp3" } },
+    "isWraith": { "name": "怨靈", "ai": "wolf", "fly": true, "color": "#8ab8d8", "hp": 150, "atk": 30, "df": 6, "spd": 14, "ap": 3, "r": 26, "flank": 0.9, "style": "hitRun", "trait": "evasive",
+      "bite": { "name": "冰冷的手", "ap": 1, "length": 110, "width": 70, "base": 23, "reaction": 0.85, "sound": "sounds/breath.mp3" },
+      "pounce": { "name": "穿過來", "ap": 2, "length": 360, "width": 60, "base": 25, "reaction": 0.95, "cooldown": 2, "sound": "sounds/breath.mp3" } },
+    "isBoneS": { "name": "白骨兵", "ai": "wolf", "color": "#e8e2d0", "hp": 170, "atk": 30, "df": 10, "spd": 10, "ap": 3, "r": 25, "flank": 0.6, "style": "sweep", "trait": "armor",
+      "bite": { "name": "骨劍", "ap": 1, "length": 110, "width": 70, "base": 24, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "喀啦喀啦衝過來", "ap": 2, "length": 300, "width": 70, "base": 26, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
+    "isDeathKnight": { "name": "死靈騎士", "ai": "wolf", "color": "#3a3448", "hp": 270, "atk": 34, "df": 14, "spd": 10, "ap": 3, "r": 30, "flank": 0.4, "style": "charge", "trait": "armor",
+      "bite": { "name": "黑劍", "ap": 1, "length": 130, "width": 90, "base": 27, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "衝鋒", "ap": 2, "length": 380, "width": 80, "base": 29, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
+    "isGhoul": { "name": "食屍鬼", "ai": "wolf", "color": "#6a8a6a", "hp": 180, "atk": 31, "df": 6, "spd": 13, "ap": 3, "r": 25, "flank": 0.9, "style": "frenzy", "trait": "pack",
+      "bite": { "name": "爪子", "ap": 1, "length": 100, "width": 70, "base": 24, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "撲上來", "ap": 2, "length": 300, "width": 70, "base": 26, "reaction": 0.95, "cooldown": 2, "sound": "sounds/cough-2.mp3" } },
+    "isNecro": { "name": "死靈法師", "ai": "gunner", "color": "#5a3a7a", "hp": 150, "atk": 31, "df": 6, "spd": 11, "ap": 3, "r": 25, "keep": 280, "style": "burst", "trait": "evasive",
+      "shot": { "name": "死靈之箭", "ranged": true, "ap": 2, "length": 580, "width": 30, "base": 24, "reaction": 1.0, "sound": "sounds/boss-electric.mp3" } },
+    "isMimicS": { "name": "寶箱怪", "ai": "wolf", "color": "#c8922a", "hp": 220, "atk": 33, "df": 12, "spd": 10, "ap": 3, "r": 28, "flank": 0.3, "style": "charge", "trait": "ambush",
+      "bite": { "name": "蓋子一咬", "ap": 1, "length": 100, "width": 80, "base": 26, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "跳過來", "ap": 2, "length": 280, "width": 80, "base": 28, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
+    "isUndeadKing": { "name": "不死之王", "ai": "bossKit", "color": "#4a6ab8", "hp": 3000, "atk": 34, "df": 13, "spd": 11, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDeathKnight", "isBoneS"] },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
@@ -45,6 +63,18 @@ RPG.Data.add("isekai", {
         { "use": "call", "kind": "isSkeleton", "ap": 2, "max": 2, "line": "起來吧，我的兵。" }
       ],
       "phase2": { "line": "……一千年了。終於有人走到這裡。", "ap": 1 }
+    },
+    "isUndeadKing": {
+      "help": "亡者的嘆息：扇形散開的冷氣；王的影子：順移到你背後揮一刀（離開扇形）；墓碑落下：一排落點從牠排向你；會叫出死靈騎士；生命剩一半時開始打開「冥府之門」（下次輪到牠時引爆，先離開）",
+      "keep": 260,
+      "moves": [
+        { "use": "fan", "name": "亡者的嘆息", "n": 5, "spread": 70, "length": 620, "width": 42, "ap": 2, "cd": 1, "base": 26, "reaction": 1.1, "sound": "sounds/breath.mp3", "words": ["安息吧。", "跪下。"] },
+        { "use": "blink", "name": "王的影子", "ap": 2, "cd": 1, "behind": 90, "half": 60, "radius": 150, "base": 28, "reaction": 0.95, "words": ["朕在這裡。"] },
+        { "use": "rain", "name": "墓碑落下", "pattern": "line", "n": 5, "radius": 74, "stagger": 0.18, "ap": 2, "cd": 0, "base": 24, "reaction": 1.0, "sound": "sounds/slime-slam.mp3" },
+        { "use": "stamp", "name": "冥府之門", "p2": true, "n": 2, "radius": 110, "ap": 2, "cd": 1, "base": 28, "sound": "sounds/slime-slam.mp3", "words": ["朕的國民，都在下面等你。"] },
+        { "use": "call", "kind": "isDeathKnight", "ap": 2, "max": 1, "line": "起來吧，朕的騎士。" }
+      ],
+      "phase2": { "line": "……朕的國家，早就沒有活人了。朕只是不肯承認而已。", "ap": 1 }
     },
     "isDragon": {
       "help": "龍息：扇形散開的火焰；甩尾：自己周圍的大圓；落石：圍著你落下好幾塊石頭；第二階段會先報出一條衝撞的路線再沿著衝過去",
@@ -72,6 +102,13 @@ RPG.Data.add("isekai", {
     "wyrms": { "name": "幼龍", "ground": "lair", "xp": 520, "list": [["isWyrm", 470, 170], ["isWyrm", 810, 170]] },
     "salamanders": { "name": "火蜥蜴", "ground": "lair", "xp": 540, "list": [["isSalamander", 480, 160], ["isSalamander", 800, 160]] },
     "lairMix": { "name": "巢穴的守衛", "ground": "lair", "xp": 620, "list": [["isWyrm", 400, 190], ["isSalamander", 640, 130], ["isWyrm", 880, 190]] },
+    "wraiths": { "name": "怨靈", "ground": "palace", "xp": 520, "list": [["isWraith", 470, 170], ["isWraith", 810, 170]] },
+    "graveRise": { "name": "從墳墓爬出來的白骨兵", "ground": "grave", "xp": 560, "list": [["isBoneS", 380, 190], ["isBoneS", 640, 150], ["isBoneS", 900, 190]] },
+    "knights": { "name": "死靈騎士", "ground": "palace", "xp": 600, "list": [["isDeathKnight", 640, 170], ["isBoneS", 420, 210]] },
+    "ghouls": { "name": "食屍鬼", "ground": "grave", "xp": 560, "list": [["isGhoul", 400, 190], ["isGhoul", 880, 190], ["isWraith", 640, 120]] },
+    "necros": { "name": "死靈法師的儀式", "ground": "palace", "xp": 620, "list": [["isNecro", 640, 120], ["isBoneS", 420, 210], ["isBoneS", 860, 210]] },
+    "mimicS": { "name": "寶箱怪", "ground": "palace", "xp": 560, "list": [["isMimicS", 640, 180]] },
+    "undeadKing": { "name": "不死之王", "ground": "palace", "xp": 2800, "boss": true, "list": [["isUndeadKing", 640, 210]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -92,6 +129,9 @@ RPG.Data.add("isekai", {
   "// mech": "地下城的古代遺跡機關（使用者 12/26：機關不夠豐富，像古代遺跡一樣）：spikes 每層定時尖刺地板幾格（spikeCycle 秒一輪、升起 spikeUp 秒）；石像噴火（fireCycle 秒一輪、先 fireWarn 秒眼睛發紅、噴 fireDur 秒）；滾石（boulderSpeed）；崩塌的地板 cracks 格（踩上去 crackTime 秒後塌，掉到下一層）；符文石門（按錯扣 runeDmg）；dmg 都是最大生命的比例",
   "mech": { "spikes": 4, "spikeCycle": 2.4, "spikeUp": 0.9, "spikeDmg": 0.08, "fireCycle": 3.4, "fireWarn": 0.9, "fireDur": 0.6, "fireDmg": 0.1, "boulderSpeed": 380, "boulderDmg": 0.16, "cracks": 3, "crackTime": 0.7, "fallDmg": 0.08, "runeDmg": 0.05, "symbols": ["☀", "☾", "★", "◆", "♆", "☥"] },
   "dungeon": { "floors": 4, "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [2, 4], "gold": [40, 80] },
+  "// palace": "不死者的宮殿（#UP00404）：palace＝宮殿裡面（地牢模式）的房間數、寶箱、陷阱、敵人數、金幣；braziers＝外面三座聖火盆（點燃時周圍的亡者會醒來：guard＝那一場戰鬥）；graveR＝靠近會爬出白骨兵的墳墓的距離；light＝黑夜裡看得見的半徑",
+  "palace": { "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [3, 5], "gold": [90, 150] },
+  "undeadLand": { "graveR": 150, "light": 360, "braziers": [{ "id": "town", "name": "鐘樓廣場的聖火盆", "guard": "wraiths" }, { "id": "grave", "name": "墓園禮拜堂的聖火盆", "guard": "graveRise" }, { "id": "garden", "name": "枯萎庭園的聖火盆", "guard": "ghouls" }] },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
   "lair": { "coin": 30, "walk": 2, "sneak": 0.4, "egg": 1.6, "eggBase": 5, "decay": 4, "peek": { "every": [8, 14], "warn": 0.9, "dur": 2.4, "noise": 80, "near": 750 }, "wake": 100, "awake": 22, "breath": { "every": 4.2, "warn": 1.2, "dmg": 0.18, "range": 520, "half": 26 }, "eggSpeed": 0.7, "sneakSpeed": 0.55,
     "geyser": { "cycle": 3.6, "warn": 1.1, "burst": 0.5, "r": 70, "dmg": 0.1 },

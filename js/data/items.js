@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226230910" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226231849" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1590,6 +1590,13 @@ RPG.Data.add("bestiary.skills", {
   "matrixNode": [["能量矩陣", "核心周圍的矩陣；打破越多個，核心受到的傷害越高"]]
 });
 RPG.Data.add("bestiary.desc", {
+  "isWraith": "城下町的居民變成的怨靈。不是壞人，只是忘了自己已經死了，所以很生氣你還活著。",
+  "isBoneS": "墓園裡爬出來的白骨兵。墓碑上還刻著他們的名字。",
+  "isGhoul": "在枯萎的庭園裡挖東西吃的食屍鬼。不要問牠在吃什麼。",
+  "isDeathKnight": "宮殿的近衛騎士。王的命令是「守住宮殿」，他們就守了三百年。",
+  "isNecro": "替王維持這個國家的死靈法師。他知道真相，但他不敢說。",
+  "isMimicS": "宮殿寶庫裡的寶箱怪。上面還貼著王室的封條。",
+  "isUndeadKing": "不死之王。他的國家早就沒有活人了——他只是不肯承認而已。",
   "isGoblin": "森林裡的小鬼。什麼都偷，偷完又不知道要拿來幹嘛，就丟在樹叢裡。",
   "isGoblinArcher": "會射箭的哥布林。箭是歪的，但射得很多。",
   "isMimicB": "看起來是寶箱。打開的時候，它也打開了——嘴巴。",
