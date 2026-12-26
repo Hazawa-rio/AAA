@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227024348" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227025442" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -193,7 +193,7 @@
     slowed(u) { return !!u.state && u.state.slowUntil >= this.round; }
     defOf(u) { return u.state?.defDownUntil >= this.round ? Math.round(u.df * u.state.defDownMult) : u.df; }
     // 我方的召喚物（例如薇薇拉的巨大蘑菇）：會被敵人的攻擊打到、吸引低智力敵人
-    allies() { return this.units.filter((u) => (u.summon || u.ward) && u.alive); }
+    allies() { return this.units.filter((u) => (u.summon || u.ward || u.helper) && u.alive); }     // helper：助戰（例如獠牙的承諾）
     isBossUnit(e) { return !!(e.def?.boss || e.def?.bigBar); }
     // 敵人要打誰：低智力的敵人會被附近的召喚物吸引
     aggroTarget(e) {
@@ -533,6 +533,13 @@
         return;
       }
       this.tickZones(u);
+      // 助戰（例如獠牙的承諾）：有自己的 AI（R.AI[...].allyTurn），做完換下一位
+      if (u.helper && R.AI[u.def.ai]?.allyTurn) {
+        this.phase = "summon";
+        this.emit({ type: "turn", unit: u });
+        Promise.resolve(R.AI[u.def.ai].allyTurn(this, u)).catch((e) => console.error(e)).then(() => { if (this.phase !== "over" && !this.dead) { this.emit(); this.nextTurn(); } });
+        return;
+      }
       // 有自己回合的召喚物（例如蒼幽的魚群）：交給角色檔行動，做完換下一位
       if (u.summon && u !== this.player && this.char.summonTurn) {
         this.phase = "summon";
@@ -923,6 +930,8 @@
       // 傷害被別的東西吃掉（例如洛比的威亞：在天上的時候，打洛比只會打到威亞）
       const rd = dst.def.ai && R.AI?.[dst.def.ai]?.redirect;
       if (rd) { amount = rd.call(R.AI[dst.def.ai], this, dst, amount, src); if (amount <= 0) return 0; }
+      // 獠牙的承諾（js/morgan.js）：Boss 戰裡生命低於 25% 再被打到，他丟狼煙擋下這一下、加入戰鬥
+      if (dst === this.player && R.FangPromise) { amount = R.FangPromise.absorb(this, dst, amount, src); if (amount <= 0) return 0; }
       // 角色的召喚物替自己分擔傷害（例如織夢的人偶）
       if (dst === this.player && this.char.absorb) { amount = this.char.absorb(this, dst, amount, src); if (amount <= 0) return 0; }
       dst.hp = Math.max(0, dst.hp - amount);

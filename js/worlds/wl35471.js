@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227024348" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227025442" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -123,7 +123,9 @@
         // 傑德不會被逮捕：他自己說完話就走了（使用者 12/26 原文；12/27：說話人是他、不描述動作；項鍊只是拿去交差的，不是寶物）
         const you = R.Net?.peers?.length ? "你們" : "你";
         fangMsg = O.defeat.map((l) => `「${esc(l.replace("{you}", you))}」`).join("<br><br>");
-        fangWho = { name: O.name, face: O.face, color: O.color };
+        fangWho = { name: O.name, face: O.dlg?.face || "獠", color: O.dlg?.color || "#7a5a42" };
+        // 獠牙的承諾（使用者 12/27）：偷偷記在這輪冒險裡，玩家看不到（之後的 Boss 戰才會用到；js/morgan.js 的 R.FangPromise）
+        { const adv = R.Adventure?.get(); if (adv && !adv.fangPromise) { adv.fangPromise = true; R.Adventure.save(adv); } }
         pendingMsg.push(`「${esc((O.defeatSheriff || "").replace("{bounty}", O.bounty))}」`);
         continue;
       }

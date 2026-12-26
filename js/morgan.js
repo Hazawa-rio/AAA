@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227024348" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/morgan.js": "20261227025442" });
 // #WL35471 狂野之地：傑德・「獠牙」・摩根的 Boss 戰（使用者 12/26 設計；數值、垃圾話在 js/data/wildland.js 的 morgan）
 //   適格體質的狼形獸人神槍手。左輪很準、行動點多、很靈活，會移動閃開技能
 //   遠距離：6 發子彈，換彈時亮出這一輪的子彈（隨機的牙彈／一般子彈）
@@ -244,6 +244,121 @@
     },
   };
 
+  // ===== 獠牙的承諾（使用者 12/27）=====
+  //   打贏傑德之後偷偷拿到（adv.fangPromise；玩家不知道）。之後的 Boss 戰：生命低於 25% 再被打到 → 他丟狼煙擋下這一下、變成這場戰鬥的助戰
+  //   助戰：生命比較少；掉到 1% 就鎖血撤退；期間一直用第二階段的招式（雙槍、牙彈、炸藥）打 Boss
+  const PR = M.promise || {};
+  const youTxt = () => (R.Net?.peers?.length ? "你們" : "你");
+  function allySay(b, u, line) { if (!line) return; line = line.replace("{you}", youTxt()); u.state.talk = { text: line, until: performance.now() + 3200 }; b.say(`傑德：「${line}」`); }
+  R.FangPromise = {
+    has() { return !!R.Adventure?.get?.()?.fangPromise; },
+    absorb(b, p, amount, src) {
+      if (b._fangUsed || amount <= 0 || !this.has() || b.phase === "over") return amount;
+      if (b.units.some((e) => e.team === "enemy" && e.kind === "wlMorgan")) return amount;      // 打的就是他本人
+      if (!b.units.some((e) => e.team === "enemy" && e.alive && b.isBossUnit(e))) return amount;       // 只有 Boss 戰
+      if (p.hp >= p.maxHp * (PR.low ?? 0.25)) return amount;
+      b._fangUsed = true;
+      // 狼煙罩住你：這一下沒打到
+      smokes(b).push({ x: p.x, y: p.y, r: B0.smoke.radius, until: b.round + (PR.smokeRounds ?? 2), t0: performance.now() });
+      b.emit({ type: "miss", x: p.x, y: p.y, text: "狼煙" }); b.emit({ type: "sfx", sound: "sounds/robot-move.mp3" });
+      b.say("一團灰色的狼煙罩住了你——那一下沒有打中");
+      setTimeout(() => join(b, p), 260);
+      return 0;
+    },
+  };
+  function join(b, p) {
+    if (b.phase === "over" || b.dead) return;
+    const E = R.CONFIG.enemies.wlMorgan, foe = b.mainEnemies().find((e) => b.isBossUnit(e)) || b.mainEnemies()[0];
+    const a = foe ? Math.atan2(p.y - foe.y, p.x - foe.x) + (Math.random() < 0.5 ? 0.9 : -0.9) : Math.PI / 2;
+    let pt = clampPt(b, p.x + Math.cos(a) * 90, p.y + Math.sin(a) * 90, 60);
+    const def = { ...E, ai: "wlMorganAlly", bigBar: false, boss: false, passive: null, bxSkills: null,
+      hp: Math.max(60, Math.round(p.maxHp * (PR.hp ?? 0.6))), atk: Math.max(1, Math.round(p.atk * (PR.atk ?? 0.9))), df: Math.max(0, Math.round(p.df * (PR.df ?? 0.8))), ap: B0.ap + B0.phase2.ap };
+    const u = b.spawnSpecial("player", "wlMorgan", def, pt.x, pt.y, { helper: true, ownArt: true, name: M.name });
+    if (b.blocked?.(u, u.x, u.y)) { const f = b.randomFreeSpot?.(u.r, 20); if (f) { u.x = f.x; u.y = f.y; } }
+    Object.assign(u.state, { mag: rollMag(), mode: "gun", dyn: [], dynCd: 0, p2: true, cigar: performance.now() });
+    b.joinOrder(u, b.player);
+    b.emit({ type: "leap", unit: u, from: { x: p.x, y: p.y }, to: { x: u.x, y: u.y }, duration: 0.25 });
+    b.emit({ type: "buff", unit: u, text: "助戰", color: "#a83a2a" });
+    allySay(b, u, PR.join);
+    b.emit();
+  }
+  function retreat(b, u) {
+    if (u.state.gone) return; u.state.gone = true;
+    allySay(b, u, PR.retreat);
+    smokes(b).push({ x: u.x, y: u.y, r: B0.smoke.radius * 0.8, until: b.round + 1, t0: performance.now() });
+    setTimeout(() => {
+      u.keepAlive = false; u.hp = 0; u.state.dyn = [];
+      b.units = b.units.filter((x) => x !== u);
+      b.say(`${M.name} 消失在狼煙裡`);
+      b.emit();
+    }, 900);
+  }
+  // 助戰的招式（第二階段：雙槍、牙彈、炸藥）——打的是敵人，用曳光＋直接傷害（不用敵人的彈幕／預告，才不會打到你）
+  const foesOf = (b) => b.mainEnemies().filter((e) => e.alive && !e.part);
+  const tracer = (b, u, t) => fx(b).push({ k: "tracer", x1: u.x, y1: u.y, x2: t.x + rnd(-10, 10), y2: t.y + rnd(-10, 10), t: performance.now() });
+  async function aShoot(b, u, t) {
+    u.state.mag.shift(); u.ap -= B0.bullet.ap; u.state.flash = performance.now();
+    for (let g = 0; g < 2 && t.alive && u.alive; g++) { u.facing = Math.atan2(t.y - u.y, t.x - u.x); tracer(b, u, t); b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" }); b.damage(u, t, PR.base?.bullet ?? B0.bullet.base); await b.wait(0.18); }
+    await b.wait(0.3);
+  }
+  async function aFang(b, u, t) {
+    u.state.mag.shift(); u.ap -= B0.fang.ap; u.state.flash = performance.now();
+    b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" });
+    const n = Math.max(4, Math.round(B0.fang.n * 0.4));
+    for (let i = 0; i < n && u.alive; i++) {
+      const near = foesOf(b).filter((e) => dist(e.x, e.y, t.x, t.y) < 260); const e = near.length ? pick(near) : t;
+      if (!e?.alive) break; tracer(b, u, e); b.damage(u, e, PR.base?.fang ?? B0.fang.base); await b.wait(0.07);
+    }
+    await b.wait(0.3);
+  }
+  async function aReload(b, u) { u.ap -= B0.reload.ap; u.state.mag = rollMag(); u.state.reloadAt = performance.now(); await b.wait(0.4); }
+  async function aThrow(b, u, t) {
+    u.ap -= B0.dynamite.ap; u.state.dynCd = B0.dynamite.cd;
+    for (let i = 0; i < 2 && u.state.dyn.length < B0.dynamite.max; i++) {
+      const a = Math.random() * Math.PI * 2, r = i ? rnd(60, 120) : rnd(0, 40), land = clampPt(b, t.x + Math.cos(a) * r, t.y + Math.sin(a) * r);
+      u.state.dyn.push({ x: land.x, y: land.y, fx: u.x, fy: u.y, t0: performance.now(), round: b.round });
+    }
+    await b.wait(0.5);
+  }
+  async function aBoom(b, u) {
+    if (u.state.mag.length) u.state.mag.shift(); u.ap -= 1; u.state.flash = performance.now();
+    const list = u.state.dyn.splice(0), D0 = B0.dynamite;
+    for (const d of list) fx(b).push({ k: "tracer", x1: u.x, y1: u.y, x2: d.x, y2: d.y, t: performance.now() });
+    b.emit({ type: "sfx", sound: "sounds/pirate-gun.mp3" }); await b.wait(0.15);
+    b.emit({ type: "sfx", sound: "sounds/explosion.mp3" });
+    for (const d of list) { b.emit({ type: "explode", x: d.x, y: d.y, radius: D0.radius }); for (const e of foesOf(b)) if (dist(e.x, e.y, d.x, d.y) < D0.radius + e.r) b.damage(u, e, PR.base?.dynamite ?? D0.base); }
+    await b.wait(0.35);
+  }
+  R.AI = R.AI || {};
+  R.AI.wlMorganAlly = {
+    takeTurn() {},
+    // 掉到 1% 就鎖血撤退
+    redirect(b, u, amount) {
+      const floor = Math.max(1, Math.ceil(u.maxHp * (PR.lock ?? 0.01)));
+      if (u.hp - amount > floor) return amount;
+      if (!u.state.leaving) { u.state.leaving = true; setTimeout(() => retreat(b, u), 350); }
+      return Math.max(0, u.hp - floor);
+    },
+    async allyTurn(b, u) {
+      if (u.state.leaving) return;
+      b._wlSmoke = smokes(b).filter((s) => s.until > b.round);
+      if (u.state.dynCd > 0) u.state.dynCd--;
+      let guard = 0;
+      while (u.ap > 0 && u.alive && !u.state.leaving && !b.dead && b.phase !== "over" && guard++ < 12) {
+        const foes = foesOf(b); if (!foes.length) break;
+        const t = foes.find((e) => b.isBossUnit(e)) || foes.sort((p, q) => dist(u.x, u.y, p.x, p.y) - dist(u.x, u.y, q.x, q.y))[0], d = dist(u.x, u.y, t.x, t.y), S = u.state;
+        if (!S.mag.length) { await aReload(b, u); continue; }
+        if (d < 200 || d > 600) { await reposition(b, u, t, 360); continue; }
+        if (S.dyn.length && S.dyn.some((x) => x.round < b.round)) { await aBoom(b, u); continue; }
+        if (!S.dynCd && S.dyn.length < B0.dynamite.max && u.ap >= B0.dynamite.ap && Math.random() < 0.35) { await aThrow(b, u, t); continue; }
+        if (S.mag[0] === "f") { if (u.ap >= B0.fang.ap) { await aFang(b, u, t); continue; } break; }
+        if (u.ap >= B0.bullet.ap) { await aShoot(b, u, t); continue; }
+        break;
+      }
+      u.ap = 0;
+    },
+  };
+
   // ===== 敵人、戰鬥房間 =====
   if (R.CONFIG) {
     const E = R.CONFIG.enemies;
@@ -283,9 +398,12 @@
         bgm: "sounds/boss-morgan.mp3", name: M.name, desc: `通緝：${M.name}`, xp: 2400, gold: [0, 0], playerStart: { x: 640, y: 600 },
         wave: [{ kind: "wlMorgan", x: 640, y: 170 }], outlaw: "morgan",
         help: "<b>傑德・「獠牙」・摩根</b>：<br>・<b>左輪</b>：六發子彈，換彈時頭上會亮出這一輪的順序——黃色＝一般子彈（快、痛、沒有預告），白色牙齒＝牙彈（大量比較慢的鐵丸彈幕）<br>・<b>炸藥</b>：先丟在地上，再開槍引爆——離開地上的炸藥<br>・<b>狼煙</b>：在煙裡很難打中他，他也跑得更遠<br>・<b>短刀</b>：作勢攻擊可能是假動作（別太早閃）；摩爪後的下一擊更重；突然後撤＝撲過來或拔槍<br>・<b>第二階段</b>：點雪茄回血、行動點 +2、雙槍",
-        drawRoom(ctx, now, B) {
-          // 地上的炸藥、狼煙、曳光
-          const u = B.units.find((x) => x.kind === "wlMorgan");
+        drawRoom(ctx, now, B) { drawExtras(ctx, now, B, B.units.find((x) => x.kind === "wlMorgan")); },
+      };
+    }
+    // 地上的炸藥、狼煙、曳光（傑德的房間，或助戰時在別的房間）
+    function drawExtras(ctx, now, B, u) {
+        {
           for (const d of u?.state?.dyn || []) {
             const k = Math.max(0, Math.min(1, (now - d.t0) / 450)), x = d.fx + (d.x - d.fx) * k, y = d.fy + (d.y - d.fy) * k - Math.sin(k * Math.PI) * 120;
             ctx.save(); ctx.translate(x, y); ctx.rotate(k < 1 ? now / 80 : 0.5);
@@ -299,13 +417,13 @@
             const k = Math.max(0, Math.min(1, (now - s.t0) / 500)); if (!k) continue;
             for (let i = 0; i < 9; i++) { const a = i * 0.7 + now / 3000, rr = s.r * (0.35 + (i % 3) * 0.22) * k; ctx.fillStyle = `rgba(150,146,140,${0.5 * k})`; ctx.beginPath(); ctx.arc(s.x + Math.cos(a) * rr * 0.6, s.y + Math.sin(a) * rr * 0.5, s.r * 0.45 * k, 0, Math.PI * 2); ctx.fill(); }
           }
-        },
-      };
+        }
     }
     // ===== 畫法 =====
     const EA = (R.EnemyArt = R.EnemyArt || {});
     EA.wlMorgan = function (ctx, u, p, now) {
-      const B = R._B, hidden = B && inSmoke(B, u) && u.alive;
+      const B = R._B, hidden = B && !u.helper && inSmoke(B, u) && u.alive;
+      if (u.helper && B && B.room !== R.CONFIG.rooms.wildland) drawExtras(ctx, now, B, u);
       ctx.save(); if (hidden) ctx.globalAlpha = 0.18;
       drawMorgan(ctx, p.x, p.y, u.r, u.state, now, u.alive);
       ctx.restore();

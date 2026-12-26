@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227024348" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227025442" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -1146,7 +1146,7 @@
       const k = u.def.incomingMult(B, u);
       rows.push(["核心立場", k === 0 ? "無敵（先破壞矩陣）" : `受到傷害 ×${k}`]);
       rows.push(["大招", B.round >= u.state.ultReady ? "就緒" : `第 ${u.state.ultReady} 回合起`]);
-    } else if (u.team === "player") {
+    } else if (u.team === "player" && !u.helper) {
       rows.unshift(["等級", `Lv ${u.level || 1}`]);
       if (u.maxMp) rows.splice(2, 0, ["魔力", `${u.mp} / ${u.maxMp}`]);
       const names = upgradeNames(u);
@@ -2702,7 +2702,7 @@
       circle(p.x, p.y, BD + 10 + Math.sin(now / 400) * 2, "rgba(194,71,122,.5)", "rgba(244,170,200,.18)", 2, [4, 4]);
       ctx.globalAlpha = 0.55;
     } else if (inBush(u)) ctx.globalAlpha = 0.6;     // 躲在草叢裡
-    if (u.team === "player") {
+    if (u.team === "player" && !(u.ownArt && R.EnemyArt?.[u.kind])) {       // ownArt：我方但有自己畫法的單位（例如助戰的獠牙）
       const S = BD * (CH.drawScale || 1);     // 霍夫曼的方塊比較大
       const LK = (u === B.player && CH.look?.(B, u)) || {};      // 角色換樣子（例如悠魘變身成魘：紅底灰字）
       roundRect(p.x - S, p.y - S, S * 2, S * 2, 8);
@@ -2777,7 +2777,7 @@
     }
     ctx.globalAlpha = 1;
 
-    if (u.alive && u.team === "player") {
+    if (u.alive && u.team === "player" && !u.ownArt) {
       let ang = u.facing;
       if (canAct() && mouse.in) ang = Math.atan2(mouse.y - p.y, mouse.x - p.x);
       facingArrow(p.x, p.y, ang);

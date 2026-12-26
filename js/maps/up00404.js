@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/up00404.js": "20261227024348" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/up00404.js": "20261227025442" });
 // 地圖：#UP00404 不死者的宮殿（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   使用者 12/26：用多利島那樣「很大、要先抵達」的大地圖，混合地牢的模式
 //   ① 外面（主場景，很大）：亡國的城下町（南，抵達點）→ 墓園（西）、枯萎的庭園（東）→ 護城河＋吊橋 → 宮殿大門（北）
