@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226204808" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226210534" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
-//        聲音滿了古龍就會醒。按 C（或按鈕）切換「潛行」：走很慢、聲音小很多。抱著龍蛋走得更慢、聲音更大。
+//        聲音滿了古龍就會醒。金幣山裡有一條石板小路（踩石板不會出聲；使用者 12/26：不要額外的按鍵，原本的潛行拿掉）。抱著龍蛋走得比較慢、聲音更大。
 //        把龍蛋放到洞口的祭壇上＝正規化
 //     ② 打倒古龍：碰到牠就開戰（Boss）
 //   古龍醒著的時候會在地圖上慢慢追你、每隔幾秒朝你噴一道龍息（扇形，先亮紅色再噴；被噴到扣最大生命的一部分，不會死在地圖上）；
@@ -15,7 +15,7 @@
     const { MAP, trip, run, me, toast, save, dist, text, esc } = api;
     const ctx = api.ctx(), IS = R.Isekai, LZ = IS.D.lair, DG = MAP.dragon, HO = MAP.hoard;
     trip.qdata = trip.qdata || {};
-    const q = (trip.qdata.dr = trip.qdata.dr || { egg: null, dragon: null, sneak: false, lastAt: Date.now() });
+    const q = (trip.qdata.dr = trip.qdata.dr || { egg: null, dragon: null, lastAt: Date.now() });
     const drg = { x: DG.x, y: DG.y, awake: 0, noise: 0, breath: null, bt: LZ.breath.every, far: 0 };
     const LB = run.lastBattle;
     if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0)) {
@@ -29,23 +29,20 @@
 
     // 古龍擋路
     const blocked = (x, y, h) => alive() && dist(x, y, drg.x, drg.y) < DG.r + h * 0.6;
-    const speedMul = () => (q.sneak ? LZ.sneakSpeed : 1) * (q.egg === "carry" ? LZ.eggSpeed : 1);
+    const speedMul = () => (q.egg === "carry" ? LZ.eggSpeed : 1);
+    const onSlab = (x, y) => MAP.slabs.some((s) => dist(x, y, s.x, s.y) < s.r);
 
     // ===== 畫面上的量表 =====
     let bar = null;
     function renderBar() {
       if (!bar) {
         bar = document.createElement("div"); bar.className = "et-bar dr-bar"; document.body.appendChild(bar);
-        bar.addEventListener("click", (e) => { if (e.target.closest("[data-sneak]") && !api.isBusy()) toggleSneak(); });
         const pnl = document.getElementById("wxPanel"), sync = () => bar.classList.toggle("hide", !!pnl && !pnl.classList.contains("hidden"));
         if (pnl) new MutationObserver(sync).observe(pnl, { attributes: true, attributeFilter: ["class"] }); sync();
       }
       const st = !alive() ? "古龍倒下了" : drg.awake > 0 ? "古龍醒著！" : "古龍睡著";
-      bar.innerHTML = `<div class="et-meter"><b>聲音</b><span><i style="width:${Math.round(Math.min(1, drg.noise / LZ.wake) * 100)}%;background:${drg.awake > 0 ? "#e8202a" : "linear-gradient(90deg,#f2d048,#e8702a)"}"></i></span><small>${esc(st)}${q.egg === "carry" ? "・抱著龍蛋" : ""}</small></div>
-        <div class="et-tools"><button type="button" data-sneak class="${q.sneak ? "on" : ""}">C 潛行${q.sneak ? "中" : ""}</button></div>`;
+      bar.innerHTML = `<div class="et-meter"><b>聲音</b><span><i style="width:${Math.round(Math.min(1, drg.noise / LZ.wake) * 100)}%;background:${drg.awake > 0 ? "#e8202a" : "linear-gradient(90deg,#f2d048,#e8702a)"}"></i></span><small>${esc(st)}${q.egg === "carry" ? "・抱著龍蛋" : ""}</small></div>`;
     }
-    function toggleSneak() { q.sneak = !q.sneak; save(); renderBar(); toast(q.sneak ? "躡手躡腳——走得很慢，但幾乎沒有聲音" : "恢復正常走路"); }
-    window.addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" || api.isBusy()) return; if (e.key.toLowerCase() === "c") toggleSneak(); });
 
     // ===== 每一幀 =====
     let lx = me.x, ly = me.y, barT = 0;
@@ -56,8 +53,8 @@
       if (q.egg === "carry" && dist(me.x, me.y, MAP.altar.x, MAP.altar.y) < 80) { q.egg = "done"; save(); toast("龍蛋放上了洞口的祭壇。祭壇亮了一下，龍蛋安靜地發著光"); }
       if (alive()) {
         // 聲音
-        const mult = (q.sneak ? LZ.sneak : 1) * (q.egg === "carry" ? LZ.egg : 1);
-        if (moved) drg.noise += (inHoard(me.x, me.y) ? LZ.coin : dist(me.x, me.y, drg.x, drg.y) < 900 ? LZ.walk : 0) * mult * dt;
+        const mult = q.egg === "carry" ? LZ.egg : 1;
+        if (moved) drg.noise += (inHoard(me.x, me.y) && !onSlab(me.x, me.y) ? LZ.coin : dist(me.x, me.y, drg.x, drg.y) < 900 ? LZ.walk : 0) * mult * dt;
         drg.noise = Math.max(0, drg.noise - LZ.decay * dt * (drg.awake > 0 ? 0 : 1));
         if (drg.awake <= 0 && drg.noise >= LZ.wake) { drg.awake = LZ.awake; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); toast("古龍睜開了眼睛——！"); }
         if (drg.awake > 0) awakeTick(dt, now);
@@ -96,6 +93,7 @@
     function drawFloor(now, x0, y0) {
       IS.ground(ctx, "cave", x0, y0, 1280, 720, now);
       IS.ground(ctx, "coin", HO.x, HO.y, HO.w, HO.h, now);
+      for (const S of MAP.slabs) { ctx.fillStyle = "#7a7468"; ctx.beginPath(); ctx.ellipse(S.x, S.y, S.r, S.r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#4a463e"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.ellipse(S.x - 8, S.y - 8, S.r * 0.4, S.r * 0.25, 0, 0, Math.PI * 2); ctx.fill(); }
       for (const Lv of MAP.lava) IS.ground(ctx, "lava", Lv.x, Lv.y, Lv.w, Lv.h, now);
       for (const Lv of MAP.lava) { ctx.fillStyle = `rgba(255,120,30,${0.1 + 0.05 * Math.sin(now / 400)})`; ctx.fillRect(Lv.x, Lv.y - 20, Lv.w, Lv.h + 40); }
       for (const B of MAP.bridges) { ctx.fillStyle = "#6a6058"; ctx.fillRect(B.x, B.y, B.w, B.h); ctx.strokeStyle = "#3a342e"; ctx.lineWidth = 4; ctx.strokeRect(B.x, B.y, B.w, B.h); for (let y = B.y + 16; y < B.y + B.h; y += 22) { ctx.beginPath(); ctx.moveTo(B.x + 6, y); ctx.lineTo(B.x + B.w - 6, y); ctx.stroke(); } }
@@ -124,8 +122,6 @@
       text(drg.awake > 0 ? "古龍（醒著！）" : "沉睡的古龍", drg.x, drg.y - 130, drg.awake > 0 ? "#ff6a4a" : "#f2e2c0", 14, 900);
       // 抱著龍蛋
       if (q.egg === "carry") egg(me.x + 22, me.y - 30, now);
-      // 潛行：腳邊一圈淡淡的
-      if (q.sneak) { ctx.strokeStyle = "rgba(160,200,255,.5)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(me.x, me.y + 10, 30, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
     }
     function drawTop() { for (const n of MAP.npcs) if (n.job) IS.person(ctx, n.x, n.y, n.job, n.color, n.face || n.name[0]); }
     function drawEnemy(e, now, red) {

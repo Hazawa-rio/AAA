@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dn10010.js": "20261226204808" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dn10010.js": "20261226210534" });
 // #DN10010 無盡的地下城（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   每趟重新產生（seed 存在 trip.qdata.dn）：四層，每層幾個房間＋走廊；第一個房間一定在左邊中間
 //   寶箱（有些是寶箱怪）、看不見的陷阱（踩到才現形，扣最大生命的一部分）、骷髏兵／石魔像

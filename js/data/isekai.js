@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226204808" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226210534" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -90,6 +90,6 @@ RPG.Data.add("isekai", {
   },
   "// dungeon": "地下城（#DN10010）：floors 層（最後一層是巫妖）；每層 rooms 個房間；寶箱 chests 個，其中 mimic 的機率是寶箱怪；trap 每層的陷阱數、傷害（最大生命的比例）",
   "dungeon": { "floors": 4, "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [2, 4], "gold": [40, 80] },
-  "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin、一般 walk；潛行 sneak 的倍率；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
-  "lair": { "coin": 26, "walk": 3, "sneak": 0.15, "egg": 1.6, "decay": 3, "wake": 100, "awake": 22, "breath": { "every": 4.2, "warn": 1.2, "dmg": 0.18, "range": 520, "half": 26 }, "eggSpeed": 0.7, "sneakSpeed": 0.42 }
+  "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
+  "lair": { "coin": 30, "walk": 2, "egg": 1.6, "decay": 6, "wake": 100, "awake": 22, "breath": { "every": 4.2, "warn": 1.2, "dmg": 0.18, "range": 520, "half": 26 }, "eggSpeed": 0.7 }
 });

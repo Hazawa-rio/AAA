@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226204808" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226210534" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）：清理熵增區域＝正規化（看得到的正規化）
 //   地上的熵＝亂碼樣的髒污，一格一格（js/data/entropy.js 的 cell）。四種熵：亂碼污漬、雜訊斑、黏稠的錯誤、結塊的壞軌
 //   清理工具（1／2／3 切換，0 收起；拿著工具時按住左鍵往滑鼠的方向清，點一下還是走路）：
@@ -128,11 +128,7 @@
       if (q.tool === "water" && q.pump < 0) toast(L.noPump);
       else if (q.tool) toast(`拿起了${TL[q.tool].name}——按住左鍵往滑鼠的方向清`);
     }
-    window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || api.isBusy()) return;
-      if (e.key === "1") setTool("water"); else if (e.key === "2") setTool("scraper"); else if (e.key === "3") setTool("solvent");
-      else if (e.key === "0") { q.tool = null; save(); renderBar(); }
-    });
+    // 使用者 12/26：地圖探索不要額外的按鍵——工具只用下方的按鈕切換
     let saidFar = 0, saidEmpty = 0;
     const sprays = [];
     function useTool(dt, now) {
@@ -205,7 +201,7 @@
       }
       const pump = q.pump >= 0 ? `水管：${q.pump + 1} 號水泵` : "水管：沒接";
       bar.innerHTML = `<div class="et-meter"><b>熵</b><span><i style="width:${Math.round((1 - q.frac) * 100)}%"></i><em style="left:${Math.round((1 - D.need) * 100)}%"></em></span><small>清理 ${Math.round(q.frac * 100)}%</small></div>
-        <div class="et-tools">${Object.entries(TL).map(([k, T]) => `<button type="button" data-tool="${k}" class="${q.tool === k ? "on" : ""}" title="${esc(T.desc)}">${T.key} ${esc(T.name)}${k === "solvent" ? `<i class="et-tank"><i style="width:${Math.round((q.tank / T.tank) * 100)}%"></i></i>` : ""}</button>`).join("")}<button type="button" data-tool="none" class="${q.tool ? "" : "on"}">0 空手</button></div>
+        <div class="et-tools">${Object.entries(TL).map(([k, T]) => `<button type="button" data-tool="${k}" class="${q.tool === k ? "on" : ""}" title="${esc(T.desc)}">${esc(T.name)}${k === "solvent" ? `<i class="et-tank"><i style="width:${Math.round((q.tank / T.tank) * 100)}%"></i></i>` : ""}</button>`).join("")}<button type="button" data-tool="none" class="${q.tool ? "" : "on"}">空手</button></div>
         <div class="et-hint">${esc(pump)}・${esc(D.hint)}</div>`;
     }
     let barT = 0;

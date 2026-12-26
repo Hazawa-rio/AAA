@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226204808" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226210534" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）的數值、文字
 //   程式：js/entropy.js（敵人、戰鬥房間、敵人的樣子）、js/maps/et11789.js（地圖）、js/worlds/et11789.js（清理的玩法）
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
@@ -14,11 +14,11 @@ RPG.Data.add("entropy", {
     "goo": { "name": "黏稠的錯誤", "desc": "紅紫色、黏答答的錯誤碼（ERR、NaN）。水沖不掉，得用刮刀刮。", "water": 0.1, "scraper": 1, "solvent": 0.45, "spawn": 0.05 },
     "crust": { "name": "結塊的壞軌", "desc": "硬掉的黑色方塊。水沖不動，刮刀也只刮得掉一點點；先用溶解噴霧泡軟。", "water": 0, "scraper": 0.12, "solvent": 0, "soften": 70, "spawn": 0.06 }
   },
-  "// tools": "清理工具：range 距離、half 扇形的半角（度）、rate 每秒清掉多少（再乘上對那種熵的效果）、tank 溶解劑的量（每秒用掉 use）",
+  "// tools": "清理工具（用畫面下方的按鈕切換，沒有快捷鍵）：range 距離、half 扇形的半角（度）、rate 每秒清掉多少（再乘上對那種熵的效果）、tank 溶解劑的量（每秒用掉 use）",
   "tools": {
-    "water": { "name": "高壓水槍", "key": "1", "range": 250, "half": 16, "rate": 95, "desc": "要先把水管接到水泵上。水管最長 hose；離水泵太遠就噴不出來。" },
-    "scraper": { "name": "刮刀", "key": "2", "range": 85, "half": 50, "rate": 80, "desc": "貼著地面刮。什麼都刮得動一點，黏稠的錯誤最好刮。" },
-    "solvent": { "name": "溶解噴霧", "key": "3", "range": 160, "half": 24, "rate": 45, "tank": 100, "use": 9, "desc": "把結塊的壞軌泡軟（之後用水沖掉）。用完了去補給車裝。" }
+    "water": { "name": "高壓水槍", "range": 250, "half": 16, "rate": 95, "desc": "要先把水管接到水泵上。水管最長 hose；離水泵太遠就噴不出來。" },
+    "scraper": { "name": "刮刀", "range": 85, "half": 50, "rate": 80, "desc": "貼著地面刮。什麼都刮得動一點，黏稠的錯誤最好刮。" },
+    "solvent": { "name": "溶解噴霧", "range": 160, "half": 24, "rate": 45, "tank": 100, "use": 9, "desc": "把結塊的壞軌泡軟（之後用水沖掉）。用完了去補給車裝。" }
   },
   "hose": 720,
   "// spawn": "清乾淨一格時冒出怪物的機率＝那種熵的 spawn；同時最多 max 隻、兩隻之間至少隔 gap 秒。pileFrom＝整體清理到多少之後開始冒出堆積廢料（pileMax 是最多的比例）",
@@ -80,5 +80,5 @@ RPG.Data.add("entropy", {
     "zoneDone": "「{zone}」清乾淨了！",
     "norm": "整片處理場的熵降下來了——空氣裡的雜訊聲消失了。"
   },
-  "hint": "1 高壓水槍・2 刮刀・3 溶解噴霧・0 收起・再點一次接著的水泵＝鬆開水管；拿著工具時按住左鍵往滑鼠的方向清（點一下還是走路）"
+  "hint": "點下面的按鈕換工具；拿著工具時按住左鍵往滑鼠的方向清（點一下還是走路）；再點一次接著的水泵＝鬆開水管"
 });
