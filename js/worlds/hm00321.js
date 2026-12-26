@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hm00321.js": "20261227063102" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hm00321.js": "20261227064112" });
 // #HM00321 勇者大人的鄉下老家（C 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   跟退休的勇者說話 → 開始守田：三波史萊姆從樹林冒出來，跳向田裡的作物、慢慢吃掉
 //   小史萊姆：走過去碰到就「啵」地彈走；每波還有一群大史萊姆（碰到＝戰鬥）
@@ -78,13 +78,13 @@
       IS.house(ctx, MAP.barn.x, MAP.barn.y, MAP.barn.w, MAP.barn.h, "#a8282a", "穀倉");
       ctx.strokeStyle = "#8a8a96"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(MAP.house.x + MAP.house.w + 30, MAP.house.y + 200); ctx.lineTo(MAP.house.x + MAP.house.w + 30, MAP.house.y + 120); ctx.stroke(); text("傳說之劍（曬衣架）", MAP.house.x + MAP.house.w + 30, MAP.house.y + 100, "#5a4a3a", 11, 900);
     }
-    function slimeArt(x, y, r, now, hue, big) {
-      const sq = 1 + Math.sin(now / 160 + x) * 0.08;
-      ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(x, y + r * 0.7, r, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = big ? "#3a8ae8" : `hsl(${190 + hue * 60},70%,60%)`; ctx.beginPath(); ctx.ellipse(x, y, r / sq, r * 0.8 * sq, 0, Math.PI, 0); ctx.lineTo(x + r / sq, y + r * 0.6); ctx.lineTo(x - r / sq, y + r * 0.6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.1, r * 0.18, 0, Math.PI * 2); ctx.arc(x + r * 0.3, y - r * 0.1, r * 0.18, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1a1a20"; ctx.beginPath(); ctx.arc(x - r * 0.28, y - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.arc(x + r * 0.32, y - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.fill();
-      if (big) { ctx.fillStyle = "#f2d048"; ctx.beginPath(); ctx.moveTo(x - r * 0.4, y - r * 0.7); for (let k = 0; k < 5; k++) ctx.lineTo(x - r * 0.4 + k * r * 0.2, y - r * (k % 2 ? 0.8 : 1.1)); ctx.lineTo(x + r * 0.4, y - r * 0.7); ctx.fill(); }
+    // 使用者 12/27：這裡的史萊姆就用本來的史萊姆（和其他地圖上的史萊姆一樣：淡綠色、綠色邊框、兩個黑眼睛）
+    function slimeArt(x, y, r, now, hue, big, red) {
+      const sq = 1 + Math.sin(now / 250 + x) * 0.06;
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(x, y + r * 0.9, r, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y, r * sq, r / sq, 0, 0, Math.PI * 2); ctx.fillStyle = "#cfeccc"; ctx.fill(); ctx.lineWidth = big ? 3.5 : 2.5; ctx.strokeStyle = red ? "#e53935" : "#2bb24c"; ctx.stroke();
+      const e = r * 0.36, er = Math.max(2, r * 0.14);
+      ctx.fillStyle = "#1d1d1f"; ctx.beginPath(); ctx.arc(x - e, y - r * 0.14, er, 0, Math.PI * 2); ctx.arc(x + e, y - r * 0.14, er, 0, Math.PI * 2); ctx.fill();
     }
     function draw(now) {
       for (const S of slimes) { slimeArt(S.x, S.y - Math.abs(Math.sin(S.hop)) * 10, 16, now, S.hue, false); if (S.eat > 0) text("啃啃", S.x, S.y - 30, "#5a4a2a", 11, 900); }
@@ -93,7 +93,7 @@
       if (q.wave === 0) { const n = MAP.npcs.find((m) => m.id === "hero"); text("！", n.x, n.y - 46 + Math.sin(now / 200) * 3, "#e8a020", 22, 900); }
     }
     function drawTop(now) { for (const t of MAP.trees) if (t.y > me.y - 400 && t.y < me.y + 500) IS.tree(ctx, t.x, t.y, t.s, t.k, now); }
-    function drawEnemy(e, now, red) { slimeArt(e.x, e.y, 26, now, 0, true); text(e.kind === "farmSlimes3" ? "×3" : "×2", e.x + 30, e.y - 30, "#2a4a8a", 11, 900); if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 40, 0, Math.PI * 2); ctx.stroke(); } return true; }
+    function drawEnemy(e, now, red) { slimeArt(e.x, e.y, 22, now, 0, true, red); text(e.kind === "farmSlimes3" ? "×3" : "×2", e.x + 26, e.y - 24, "#2e7a46", 11, 900); if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 40, 0, Math.PI * 2); ctx.stroke(); } return true; }
     function mini(dot) { for (const S of slimes) dot(S.x, S.y, 2.5, "#5ab8e8"); }
     renderBar();
     return { update, click, act, draw, drawFloor, drawTop, drawEnemy, mini, _api: api, dbg: { q, st: () => st, slimes: () => slimes, startWave, finish } };
