@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226162308" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226162545" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
 //   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
 //   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
@@ -161,16 +161,21 @@
   // 真實的身體部位（使用者 12/26 給的照片：眼睛、嘴唇、手掌、伸出來的手——去背、做成 sm666 那種紅黑的樣子）貼在怪物身上
   //   PARTS[怪物]：eyes＝固定的眼睛位置、lips＝嘴、hands＝手（[x, y, 寬, 角度, 用哪張, 左右翻]）；位置是相對圖的寬高（x：-0.5～0.5、y：0＝腳底、-1＝頭頂）
   const PARTS = {
-    melt: { eyes: [[-0.12, -0.72, 0.28], [0.16, -0.6, 0.22]], lips: [0.02, -0.42, 0.42], hands: [[-0.48, -0.55, 0.62, -0.5, "hand", true], [0.5, -0.66, 0.55, 0.4, "hand", false]] },
-    crowd: { eyes: [[-0.15, -0.86, 0.22], [0.2, -0.8, 0.18]], lips: [0.0, -0.72, 0.36], hands: [[-0.3, -0.62, 0.36, 1.6, "palm", false], [0.32, -0.6, 0.34, 1.5, "palm", true], [0.5, -0.78, 0.6, 0.2, "hand", false]] },
-    face: { eyes: [[-0.26, -0.66, 0.34], [0.43, -0.54, 0.24, 0.4]], lips: [-0.17, -0.34, 0.4], hands: [[-0.62, -0.25, 0.7, -0.3, "hand", true]] },
+    //   hands：［接在身上的點 x, y, 寬, 角度, 用哪張, 左右翻］——手臂的斷口接在那個點上（畫在身體後面，看起來是從身體裡長出來的）；
+    //          不翻＝手往左上伸、翻＝往右上伸；角度再轉（使用者 12/26：手臂沒有裝在怪物上）
+    melt: { eyes: [[-0.12, -0.72, 0.28], [0.16, -0.6, 0.22]], lips: [0.02, -0.42, 0.42], hands: [[-0.12, -0.5, 0.8, 0.15, "hand", false], [0.12, -0.62, 0.72, -0.15, "hand", true]] },
+    crowd: { eyes: [[-0.15, -0.86, 0.22], [0.2, -0.8, 0.18]], lips: [0.0, -0.72, 0.36], hands: [[-0.12, -0.68, 0.6, -1.9, "palm", false], [0.12, -0.68, 0.56, 1.9, "palm", true], [0.12, -0.8, 0.9, 0.1, "hand", true]] },
+    face: { eyes: [[-0.26, -0.66, 0.34], [0.43, -0.54, 0.24, 0.4]], lips: [-0.17, -0.34, 0.4], hands: [[-0.25, -0.22, 1.05, 0.35, "hand", false]] },
   };
+  // ANCHOR：手的圖裡手臂斷口的位置（相對寬高）；手臂就從這一點接到怪物身上
+  const ANCHOR = { hand: [0.98, 0.97], palm: [0.97, 0.93] };
   function part(c, k, x, y, w, rot, sy, flip, S) {
     const im = IMG[k]; if (!ok(im)) return;
-    const h = (w * im.naturalHeight) / im.naturalWidth;
+    const h = (w * im.naturalHeight) / im.naturalWidth, A = ANCHOR[k];
     c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (flip) c.scale(-1, 1); c.scale(1, sy);
     if (S) c.filter = "grayscale(1) brightness(.8)";
-    c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+    if (A) c.drawImage(im, -w * A[0], -h * A[1], w, h); else c.drawImage(im, -w / 2, -h / 2, w, h);
+    c.restore();
   }
   function monster(c, k, x, y, h, now, o = {}) {
     const im = IMG[k]; if (!ok(im)) return false;
@@ -193,6 +198,9 @@
       c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.45 * (o.alpha ?? 1);
       if (red) c.drawImage(red, -W2 / 2 - off, -H2, W2, H2); if (cy) c.drawImage(cy, -W2 / 2 + off, -H2, W2, H2);
       c.globalCompositeOperation = "source-over"; c.globalAlpha = o.alpha ?? 1; }
+    // 手：畫在身體後面，手臂的斷口藏進身體裡（慢慢伸長、縮回、抓一下）
+    for (const [hx, hy, hw, ha, hk, hf] of (PARTS[k] || PARTS.melt).hands) { const reach = 1 + Math.sin(now / 700 + hx * 9 + sd) * 0.14, grab = Math.sin(now / 300 + hy * 5) * 0.1;
+      part(c, hk, hx * W2, hy * H2, hw * W2 * reach, ha + grab, 1, hf, S); }
     // 本體：切成一條一條，各自扭動（偶爾一條整個錯開）
     if (S) c.filter = "grayscale(1) brightness(.75)";
     if (inv) c.filter = "invert(1) hue-rotate(180deg)";
@@ -205,8 +213,6 @@
     c.filter = "none";
     // 真實的身體部位：手（慢慢伸出去、縮回來、抓一下）、嘴（一張一合）、眼睛（會眨；出現越久越多）
     const PT = PARTS[k] || PARTS.melt, blink = (i) => (Math.sin(now / (380 + i * 90) + sd * 3 + i * 7) > 0.94 ? 0.12 : 1);
-    for (const [hx, hy, hw, ha, hk, hf] of PT.hands) { const reach = 1 + Math.sin(now / 700 + hx * 9 + sd) * 0.12, grab = Math.sin(now / 300 + hy * 5) * 0.08;
-      part(c, hk, hx * W2 * reach, hy * H2, hw * W2, ha + grab, 1, hf, S); }
     { const [lx, ly, lw] = PT.lips; part(c, "lips", lx * W2, ly * H2, lw * W2, Math.sin(now / 900 + sd) * 0.08, 0.75 + 0.35 * Math.abs(Math.sin(now / 420 + sd)), false, S); }
     PT.eyes.forEach(([ex, ey, ew, er], i) => part(c, "eye", ex * W2 + Math.sin(now / 600 + i) * 1.2, ey * H2, ew * W2, er || 0, blink(i), false, S));
     const ne = Math.min(S ? 1 : 12, Math.floor(n / (S ? 8 : 2.5)));
