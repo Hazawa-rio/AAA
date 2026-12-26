@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226211106" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226212858" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
@@ -16,7 +16,8 @@
     const ctx = api.ctx(), IS = R.Isekai, LZ = IS.D.lair, DG = MAP.dragon, HO = MAP.hoard;
     trip.qdata = trip.qdata || {};
     const q = (trip.qdata.dr = trip.qdata.dr || { egg: null, dragon: null, lastAt: Date.now() });
-    const drg = { x: DG.x, y: DG.y, awake: 0, noise: 0, breath: null, bt: LZ.breath.every, far: 0 };
+    const PK = LZ.peek, rndIn = (a) => a[0] + Math.random() * (a[1] - a[0]);
+    const drg = { x: DG.x, y: DG.y, awake: 0, noise: 0, breath: null, bt: LZ.breath.every, far: 0, peek: rndIn(PK.every), eye: 0 };
     const LB = run.lastBattle;
     if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at;
@@ -56,6 +57,17 @@
         // 聲音
         const mult = (sneak() ? LZ.sneak : 1) * (q.egg === "carry" ? LZ.egg : 1);
         if (moved) drg.noise += (inHoard(me.x, me.y) && !onSlab(me.x, me.y) ? LZ.coin : dist(me.x, me.y, drg.x, drg.y) < 900 ? LZ.walk : 0) * mult * dt;
+        // 抱著龍蛋：連石板上也會有一點聲音（蛋殼喀喀響）
+        if (moved && q.egg === "carry" && dist(me.x, me.y, drg.x, drg.y) < 900) drg.noise += LZ.eggBase * dt;
+        // 淺眠（使用者 12/26：偷蛋太簡單）：每隔一陣子偷睜一隻眼——睜開的時候在附近移動，聲音一下子就上去；站著不動就沒事
+        if (drg.awake <= 0) {
+          if (drg.eye <= 0 && (drg.peek -= dt) <= 0) { drg.eye = PK.warn + PK.dur; drg.peek = rndIn(PK.every); }
+          if (drg.eye > 0) {
+            const was = drg.eye; drg.eye -= dt;
+            if (was > PK.dur && drg.eye <= PK.dur && dist(me.x, me.y, drg.x, drg.y) < PK.near + 300) toast("古龍睜開了一隻眼睛……別動！");
+            if (drg.eye <= PK.dur && moved && dist(me.x, me.y, drg.x, drg.y) < PK.near) drg.noise += PK.noise * dt;
+          }
+        }
         drg.noise = Math.max(0, drg.noise - LZ.decay * dt * (drg.awake > 0 ? 0 : 1));
         if (drg.awake <= 0 && drg.noise >= LZ.wake) { drg.awake = LZ.awake; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); toast("古龍睜開了眼睛——！"); }
         if (drg.awake > 0) awakeTick(dt, now);
@@ -118,8 +130,10 @@
       const B = LZ.breath, half = (B.half * Math.PI) / 180;
       if (drg.breath) { ctx.fillStyle = `rgba(229,57,53,${0.18 + 0.12 * Math.sin(now / 60)})`; ctx.beginPath(); ctx.moveTo(drg.x, drg.y); ctx.arc(drg.x, drg.y, B.range, drg.breath.a - half, drg.breath.a + half); ctx.closePath(); ctx.fill(); }
       if (flames && flames.t > 0) { const g = ctx.createRadialGradient(drg.x, drg.y, 20, drg.x, drg.y, B.range); g.addColorStop(0, "rgba(255,240,120,.9)"); g.addColorStop(0.5, "rgba(255,140,30,.7)"); g.addColorStop(1, "rgba(200,40,20,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(drg.x, drg.y); ctx.arc(drg.x, drg.y, B.range, flames.a - half, flames.a + half); ctx.closePath(); ctx.fill(); }
-      IS.dragon(ctx, drg.x, drg.y - 20, 56, now, { sleep: drg.awake <= 0 });
-      if (drg.awake <= 0) { for (let k = 0; k < 3; k++) { const t = ((now / 1600 + k / 3) % 1); ctx.globalAlpha = 1 - t; text("Z", drg.x + 50 + t * 40, drg.y - 90 - t * 60, "#f2e2c0", 14 + k * 4, 900); } ctx.globalAlpha = 1; }
+      const wink = drg.awake <= 0 && drg.eye > 0 ? (drg.eye > PK.dur ? 0.35 : 1) : 0;
+      IS.dragon(ctx, drg.x, drg.y - 20, 56, now, { sleep: drg.awake <= 0, wink });
+      if (wink === 1) { ctx.strokeStyle = "rgba(255,224,72,.35)"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.arc(drg.x, drg.y, PK.near, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); text("（睜著一隻眼）", drg.x, drg.y - 150, "#ffe048", 13, 900); }
+      if (drg.awake <= 0 && !wink) { for (let k = 0; k < 3; k++) { const t = ((now / 1600 + k / 3) % 1); ctx.globalAlpha = 1 - t; text("Z", drg.x + 50 + t * 40, drg.y - 90 - t * 60, "#f2e2c0", 14 + k * 4, 900); } ctx.globalAlpha = 1; }
       text(drg.awake > 0 ? "古龍（醒著！）" : "沉睡的古龍", drg.x, drg.y - 130, drg.awake > 0 ? "#ff6a4a" : "#f2e2c0", 14, 900);
       // 抱著龍蛋
       if (q.egg === "carry") egg(me.x + 22, me.y - 30, now);

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226211106" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226212858" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -229,8 +229,12 @@
     c.fillStyle = col; c.beginPath(); c.ellipse(x, hy, r * 0.55, r * 0.45, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = dark; c.beginPath(); c.ellipse(x, hy + r * 0.22, r * 0.32, r * 0.2, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = "#f2e2c0"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.3, hy - r * 0.3); c.lineTo(x + k * r * 0.6, hy - r * 0.85); c.lineTo(x + k * r * 0.45, hy - r * 0.2); c.closePath(); c.fill(); }
-    if (sleep) { c.strokeStyle = "#1a0a0a"; c.lineWidth = 3; for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * r * 0.25, hy - r * 0.05, r * 0.1, 0.2, Math.PI - 0.2); c.stroke(); } }
-    else { c.fillStyle = o.eye || "#ffe048"; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(x + k * r * 0.25, hy - r * 0.05, r * 0.11, r * 0.08, 0, 0, Math.PI * 2); c.fill(); } c.fillStyle = "#1a0a0a"; for (const k of [-1, 1]) c.fillRect(x + k * r * 0.25 - 2, hy - r * 0.12, 4, r * 0.14); }
+    // o.wink：睡著，但睜開一隻眼睛（龍的巢穴：淺眠的時候偷看）
+    for (const k of [-1, 1]) {
+      if (sleep && !(o.wink && k === 1)) { c.strokeStyle = "#1a0a0a"; c.lineWidth = 3; c.beginPath(); c.arc(x + k * r * 0.25, hy - r * 0.05, r * 0.1, 0.2, Math.PI - 0.2); c.stroke(); continue; }
+      c.fillStyle = o.eye || "#ffe048"; c.beginPath(); c.ellipse(x + k * r * 0.25, hy - r * 0.05, r * 0.11, r * 0.08 * (o.wink && sleep ? o.wink : 1), 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#1a0a0a"; c.fillRect(x + k * r * 0.25 - 2, hy - r * 0.12, 4, r * 0.14 * (o.wink && sleep ? o.wink : 1));
+    }
   }
   EA.isWyrm = (c, u, p, now) => { const r = u.r || 28; al(c, u); shadow(c, p.x, p.y + r * 0.9, r * 0.8, 0.12); dragon(c, p.x, p.y - r * 0.4 + Math.sin(now / 200 + (u.x || 0)) * 4, r * 0.8, now, { small: true, color: "#d8502a", dark: "#8a2a1a" }); c.globalAlpha = 1; };
   EA.isWyrm.top = 30;

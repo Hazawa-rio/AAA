@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226211106" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226212858" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -688,6 +688,7 @@ RPG.Data.add("transit.ST00001", {
   "ring": 0.8,
   "ang": 12,
   "links": [
+    "FY00721",
     "ET11789",
     "SM90142",
     "CI00001",
@@ -722,6 +723,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "DR66666",
     "DN10010",
     "SM90142",
     "AQ00618",
@@ -794,6 +796,8 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "DR66666",
+    "FY00721",
     "ER00119",
     "MJ44444",
     "LI44444",
@@ -933,6 +937,7 @@ RPG.Data.add("transit.KT33235", {
   "ring": 0.9,
   "ang": 205,
   "links": [
+    "FY00721",
     "KT33233",
     "HW01031",
     "SK00000"
