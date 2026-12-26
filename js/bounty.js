@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261226192231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261226192450" });
 // 懸賞與任務（使用者 12/26：時空驛站、永® 休息站）
 //   這一輪冒險共用：存在 R.Adventure 的 bounty（換時空、回酒館都還在；冒險結束就清掉）
 //   懸賞（時空驛站貼出）：boss＝打倒某個時空的 Boss（接下之後打倒才算）、item＝帶來某個時空的物品（行囊裡有就能交）

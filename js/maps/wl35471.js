@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wl35471.js": "20261226192231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wl35471.js": "20261226192450" });
 // 地圖：#WL35471 狂野之地（使用者 12/26，S 級；西部牛仔風格的大地圖）
 //   中東：鏽水鎮（大街東西向、十字街南北向）——酒館、旅館、銀行、教堂、殯儀館、電報局／市政廳、警長辦公室、雜貨店、鐵匠、馬廄、水塔；南邊是火車站
 //   北：稀疏的松樹林（伐木營地、獵人小屋）　西：沙漠（仙人掌、綠洲、骨頭谷），更西邊是紅岩台地和峽谷（廢棄礦坑、禿鷹岩）
