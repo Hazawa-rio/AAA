@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261226191702" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261226191909" });
 // 轉場動畫（使用者 12/26）
 //   ・每個時空都有一個自己的進場動畫：走進出口（in：畫面被蓋住）→ 換頁 → 新的時空（out：畫面打開）＋字幕
 //     每個時空用哪一種、什麼顏色寫在 js/data/transitions.js；沒寫的照等級和代號自動挑

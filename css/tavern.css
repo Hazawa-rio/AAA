@@ -323,4 +323,4 @@ button.small { padding: 4px 10px; font-size: 12px; }
 .lb-t-stub { flex: 0 0 116px; background: #fdf6e4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px 10px; color: #2a2238; text-align: center; }
 .lb-t-no { font-size: 11px; font-weight: 800; color: #8a7a6a; } .lb-t-no b { font-size: 18px; color: #c8424a; letter-spacing: .06em; }
 @media (max-width: 560px) { .lb-ticket { flex-direction: column; } .lb-t-main::after { display: none; } .lb-t-stub { flex-basis: auto; flex-direction: row; } .lb-t-title { font-size: 24px; } }
-/* build */ :root { --build-css-tavern-css: "20261226191702"; }
+/* build */ :root { --build-css-tavern-css: "20261226191909"; }

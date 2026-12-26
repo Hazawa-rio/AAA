@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sw-tech.js": "20261226191702" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sw-tech.js": "20261226191909" });
 // #SW00003 索德綜合學院：三間分校的特色技巧（使用者 11/26：特色技巧固定是「讓移動有特殊效果」）
 //   崙山的輕功、紅蓮流的居合、埃里托德的決鬥禮。在各校上完課（SW00003-04／05／06）就學會，存在 trip.qdata.sw.tech。
 //   只在索德綜合學院的戰鬥裡有效（js/battle-ui.js 開戰時 attach）。數值都是暫定。

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/cb00064.js": "20261226191702" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/cb00064.js": "20261226191909" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）
 //   選邊站：打倒的第一個棋子是哪一色，那一色就是敵人；另一色結盟——盟友的棋子變成 NPC
 //   每打倒一種敵方棋子，同一種的盟友棋子就會給獎勵（跟它說話領）

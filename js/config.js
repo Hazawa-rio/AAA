@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226191702" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226191909" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -1333,12 +1333,13 @@ RPG.CONFIG = {
     pounce: { name: "展翼俯衝", ap: 2, length: 460, width: 110, base: 26, reaction: 1.05, cooldown: 2, sound: "sounds/wolf-pounce.mp3" },
     sounds: { move: "sounds/slime-move.mp3" }, drops: [{ item: "blindScale", chance: 1 }] });
   const twinW = (hosts, name, desc, xp) => ({ name, desc, xp, gold: [36, 56], playerStart: { x: 640, y: 600 }, wave: hosts });
-  Rm.twin = cRoom("孿神星", "沒有視力的獵手", "arcade", "sounds/bgm-kn-stg.mp3", {
+  // 使用者 12/26：戰鬥用一般戰鬥音樂（原本借地圖的 bgm-kn-stg）；飛翼延綿鱷用 Boss 音樂
+  Rm.twin = cRoom("孿神星", "沒有視力的獵手", "arcade", "sounds/bgm-battle.mp3", {
     snake: twinW([{ kind: "twinSnake", x: 500, y: 180 }, { kind: "twinAnemone", x: 800, y: 130 }], "盲蛇和孿生海葵", "一條盲蛇，背上黏著一隻孿生海葵", 320),
     snake2: twinW([{ kind: "twinSnake", x: 400, y: 180 }, { kind: "twinSnake", x: 880, y: 180 }, { kind: "twinAnemone", x: 400, y: 110 }, { kind: "twinAnemone", x: 880, y: 110 }], "盲蛇群", "兩條盲蛇，背上各黏著一隻孿生海葵", 440),
     gator: twinW([{ kind: "twinGator", x: 500, y: 180 }, { kind: "twinAnemone", x: 800, y: 130 }], "延綿鱷和孿生海葵", "一隻延綿鱷，背上黏著一隻孿生海葵", 380),
     gator2: twinW([{ kind: "twinGator", x: 400, y: 180 }, { kind: "twinGator", x: 880, y: 180 }, { kind: "twinAnemone", x: 400, y: 110 }, { kind: "twinAnemone", x: 880, y: 110 }], "延綿鱷群", "兩隻延綿鱷，背上各黏著一隻孿生海葵", 540),
-    wing: Object.assign(vb("twinGatorWing", "飛翼延綿鱷", "洞穴裡的大傢伙：背上長著翅膀", "<b>先打背上的孿生海葵</b>：它倒下以後，延綿鱷就失去了視力和聽覺——變慢、變弱", "sounds/bgm-kn-stg.mp3"), { wave: [{ kind: "twinGatorWing", x: 640, y: 210 }, { kind: "twinAnemone", x: 560, y: 150 }], xp: 1100, gold: [140, 190] }),
+    wing: Object.assign(vb("twinGatorWing", "飛翼延綿鱷", "洞穴裡的大傢伙：背上長著翅膀", "<b>先打背上的孿生海葵</b>：它倒下以後，延綿鱷就失去了視力和聽覺——變慢、變弱", "sounds/boss-bgm.mp3"), { wave: [{ kind: "twinGatorWing", x: 640, y: 210 }, { kind: "twinAnemone", x: 560, y: 150 }], xp: 1100, gold: [140, 190] }),
   }, "孿神星的盲蛇和延綿鱷沒有視力和聽覺，靠寄生的孿生海葵當感官。孿生海葵黏在宿主背上、不會脫離：<b>打倒宿主背上的海葵</b>，那隻宿主就會變慢、變弱；宿主倒下，海葵也跟著死。");
   // #SW00003 索德綜合學院：學生、騎士（和玩家一樣的方塊）。切磋用的房間：輸了不是死（spar），不能撤退
   E.swKnight = W_("見習騎士", "#5a7ac8", { hp: 170, atk: 23, df: 8, spd: 11, r: 28, flank: 0.3,
@@ -1370,7 +1371,7 @@ RPG.CONFIG = {
   };
   Rm.polis.variants.dionysus = Object.assign(vb("dionysus", "酒神的餐宴", "和酒神拚酒：喝滿十杯就算贏",
     "<b>酒神的餐宴</b>：和酒神<b>拚酒</b>。酒神打不倒——<b>喝滿十杯酒就算贏</b>（上方的條＝還要喝幾杯）<br>場上一直有三杯酒，<b>移動到酒杯上</b>就喝掉<br><b>醉意</b>：喝得越多越醉，每次移動落腳的位置都會晃開一點<br>酒神：醉舞（身邊的圓）、葡萄藤（長長的紅框）"),
-    { xp: 1200, gold: [160, 220], bgm: "sounds/bgm-lg.mp3",
+    { xp: 1200, gold: [160, 220], bgm: "sounds/boss-bgm.mp3",      // 使用者 12/26：原本借地圖的 bgm-lg
       onStart(b) {
         b.wine = { drunk: 0, cups: [] };
         for (let i = 0; i < WINE.cups; i++) pourCup(b);

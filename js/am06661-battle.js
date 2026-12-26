@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/am06661-battle.js": "20261226191702" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/am06661-battle.js": "20261226191909" });
 // #AM06661 憎恨量身訂製：戰鬥畫面這一邊的玩法（使用者 11/26）
 //   R.AmStage：瑟拉的求救「沒有唱完的歌」＝舞台保衛戰（房間 Rm.amStage.sera，js/config.js）
 //     ・用技能＝表演：觀眾情緒（0～100）上漲，觀眾的動作變慢（敵人行動的間隔 ×(1＋情緒×1.6%)）
