@@ -1287,6 +1287,7 @@ js/starmap.js  星空圖（使用者 12/24）：點亮的星和星線（跨輪�
         - **亞克一**：按壓驅動器 10 次「學習惡意」的期間是輸出的時機
 
 ## 地圖探索（`world.html`）
+- **地圖上被發現時的叫聲**（使用者 12/26：別的動物不要沿用狼嚎）：地圖的 `wolf.howl` 是預設；`wolf.howls` 可以照敵人那一群（packs 的 key）各自指定（一個檔或一串隨機挑）。狂野之地：響尾蛇＝蛇信、禿鷹＝老鷹叫、亡命徒＝人群吆喝（郊狼還是借狼嚎）；無人響應：凍僵的遇難者＝咳嗽。
 - **戰鬥音樂**（使用者 12/26：不少戰鬥用的是地圖音樂）：一般戰鬥一律用 `bgm-battle.mp3`、Boss 用 `boss-bgm.mp3` 或自己的 Boss 曲；改掉的是熵處理場的一般戰鬥（原本 bgm-lab）、孿神星的盲蛇／延綿鱷（原本地圖的 bgm-kn-stg；飛翼延綿鱷改 Boss 音樂）、酒神的餐宴（原本地圖的 bgm-lg）。刻意保留的例外：#いI31252（整個時空就是那首歌）、無人響應的一般戰鬥和李家大宅（刻意沒有音樂）。
 - **過渡／非過渡時空的區分**（使用者 12/26）：**正規化完畢並離開**的非過渡時空（委託時空），這一輪冒險裡就不能再進去——通道、時空驛站的門、永® 查詢終端、酒館的委託欄都不會再出現它（`R.Adventure` 的 `sealed`，`Transit.sealed()`；冒險結束就清掉）。沒正規化就離開的可以再進；過渡時空（包括險地）可以一直重複走。
 - **對話框防連點**（使用者 12/26）：對話框剛跳出來的 0.65 秒（其他面板 0.35 秒）不接受點擊，按鈕先變淡；免得移動時連點、或對話一段接一段時一下子跳過、直接開戰（`js/explore.js` 的 `GUARD`）。
@@ -2714,6 +2715,13 @@ sounds/                  音效（通用的：explosion.mp3 爆炸、dice.mp3 �
 | `sounds/marika-whip.mp3` | 瑪莉卡甩蛇腹劍（鞭打、抓取、薩拉曼達） |
 | `sounds/marika-fire.mp3` | 瑪莉卡燃起火焰、火舌折磨 |
 | `sounds/bear-roar.mp3` | #SN00512 燈塔小鎮的熊（攻擊、吼叫、在地圖上發現你） |
+| `sounds/rex-roar.mp3` | 暗黑霸王龍之王的吼叫（叫出黑色方形）（Dragon Studio「dinosaur roar」，Pixabay；使用者 12/26 給的） |
+| `sounds/eagle-1.mp3`、`eagle-2.mp3` | 老鷹叫聲：LG00412 趕走老鷹、狂野之地的禿鷹在地圖上發現你、禿鷹俯衝（koiroylers「eagle」、u_jfkxueyart「eagle」，Pixabay） |
+| `sounds/bird-wings.mp3` | 鳥拍翅膀：禿鷹移動、老鷹被趕走（Dragon Studio「bird wings」，Pixabay） |
+| `sounds/snake-hiss.mp3` | 蛇信：響尾蛇在地圖上發現你、響尾蛇彈射（freesound_community「snake hissing」，Pixabay） |
+| `sounds/crowd-1.mp3`～`crowd-3.mp3` | 憤怒的人群（從 40 秒的錄音擷取三段 2 秒）：狂野之地的亡命徒在地圖上發現你（freesound_community「angry crowd」，Pixabay） |
+| `sounds/cough-1.mp3`、`cough-2.mp3` | 垂死的咳嗽：無人響應的凍僵遇難者在地圖上發現你、撲倒（freesound_community「wounded coughing」，Pixabay） |
+| `sounds/breath.mp3` | 微弱的呼吸聲：凍僵的遇難者移動（freesound_community「sickly breathing」，Pixabay） |
 | `sounds/bgm-battle.mp3` | 一般戰鬥通用背景音樂（psychronic「hoji」，Pixabay；遭遇戰、護送戰、史萊姆測試房） |
 | `sounds/wolf-howl.mp3` | 異變魔狼領頭的狼嚎（Dragon Studio「spooky wolf howl」，Pixabay）；`wolf-howl-short.mp3` 是地圖上魔狼發現玩家時的短版 |
 | `sounds/wolf-bite.mp3` | 魔狼撕咬（伊爾舒突刺升調＋踢腿合成） |

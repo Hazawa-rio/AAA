@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lg00412.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lg00412.js": "20261226194335" });
 // #LG00412 傳說的道路（A 級）
 //   宙斯的噴嚏：在城裡走動時，偶爾地上會亮起一個金色的圈，一下子就會打雷（站在裡面會受傷）
 //   LG00412-01 眾神的考驗：向三位哲學家請教 → 到獅子洞跟獅子辯論（三輪，選錯了從頭來）→ 獅子被說動搖了，打一場 → 牠承認自己輸了
@@ -171,7 +171,7 @@
           eagle.dive = null; eagle.nextDive = now + 6500 + Math.random() * 2000;
           if (ok) {
             Q3.shoo++; save(); api.renderHud(); eagle.away = now + 2500;
-            api.sfx?.("sounds/wolf-howl-short.mp3");
+            api.sfx?.(Math.random() < 0.5 ? "sounds/eagle-1.mp3" : "sounds/eagle-2.mp3"); setTimeout(() => api.sfx?.("sounds/bird-wings.mp3"), 350);
             api.fx.push({ k: "ring", x: t.x, y: t.y, r: 80, color: "#e8c84a", t: now, dur: 600 });
             if (Q3.shoo >= 3) {
               const PM = { name: "普羅米修斯", color: "#c2471a", face: "普" };

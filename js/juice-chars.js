@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/juice-chars.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/juice-chars.js": "20261226194335" });
 // 動畫手感：角色專屬的技能特效（使用者 11/26：強化弗爾斯勒、薇薇拉、觀知命、霍夫曼、瑪莉卡的動畫）
 //   battle-ui 的 onEvent 每個事件都會先丟給 R.JuiceChars[角色 id](ev, J, B)；
 //   回傳 true＝這個 cast（施放技能）已經處理了，不用再跑 js/juice.js 的通用 onCast。

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wl35471.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wl35471.js": "20261226194335" });
 // 地圖：#WL35471 狂野之地（使用者 12/26，S 級；西部牛仔風格的大地圖）
 //   中東：鏽水鎮（大街東西向、十字街南北向）——酒館、旅館、銀行、教堂、殯儀館、電報局／市政廳、警長辦公室、雜貨店、鐵匠、馬廄、水塔；南邊是火車站
 //   北：稀疏的松樹林（伐木營地、獵人小屋）　西：沙漠（仙人掌、綠洲、骨頭谷），更西邊是紅岩台地和峽谷（廢棄礦坑、禿鷹岩）
@@ -95,7 +95,9 @@
     shops: [{ id: "wlGeneral", name: "雜貨店", keeper: "雜貨店的瑪蒂", x: 4800, y: 2296, color: "#c89a5a", greet: "罐頭、子彈、毯子、藥水，要什麼有什麼。", potions: ["potionHp", "potionMp"] }],
     potions: ["potionHp", "potionMp"],
     enemyWander: 120, enemySpeed: 50,
-    wolf: { aggro: 260, speed: 165, leash: 600, packs: { coyotes: 1, rattlers: 1, vultures: 1, gang: 1, gang2: 1 }, howl: "sounds/wolf-howl-short.mp3" },
+    wolf: { aggro: 260, speed: 165, leash: 600, packs: { coyotes: 1, rattlers: 1, vultures: 1, gang: 1, gang2: 1 }, howl: "sounds/wolf-howl-short.mp3",
+      // 使用者 12/26：被發現時各叫各的（沒寫的＝howl；郊狼還是借狼嚎）
+      howls: { rattlers: "sounds/snake-hiss.mp3", vultures: ["sounds/eagle-1.mp3", "sounds/eagle-2.mp3"], gang: ["sounds/crowd-1.mp3", "sounds/crowd-2.mp3", "sounds/crowd-3.mp3"], gang2: ["sounds/crowd-1.mp3", "sounds/crowd-2.mp3", "sounds/crowd-3.mp3"] } },
     enemies: [
       // 亡命徒的手下（打倒後可以逼問；不會重生）
       E("g1", "gang", 3500, 980, false), E("g2", "gang2", 1700, 2620, false), E("g3", "gang", 2600, 3520, false), E("g4", "gang2", 820, 680, false), E("g5", "gang", 5700, 3780, false),

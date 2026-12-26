@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-sw.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-sw.js": "20261226194335" });
 // #SW00003 索德綜合學院：六大劍鬼的外觀（使用者 11/26 的設計圖；武器畫得精緻一點）
 //   R.SwGhosts[id] = { name, sword, host, draw(ctx, x, y, r, now, o) }：方塊（和玩家一樣）＋各自的特徵，武器浮在右手邊
 //   R.EnemyArt["swg_" + id]：之後做成敵人時直接用（戰鬥畫面的 R.EnemyArt[kind](ctx, u, p, now)）

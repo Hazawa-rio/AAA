@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261226194335" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -567,7 +567,7 @@ RPG.CONFIG = {
     bite: { name: "吞噬", ap: 1, length: 150, width: 120, base: 38, reaction: 0.9, sound: "sounds/wolf-bite.mp3" },
     spin: { name: "毀滅甩尾", ap: 2, radius: 230, base: 44, reaction: 1.0, cooldown: 1, sound: "sounds/alpha-spin.mp3" },
     rend: { name: "王者衝撞", ap: 3, length: 640, width: 170, base: 54, reaction: 1.1, cooldown: 2, sound: "sounds/dino-roar.mp3" },
-    howl: { ap: 3, every: 3, max: 2, kind: "rexBlock", line: "畫布上的黑色方形都站了起來！", sound: "sounds/wolf-howl-short.mp3" },
+    howl: { ap: 3, every: 3, max: 2, kind: "rexBlock", line: "畫布上的黑色方形都站了起來！", sound: "sounds/rex-roar.mp3" },
     sounds: { move: "sounds/robot-move.mp3" } };
   const canvasBase = { name: "蒙德里安的理想國", desc: "畫布上的戰鬥", hidden: true, terrain: "canvas", bgm: "sounds/bgm-battle.mp3",
     retreat: { min: 0.15, max: 0.9, near: 120, far: 650 } };

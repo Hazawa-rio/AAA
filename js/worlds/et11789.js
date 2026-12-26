@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226194335" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）：清理熵增區域＝正規化（看得到的正規化）
 //   地上的熵＝亂碼樣的髒污，一格一格（js/data/entropy.js 的 cell）。四種熵：亂碼污漬、雜訊斑、黏稠的錯誤、結塊的壞軌
 //   清理工具（1／2／3 切換，0 收起；拿著工具時按住左鍵往滑鼠的方向清，點一下還是走路）：

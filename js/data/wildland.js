@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/wildland.js": "20261226194335" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：亡命之徒、藏身處、調查方法、鎮上的人、敵人。程式在 js/wildland.js（敵人、戰鬥、畫法）和 js/worlds/wl35471.js（玩法）
 //   玩法：酒館的通緝令選一個搜查對象 → 調查（方法很多、沒有固定順序，每一條情報會排除一些藏身處）→ 去藏身處追捕 → 戰鬥
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -268,10 +268,11 @@ RPG.Data.add("wildland", {
       "pounce": { "name": "飛撲", "ap": 2, "length": 340, "width": 60, "base": 22, "reaction": 0.95, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
     "wlRattler": { "name": "響尾蛇", "ai": "wolf", "color": "#a8884a", "hp": 100, "atk": 30, "df": 4, "spd": 12, "ap": 3, "r": 22, "flank": 0.5, "style": "frenzy", "trait": "ambush",
       "bite": { "name": "毒牙", "ap": 1, "length": 110, "width": 60, "base": 22, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
-      "pounce": { "name": "彈射", "ap": 2, "length": 300, "width": 50, "base": 24, "reaction": 0.9, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
+      "pounce": { "name": "彈射", "ap": 2, "length": 300, "width": 50, "base": 24, "reaction": 0.9, "cooldown": 2, "sound": "sounds/snake-hiss.mp3" } },
     "wlVulture": { "name": "禿鷹", "ai": "wolf", "fly": true, "color": "#3a2a2a", "hp": 100, "atk": 24, "df": 4, "spd": 14, "ap": 3, "r": 24, "flank": 0.9, "style": "hitRun", "trait": "evasive",
       "bite": { "name": "啄", "ap": 1, "length": 110, "width": 60, "base": 18, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
-      "pounce": { "name": "俯衝", "ap": 2, "length": 360, "width": 60, "base": 22, "reaction": 0.95, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } }
+      "pounce": { "name": "俯衝", "ap": 2, "length": 360, "width": 60, "base": 22, "reaction": 0.95, "cooldown": 2, "sound": "sounds/eagle-2.mp3" },
+      "sounds": { "move": "sounds/bird-wings.mp3" } }
   },
   "// groups": "地圖上的一群敵人＝戰鬥的變體",
   "groups": {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261226194335" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -249,7 +249,7 @@
       // 魔狼：看到人就撲過來；離家太遠就放棄
       if (isWolf(e.kind) && !grace) {
         const dp = dist(e.x, e.y, me.x, me.y), dh = dist(e.x, e.y, e.hx, e.hy);
-        if (!e.chasing && dp < WOLF.aggro && dh < WOLF.leash * 0.8 && !(e.calm > Date.now())) { e.chasing = true; fx.push({ k: "alert", e, t: performance.now(), dur: 700 }); sfx(WOLF.howl); if (!(barkAggro > Date.now())) { barkAggro = Date.now() + 20000; bark("aggro"); } }
+        if (!e.chasing && dp < WOLF.aggro && dh < WOLF.leash * 0.8 && !(e.calm > Date.now())) { e.chasing = true; fx.push({ k: "alert", e, t: performance.now(), dur: 700 }); { const hw = WOLF.howls?.[e.kind] ?? WOLF.howl; sfx(Array.isArray(hw) ? hw[Math.floor(Math.random() * hw.length)] : hw); } if (!(barkAggro > Date.now())) { barkAggro = Date.now() + 20000; bark("aggro"); } }
         if (e.chasing && (dh > WOLF.leash || dp > WOLF.aggro * 1.8)) { e.chasing = false; e.tx = e.hx; e.ty = e.hy; e.wait = 0; }
         if (e.chasing) {
           // 正面被擋住就往旁邊偏一點繞過去（樹、石頭）

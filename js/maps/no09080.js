@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/no09080.js": "20261226192450" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/no09080.js": "20261226194335" });
 // 地圖：#NO09080 無人響應（SS 級；使用者 12/26）
 //   一整片下著大雪的凍原（6000×5200），看得到的只有身邊一小圈
 //   南邊中間是抵達的營地（極星七號留下的雪地車＝正規化之後的出口）；四周散著研究站的小屋（取暖、補給、筆記）、火堆（要柴火）
@@ -44,7 +44,7 @@
     zone: { dy: 62, r: 46 },
     shops: [], potions: [],
     enemyWander: 60, enemySpeed: 30,
-    wolf: { aggro: 230, speed: 160, leash: 520, packs: { wolves: 1, frozen: 1 }, howl: "sounds/wolf-howl.mp3" },
+    wolf: { aggro: 230, speed: 160, leash: 520, packs: { wolves: 1, frozen: 1 }, howl: "sounds/wolf-howl.mp3", howls: { frozen: ["sounds/cough-1.mp3", "sounds/cough-2.mp3"] } },
     enemies: [
       E("f1", "frozen", 1500, 1300, false), E("f2", "frozen", 4300, 2100, false), E("f3", "frozen", 1300, 4100, false), E("f4", "frozen", 5000, 4300, false),
       E("w1", "wolves", 2600, 900), E("w2", "wolves", 5200, 2600), E("w3", "wolves", 2000, 3300),
