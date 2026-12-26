@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226161903" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226162308" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
 //   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
 //   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
@@ -15,7 +15,7 @@
 
   // ===== 圖片 =====
   const IMG = {};
-  for (const k of ["melt", "crowd", "face", "ant", "cicada"]) { const im = new Image(); im.src = `img/ii31252/${k}.png`; IMG[k] = im; }
+  for (const k of ["melt", "crowd", "face", "ant", "cicada", "eye", "lips", "palm", "hand"]) { const im = new Image(); im.src = `img/ii31252/${k}.png`; IMG[k] = im; }
   const ok = (im) => im && im.complete && im.naturalWidth > 0;
   // 畫一張圖：底部置中在 (x, y)，高度 h；flip＝左右翻；soft＝灰階
   function sprite(c, k, x, y, h, o = {}) {
@@ -102,7 +102,12 @@
       c.fillStyle = S ? "#d8d8d8" : "#e8d8d0"; c.fillRect(x, y, w.w, w.h);
       c.fillStyle = S ? "#5a5a5a" : "#3a0a10"; c.fillRect(x, y, w.w, 16);
       c.fillStyle = "#c8c8c8"; for (let i = 0; i < 3; i++) c.fillRect(x + w.w - 14 - i * 14, y + 3, 10, 10);
-      if (w.kind === "img") { c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); c.fillStyle = c.createPattern(flesh(), "repeat"); c.translate(x, y); c.fillRect(0, 0, w.w, w.h); c.restore(); }
+      if (w.kind === "img") {
+        c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); c.fillStyle = c.createPattern(flesh(), "repeat"); c.translate(x, y); c.fillRect(0, 0, w.w, w.h); c.restore();
+        // 視窗裡貼著一張身體部位（眼睛、嘴、手）
+        w.part = w.part || pick(["eye", "lips", "palm", "hand", "eye"]);
+        const im = IMG[w.part]; if (ok(im)) { c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); if (S) c.filter = "grayscale(1)"; const sc = Math.min((w.w - 8) / im.naturalWidth, (w.h - 24) / im.naturalHeight) * (1.1 + 0.08 * Math.sin(now / 300)); c.drawImage(im, x + w.w / 2 - (im.naturalWidth * sc) / 2, y + 20 + (w.h - 24) / 2 - (im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc); c.restore(); }
+      }
       else if (w.kind === "player") {
         c.fillStyle = "#101010"; c.fillRect(x + 4, y + 20, w.w - 8, w.h - 50);
         c.fillStyle = S ? "#888" : "#a8141a"; c.fillRect(x + 8, y + w.h - 22, (w.w - 60) * ((now / 7000) % 1), 6);
@@ -153,6 +158,20 @@
     if (bl > 0.5) { const lx = Math.sin(now / 700 + sd * 5) * r * 0.35; c.fillStyle = S ? "#3a3a3a" : "#c80a14"; c.beginPath(); c.arc(x + lx, y, r * 0.42, 0, Math.PI * 2); c.fill(); c.fillStyle = "#000"; c.beginPath(); c.arc(x + lx, y, r * 0.2, 0, Math.PI * 2); c.fill(); }
     c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, r, r * 0.62 * bl, 0, 0, Math.PI * 2); c.stroke();
   }
+  // 真實的身體部位（使用者 12/26 給的照片：眼睛、嘴唇、手掌、伸出來的手——去背、做成 sm666 那種紅黑的樣子）貼在怪物身上
+  //   PARTS[怪物]：eyes＝固定的眼睛位置、lips＝嘴、hands＝手（[x, y, 寬, 角度, 用哪張, 左右翻]）；位置是相對圖的寬高（x：-0.5～0.5、y：0＝腳底、-1＝頭頂）
+  const PARTS = {
+    melt: { eyes: [[-0.12, -0.72, 0.28], [0.16, -0.6, 0.22]], lips: [0.02, -0.42, 0.42], hands: [[-0.48, -0.55, 0.62, -0.5, "hand", true], [0.5, -0.66, 0.55, 0.4, "hand", false]] },
+    crowd: { eyes: [[-0.15, -0.86, 0.22], [0.2, -0.8, 0.18]], lips: [0.0, -0.72, 0.36], hands: [[-0.3, -0.62, 0.36, 1.6, "palm", false], [0.32, -0.6, 0.34, 1.5, "palm", true], [0.5, -0.78, 0.6, 0.2, "hand", false]] },
+    face: { eyes: [[-0.26, -0.66, 0.34], [0.43, -0.54, 0.24, 0.4]], lips: [-0.17, -0.34, 0.4], hands: [[-0.62, -0.25, 0.7, -0.3, "hand", true]] },
+  };
+  function part(c, k, x, y, w, rot, sy, flip, S) {
+    const im = IMG[k]; if (!ok(im)) return;
+    const h = (w * im.naturalHeight) / im.naturalWidth;
+    c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (flip) c.scale(-1, 1); c.scale(1, sy);
+    if (S) c.filter = "grayscale(1) brightness(.8)";
+    c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+  }
   function monster(c, k, x, y, h, now, o = {}) {
     const im = IMG[k]; if (!ok(im)) return false;
     const S = soft(), sd = o.seed || 1, w = (h * im.naturalWidth) / im.naturalHeight, n = o.n ?? 10;
@@ -184,9 +203,15 @@
       c.drawImage(im, 0, i * ih, im.naturalWidth, ih + 1, -W2 / 2 + dx, -H2 + i * sh, W2, sh + 1);
     }
     c.filter = "none";
-    // 長出來的眼睛（出現越久越多；和諧模式少一點）
-    const ne = Math.min(S ? 3 : 14, 2 + Math.floor(n / (S ? 6 : 2.5)));
-    for (let i = 0; i < ne; i++) { const ex = (rnd1(i * 3 + sd) - 0.5) * W2 * 0.8, ey = -H2 * (0.2 + rnd1(i * 5 + sd) * 0.7), er = (4 + rnd1(i + sd * 2) * 7) * (h / 110); eye(c, ex + Math.sin(now / 500 + i) * 1.5, ey, er, now, rnd1(i + sd), S); }
+    // 真實的身體部位：手（慢慢伸出去、縮回來、抓一下）、嘴（一張一合）、眼睛（會眨；出現越久越多）
+    const PT = PARTS[k] || PARTS.melt, blink = (i) => (Math.sin(now / (380 + i * 90) + sd * 3 + i * 7) > 0.94 ? 0.12 : 1);
+    for (const [hx, hy, hw, ha, hk, hf] of PT.hands) { const reach = 1 + Math.sin(now / 700 + hx * 9 + sd) * 0.12, grab = Math.sin(now / 300 + hy * 5) * 0.08;
+      part(c, hk, hx * W2 * reach, hy * H2, hw * W2, ha + grab, 1, hf, S); }
+    { const [lx, ly, lw] = PT.lips; part(c, "lips", lx * W2, ly * H2, lw * W2, Math.sin(now / 900 + sd) * 0.08, 0.75 + 0.35 * Math.abs(Math.sin(now / 420 + sd)), false, S); }
+    PT.eyes.forEach(([ex, ey, ew, er], i) => part(c, "eye", ex * W2 + Math.sin(now / 600 + i) * 1.2, ey * H2, ew * W2, er || 0, blink(i), false, S));
+    const ne = Math.min(S ? 1 : 12, Math.floor(n / (S ? 8 : 2.5)));
+    for (let i = 0; i < ne; i++) { const ex = (rnd1(i * 3 + sd) - 0.5) * W2 * 0.85, ey = -H2 * (0.15 + rnd1(i * 5 + sd) * 0.75), ew = W2 * (0.12 + rnd1(i + sd * 2) * 0.14);
+      part(c, "eye", ex, ey, ew, (rnd1(i * 11) - 0.5) * 1.2, blink(i + 3), rnd1(i * 13) < 0.5, S); }
     c.restore();
     // 繞著轉的字
     if (!S) { c.save(); c.font = `900 ${Math.round(10 + h / 14)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
