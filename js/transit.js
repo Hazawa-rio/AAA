@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227023405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227024348" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -30,14 +30,16 @@
     exploreNeed(world) { const n = this.node(world); if (!n) return EXPLORE.need; return n.kind === "danger" ? 0 : EXPLORE.needTransit; },
     // 時空自己的正規化條件（例如黑白迷城：打倒敵方國王）：地圖的 normalized(trip)
     // 正規化的進度（0～1）：一條具體的進度條（使用者 12/25）。地圖有 normalizeProgress 就用它；只有 normalized（沒有條件，例如家具城）＝null（不畫進度條）
+    //   使用者 12/27：過渡時空都移除正規化限制——出口照自己的時間冒出來，不用先正規化；也不畫正規化的進度條
     progress(trip) {
+      if (this.isTransit(trip.world)) return null;
       const M = R.MAPS?.[trip.world];
       if (M?.normalizeProgress) return Math.max(0, Math.min(1, M.normalizeProgress(trip)));
       if (M?.normalized) return null;
       const need = this.exploreNeed(trip.world);
       return need <= 0 ? 1 : Math.min(1, this.exploreScore(trip) / need);
     },
-    explored(trip) { const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
+    explored(trip) { if (this.isTransit(trip.world)) return true; const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
     node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
     isTransit(id) { return !!this.node(id); },
     // 能不能從通道進去：過渡時空要有地圖；委託時空要做好了、有地圖、不是戰役
@@ -296,7 +298,7 @@
       const key = (e) => e.to + "@" + Math.round(e.x);
       const visible = (e) => {
         if ((e.scene || null) !== (trip.scene || null)) return false;        // 出口只在擲出它的場景（子場景座標不同）
-        if (!T.explored(trip)) return false;                                 // 正規化進度還不夠：出口還沒出現
+        if (!transit && !T.explored(trip)) return false;                     // 委託時空：正規化進度還不夠，出口還沒出現（過渡時空沒有這個限制；使用者 12/27）
         if (transit) { if (Date.now() - (tx.t0 || 0) < (e.delay || 0) * 1000 && !tx.seen?.includes(key(e))) return false; return H().exitGate ? H().exitGate(e) !== false : true; }
         return Date.now() >= (e.at || 0);
       };

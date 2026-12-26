@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227023405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227024348" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1059,6 +1059,7 @@
     busy = true; me.target = null;
     delete panel.dataset.npc;
     panel.classList.toggle("dlg", !!opt?.dlg);
+    panel.classList.toggle("noBackdrop", !!opt?.noBackdrop || /data-act="(?:qbattle|gfFight|drFight)"|ambush|開戰|迎戰|決鬥/.test(html));      // 一般面板裡有開戰的按鈕：也不能點空白處關掉
     $("#wxPanelTitle").textContent = title;
     $("#wxPanelBody").innerHTML = html;
     const wasOpen = !panel.classList.contains("hidden");
@@ -1086,6 +1087,8 @@
   const shopById = (id) => MAP.shops.find((s) => s.id === id);
   panel.addEventListener("click", (e) => {
     if (performance.now() < guardUntil) { e.preventDefault(); e.stopPropagation(); return; }
+    // 使用者 12/27：開戰的對話框都不能點空白處關掉——對話框（dlg）一律只能按按鈕（或 Esc）；一般的面板（行囊、委託…）還是點空白處就關
+    if (e.target === panel && (panel.classList.contains("dlg") || panel.classList.contains("noBackdrop"))) return;
     if (e.target === panel || e.target.closest("[data-close]")) return closePanel();
     if (e.target.closest("[data-act=logTake]")) {       // 委託清單裡直接接委託（沒帶委託進來的時空）
       const id = e.target.closest("[data-act]").dataset.id, max = R.Transit?.RULE?.maxAccept || 3;
