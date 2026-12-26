@@ -364,4 +364,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .star-zoom button { width: 30px; height: 30px; padding: 0; font: 700 16px/1 "Noto Sans TC", sans-serif; color: #e8ecff; background: rgba(20,18,50,.75); border: 1px solid rgba(190,200,255,.35); border-radius: 6px; cursor: pointer; }
 .star-zoom button:hover { background: rgba(60,56,120,.85); }
 .star-zoom span { margin-left: 4px; font-size: 11px; color: rgba(200,206,240,.6); }
-/* build */ :root { --build-css-style-css: "20261226163304"; }
+/* build */ :root { --build-css-style-css: "20261226163541"; }

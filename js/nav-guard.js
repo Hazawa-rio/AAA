@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/nav-guard.js": "20261226163304" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/nav-guard.js": "20261226163541" });
 // 防止用瀏覽器的快捷鍵跳頁（使用者 12/24）：上一頁（Alt＋←、滑鼠側鍵、Backspace）、下一頁（Shift＋Backspace、Alt＋→）、重新整理（F5、Ctrl＋R）
 //   例如戰鬥打到一半按「上一頁」回到地圖＝逃掉這場戰鬥；或在地圖上按「上一頁」回到戰鬥、再來一次
 //   做法：

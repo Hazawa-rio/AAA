@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226163304" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226163541" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -193,12 +193,12 @@
     // 一個字一個字寫：寫完一段停一下、清掉、寫下一段；全部寫完＝牆上出現「門不會打開。除非有人承認。」
     function narrate(dt) {
       const Lc = st.loc, N = D.narrate;
-      if (Lc.typed) return;
+      if (Lc.typed) { if (!Lc.done && (Lc.dutyT = (Lc.dutyT || 0) + dt) >= D.duty.after) { Lc.done = true; save(); toast(D.duty.ok); } return; }
       if ((Lc.wait -= dt) > 0) return;
       const P = Lc.paras[Lc.p];
       if (Lc.c >= P.length) {                     // 這一段寫完了
         if (Lc.p + 1 < Lc.paras.length) { Lc.p++; Lc.c = 0; Lc.g = Lc.collapsed ? II.glitchText(Lc.paras[Lc.p], 0.5) : null; Lc.wait = 0.6; }
-        else { Lc.typed = true; SND.chime(); }
+        else { Lc.typed = true; Lc.dutyLine = pick(D.duty.lines); SND.chime(); }
         save(); return;
       }
       const ch = P[Lc.c++];
@@ -207,14 +207,6 @@
       if (ch.trim()) SND.blip();
       if (Lc.c % 12 === 0) save();
     }
-    // 承認（負起責任）才能出去
-    function dutyAsk() {
-      const Lc = st.loc, Du = D.duty;
-      api.dlg("……", { name: "……", face: "　", color: "#1a1a1a" }, `${Du.ask.replace("{duty}", esc(Lc.duty))}<br><input id="iiDuty" type="text" autocomplete="off" style="margin-top:8px;width:100%;font-size:16px;padding:6px 8px" placeholder="……">`,
-        `<button type="button" class="primary" data-act="iiDuty">說出來</button><button type="button" class="ghost" data-act="iiRefuse">不是我的錯</button>`, "", true);
-      setTimeout(() => document.getElementById("iiDuty")?.focus(), 50);
-    }
-    const norm = (t) => String(t || "").replace(/[\s，。、！？「」"'.,!?]/g, "");
 
     // ===== 崩壞、怪事 =====
     function collapse() {
@@ -289,7 +281,7 @@
     // ===== 門 =====
     function door(i) {
       const Lc = st.loc;
-      if (!Lc.done) { if (Lc.typed) return dutyAsk(); return toast(Lc.collapsed ? II.glitchText(L.locked, 0.4) : L.locked); }
+      if (!Lc.done) return toast(L.locked);
       if (leaving) return;
       const E = D.exit, p = Math.min(E.max, E.base + E.per * st.visited) * (i === Lc.sign ? E.sign : 1);
       if (Math.random() < p) return escape();
@@ -398,7 +390,7 @@
       lay.doors.forEach((d, i) => drawDoor(d, i, now));
       // 牆上的字：一段完整的敘事，一個字一個字寫出來（自動換行）；全部寫完之後是「門不會打開。除非有人承認。」
       {
-        const W0 = { ...lay.wall, w: Math.min(lay.wall.w, 760) }, raw = Lc.typed ? (Lc.done ? "" : D.duty.wall) : Lc.paras[Lc.p];
+        const W0 = { ...lay.wall, w: Math.min(lay.wall.w, 760) }, raw = Lc.typed ? (Lc.dutyLine || D.duty.lines[0]) : Lc.paras[Lc.p];
         let t = Lc.typed ? raw : raw.slice(0, Lc.c);
         if (Lc.collapsed && !Lc.typed && Lc.g) t = Lc.g.slice(0, Math.round((Lc.c / raw.length) * Lc.g.length));
         const size = 22, lh = 32; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
@@ -410,7 +402,7 @@
         rows.forEach((r2, i) => {
           const y = W0.y + i * lh;
           ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.strokeText(r2, x0, y);
-          ctx.fillStyle = Lc.collapsed && !II.soft() ? "rgba(255,70,70,1)" : "rgba(255,255,255,1)"; ctx.fillText(r2, x0, y);
+          ctx.fillStyle = Lc.typed ? "rgba(255,255,255,1)" : Lc.collapsed && !II.soft() ? "rgba(255,70,70,1)" : "rgba(255,255,255,1)"; ctx.fillText(r2, x0, y);
           if (caret && i === rows.length - 1) { const w = ctx.measureText(r2).width; ctx.fillRect(x0 + w + 3, y - size / 2, 3, size); }
         });
         ctx.textAlign = "center";
@@ -473,13 +465,6 @@
       api.dlg(`（${rel}？）`, { name: rel, face: q.f, color: "#5a5a64" }, esc(st.loc.collapsed ? II.glitchText(line, 0.35) : line), "", "", true);
     }
     function act(a, b) {
-      if (a === "iiDuty") {
-        const v = document.getElementById("iiDuty")?.value;
-        if (norm(v) && norm(v) === norm(st.loc.duty)) { st.loc.done = true; save(); api.closePanel(); toast(D.duty.ok); SND.chime(); }
-        else { api.closePanel(); toast(st.loc.collapsed ? II.glitchText(D.duty.wrong, 0.4) : D.duty.wrong); }
-        return true;
-      }
-      if (a === "iiRefuse") { api.closePanel(); toast(st.loc.collapsed ? II.glitchText(D.duty.refuse, 0.3) : D.duty.refuse); return true; }
       if (a === "iiSoft") { II.setSoft(b.dataset.v === "1"); api.closePanel(); hud(); return true; }
       if (a === "iiOut") { api.closePanel(); const to = b.dataset.to; if (to) setTimeout(() => R.Transit.go(trip, run, to), 300); else toast("外面什麼都沒有。"); return true; }
       return false;

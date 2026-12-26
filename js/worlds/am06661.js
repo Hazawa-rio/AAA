@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661.js": "20261226163304" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/am06661.js": "20261226163541" });
 // #AM06661 憎恨量身訂製（S 級）的玩法：共同地獄＝夜晚的郊區（11/26 試做場景）
 //   隨機出生點、沒有傳送門；理智值（js/am06661-rules.js）；視野只有身邊一圈（黑幕），遠處只看得到零星的光；
 //   罐頭在紡紗機旁邊咬開＝干預演算 →（之後：進入戰鬥、打碎包著傳送門的線團）→ 逃出去；

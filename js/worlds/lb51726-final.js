@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-final.js": "20261226163304" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-final.js": "20261226163541" });
 // #LB51726 洛比遊戲秀：最後一個遊戲（final）＋頒獎典禮（使用者 11/29）
 //   洛比（智力大概只有幼稚園到小學生）半威脅地要你操控威亞：去右下角的操作台按按鈕，把鋼索伸到洛比的背上。
 //   鋼索一勾上 → 洛比撐破布偶裝現形 → 吊著威亞飛起來 → 戰鬥（js/ai-lbrobbie.js，Rm.lbFinal）。

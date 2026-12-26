@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-hangar.js": "20261226163304" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kn-hangar.js": "20261226163541" });
 // #KN59810 機庫改裝：戰機的改裝零件（共用於「作戰計畫」的射擊關卡 js/kn-stg.js 和扭曲次元 js/kn-warp.js）
 //   孿神星：散射機槍、充能加農砲（改變普攻）、力場產生儀
 //   托密爾號：飛彈裝載箱、雷射艦炮、超加速引擎
