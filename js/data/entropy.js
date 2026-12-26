@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226194335" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226194543" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）的數值、文字
 //   程式：js/entropy.js（敵人、戰鬥房間、敵人的樣子）、js/maps/et11789.js（地圖）、js/worlds/et11789.js（清理的玩法）
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明

@@ -2656,6 +2656,8 @@ sounds/                  音效（通用的：explosion.mp3 爆炸、dice.mp3 �
 
 ## 音效
 
+> 來源（使用者 12/26）：音效、背景音樂基本上都是 **Pixabay 的免費素材**，有些拿去二次合成（剪接、變調、疊在一起）。表裡括號寫的是原始素材的作者和名稱；寫「合成」的是用現有音效再加工的。
+
 | 檔案 | 用途 |
 |---|---|
 | `sounds/slime-ram.mp3` | 史萊姆撞擊（floraphonic「slime splatter 1」，Pixabay） |

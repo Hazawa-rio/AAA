@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-base.js": "20261226194335" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-base.js": "20261226194543" });
 // 地圖：#KN59810-2 克亞貝魯巴斯諾作戰基地（真正意義上的「遊戲內部」）
 // 照使用者的草圖：藍色通道（躍遷門）→ 後勤部 →（向上）設計部＋相連的機庫 →（再向上）最上方的作戰部（選關在這裡）
 // 後勤部的紅色封鎖線後面是「扭曲次元」（千禧蟲讓原版遊戲發生重大 bug 的地方）；裡面的人稱呼外面為「總部」

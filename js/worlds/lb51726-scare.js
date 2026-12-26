@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-scare.js": "20261226194335" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/lb51726-scare.js": "20261226194543" });
 // #LB51726 洛比遊戲秀：jumpscare（使用者 11/28：被蓋德碰到＝專門的動畫＋秒殺）
 //   全螢幕的覆蓋畫布（自己的時間軸，不受地圖暫停影響）：
 //   全黑、安靜一下 → 三張被塗掉眼睛的笑臉從黑暗裡衝過來 → 中間那張塞滿整個畫面、嘴巴往鏡頭張開、畫面劇烈搖晃＋紅白閃 → 一刀切成全黑 → 交回淘汰流程
