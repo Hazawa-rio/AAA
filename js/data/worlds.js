@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227043712" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227052035" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -145,6 +145,14 @@ RPG.Data.add("worlds", {
     "summary": "一夜之間被海吞掉一半的王城。潮水一天漲退好幾次，退潮的時候，淹在水底的廣場和石板路會露出來——還有在水裡守城守了一百年的騎士們。",
     "geography": ["南：碼頭、擺渡人", "四個角落：低窪的廣場（退潮才露出來）", "中間：王塔、環繞王塔的護城河", "王塔頂：祭壇"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#2a6a8a", "ready": true, "style": "isekai"
+  },
+  "AH00999": {
+    "code": "#AH00999",
+    "name": "勇者之後",
+    "summary": "魔王早就被打倒了。之後，天上又掉下來一位「轉生勇者」——一身外掛、超級魔法，什麼都打得贏，就是完全不動腦。他拯救過的村子，現在只剩一個大坑、一片凍住的麥田，和一座他自己訂做的金色雕像。",
+    "geography": ["南：村口", "中間：被隕石魔法砸出的大坑、凍住的麥田、金色的雕像", "北：被劈開的小山、山丘上的轉生勇者"],
+    "rank": "S", "level": "建議 Lv 35～45", "color": "#c8a02a", "ready": false, "style": "isekai",
+    "// ready": "Boss 戰等使用者的設計（特效很多）做好之後才改成 true（目前可以用 ?enter=AH00999 測前置地圖）"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -767,6 +775,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "AH00999",
     "SC00999",
     "SK07777",
     "MF06666",
@@ -844,6 +853,7 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "AH00999",
     "SC00999",
     "SK07777",
     "EL07070",
