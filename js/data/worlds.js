@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226234707" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226235112" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -131,6 +131,13 @@ RPG.Data.add("worlds", {
     "summary": "魔王軍在山谷裡紮營的前線要塞。投石機已經對準了山另一頭的王都，指揮官的帳篷裡放著明天的攻城計畫。圍牆南邊有一個破洞——守衛還沒發現。",
     "geography": ["南：山坡、圍牆的破洞", "中間：一頂頂帳篷、巡邏的守衛", "北：三台投石機", "中間偏北：指揮帳篷（攻城計畫）"],
     "rank": "A", "level": "建議 Lv 25～35", "color": "#5a2a3a", "ready": true, "style": "isekai"
+  },
+  "SK07777": {
+    "code": "#SK07777",
+    "name": "浮空島的天空神殿",
+    "summary": "雲海上漂著一群浮空島，島和島之間只靠一陣一陣的風連著。最高的那座島上有一座古老的神殿，傳說敲響神殿的鐘，風就會回到地上。",
+    "geography": ["南：起點的島、守風的神官", "中間：一座座浮空島、會停的風之橋", "北：天空神殿、天空之鐘", "最下面：雲之島、上升氣流"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#6ab0e8", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -753,6 +760,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "SK07777",
     "MF06666",
     "UP00404",
     "DR66666",
@@ -828,6 +836,7 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "SK07777",
     "EL07070",
     "UP00404",
     "DR66666",

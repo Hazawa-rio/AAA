@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226234707" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226235112" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -335,6 +335,22 @@
   });
   EA.isDarkArcher.top = 24;
 
+  // ===== 天空神殿 =====
+  EA.isHarpy = (c, u, p, now) => boxMon(c, u, p, now, "#e8c89a", "#8a6a3a", (c, x, y, r) => {
+    const f = Math.sin(now / 120) * 0.25;
+    c.fillStyle = "#b8885a"; c.strokeStyle = "#6a4a2a"; c.lineWidth = 2; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.9, y - r * 0.2); c.quadraticCurveTo(x + k * r * 2.0, y - r * (0.9 + f), x + k * r * 1.9, y + r * 0.5); c.quadraticCurveTo(x + k * r * 1.4, y + r * 0.1, x + k * r * 0.9, y + r * 0.4); c.closePath(); c.fill(); c.stroke(); }
+    c.fillStyle = "#6a4a8a"; c.fillRect(x - r * 0.85, y - r * 0.9, r * 1.7, r * 0.35);
+    c.fillStyle = "#f2d048"; for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * r * 0.3, y - r * 0.12, r * 0.1, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = "#e8a040"; c.beginPath(); c.moveTo(x - r * 0.12, y + r * 0.12); c.lineTo(x + r * 0.12, y + r * 0.12); c.lineTo(x, y + r * 0.38); c.fill();
+  });
+  EA.isHarpy.top = 24;
+  EA.isSkyGuard = (c, u, p, now) => boxMon(c, u, p, now, "#e8e0c8", "#8a8470", (c, x, y, r) => {
+    c.strokeStyle = "#a89c80"; c.lineWidth = 2; for (const k of [-0.4, 0, 0.4]) { c.beginPath(); c.moveTo(x + k * r - r * 0.1, y - r); c.lineTo(x + k * r + r * 0.1, y + r); c.stroke(); }
+    c.fillStyle = "#5ad0f8"; c.shadowColor = "#5ad0f8"; c.shadowBlur = 8; for (const k of [-1, 1]) c.fillRect(x + k * r * 0.32 - r * 0.12, y - r * 0.2, r * 0.24, r * 0.12); c.shadowBlur = 0;
+    c.fillStyle = "#c8c0a8"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * r * 0.95, y - r * 0.6); c.lineTo(x + k * r * 1.6, y - r * 1.1); c.lineTo(x + k * r * 1.3, y - r * 0.2); c.closePath(); c.fill(); }
+  });
+  EA.isSkyGuard.top = 32;
+
   // ===== 三月凶面（財團永的「永夜」；使用者 12/26 的圖：左邊一道「(」、中間一道往右下彎、右上一道、下面一道往右上翹的大弧＝嘴）=====
   //   taper(c, pts, w)：一條兩頭尖、中間粗的筆畫
   function taper(c, pts, w) { for (let k = 1; k < pts.length; k++) { const t = k / (pts.length - 1); c.lineWidth = Math.max(1, w * Math.sin(Math.PI * t) + 1); c.beginPath(); c.moveTo(pts[k - 1][0], pts[k - 1][1]); c.lineTo(pts[k][0], pts[k][1]); c.stroke(); } }
@@ -427,6 +443,7 @@
           ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const x = 100 + k * 220; ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + 40, 320); ctx.lineTo(x + 10, 460); ctx.stroke(); }
         }
         else if (g === "farm") { ground(ctx, "grass", 0, 0, A.w, A.h, now); for (let r = 0; r < 3; r++) { ground(ctx, "dirt", 0, 40 + r * 70, A.w, 40, now); for (let x = 40; x < A.w; x += 70) { ctx.fillStyle = "#4aa84a"; ctx.beginPath(); ctx.arc(x, 58 + r * 70, 14, 0, Math.PI * 2); ctx.fill(); } } }
+        else if (g === "sky") { const gr = ctx.createLinearGradient(0, 0, 0, A.h); gr.addColorStop(0, "#7ac0f0"); gr.addColorStop(1, "#d8f0ff"); ctx.fillStyle = gr; ctx.fillRect(0, 0, A.w, A.h); ctx.fillStyle = "rgba(255,255,255,.8)"; for (let k = 0; k < 6; k++) { const cx = ((k * 260 + now / 40) % (A.w + 200)) - 100, cy = 40 + (k % 3) * (A.h / 3); ctx.beginPath(); ctx.ellipse(cx, cy, 90, 22, 0, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = "#c8c0a8"; rr(ctx, 60, 50, A.w - 120, A.h - 100, 40); ctx.fill(); ground(ctx, "path", 80, 70, A.w - 160, A.h - 140, now); }
         else if (g === "camp") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); for (const [x, y] of [[90, 90], [A.w - 90, 90]]) { ctx.fillStyle = "#6a2a2a"; ctx.beginPath(); ctx.moveTo(x - 70, y + 40); ctx.lineTo(x, y - 50); ctx.lineTo(x + 70, y + 40); ctx.closePath(); ctx.fill(); } banner(ctx, A.w / 2, 90, "#3a1a3a", "魔", now); }
         else if (g === "grave") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,20,50,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (let k = 0; k < 8; k++) { const x = 90 + (k % 4) * 360 + (k > 3 ? 180 : 0), y = k > 3 ? A.h - 80 : 70; ctx.fillStyle = "#7a7a84"; rr(ctx, x - 18, y - 30, 36, 46, 14); ctx.fill(); ctx.fillStyle = "#5a5a64"; ctx.fillRect(x - 3, y - 22, 6, 18); ctx.fillRect(x - 9, y - 16, 18, 5); } }
         else if (g === "dungeon") { ground(ctx, "dungeon", 0, 0, A.w, A.h, now); for (const [x, y] of [[80, 80], [A.w - 80, 80]]) fire(ctx, x, y, now, 0.8); }

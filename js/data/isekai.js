@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226234707" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226235112" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -56,6 +56,12 @@ RPG.Data.add("isekai", {
       "pounce": { "name": "衝撞", "ap": 2, "length": 320, "width": 80, "base": 23, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
     "isDarkArcher": { "name": "魔王軍的暗精靈弓手", "ai": "gunner", "color": "#5a3a7a", "hp": 96, "atk": 25, "df": 5, "spd": 12, "ap": 3, "r": 24, "keep": 300, "style": "snipe", "trait": "evasive",
       "shot": { "name": "黑羽箭", "ranged": true, "ap": 2, "length": 640, "width": 26, "base": 19, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+    "isHarpy": { "name": "鷹身女妖", "ai": "wolf", "fly": true, "color": "#c8a06a", "hp": 120, "atk": 26, "df": 5, "spd": 15, "ap": 3, "r": 25, "flank": 0.9, "style": "hitRun", "trait": "evasive",
+      "bite": { "name": "利爪", "ap": 1, "length": 110, "width": 80, "base": 19, "reaction": 0.9, "sound": "sounds/eagle-1.mp3" },
+      "pounce": { "name": "俯衝", "ap": 2, "length": 360, "width": 70, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/eagle-2.mp3" } },
+    "isSkyGuard": { "name": "神殿的守護石像", "ai": "wolf", "color": "#d8d0b8", "hp": 260, "atk": 30, "df": 14, "spd": 8, "ap": 3, "r": 32, "flank": 0.3, "style": "charge", "trait": "armor",
+      "bite": { "name": "石拳", "ap": 1, "length": 120, "width": 100, "base": 24, "reaction": 0.9, "sound": "sounds/slime-slam.mp3" },
+      "pounce": { "name": "風壓", "ap": 2, "length": 300, "width": 120, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/dragon-wings.mp3" } },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
@@ -132,6 +138,9 @@ RPG.Data.add("isekai", {
     "farmSlimes3": { "name": "史萊姆的大家族", "ground": "farm", "xp": 170, "list": [["slime", 380, 190], ["slime", 640, 140], ["slime", 900, 190]] },
     "orcs": { "name": "巡邏的獸人兵", "ground": "camp", "xp": 330, "list": [["isOrc", 470, 180], ["isOrc", 810, 180]] },
     "alarm": { "name": "警鐘響了！", "ground": "camp", "xp": 420, "list": [["isOrc", 380, 190], ["isDarkArcher", 640, 120], ["isOrc", 900, 190]] },
+    "harpies": { "name": "鷹身女妖", "ground": "sky", "xp": 380, "list": [["isHarpy", 470, 170], ["isHarpy", 810, 170]] },
+    "harpies3": { "name": "鷹身女妖的群", "ground": "sky", "xp": 520, "list": [["isHarpy", 380, 190], ["isHarpy", 640, 120], ["isHarpy", 900, 190]] },
+    "skyGuard": { "name": "神殿的守護石像", "ground": "sky", "xp": 560, "list": [["isSkyGuard", 640, 150], ["isHarpy", 420, 220]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -171,6 +180,8 @@ RPG.Data.add("isekai", {
   "farm": { "waves": 3, "dur": 50, "every": 1.7, "everyDec": 0.35, "speed": 46, "speedInc": 10, "eat": 2.2, "rest": 10, "big": ["farmSlimes", "farmSlimes3", "farmSlimes3"], "goldPerCrop": 2 },
   "// mist": "精靈的迷霧森林（#EL07070）：steps 要走對幾次才到精靈之村；wrongBack 走錯退回幾步；decoyFrom 從第幾步開始出現假的鬼火；bellFrom 從第幾步開始蝴蝶不見、只剩鈴聲；fight 每個空地冒出哥布林的機率",
   "mist": { "steps": 6, "wrongBack": 2, "decoyFrom": 2, "bellFrom": 4, "fight": 0.35 },
+  "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉",
+  "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5 },
   "// fort": "魔王軍的前線要塞（#MF06666）：守衛的視線 range（小步走時 sneakRange；站著不動 stillRange）、half 半角（度）；被看到時警戒值每秒 +see（走動時 ×moveMul），沒被看到每秒 -calm；滿了＝警鐘（戰鬥）；破壞投石機 sabotage 秒、會讓警戒 +noise",
   "fort": { "range": 340, "sneakRange": 200, "stillRange": 150, "half": 32, "see": 0.6, "moveMul": 1.8, "calm": 0.25, "sabotage": 2.6, "noise": 0.18, "guardSpeed": 70 },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
