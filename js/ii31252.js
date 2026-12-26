@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226161620" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226161903" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
 //   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
 //   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
@@ -134,7 +134,67 @@
       else { c.fillStyle = S ? "#3a3a3a" : "#2a0606"; c.beginPath(); c.ellipse(x, y, 4, 2, rot, 0, Math.PI * 2); c.fill(); }
     }
   }
-  R.II = { IMG, sprite, soft, setSoft, asked, glitchText, collapseFX, drawSwarm, pick };
+  // ===== 怪物的精神污染（使用者 12/26：SSS 的怪物長得不夠精神污染）=====
+  //   還是使用者畫的那三張圖，但疊上：切片扭動、紅藍錯位、殘影、長出來的眼睛、會眨的眼睛越來越多、繞著轉的字、偶爾抽搐（拉長、反色、消失一格）、雜訊光暈
+  //   monster(c, k, x, y, h, now, { seed, flip, rot, alpha, n })：x, y＝腳底；h＝高度；n＝出現了多久（秒，越久越多眼睛）
+  const TINT = {};
+  function tint(k, col) {
+    const id = k + col; if (TINT[id]) return TINT[id];
+    const im = IMG[k]; if (!ok(im)) return null;
+    const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const g = cv.getContext("2d");
+    g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height);
+    return (TINT[id] = cv);
+  }
+  const WORDS = ["ウシロ", "ミテ", "なまえ", "九點十二分", "往上", "ﾆｹﾞﾗﾚﾅｲ", "まだ", "ここ", "鈴", "■■■"];
+  const rnd1 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  function eye(c, x, y, r, now, sd, S) {
+    const bl = (Math.sin(now / (300 + sd * 400) + sd * 9) > 0.93) ? 0.15 : 1;            // 眨眼
+    c.fillStyle = S ? "#e8e8e8" : "#f8f0e8"; c.beginPath(); c.ellipse(x, y, r, r * 0.62 * bl, 0, 0, Math.PI * 2); c.fill();
+    if (bl > 0.5) { const lx = Math.sin(now / 700 + sd * 5) * r * 0.35; c.fillStyle = S ? "#3a3a3a" : "#c80a14"; c.beginPath(); c.arc(x + lx, y, r * 0.42, 0, Math.PI * 2); c.fill(); c.fillStyle = "#000"; c.beginPath(); c.arc(x + lx, y, r * 0.2, 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, r, r * 0.62 * bl, 0, 0, Math.PI * 2); c.stroke();
+  }
+  function monster(c, k, x, y, h, now, o = {}) {
+    const im = IMG[k]; if (!ok(im)) return false;
+    const S = soft(), sd = o.seed || 1, w = (h * im.naturalWidth) / im.naturalHeight, n = o.n ?? 10;
+    // 抽搐：偶爾一下子拉長、反色、或整個不見
+    const tick = Math.floor(now / 90), r0 = rnd1(tick + sd * 13);
+    const twitch = !S && r0 < 0.06, gone = !S && r0 > 0.985, inv = !S && r0 > 0.96 && r0 <= 0.985;
+    if (gone) return true;
+    const sy = twitch ? 1.25 + rnd1(tick) * 0.4 : 1 + Math.sin(now / 260 + sd) * 0.04, sx = twitch ? 0.8 : 1 - Math.sin(now / 260 + sd) * 0.03;
+    const H2 = h * sy, W2 = w * sx;
+    c.save(); c.globalAlpha = o.alpha ?? 1;
+    // 雜訊光暈
+    if (!S) { for (let i = 0; i < 26; i++) { const a = rnd1(i + tick * 0.3 + sd) * 6.283, d = W2 * (0.45 + rnd1(i * 7 + tick) * 0.5); c.fillStyle = `rgba(${rnd1(i) < 0.5 ? "200,10,20" : "0,0,0"},${0.5 * rnd1(i + 3)})`; c.fillRect(x + Math.cos(a) * d, y - H2 / 2 + Math.sin(a) * d * 0.8, 3, 3); } }
+    c.translate(x, y); if (o.rot) c.rotate(o.rot); if (o.flip) c.scale(-1, 1);
+    // 殘影（越來越淡、往旁邊偏）
+    if (!S) for (let i = 3; i >= 1; i--) { c.globalAlpha = (o.alpha ?? 1) * 0.12 * (4 - i); c.drawImage(im, -W2 / 2 - i * 7 * Math.sin(now / 300 + sd), -H2 - i * 2, W2, H2); }
+    c.globalAlpha = o.alpha ?? 1;
+    // 紅藍錯位
+    if (!S) { const off = 3 + Math.abs(Math.sin(now / 170 + sd)) * 6 + (twitch ? 10 : 0), red = tint(k, "#ff0030"), cy = tint(k, "#00e8ff");
+      c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.45 * (o.alpha ?? 1);
+      if (red) c.drawImage(red, -W2 / 2 - off, -H2, W2, H2); if (cy) c.drawImage(cy, -W2 / 2 + off, -H2, W2, H2);
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = o.alpha ?? 1; }
+    // 本體：切成一條一條，各自扭動（偶爾一條整個錯開）
+    if (S) c.filter = "grayscale(1) brightness(.75)";
+    if (inv) c.filter = "invert(1) hue-rotate(180deg)";
+    const N = S ? 6 : 14, ih = im.naturalHeight / N, sh = H2 / N;
+    for (let i = 0; i < N; i++) {
+      let dx = Math.sin(now / 140 + i * 0.7 + sd) * (S ? 1.5 : 4 + (twitch ? 8 : 0));
+      if (!S && rnd1(i + tick * 1.7 + sd) < 0.05) dx += (rnd1(i + tick) - 0.5) * W2 * 0.5;
+      c.drawImage(im, 0, i * ih, im.naturalWidth, ih + 1, -W2 / 2 + dx, -H2 + i * sh, W2, sh + 1);
+    }
+    c.filter = "none";
+    // 長出來的眼睛（出現越久越多；和諧模式少一點）
+    const ne = Math.min(S ? 3 : 14, 2 + Math.floor(n / (S ? 6 : 2.5)));
+    for (let i = 0; i < ne; i++) { const ex = (rnd1(i * 3 + sd) - 0.5) * W2 * 0.8, ey = -H2 * (0.2 + rnd1(i * 5 + sd) * 0.7), er = (4 + rnd1(i + sd * 2) * 7) * (h / 110); eye(c, ex + Math.sin(now / 500 + i) * 1.5, ey, er, now, rnd1(i + sd), S); }
+    c.restore();
+    // 繞著轉的字
+    if (!S) { c.save(); c.font = `900 ${Math.round(10 + h / 14)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      for (let i = 0; i < 3; i++) { const a = now / (900 + i * 300) * (i % 2 ? -1 : 1) + i * 2.1, rr = W2 * 0.75 + i * 10; c.fillStyle = `rgba(255,${30 + i * 40},${30 + i * 40},${0.35 + 0.3 * Math.sin(now / 200 + i)})`; c.fillText(WORDS[(i + Math.floor(now / 2400) + sd) % WORDS.length], x + Math.cos(a) * rr, y - H2 * 0.55 + Math.sin(a) * rr * 0.5); }
+      c.restore(); }
+    return true;
+  }
+  R.II = { IMG, sprite, monster, soft, setSoft, asked, glitchText, collapseFX, drawSwarm, pick };
 
   // ===== 敵人、戰鬥房間 =====
   if (R.CONFIG) {
@@ -168,11 +228,12 @@
       },
     };
     const EA = (R.EnemyArt = R.EnemyArt || {});
-    EA.iiMelt = (ctx, u, p, now) => { if (!sprite(ctx, "melt", p.x + Math.sin(now / 90 + u.x) * 3, p.y + u.r, u.r * 3.1, { flip: Math.sin(now / 400) > 0 })) { ctx.fillStyle = "#a8141a"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    const secs = (u) => (u._born = u._born || performance.now(), (performance.now() - u._born) / 1000 + 6);
+    EA.iiMelt = (ctx, u, p, now) => { if (!monster(ctx, "melt", p.x + Math.sin(now / 90 + u.x) * 3, p.y + u.r, u.r * 3.1, now, { flip: Math.sin(now / 400) > 0, seed: (u.x | 0) % 97 + 1, n: secs(u) })) { ctx.fillStyle = "#a8141a"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
     EA.iiMelt.top = 80;
-    EA.iiCrowd = (ctx, u, p, now) => { if (!sprite(ctx, "crowd", p.x, p.y + u.r, u.r * 4.6, { rot: Math.sin(now / 500 + u.x) * 0.05 })) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    EA.iiCrowd = (ctx, u, p, now) => { if (!monster(ctx, "crowd", p.x, p.y + u.r, u.r * 4.6, now, { rot: Math.sin(now / 500 + u.x) * 0.05, seed: (u.x | 0) % 89 + 3, n: secs(u) })) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
     EA.iiCrowd.top = 150;
-    EA.iiFace = (ctx, u, p, now) => { const j = Math.random() < 0.08 ? (Math.random() - 0.5) * 14 : 0; if (!sprite(ctx, "face", p.x + j, p.y + u.r * 1.1, u.r * 3.2, { rot: Math.sin(now / 700) * 0.12 })) { ctx.fillStyle = "#ff2030"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    EA.iiFace = (ctx, u, p, now) => { const j = Math.random() < 0.08 ? (Math.random() - 0.5) * 14 : 0; if (!monster(ctx, "face", p.x + j, p.y + u.r * 1.1, u.r * 3.2, now, { rot: Math.sin(now / 700) * 0.12, seed: 7, n: secs(u) + (u.hp < u.maxHp / 2 ? 20 : 0) })) { ctx.fillStyle = "#ff2030"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
     EA.iiFace.top = 110;
   }
 })();

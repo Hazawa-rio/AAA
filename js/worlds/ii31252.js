@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226161620" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226161903" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -417,15 +417,15 @@
       const Lc = st.loc;
       for (const p of Lc.people) {
         if (p.s === "ok") person(p.x, p.y, p.f, now, Lc.collapsed);
-        else if (p.s === "melting") { ctx.save(); ctx.globalAlpha = 1 - p.t; person(p.x, p.y + p.t * 10, p.f, now, true); ctx.restore(); II.sprite(ctx, p.into === "crowd" ? "crowd" : "melt", p.x, p.y + 26, (p.into === "crowd" ? 190 : 110) * p.t, { alpha: p.t }); }
+        else if (p.s === "melting") { ctx.save(); ctx.globalAlpha = 1 - p.t; person(p.x, p.y + p.t * 10, p.f, now, true); ctx.restore(); II.monster(ctx, p.into === "crowd" ? "crowd" : "melt", p.x, p.y + 26, (p.into === "crowd" ? 190 : 110) * Math.max(0.05, p.t), now, { alpha: p.t, seed: 5, n: 0 }); }
       }
     }
     function draw(now) {
       const Lc = st.loc;
       for (const t of Lc.threats) {
-        if (t.k === "melt") II.sprite(ctx, "melt", t.x + Math.sin(now / 70 + t.id) * 3, t.y + 26, 110, { flip: Math.sin(now / 300 + t.id) > 0 });
-        else if (t.k === "crowd") II.sprite(ctx, "crowd", t.x, t.y + 30, 200, { rot: Math.sin(now / 400 + t.id) * 0.06 });
-        else { const j = Math.random() < 0.1 ? rnd(-10, 10) : 0; II.sprite(ctx, "face", t.x + j, t.y + 40, 120, { rot: Math.sin(now / 600) * 0.15 }); }
+        if (t.k === "melt") II.monster(ctx, "melt", t.x + Math.sin(now / 70 + t.id) * 3, t.y + 26, 110, now, { flip: Math.sin(now / 300 + t.id) > 0, seed: t.id, n: t.t });
+        else if (t.k === "crowd") II.monster(ctx, "crowd", t.x, t.y + 30, 200, now, { rot: Math.sin(now / 400 + t.id) * 0.06, seed: t.id, n: t.t });
+        else { const j = Math.random() < 0.1 ? rnd(-10, 10) : 0; II.monster(ctx, "face", t.x + j, t.y + 40, 120, now, { rot: Math.sin(now / 600) * 0.15, seed: t.id, n: t.t + 8 }); }
       }
       if (Lc.cicada && !Lc.cicada.flew) for (const b of Lc.cicada.bugs) II.sprite(ctx, "cicada", b.x, b.y, 22, { center: true, rot: Math.sin(b.x) });
     }

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/plats.js": "20261226161620" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/plats.js": "20261226161903" });
 // #PLATS 無人家具城（使用者 12/25，A 級）：會襲擊人的家具（擺錯地方的家具），用各自家具的特性攻擊。程式在 js/plats.js
 //   furniture：每一種家具的數值、外觀（art）、招式表（kit：js/ai-bosses.js 的招式積木，說明見那裡）
 //   rooms：地圖上的一組家具＝戰鬥的變體（list＝[家具, x, y]）
