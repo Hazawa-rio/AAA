@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226233730" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226233945" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -123,6 +123,8 @@ RPG.Data.add("isekai", {
     "mimicS": { "name": "寶箱怪", "ground": "palace", "xp": 560, "list": [["isMimicS", 640, 180]] },
     "undeadKing": { "name": "骷髏王", "ground": "palace", "xp": 2800, "boss": true, "list": [["isUndeadKing", 640, 210]] },
     "demonPalm": { "name": "魔皇的手掌", "ground": "ruin", "xp": 4200, "boss": true, "list": [["isDemonPalm", 640, 200]] },
+    "farmSlimes": { "name": "偷吃作物的大史萊姆", "ground": "farm", "xp": 120, "list": [["slime", 480, 180], ["slime", 800, 180]] },
+    "farmSlimes3": { "name": "史萊姆的大家族", "ground": "farm", "xp": 170, "list": [["slime", 380, 190], ["slime", 640, 140], ["slime", 900, 190]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -158,6 +160,8 @@ RPG.Data.add("isekai", {
   },
   "palace": { "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [3, 5], "gold": [90, 150] },
   "undeadLand": { "graveR": 150, "light": 360, "braziers": [{ "id": "town", "name": "鐘樓廣場的聖火盆", "guard": "wraiths" }, { "id": "grave", "name": "墓園禮拜堂的聖火盆", "guard": "graveRise" }, { "id": "garden", "name": "枯萎庭園的聖火盆", "guard": "ghouls" }] },
+  "// farm": "勇者大人的鄉下老家（#HM00321）：waves 波數；每波 dur 秒、小史萊姆每 every 秒冒一隻（每波快一點：everyDec）、speed 速度（每波 +speedInc）；eat 吃一顆作物要幾秒；休息 rest 秒；big＝每波的大史萊姆（戰鬥）",
+  "farm": { "waves": 3, "dur": 50, "every": 1.7, "everyDec": 0.35, "speed": 46, "speedInc": 10, "eat": 2.2, "rest": 10, "big": ["farmSlimes", "farmSlimes3", "farmSlimes3"], "goldPerCrop": 2 },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
   "lair": { "coin": 30, "walk": 2, "sneak": 0.4, "egg": 1.6, "eggBase": 5, "decay": 4, "peek": { "every": [8, 14], "warn": 0.9, "dur": 2.4, "noise": 80, "near": 750 }, "wake": 100, "awake": 22, "breath": { "every": 4.2, "warn": 1.2, "dmg": 0.18, "range": 520, "half": 26 }, "eggSpeed": 0.7, "sneakSpeed": 0.55,
     "geyser": { "cycle": 3.6, "warn": 1.1, "burst": 0.5, "r": 70, "dmg": 0.1 },

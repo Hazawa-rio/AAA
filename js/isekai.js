@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226233730" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226233945" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -409,6 +409,7 @@
           for (let k = 0; k < 14; k++) { const h0 = IS_hash(k, 7), x = (h0 % A.w), y = 220 + (h0 >> 8) % (A.h - 260); ctx.fillStyle = "#4a4458"; ctx.beginPath(); ctx.moveTo(x - 20, y + 12); ctx.lineTo(x - 8, y - 14); ctx.lineTo(x + 18, y - 6); ctx.lineTo(x + 22, y + 12); ctx.closePath(); ctx.fill(); }
           ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const x = 100 + k * 220; ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + 40, 320); ctx.lineTo(x + 10, 460); ctx.stroke(); }
         }
+        else if (g === "farm") { ground(ctx, "grass", 0, 0, A.w, A.h, now); for (let r = 0; r < 3; r++) { ground(ctx, "dirt", 0, 40 + r * 70, A.w, 40, now); for (let x = 40; x < A.w; x += 70) { ctx.fillStyle = "#4aa84a"; ctx.beginPath(); ctx.arc(x, 58 + r * 70, 14, 0, Math.PI * 2); ctx.fill(); } } }
         else if (g === "grave") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,20,50,.35)"; ctx.fillRect(0, 0, A.w, A.h); for (let k = 0; k < 8; k++) { const x = 90 + (k % 4) * 360 + (k > 3 ? 180 : 0), y = k > 3 ? A.h - 80 : 70; ctx.fillStyle = "#7a7a84"; rr(ctx, x - 18, y - 30, 36, 46, 14); ctx.fill(); ctx.fillStyle = "#5a5a64"; ctx.fillRect(x - 3, y - 22, 6, 18); ctx.fillRect(x - 9, y - 16, 18, 5); } }
         else if (g === "dungeon") { ground(ctx, "dungeon", 0, 0, A.w, A.h, now); for (const [x, y] of [[80, 80], [A.w - 80, 80]]) fire(ctx, x, y, now, 0.8); }
         else { ground(ctx, "cave", 0, 0, A.w, A.h, now); ground(ctx, "coin", A.w * 0.3, 0, A.w * 0.4, 120, now); ground(ctx, "lava", 0, 0, 120, A.h, now); ground(ctx, "lava", A.w - 120, 0, 120, A.h, now); }

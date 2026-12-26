@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226233730" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226233945" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -110,6 +110,13 @@ RPG.Data.add("worlds", {
     "summary": "一個早就沒有活人的王國。城下町的居民變成了幽靈，還在照著從前的習慣過日子；墓園的墳墓會自己打開；宮殿的窗戶整夜亮著藍色的魂火。王座上坐著一位不肯承認自己的國家已經滅亡的王。",
     "geography": ["南：亡國的城下町（抵達點、鐘樓廣場）", "西：墓園、禮拜堂", "東：枯萎的庭園（樹籬迷宮、噴水池）", "北：護城河、吊橋、宮殿大門", "宮殿裡面：三層的地牢，最深處是王座廳"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#4a6ab8", "ready": true, "style": "isekai"
+  },
+  "HM00321": {
+    "code": "#HM00321",
+    "name": "勇者大人的鄉下老家",
+    "summary": "打倒魔王之後，勇者回到鄉下種田。傳說之劍現在是曬衣架，勇者的煩惱只剩一個：田裡的作物，一直被樹林裡的史萊姆偷吃。",
+    "geography": ["北：勇者的家、穀倉", "中間：圍著柵欄的菜田", "四周：樹林（史萊姆從這裡跳出來）", "南：抵達點"],
+    "rank": "C", "level": "建議 Lv 1～10", "color": "#c8a02a", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -695,6 +702,7 @@ RPG.Data.add("transit.ST00001", {
   "ring": 0.8,
   "ang": 12,
   "links": [
+    "HM00321",
     "FY00721",
     "ET11789",
     "SM90142",
@@ -916,6 +924,7 @@ RPG.Data.add("transit.TR00089", {
   "ring": 0.6,
   "ang": 128,
   "links": [
+    "HM00321",
     "ET11789",
     "TR00088",
     "BC00003",
@@ -1309,6 +1318,7 @@ RPG.Data.add("transit.NM00001", {
   "ring": 0.7,
   "ang": 300,
   "links": [
+    "HM00321",
     "ET11789",
     "LB00042",
     "CD02016",
