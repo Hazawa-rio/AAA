@@ -1,0 +1,178 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ii31252.js": "20261226081112" });
+// #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：素材、畫法、崩壞濾鏡（地圖、戰鬥共用）、敵人、戰鬥房間
+//   資料在 js/data/ii31252.js；地圖 js/maps/ii31252.js；玩法 js/worlds/ii31252.js
+//   素材：img/ii31252/ 是使用者給的圖去背（melt＝融化的 NPC、crowd＝推擠的東西、face＝怪物（死者的心理陰影）、ant＝螞蟻、cicada＝蟬）
+//   崩壞濾鏡：照使用者給的參考（sm666）：紅黑、像肉的質感、上面有孔、舊作業系統的視窗碎片、文字亂碼、片假名斷句字幕
+//   和諧模式（localStorage rpg.ii.soft＝1）：灰階、降低密度和真實感——只改畫面
+(function () {
+  const R = (window.RPG = window.RPG || {});
+  const D = R.Data?.get("ii31252");
+  if (!D) return;
+  const KEY = "rpg.ii.soft";
+  const soft = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const setSoft = (v) => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { /* 忽略 */ } };
+  const asked = () => { try { return localStorage.getItem(KEY) != null; } catch (e) { return true; } };
+
+  // ===== 圖片 =====
+  const IMG = {};
+  for (const k of ["melt", "crowd", "face", "ant", "cicada"]) { const im = new Image(); im.src = `img/ii31252/${k}.png`; IMG[k] = im; }
+  const ok = (im) => im && im.complete && im.naturalWidth > 0;
+  // 畫一張圖：底部置中在 (x, y)，高度 h；flip＝左右翻；soft＝灰階
+  function sprite(c, k, x, y, h, o = {}) {
+    const im = IMG[k]; if (!ok(im)) return false;
+    const w = (h * im.naturalWidth) / im.naturalHeight;
+    c.save();
+    if (soft() || o.gray) c.filter = "grayscale(1) brightness(.75)";
+    c.globalAlpha = o.alpha ?? 1;
+    c.translate(x, y); if (o.rot) c.rotate(o.rot); if (o.flip) c.scale(-1, 1);
+    c.drawImage(im, -w / 2, o.center ? -h / 2 : -h, w, h);
+    c.restore();
+    return true;
+  }
+
+  // ===== 字幕：崩壞時壞掉（片假名斷句、亂碼），重複的細節照樣清楚 =====
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function glitchText(s, k = 0.5) {
+    // 先把重複的細節保護起來
+    const keep = [];
+    let t = s;
+    for (const m of D.motifs) t = t.split(m).join(`\u0000${keep.push(m) - 1}\u0001`);
+    let out = "";
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (ch === "\u0000") { const j = t.indexOf("\u0001", i); out += keep[Number(t.slice(i + 1, j))]; i = j; continue; }
+      const r = Math.random();
+      if (r < k * 0.25) out += pick(D.glitch);
+      else if (r < k * 0.5) out += D.kana[Math.floor(Math.random() * D.kana.length)] + "、";
+      else out += ch;
+    }
+    return out;
+  }
+
+  // ===== 崩壞濾鏡 =====
+  //   flesh：一塊紅黑的肉質感（有孔），預先畫好
+  function fleshTex(gray) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d");
+    let s = 7; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    g.fillStyle = gray ? "#2a2a2a" : "#3a0608"; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * 256, y = rnd() * 256, r = 10 + rnd() * 40, gr = g.createRadialGradient(x, y, 1, x, y, r);
+      const c = gray ? `rgba(${120 + rnd() * 60},${120 + rnd() * 60},${120 + rnd() * 60},.5)` : `rgba(${160 + rnd() * 90},${20 + rnd() * 40},${20 + rnd() * 30},.55)`;
+      gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    if (!gray) for (let i = 0; i < 26; i++) {      // 孔
+      const x = rnd() * 256, y = rnd() * 256, rx = 4 + rnd() * 7, ry = rx * (0.7 + rnd() * 0.5);
+      g.fillStyle = "rgba(240,200,190,.55)"; g.beginPath(); g.ellipse(x, y, rx + 2, ry + 2, rnd() * 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#120102"; g.beginPath(); g.ellipse(x, y, rx, ry, rnd() * 3, 0, Math.PI * 2); g.fill();
+    }
+    return cv;
+  }
+  let FLESH = null, FLESH_G = null;
+  const flesh = () => (soft() ? (FLESH_G = FLESH_G || fleshTex(true)) : (FLESH = FLESH || fleshTex(false)));
+  // 舊視窗碎片
+  let WINS = [], winT = 0;
+  function mojibake(n) { let s = ""; for (let i = 0; i < n; i++) s += Math.random() < 0.15 ? " " : pick(D.glitch.concat(["縺", "繧", "蜍", "譁", "螟", "繝", "ｦ", "ｧ"])); return s; }
+  function makeWins(W, H, n) {
+    WINS = Array.from({ length: n }, () => ({ x: Math.random() * (W - 260), y: Math.random() * (H - 200), w: 200 + Math.random() * 220, h: 130 + Math.random() * 150, kind: pick(["player", "chat", "img", "chat"]), vx: (Math.random() - 0.5) * 18, vy: (Math.random() - 0.5) * 10, lines: Array.from({ length: 8 }, () => mojibake(8 + Math.floor(Math.random() * 10))) }));
+  }
+  // 整個畫面的崩壞效果（螢幕座標：在畫面上的 (vx, vy) 開始，寬 W、高 H）；k＝強度 0～1
+  function collapseFX(c, vx, vy, W, H, now, k = 1, dt = 0.016) {
+    const S = soft();
+    c.save();
+    // 1. 換色：整個畫面變紅黑（和諧：灰階）
+    c.globalCompositeOperation = "color"; c.fillStyle = S ? `rgba(128,128,128,${0.85 * k})` : `rgba(170,10,20,${0.8 * k})`; c.fillRect(vx, vy, W, H);
+    c.globalCompositeOperation = "multiply"; c.fillStyle = S ? `rgba(150,150,150,${0.5 * k})` : `rgba(120,30,30,${0.55 * k})`; c.fillRect(vx, vy, W, H);
+    // 2. 肉的質感（和諧：雜訊）
+    c.globalCompositeOperation = S ? "source-over" : "overlay"; c.globalAlpha = (S ? 0.12 : 0.55) * k;
+    const P = c.createPattern(flesh(), "repeat"); c.fillStyle = P; c.save(); c.translate(vx - ((now / 40) % 256), vy); c.fillRect(0, 0, W + 256, H); c.restore();
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+    // 3. 錯位的橫條（把畫面的一條條往旁邊拉）
+    const T = c.getTransform(), sx = T.a || 1;
+    if (!S || Math.random() < 0.3) for (let i = 0; i < (S ? 2 : 5); i++) {
+      if (Math.random() > 0.6) continue;
+      const y = Math.random() * H, h = 4 + Math.random() * 26, off = (Math.random() - 0.5) * 60 * k;
+      try { c.drawImage(c.canvas, 0, (y) * sx, c.canvas.width, h * sx, vx + off, vy + y, W, h); } catch (e) { /* 忽略 */ }
+    }
+    // 4. 舊視窗碎片
+    winT -= dt; if (!WINS.length || winT <= 0) { makeWins(W, H, S ? 2 : 4); winT = 3 + Math.random() * 4; }
+    for (const w of WINS) {
+      w.x += w.vx * dt; w.y += w.vy * dt;
+      const x = vx + w.x, y = vy + w.y;
+      c.globalAlpha = (S ? 0.45 : 0.78) * k;
+      c.fillStyle = S ? "#d8d8d8" : "#e8d8d0"; c.fillRect(x, y, w.w, w.h);
+      c.fillStyle = S ? "#5a5a5a" : "#3a0a10"; c.fillRect(x, y, w.w, 16);
+      c.fillStyle = "#c8c8c8"; for (let i = 0; i < 3; i++) c.fillRect(x + w.w - 14 - i * 14, y + 3, 10, 10);
+      if (w.kind === "img") { c.save(); c.beginPath(); c.rect(x + 4, y + 20, w.w - 8, w.h - 24); c.clip(); c.fillStyle = c.createPattern(flesh(), "repeat"); c.translate(x, y); c.fillRect(0, 0, w.w, w.h); c.restore(); }
+      else if (w.kind === "player") {
+        c.fillStyle = "#101010"; c.fillRect(x + 4, y + 20, w.w - 8, w.h - 50);
+        c.fillStyle = S ? "#888" : "#a8141a"; c.fillRect(x + 8, y + w.h - 22, (w.w - 60) * ((now / 7000) % 1), 6);
+        c.fillStyle = "#222"; c.beginPath(); c.arc(x + w.w - 30, y + w.h - 19, 9, 0, Math.PI * 2); c.fill(); c.fillStyle = "#e8e8e8"; c.beginPath(); c.moveTo(x + w.w - 33, y + w.h - 24); c.lineTo(x + w.w - 25, y + w.h - 19); c.lineTo(x + w.w - 33, y + w.h - 14); c.fill();
+      } else {
+        c.fillStyle = "#3a2a2a"; c.font = "12px 'Noto Sans TC',monospace"; c.textAlign = "left"; c.textBaseline = "top";
+        w.lines.forEach((l, i) => { if (y + 22 + i * 15 < y + w.h - 10) c.fillText(Math.random() < 0.02 ? mojibake(l.length) : l, x + 8, y + 22 + i * 15); });
+      }
+    }
+    c.globalAlpha = 1;
+    // 5. 掃描線、暗角
+    c.fillStyle = "rgba(0,0,0,.18)"; for (let y = vy; y < vy + H; y += 4) c.fillRect(vx, y, W, 1);
+    const g = c.createRadialGradient(vx + W / 2, vy + H / 2, H * 0.3, vx + W / 2, vy + H / 2, W * 0.7); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, S ? "rgba(0,0,0,.45)" : "rgba(30,0,0,.7)"); c.fillStyle = g; c.fillRect(vx, vy, W, H);
+    c.restore();
+  }
+
+  // ===== 螞蟻（蟻群）：用照片的螞蟻，密密麻麻 =====
+  //   swarm：{ x, y, r }；畫在世界座標；照圓的面積放很多隻，每一隻都在動
+  function drawSwarm(c, s, now) {
+    const S = soft(), dens = D.ants.density * (S ? D.ants.softDensity : 1), n = Math.min(S ? 160 : 900, Math.round((Math.PI * s.r * s.r) / 10000 * dens));
+    // 底下一層暗暗的「地板看不見了」
+    const g = c.createRadialGradient(s.x, s.y, s.r * 0.2, s.x, s.y, s.r); g.addColorStop(0, S ? "rgba(40,40,40,.55)" : "rgba(30,4,4,.7)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.beginPath(); c.arc(s.x, s.y, s.r, 0, Math.PI * 2); c.fill();
+    const im = IMG.ant, okI = ok(im);
+    for (let i = 0; i < n; i++) {
+      const hh = Math.abs(Math.sin(i * 91.7) * 4375.5) % 1, a = (i * 2.3999) + (hh - 0.5) * 1.6 + Math.sin(now / 900 + i) * 0.3, rr = Math.sqrt(((i + hh) % n + 0.5) / n) * s.r * (0.9 + 0.2 * hh + 0.06 * Math.sin(now / 300 + i * 1.7));
+      const x = s.x + Math.cos(a) * rr + Math.sin(now / 160 + i * 3.1) * 5, y = s.y + Math.sin(a) * rr * 0.8 + Math.cos(now / 190 + i * 2.3) * 4;
+      const sz = 10 + (i % 7) * 2.4, rot = a + Math.PI / 2 + Math.sin(now / 120 + i) * 0.6;
+      if (okI && (!S || i % 2 === 0)) sprite(c, "ant", x, y, sz * (S ? 0.6 : 1.05), { rot, center: true, flip: i % 2 === 1 });
+      else { c.fillStyle = S ? "#3a3a3a" : "#2a0606"; c.beginPath(); c.ellipse(x, y, 4, 2, rot, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+  R.II = { IMG, sprite, soft, setSoft, asked, glitchText, collapseFX, drawSwarm, pick };
+
+  // ===== 敵人、戰鬥房間 =====
+  if (R.CONFIG) {
+    const E = R.CONFIG.enemies;
+    for (const [k, F] of Object.entries(D.enemies)) E[k] = Object.assign({ ai: "bossKit", moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, F);
+    const variants = {};
+    for (const [k, G] of Object.entries(D.groups)) {
+      const kinds = G.list.map(([e]) => e).filter((e, i, a) => a.indexOf(e) === i);
+      variants[k] = { name: G.name, desc: `#いI31252：${G.name}`, xp: G.xp, gold: [200, 280], playerStart: { x: 640, y: 600 }, wave: G.list.map(([kind, x, y]) => ({ kind, x, y })),
+        help: kinds.map((e) => `<b>${D.enemies[e].name}</b>：${D.enemies[e].kit.help}`).join("<br>"), bgm: "sounds/bgm-ii31252.mp3" };
+      if (k === "face") variants[k].retreat = null;
+    }
+    R.CONFIG.rooms.iiField = {
+      name: "#いI31252", desc: "電波", hidden: true,
+      retreat: { min: 0.1, max: 0.8, near: 120, far: 650 },
+      bgm: "sounds/bgm-ii31252.mp3", variants,
+      drawUnder(ctx, now, B) {
+        const A = B.cfg.arena;
+        ctx.fillStyle = soft() ? "#3a3a3a" : "#2a0406"; ctx.fillRect(0, 0, A.w, A.h);
+        ctx.globalAlpha = soft() ? 0.25 : 0.6; ctx.fillStyle = ctx.createPattern(flesh(), "repeat"); ctx.fillRect(0, 0, A.w, A.h); ctx.globalAlpha = 1;
+        // 地上淡淡的教室地板線（日常的殘渣）
+        ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1; for (let x = 0; x < A.w; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, A.h); ctx.stroke(); }
+      },
+      drawTop(ctx, now, B) {
+        const A = B.cfg.arena;
+        ctx.fillStyle = "rgba(0,0,0,.16)"; for (let y = 0; y < A.h; y += 4) ctx.fillRect(0, y, A.w, 1);
+        // 牆上的字幕（片假名斷句）
+        const t = Math.floor(now / 2600) % 6;
+        ctx.fillStyle = soft() ? "rgba(230,230,230,.6)" : "rgba(255,240,240,.75)"; ctx.font = "900 22px 'Noto Sans TC',sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+        ctx.fillText(["オマエ、ノ、ウシロ、", "九點十二分", "鈴一直在響", "ニ、ゲ、ラ、レ、ナ、イ", "往上", "■■■■■"][t], A.w - 30, 30);
+      },
+    };
+    const EA = (R.EnemyArt = R.EnemyArt || {});
+    EA.iiMelt = (ctx, u, p, now) => { if (!sprite(ctx, "melt", p.x + Math.sin(now / 90 + u.x) * 3, p.y + u.r, u.r * 3.1, { flip: Math.sin(now / 400) > 0 })) { ctx.fillStyle = "#a8141a"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    EA.iiMelt.top = 80;
+    EA.iiCrowd = (ctx, u, p, now) => { if (!sprite(ctx, "crowd", p.x, p.y + u.r, u.r * 4.6, { rot: Math.sin(now / 500 + u.x) * 0.05 })) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    EA.iiCrowd.top = 150;
+    EA.iiFace = (ctx, u, p, now) => { const j = Math.random() < 0.08 ? (Math.random() - 0.5) * 14 : 0; if (!sprite(ctx, "face", p.x + j, p.y + u.r * 1.1, u.r * 3.2, { rot: Math.sin(now / 700) * 0.12 })) { ctx.fillStyle = "#ff2030"; ctx.beginPath(); ctx.arc(p.x, p.y, u.r, 0, Math.PI * 2); ctx.fill(); } };
+    EA.iiFace.top = 110;
+  }
+})();

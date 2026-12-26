@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226065537" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226081112" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -177,6 +177,20 @@ RPG.Data.add("worlds", {
     "rank": "A",
     "level": "建議 Lv 25～35",
     "color": "#2a5aa8",
+    "ready": true
+  },
+  "iI31252": {
+    "code": "#いI31252",
+    "name": "痛痛飛走了",
+    "summary": "學校、超商、公寓的走廊、樓梯間、街上——很普通、很日常的地方。可是牆上一直有字幕，一行一行地出現：有一個聲音在講「發生了什麼」，每一段都前後矛盾、沒有意義，只有幾句話每次都一樣。它說完之前，門不會打開；它說完之後，門後也不一定是外面。下一個地方會不會壞掉，沒有人知道。這裡沒有救贖，只能離開。離不開的人，就倒在這裡。",
+    "geography": [
+      "沒有固定的地圖：每推開一扇門，就是另一個日常的地方（教室、超商、公寓的走廊、樓梯間、街上）",
+      "牆上的字幕：每個地方一段故事",
+      "綠色的逃生指示燈"
+    ],
+    "rank": "SSS",
+    "level": "建議 Lv 50 以上",
+    "color": "#a8141a",
     "ready": true
   },
   "SM90142": {
@@ -1218,6 +1232,7 @@ RPG.Data.add("transit.HP00001", {
   "ring": 2.5,
   "ang": 285,
   "links": [
+    "iI31252",
     "ER00119",
     "MJ44444",
     "BD00014",
@@ -1297,6 +1312,7 @@ RPG.Data.add("transit.CR00000", {
   "ring": 4.6,
   "ang": 160,
   "links": [
+    "iI31252",
     "HA11011",
     "JK00221",
     "ZI00021",
@@ -1313,6 +1329,7 @@ RPG.Data.add("transit.XX00000", {
   "ring": 6,
   "ang": 270,
   "links": [
+    "iI31252",
     "SJ74123",
     "SG38761",
     "AA00000",

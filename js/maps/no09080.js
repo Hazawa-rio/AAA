@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/no09080.js": "20261226065537" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/no09080.js": "20261226081112" });
 // 地圖：#NO09080 無人響應（SS 級；使用者 12/26）
 //   一整片下著大雪的凍原（6000×5200），看得到的只有身邊一小圈
 //   南邊中間是抵達的營地（極星七號留下的雪地車＝正規化之後的出口）；四周散著研究站的小屋（取暖、補給、筆記）、火堆（要柴火）

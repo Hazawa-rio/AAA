@@ -261,3 +261,12 @@ body.world-page #fit { margin: 0 auto; }
 .sm-p.sale { color: #c8202a; } .sm-p.hike { color: #8a4fd1; } .sm-p.unk { color: #8a8478; }
 .sm-ticon { display: inline-flex; flex: none; width: 28px; height: 28px; } .sm-ticon svg { width: 100%; height: 100%; }
 /* build */ :root { --build-css-world-css: "20261226065537"; }
+
+/* #いI31252：缸外的面板 */
+.ii-hud { position: fixed; left: 24px; top: 150px; z-index: 30; width: 216px; padding: 8px 10px; background: rgba(12,16,14,.92); border: 1px solid #3a4a40; border-radius: 6px; font-size: 12px; color: #b8d8c0; font-family: "Noto Sans TC", monospace; }
+.ii-hud.bad { border-color: #a8141a; box-shadow: 0 0 18px rgba(168,20,26,.5); }
+.ii-hud .ii-head { display: flex; justify-content: space-between; margin-bottom: 4px; } .ii-hud .ii-head span { color: #6a8a74; }
+.ii-hud canvas { display: block; width: 200px; height: 44px; margin-bottom: 6px; }
+.ii-hud .ii-log { min-height: 34px; line-height: 1.45; color: #d8e8dc; }
+.ii-hud button { margin-top: 6px; width: 100%; font-size: 12px; padding: 3px 0; background: #1e2a24; color: #b8d8c0; border: 1px solid #3a4a40; border-radius: 4px; }
+/* build */ :root { --build-css-world-css: "20261226081112"; }

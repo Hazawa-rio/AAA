@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226065537" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226081112" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1031,6 +1031,24 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "iiWatch": {
+    "id": "iiWatch", "name": "停在九點十二分的手錶", "rarity": "legendary",
+    "desc": "錶面裂了，指針停在九點十二分。上緊發條也不會走——可是偶爾，秒針會自己往回跳一格。攻擊 +8、速度 +2",
+    "stats": { "atk": 8, "spd": 2 }, "source": "#いI31252・逃出去的時候握在手裡",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"12\" y=\"2\" width=\"8\" height=\"7\" fill=\"#5a4a3a\"/><rect x=\"12\" y=\"23\" width=\"8\" height=\"7\" fill=\"#5a4a3a\"/><circle cx=\"16\" cy=\"16\" r=\"9\" fill=\"#f4ecd8\" stroke=\"#3a3a44\" stroke-width=\"2.5\"/><path d=\"M16 16 L16 9 M16 16 L12 18\" stroke=\"#1a1a1a\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M20 9 L13 22\" stroke=\"#a8141a\" stroke-width=\"1\"/></svg>"
+  },
+  "iiPhoto": {
+    "id": "iiPhoto", "name": "沒有人的合照", "rarity": "epic",
+    "desc": "一張全家福。照片裡沒有人，只有一排椅子。每次看，椅子的數量都不一樣。生命 +40、防禦 +4",
+    "stats": { "hp": 40, "df": 4 }, "source": "#いI31252・逃出去的時候夾在衣服裡",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"4\" y=\"7\" width=\"24\" height=\"18\" fill=\"#f4f2ee\" stroke=\"#5a5a64\" stroke-width=\"2\"/><rect x=\"7\" y=\"10\" width=\"18\" height=\"12\" fill=\"#c8b8a8\"/><path d=\"M9 21 v-4 h3 v4 M14 21 v-4 h3 v4 M19 21 v-4 h3 v4\" stroke=\"#5a4a3a\" stroke-width=\"1.5\" fill=\"none\"/></svg>"
+  },
+  "iiBell": {
+    "id": "iiBell", "name": "一直在響的鈴", "rarity": "epic",
+    "desc": "一個紅色的小鈴。拿在手上不會響，放進口袋就一直響。魔力 +20、攻擊 +4",
+    "stats": { "mp": 20, "atk": 4 }, "source": "#いI31252・逃出去的時候還在耳朵裡響",
+    "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 5 C10 5 9 11 9 16 L6 22 H26 L23 16 C23 11 22 5 16 5 Z\" fill=\"#c8202a\" stroke=\"#5a0a10\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"25\" r=\"3\" fill=\"#5a0a10\"/><path d=\"M4 10 Q2 15 4 20 M28 10 Q30 15 28 20\" stroke=\"#c8202a\" stroke-width=\"1.5\" fill=\"none\"/></svg>"
+  },
   "noRadio": {
     "id": "noRadio", "name": "沒有人回應的收音機", "rarity": "epic",
     "desc": "極星七號的手提收音機，指針停在 7.15。偶爾會自己說一聲「收到」。攻擊 +5、速度 +1；完美閃避時回復 10% 生命",
@@ -1574,6 +1592,9 @@ RPG.Data.add("bestiary.desc", {
   "noFrozen": "凍在雪原上的人。不知道是極星七號的隊員，還是更早以前來的人。還會動。",
   "noWolf": "眼睛被風雪刺瞎的白狼。看不見，所以靠聲音找獵物——你停下來呼吸的聲音也算。",
   "noWaver": "雪裡提著燈、一直在揮的「人」——其實是罹難者從雪下伸出來的一根節肢，末端模擬成人影。極星七號的燈早就沒電了。",
+  "iiMelt": "一個很普通的人，突然融化成一團紅黑的亂線，撲了過來。它在笑。",
+  "iiCrowd": "融化之後，變成了這個。它一直往前擠、往上擠，好像後面有什麼在推它。",
+  "iiFace": "那張臉。它不該在這裡。它一直都在這裡。不要看它的臉。",
   "noResponder": "藏在大雪底下的大型機械蜘蛛。會擬聲、會散發訊號、會伸出節肢模擬人影。它不會求救，它只會回應——用你聽過的聲音、你走過的路。",
   "giftClerk": "危害禮品店櫃台上的禮物盒，自稱「咱」，脾氣很壞，叫你工讀生。替「那位大人」辦事。",
   "platsSofa": "被擺在不該在的地方的沙發。坐墊會把人陷進去。",
