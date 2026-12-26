@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226233945" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226234239" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -117,6 +117,13 @@ RPG.Data.add("worlds", {
     "summary": "打倒魔王之後，勇者回到鄉下種田。傳說之劍現在是曬衣架，勇者的煩惱只剩一個：田裡的作物，一直被樹林裡的史萊姆偷吃。",
     "geography": ["北：勇者的家、穀倉", "中間：圍著柵欄的菜田", "四周：樹林（史萊姆從這裡跳出來）", "南：抵達點"],
     "rank": "C", "level": "建議 Lv 1～10", "color": "#c8a02a", "ready": true, "style": "isekai"
+  },
+  "EL07070": {
+    "code": "#EL07070",
+    "name": "精靈的迷霧森林",
+    "summary": "一座永遠起霧的森林。路會自己換位置，走出去的那條路，不一定通到你以為的地方。精靈說：迷路的時候，就跟著發光的蝴蝶走——但不要跟著紫色的火。",
+    "geography": ["一塊又一塊被霧和大樹圍住的空地（東西南北各一條路）", "最深處：世界樹底下的精靈之村"],
+    "rank": "B", "level": "建議 Lv 10～20", "color": "#5ac8a8", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -702,6 +709,7 @@ RPG.Data.add("transit.ST00001", {
   "ring": 0.8,
   "ang": 12,
   "links": [
+    "EL07070",
     "HM00321",
     "FY00721",
     "ET11789",
@@ -812,6 +820,7 @@ RPG.Data.add("transit.ER00120", {
   "of": "ER00119",
   "ring": 1.5,
   "links": [
+    "EL07070",
     "UP00404",
     "DR66666",
     "FY00721",
@@ -955,6 +964,7 @@ RPG.Data.add("transit.KT33235", {
   "ring": 0.9,
   "ang": 205,
   "links": [
+    "EL07070",
     "FY00721",
     "KT33233",
     "HW01031",

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226233945" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261226234239" });
 // 各時空 NPC 的名字、台詞（lines）、適格者的專屬對話選項（asks：{ 角色 id: [{ q: 角色問, a: NPC 回, back: 角色再回一句 }] }）、商店的招呼（greet）。
 // 名字是 npc.<地圖檔名>.<NPC id>；同一個檔案裡 id 重複時，第二個起加 #2、#3。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -1876,4 +1876,13 @@ RPG.Data.add("npc.hm00321.hero", {
 RPG.Data.add("npc.hm00321.wife", {
   "name": "勇者的太太",
   "lines": ["他啊，打倒魔王的時候都沒這麼緊張過。一顆高麗菜被吃掉，他可以難過一整天。", "以前是我在王都等他回來。現在換他在田裡等高麗菜長大。"]
+});
+RPG.Data.add("npc.el07070.elder", {
+  "name": "精靈的長老",
+  "lines": ["你跟著蝴蝶來的吧。那些蝴蝶，是這座森林的記憶——只會帶記得路的人回家。", "紫色的火？那是迷路的人留下來的。他們到現在還在找路。"],
+  "asks": { "guan": [{ "q": "這座森林的霧，是你們放的嗎？", "a": "不是放的，是養的。霧擋住了想要砍樹的人。……也擋住了我們自己。" }], "hoffman": [{ "q": "空地的連接方式，是隨機的嗎？", "a": "對你們來說是隨機。對森林來說，是心情。" }] }
+});
+RPG.Data.add("npc.el07070.child", {
+  "name": "精靈的小孩",
+  "lines": ["你是從外面來的？外面也有世界樹嗎？", "我數過喔，從森林的入口走到這裡要聽六次鈴聲。"]
 });

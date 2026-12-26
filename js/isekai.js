@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226233945" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261226234239" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -133,6 +133,7 @@
     if (job === "cleric") { c.fillStyle = "#f2d048"; c.fillRect(x - s * 0.08, y - s * 1.35, s * 0.16, s * 0.5); c.fillRect(x - s * 0.22, y - s * 1.2, s * 0.44, s * 0.14); }
     if (job === "thief") { c.fillStyle = "#3a3a44"; c.fillRect(x - s * 0.85, y - s * 0.85, s * 1.7, s * 0.4); c.beginPath(); c.moveTo(x + s * 0.85, y - s * 0.75); c.lineTo(x + s * 1.3, y - s * 0.4); c.lineTo(x + s * 0.85, y - s * 0.5); c.fill(); }
     if (job === "villager") { c.fillStyle = "#e8c870"; c.beginPath(); c.ellipse(x, y - s * 0.85, s * 1.1, s * 0.22, 0, 0, Math.PI * 2); c.fill(); c.fillRect(x - s * 0.5, y - s * 1.2, s, s * 0.35); }
+    if (job === "elf") { c.fillStyle = "#fbf8f2"; c.strokeStyle = color; c.lineWidth = 2; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.8, y - s * 0.3); c.lineTo(x + k * s * 1.35, y - s * 0.75); c.lineTo(x + k * s * 0.8, y + s * 0.05); c.closePath(); c.fill(); c.stroke(); } c.fillStyle = "#4aa84a"; c.beginPath(); c.ellipse(x, y - s * 0.8, s * 0.5, s * 0.14, 0, 0, Math.PI * 2); c.fill(); }
     if (job === "fairy") { c.fillStyle = "rgba(200,240,255,.7)"; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(x + k * s * 1.05, y - s * 0.3, s * 0.45, s * 0.75, k * 0.4, 0, Math.PI * 2); c.fill(); } }
   }
 
