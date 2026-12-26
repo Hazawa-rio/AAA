@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226194543" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261226204808" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -82,6 +82,27 @@ RPG.Data.add("worlds", {
     "level": "建議 Lv 1～10",
     "color": "#3a5a7a",
     "ready": true
+  },
+  "FY00721": {
+    "code": "#FY00721",
+    "name": "妖精之泉",
+    "summary": "一片明亮的森林，正中間是妖精住的泉水。哥布林偷走了森林裡三個人最重要的東西，碰過之後又丟在樹叢裡——被哥布林碰過的東西會被詛咒，只有泉水洗得乾淨。泉水的妖精很喜歡問同一個問題：「你掉的是哪一個？」",
+    "geography": ["中央：妖精之泉", "西邊：樵夫的小屋", "東邊：小路盡頭（村姑娘）", "北邊：營火（落魄騎士）", "四周：森林（哥布林、失物）"],
+    "rank": "B", "level": "建議 Lv 10～20", "color": "#4ab8d8", "ready": true, "style": "isekai"
+  },
+  "DN10010": {
+    "code": "#DN10010",
+    "name": "無盡的地下城",
+    "summary": "每一次走進來，裡面的房間都不一樣的地下城。寶箱可能會咬人，地板可能會冒出尖刺，骷髏兵在走廊上巡邏。最深的第四層，住著自稱地下城之主的巫妖——牠已經一千年沒見過走到那裡的人了。",
+    "geography": ["第一層～第三層：隨機的房間和走廊（寶箱、寶箱怪、陷阱、骷髏兵、石魔像）", "第四層：地下城之主的大廳"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#7a4ab8", "ready": true, "style": "isekai"
+  },
+  "DR66666": {
+    "code": "#DR66666",
+    "name": "龍的巢穴",
+    "summary": "火山底下的大洞窟，一整座金幣堆成的山上，睡著一頭古龍。牠背後的巢裡有一顆龍蛋。金幣一踩就嘩啦嘩啦響——想偷走龍蛋，就得比金幣還安靜；不然，就只能把牠叫醒了。",
+    "geography": ["南邊：洞口、祭壇", "中間：兩條熔岩河（各一座石橋）", "北邊：古龍的寶山、龍蛋的巢", "外圍：幼龍、火蜥蜴"],
+    "rank": "S", "level": "建議 Lv 35～45", "color": "#b8282a", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -701,6 +722,7 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "DN10010",
     "SM90142",
     "AQ00618",
     "WP00716",
@@ -726,6 +748,7 @@ RPG.Data.add("transit.CK00060", {
   "ring": 1.5,
   "ang": 335,
   "links": [
+    "FY00721",
     "RT00317",
     "TR00088",
     "LE01557",
@@ -824,6 +847,7 @@ RPG.Data.add("transit.SK00000", {
   "ang": 85,
   "rest": true,
   "links": [
+    "DR66666",
     "BC00003",
     "WP00716",
     "SP10101",
@@ -1204,6 +1228,7 @@ RPG.Data.add("transit.AC00001", {
   "ring": 2.5,
   "ang": 155,
   "links": [
+    "DN10010",
     "KN59810",
     "TV00300",
     "DG00777",
@@ -1220,6 +1245,7 @@ RPG.Data.add("transit.CH00001", {
   "ring": 3.4,
   "ang": 160,
   "links": [
+    "DR66666",
     "TV00300",
     "LB51726",
     "SANS",
@@ -1285,6 +1311,7 @@ RPG.Data.add("transit.FR00001", {
   "ring": 1.5,
   "ang": 40,
   "links": [
+    "FY00721",
     "CI00001",
     "CO00756",
     "SN00512",

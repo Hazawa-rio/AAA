@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226194543" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261226204808" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -29,7 +29,10 @@
     HW01032: ["hwJazz", "hwSlasher", "hwHost", "hwBlank"],
     TR00088: ["ticketBot", "dodger", "dodgerBoss"],
     BC00003: ["rogueDrone", "tourNav"],
-    ET11789: ["etWaste", "etPile", "etBoss", "etEcho"],      // 熵的妥善處理方法（12/26）
+    ET11789: ["etWaste", "etPile", "etBoss", "etEcho"],
+    FY00721: ["isGoblin", "isGoblinArcher", "isMimicB"],      // 劍與魔法的異世界（12/26）
+    DN10010: ["isSkeleton", "isSkelArcher", "isGolem", "isMimicA", "isLich"],
+    DR66666: ["isWyrm", "isSalamander", "isDragon"],      // 熵的妥善處理方法（12/26）
     KT33233: ["jumpSpider", "aphid"],
     CO00756: ["skyCatcher", "catcherBoss"],
     ER00119: ["stitched", "surgeonBoss"],

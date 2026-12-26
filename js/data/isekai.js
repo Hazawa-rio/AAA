@@ -1,0 +1,95 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261226204808" });
+// 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
+//   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
+//   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
+//   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
+RPG.Data.add("isekai", {
+  "// enemies": "敵人：數值照所在時空的等級（B＝妖精之泉、A＝地下城、S＝龍的巢穴）；ai：wolf 近戰、gunner 遠程、slime 史萊姆、bossKit 有招式表",
+  "enemies": {
+    "isGoblin": { "name": "哥布林", "ai": "wolf", "color": "#5a9a3a", "hp": 76, "atk": 19, "df": 5, "spd": 12, "ap": 3, "r": 24, "flank": 0.8, "style": "frenzy", "trait": "pack",
+      "bite": { "name": "生鏽的短刀", "ap": 1, "length": 90, "width": 64, "base": 15, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "跳過來砍", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
+    "isGoblinArcher": { "name": "哥布林弓手", "ai": "gunner", "color": "#4a8a3a", "hp": 60, "atk": 18, "df": 4, "spd": 11, "ap": 3, "r": 22, "keep": 260, "style": "snipe", "trait": "evasive",
+      "shot": { "name": "歪歪的箭", "ranged": true, "ap": 2, "length": 560, "width": 26, "base": 14, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+    "isMimicB": { "name": "寶箱怪", "ai": "wolf", "color": "#b8822a", "hp": 110, "atk": 21, "df": 8, "spd": 9, "ap": 3, "r": 28, "flank": 0.3, "style": "charge", "trait": "ambush",
+      "bite": { "name": "蓋子一咬", "ap": 1, "length": 100, "width": 80, "base": 18, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "跳過來", "ap": 2, "length": 260, "width": 80, "base": 19, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
+    "isSkeleton": { "name": "骷髏兵", "ai": "wolf", "color": "#e8e2d0", "hp": 104, "atk": 25, "df": 7, "spd": 10, "ap": 3, "r": 25, "flank": 0.6, "style": "sweep", "trait": "armor",
+      "bite": { "name": "骨劍", "ap": 1, "length": 110, "width": 70, "base": 19, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "喀啦喀啦衝過來", "ap": 2, "length": 300, "width": 70, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
+    "isSkelArcher": { "name": "骷髏弓手", "ai": "gunner", "color": "#d8d2c0", "hp": 84, "atk": 24, "df": 5, "spd": 10, "ap": 3, "r": 24, "keep": 280, "style": "burst", "trait": "evasive",
+      "shot": { "name": "骨箭", "ranged": true, "ap": 2, "length": 600, "width": 26, "base": 18, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+    "isGolem": { "name": "石魔像", "ai": "slime", "color": "#8a8478", "fill": "rgba(138,132,120,.2)", "hp": 170, "atk": 27, "df": 14, "spd": 6, "ap": 3, "r": 36, "block": true, "trait": "thickHide",
+      "ram": { "name": "石拳", "ap": 1, "length": 110, "width": 90, "base": 22, "reaction": 0.9, "sound": "sounds/slime-ram.mp3" },
+      "slam": { "name": "踏地", "ap": 2, "radius": 130, "range": 360, "base": 24, "cooldown": 2, "sound": "sounds/slime-slam.mp3" } },
+    "isMimicA": { "name": "寶箱怪", "ai": "wolf", "color": "#c8922a", "hp": 150, "atk": 27, "df": 10, "spd": 10, "ap": 3, "r": 28, "flank": 0.3, "style": "charge", "trait": "ambush",
+      "bite": { "name": "蓋子一咬", "ap": 1, "length": 100, "width": 80, "base": 22, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "跳過來", "ap": 2, "length": 280, "width": 80, "base": 24, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
+    "isLich": { "name": "地下城之主・巫妖", "ai": "bossKit", "color": "#7a4ab8", "hp": 980, "atk": 27, "df": 9, "spd": 11, "ap": 4, "r": 44, "bigBar": true, "meltOnDeath": ["isSkeleton", "isSkelArcher"] },
+    "isWyrm": { "name": "幼龍", "ai": "wolf", "fly": true, "color": "#c8402a", "hp": 190, "atk": 31, "df": 10, "spd": 13, "ap": 3, "r": 28, "flank": 0.7, "style": "hitRun", "trait": "enrage",
+      "bite": { "name": "咬", "ap": 1, "length": 110, "width": 70, "base": 24, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "俯衝", "ap": 2, "length": 340, "width": 70, "base": 26, "reaction": 0.95, "cooldown": 2, "sound": "sounds/bird-wings.mp3" },
+      "sounds": { "move": "sounds/bird-wings.mp3" } },
+    "isSalamander": { "name": "火蜥蜴", "ai": "gunner", "color": "#e8702a", "hp": 160, "atk": 30, "df": 8, "spd": 11, "ap": 3, "r": 26, "keep": 240, "style": "lob", "trait": "thorns",
+      "shot": { "name": "吐火", "ranged": true, "ap": 2, "length": 480, "width": 40, "base": 23, "reaction": 1.0, "sound": "sounds/boss-laser.mp3" } },
+    "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true }
+  },
+  "kits": {
+    "isLich": {
+      "help": "死者的十字：穿過你的十字長條（往斜的方向躲）；靈魂之雨：一排落點從牠排向你；會叫出骷髏兵；生命剩一半時開始在場上蓋「詛咒的法陣」（下次輪到牠時引爆，先離開）",
+      "keep": 260,
+      "moves": [
+        { "use": "cross", "name": "死者的十字", "ap": 2, "cd": 1, "length": 900, "width": 80, "base": 20, "reaction": 1.1, "sound": "sounds/boss-electric.mp3", "words": ["跪下。", "這裡是我的地下城。"] },
+        { "use": "rain", "name": "靈魂之雨", "pattern": "line", "n": 4, "radius": 72, "stagger": 0.2, "ap": 2, "cd": 0, "base": 18, "reaction": 1.0, "words": ["再多一個也好。"] },
+        { "use": "stamp", "name": "詛咒的法陣", "p2": true, "n": 2, "radius": 100, "ap": 2, "cd": 1, "base": 22, "sound": "sounds/slime-slam.mp3", "words": ["永遠留在這裡吧。"] },
+        { "use": "call", "kind": "isSkeleton", "ap": 2, "max": 2, "line": "起來吧，我的兵。" }
+      ],
+      "phase2": { "line": "……一千年了。終於有人走到這裡。", "ap": 1 }
+    },
+    "isDragon": {
+      "help": "龍息：扇形散開的火焰；甩尾：自己周圍的大圓；落石：圍著你落下好幾塊石頭；第二階段會先報出一條衝撞的路線再沿著衝過去",
+      "keep": 240,
+      "moves": [
+        { "use": "fan", "name": "龍息", "n": 5, "spread": 70, "length": 640, "width": 44, "ap": 2, "cd": 1, "base": 26, "reaction": 1.1, "sound": "sounds/boss-laser.mp3", "words": ["燒成灰吧。", "小偷。"] },
+        { "use": "spin", "name": "甩尾", "ap": 2, "cd": 1, "range": 170, "radius": 170, "base": 27, "reaction": 1.0, "sound": "sounds/slime-slam.mp3" },
+        { "use": "rain", "name": "落石", "pattern": "around", "n": 5, "radius": 75, "spread": 280, "stagger": 0.1, "ap": 2, "cd": 0, "base": 22, "reaction": 1.0, "sound": "sounds/slime-slam.mp3" },
+        { "use": "route", "name": "衝撞", "p2": true, "n": 3, "width": 100, "ap": 2, "cd": 1, "base": 26, "reaction": 1.3, "words": ["滾出我的巢穴！"] },
+        { "use": "call", "kind": "isWyrm", "ap": 2, "max": 2, "from": 3, "line": "（古龍吼了一聲——幼龍從洞頂飛了下來）" }
+      ],
+      "phase2": { "line": "……你，是第一個讓我站起來的人類。", "ap": 1 }
+    }
+  },
+  "// groups": "戰鬥的變體（地圖上的一群敵人）：ground＝戰鬥場地的地面（forest 森林、dungeon 地下城、lair 龍的巢穴）",
+  "groups": {
+    "goblins": { "name": "哥布林", "ground": "forest", "xp": 160, "list": [["isGoblin", 470, 180], ["isGoblin", 810, 180]] },
+    "goblins3": { "name": "哥布林的小隊", "ground": "forest", "xp": 230, "list": [["isGoblin", 360, 190], ["isGoblinArcher", 640, 120], ["isGoblin", 920, 190]] },
+    "greed": { "name": "貪心的代價", "ground": "forest", "xp": 260, "list": [["isMimicB", 640, 170], ["isGoblin", 420, 210], ["isGoblin", 860, 210]] },
+    "skeletons": { "name": "骷髏兵", "ground": "dungeon", "xp": 300, "list": [["isSkeleton", 470, 180], ["isSkeleton", 810, 180]] },
+    "skelMix": { "name": "骷髏兵的巡邏隊", "ground": "dungeon", "xp": 360, "list": [["isSkeleton", 380, 190], ["isSkelArcher", 640, 120], ["isSkeleton", 900, 190]] },
+    "golem": { "name": "石魔像", "ground": "dungeon", "xp": 340, "list": [["isGolem", 640, 170]] },
+    "mimicA": { "name": "寶箱怪", "ground": "dungeon", "xp": 300, "list": [["isMimicA", 640, 180]] },
+    "lich": { "name": "地下城之主・巫妖", "ground": "dungeon", "xp": 1200, "boss": true, "list": [["isLich", 640, 200]] },
+    "wyrms": { "name": "幼龍", "ground": "lair", "xp": 520, "list": [["isWyrm", 470, 170], ["isWyrm", 810, 170]] },
+    "salamanders": { "name": "火蜥蜴", "ground": "lair", "xp": 540, "list": [["isSalamander", 480, 160], ["isSalamander", 800, 160]] },
+    "lairMix": { "name": "巢穴的守衛", "ground": "lair", "xp": 620, "list": [["isWyrm", 400, 190], ["isSalamander", 640, 130], ["isWyrm", 880, 190]] },
+    "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
+  },
+  "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
+  "fairy": {
+    "items": [
+      { "id": "axe", "name": "鐵斧頭", "owner": "woodcutter", "fakes": ["金斧頭", "銀斧頭"], "icon": "斧" },
+      { "id": "comb", "name": "木梳子", "owner": "girl", "fakes": ["珍珠梳子", "象牙梳子"], "icon": "梳" },
+      { "id": "sword", "name": "生鏽的劍", "owner": "knight", "fakes": ["閃亮的聖劍", "黃金的魔劍"], "icon": "劍" }
+    ],
+    "ask": "泉水亮了起來。一位妖精從水面浮了上來，手上拿著三樣東西。<br>「旅人啊——你掉進泉水裡的，是這{a}、這{b}，還是這{c}呢？」",
+    "honest": "妖精笑了。「誠實的人。三樣都給你吧——不過，你要的只有那一樣，對不對？」<br>（{real}回到了你手上。妖精還多塞了一點金幣給你。）",
+    "liar": "妖精的笑容不見了。「說謊的人，什麼都拿不回去。」<br>泉水猛地翻起來——{real}沉了下去，水裡爬出了貪心的東西！",
+    "lost": "（{real}被泉水沖到森林的某個地方去了。再去找一次吧。）",
+    "returned": "「{real}！就是這個！謝謝你——」",
+    "gold": [30, 50]
+  },
+  "// dungeon": "地下城（#DN10010）：floors 層（最後一層是巫妖）；每層 rooms 個房間；寶箱 chests 個，其中 mimic 的機率是寶箱怪；trap 每層的陷阱數、傷害（最大生命的比例）",
+  "dungeon": { "floors": 4, "rooms": [6, 8], "chests": 3, "mimic": 0.3, "traps": 5, "trapDmg": 0.12, "enemies": [2, 4], "gold": [40, 80] },
+  "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin、一般 walk；潛行 sneak 的倍率；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",
+  "lair": { "coin": 26, "walk": 3, "sneak": 0.15, "egg": 1.6, "decay": 3, "wake": 100, "awake": 22, "breath": { "every": 4.2, "warn": 1.2, "dmg": 0.18, "range": 520, "half": 26 }, "eggSpeed": 0.7, "sneakSpeed": 0.42 }
+});

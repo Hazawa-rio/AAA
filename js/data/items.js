@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226194543" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261226204808" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -1590,6 +1590,17 @@ RPG.Data.add("bestiary.skills", {
   "matrixNode": [["能量矩陣", "核心周圍的矩陣；打破越多個，核心受到的傷害越高"]]
 });
 RPG.Data.add("bestiary.desc", {
+  "isGoblin": "森林裡的小鬼。什麼都偷，偷完又不知道要拿來幹嘛，就丟在樹叢裡。",
+  "isGoblinArcher": "會射箭的哥布林。箭是歪的，但射得很多。",
+  "isMimicB": "看起來是寶箱。打開的時候，它也打開了——嘴巴。",
+  "isSkeleton": "地下城的巡邏兵。死了很久，但還記得自己的班表。",
+  "isSkelArcher": "骷髏弓手。眼窩裡的綠光，是瞄準用的。",
+  "isGolem": "用地下城的石頭疊成的守衛。很慢、很硬，額頭的符文是它唯一的想法。",
+  "isMimicA": "地下城深處的寶箱怪。比森林裡的大，也比較餓。",
+  "isLich": "自稱地下城之主的巫妖。等了一千年，只是想要有人走到這裡。",
+  "isWyrm": "古龍的孩子們——不是那顆蛋裡的，是更早孵出來的那幾隻。脾氣很差。",
+  "isSalamander": "住在熔岩邊的蜥蜴。背上一直在冒火，摸到會燙傷。",
+  "isDragon": "睡在金幣山上的古龍。醒著的時候，整座火山都會跟著呼吸。",
   "etWaste": "地上的熵堆久了，自己站起來的一團。五顏六色的雜訊黏成一塊，動起來跟史萊姆一樣。用水沖得掉。",
   "etPile": "廢料堆著堆著，長出了觸角和腳。比廢料硬、比廢料重，一樣是跳著撞人。",
   "etBoss": "熵源站起來的東西。紅色的邊、黑色的肚子、白色的眼睛。會一下在這裡、一下在那裡，還會變出好幾個自己。",
