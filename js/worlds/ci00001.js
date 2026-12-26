@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ci00001.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ci00001.js": "20261226192231" });
 // #CI00001 奇儂鎮：東邊的草原（使用者 12/24：「奇儂鎮東邊的草原」不再是過渡時空，改成奇儂鎮的一部分區域）
 //   東門外的商路一直往東走到盡頭（路標「→ 東邊的草原」）＝進到草原（場景 CI00001/east）
 //   草原的地圖和玩法沿用原本的 #CI00002（js/transit-c.js：更強、會追人的野生史萊姆、史萊姆王、風車小屋回血、老農夫）

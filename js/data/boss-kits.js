@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/boss-kits.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/boss-kits.js": "20261226192231" });
 // Boss 的招式表（使用者 12/25：讓 Boss 之間有差異）。程式在 js/ai-bosses.js（招式的說明也寫在那裡）
 //   每隻 Boss：moves＝招式（use＝哪一種積木；ap 行動點、cd 冷卻、range 最遠距離、w 權重、p2＝第二階段才用、first＝開場先冷卻幾回合）
 //   keep＝沒招可用時靠近到多近；phase2＝生命剩一半時（台詞、行動點 +ap）；replay＝每回合先重播上一回合的攻擊

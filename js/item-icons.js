@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/item-icons.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/item-icons.js": "20261226192231" });
 // 道具（行囊）的小圖示：每種東西一個形狀（使用者 12/26：「道具貼圖要更有差異化」）
 //   js/data/items.js 的 "icon" 填這裡的形狀名字，"color" 是主色；深色、亮色會自己算
 //   沒有在這裡的名字（block、bottle、berry…舊的 CSS 形狀）照舊用 css/style.css 的 .bag-ic

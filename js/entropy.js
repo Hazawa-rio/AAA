@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/entropy.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/entropy.js": "20261226192231" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）：敵人、戰鬥房間、敵人的樣子（用程式畫，照使用者的三張圖）
 //   廢料：五顏六色的雜訊一團（中間最密），兩隻紅色橢圓眼睛、一張紅色的小嘴；行為和史萊姆一樣
 //   堆積廢料：淡紫色的雜訊一團，頭上兩根彎彎的觸角（末端圓球）、底下兩隻腳；紅色圓眼睛；行為也是史萊姆（比較硬）

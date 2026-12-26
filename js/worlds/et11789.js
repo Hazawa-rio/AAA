@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/et11789.js": "20261226192231" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）：清理熵增區域＝正規化（看得到的正規化）
 //   地上的熵＝亂碼樣的髒污，一格一格（js/data/entropy.js 的 cell）。四種熵：亂碼污漬、雜訊斑、黏稠的錯誤、結塊的壞軌
 //   清理工具（1／2／3 切換，0 收起；拿著工具時按住左鍵往滑鼠的方向清，點一下還是走路）：
@@ -122,6 +122,7 @@
     const cv = ctx.canvas;
     cv.addEventListener("pointerdown", (e) => { if (e.button !== 0 || !q.tool || api.isBusy()) return; hold = true; holdAt = performance.now(); swallow = false; });
     window.addEventListener("pointerup", () => { if (hold && performance.now() - holdAt > 180) swallow = true; hold = false; });
+    function unhook() { if (q.pump < 0) return; q.pump = -1; if (q.tool === "water") q.tool = null; save(); renderBar(); toast(L.unhook); }
     function setTool(t) {
       q.tool = q.tool === t ? null : t; save(); renderBar();
       if (q.tool === "water" && q.pump < 0) toast(L.noPump);
@@ -131,6 +132,7 @@
       if (e.target.tagName === "INPUT" || api.isBusy()) return;
       if (e.key === "1") setTool("water"); else if (e.key === "2") setTool("scraper"); else if (e.key === "3") setTool("solvent");
       else if (e.key === "0") { q.tool = null; save(); renderBar(); }
+      else if (e.key.toLowerCase() === "h") unhook();
     });
     let saidFar = 0, saidEmpty = 0;
     const sprays = [];
@@ -200,12 +202,12 @@
         const pnl = document.getElementById("wxPanel"), sync = () => bar.classList.toggle("hide", !!pnl && !pnl.classList.contains("hidden"));
         if (pnl) new MutationObserver(sync).observe(pnl, { attributes: true, attributeFilter: ["class"] });
         sync();
-        bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b && !api.isBusy()) { if (b.dataset.tool === "none") { q.tool = null; save(); renderBar(); } else setTool(b.dataset.tool); } });
+        bar.addEventListener("click", (e) => { if (e.target.closest("[data-unhook]")) { if (!api.isBusy()) unhook(); return; } const b = e.target.closest("[data-tool]"); if (b && !api.isBusy()) { if (b.dataset.tool === "none") { q.tool = null; save(); renderBar(); } else setTool(b.dataset.tool); } });
       }
       const pump = q.pump >= 0 ? `水管：${q.pump + 1} 號水泵` : "水管：沒接";
       bar.innerHTML = `<div class="et-meter"><b>熵</b><span><i style="width:${Math.round((1 - q.frac) * 100)}%"></i><em style="left:${Math.round((1 - D.need) * 100)}%"></em></span><small>清理 ${Math.round(q.frac * 100)}%</small></div>
         <div class="et-tools">${Object.entries(TL).map(([k, T]) => `<button type="button" data-tool="${k}" class="${q.tool === k ? "on" : ""}" title="${esc(T.desc)}">${T.key} ${esc(T.name)}${k === "solvent" ? `<i class="et-tank"><i style="width:${Math.round((q.tank / T.tank) * 100)}%"></i></i>` : ""}</button>`).join("")}<button type="button" data-tool="none" class="${q.tool ? "" : "on"}">0 空手</button></div>
-        <div class="et-hint">${esc(pump)}・${esc(D.hint)}</div>`;
+        <div class="et-hint">${esc(pump)}${q.pump >= 0 ? `<button type="button" data-unhook>鬆開水管（H）</button>` : ""}・${esc(D.hint)}</div>`;
     }
     let barT = 0;
 
@@ -251,7 +253,11 @@
       if (swallow) { swallow = false; return true; }
       if (q.boss === "out" && dist(p.x, p.y, boss.x, boss.y) < 70) { if (dist(me.x, me.y, boss.x, boss.y) < 200) bossTouch(); else api.goTo({ x: boss.x, y: boss.y }, { type: "hook", reach: 60, fn: bossTouch }); return true; }
       const pi = MAP.pumps.findIndex((P) => dist(P.x, P.y, p.x, p.y) < 50);
-      if (pi >= 0) { api.goTo({ x: MAP.pumps[pi].x, y: MAP.pumps[pi].y + 50 }, { type: "hook", reach: 70, fn: () => { q.pump = pi; save(); renderBar(); toast(`${L.pumpOn}（${pi + 1} 號水泵；水管最長 ${D.hose}）`); if (!q.tool) setTool("water"); } }); return true; }
+      if (pi >= 0) {
+        // 使用者 12/26：水管要能鬆開——點已經接著的水泵＝鬆開（不用走過去）
+        if (q.pump === pi) { unhook(); return true; }
+        api.goTo({ x: MAP.pumps[pi].x, y: MAP.pumps[pi].y + 50 }, { type: "hook", reach: 70, fn: () => { q.pump = pi; save(); renderBar(); toast(`${L.pumpOn}（${pi + 1} 號水泵；水管最長 ${D.hose}）`); if (!q.tool) setTool("water"); } }); return true;
+      }
       const ci = MAP.carts.findIndex((C) => dist(C.x, C.y, p.x, p.y) < 55);
       if (ci >= 0) { api.goTo({ x: MAP.carts[ci].x, y: MAP.carts[ci].y + 50 }, { type: "hook", reach: 70, fn: () => { q.tank = TL.solvent.tank; save(); renderBar(); toast(L.refill); } }); return true; }
       return false;

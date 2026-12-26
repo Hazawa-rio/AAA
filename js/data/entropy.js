@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226191909" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/entropy.js": "20261226192231" });
 // #ET11789 熵的妥善處理方法（C 級；使用者 12/26）的數值、文字
 //   程式：js/entropy.js（敵人、戰鬥房間、敵人的樣子）、js/maps/et11789.js（地圖）、js/worlds/et11789.js（清理的玩法）
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
@@ -68,6 +68,7 @@ RPG.Data.add("entropy", {
   },
   "lines": {
     "pumpOn": "水管接上了。水泵轟轟地響了起來。",
+    "unhook": "鬆開了水管。水泵安靜下來。（要用高壓水槍再去接一台水泵）",
     "noPump": "高壓水槍要先接上水泵（地圖上藍色的水泵，點它）",
     "tooFar": "水管拉到底了——離水泵太遠，水噴不出來",
     "empty": "溶解噴霧用完了。去補給車裝",
@@ -79,5 +80,5 @@ RPG.Data.add("entropy", {
     "zoneDone": "「{zone}」清乾淨了！",
     "norm": "整片處理場的熵降下來了——空氣裡的雜訊聲消失了。"
   },
-  "hint": "1 高壓水槍・2 刮刀・3 溶解噴霧・0 收起；拿著工具時按住左鍵往滑鼠的方向清（點一下還是走路）"
+  "hint": "1 高壓水槍・2 刮刀・3 溶解噴霧・0 收起・H 鬆開水管（或點接著的水泵）；拿著工具時按住左鍵往滑鼠的方向清（點一下還是走路）"
 });
