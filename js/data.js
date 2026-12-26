@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data.js": "20261226165554" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data.js": "20261226180559" });
 // 資料檔的機制（使用者 12/6：把內容抽成資料檔）
 //   js/data/*.js 用 RPG.Data.add("名字", { ... }) 登記資料（一整個 JSON，改數值、改文字只要改那裡）
 //   程式裡的物件寫成 window.RPG.Data.merge("名字", { ... })：建立的當下把資料放回去（物件一層一層合併，陣列整個換掉）

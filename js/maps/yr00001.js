@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/yr00001.js": "20261226165554" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/yr00001.js": "20261226180559" });
 // 地圖：#YR00001 永® 休息站（過渡時空；使用者 12/26）
 //   未來風格的白色大廳，永駐投資建立（到處都是永生計畫的廣告，看不出全貌）
 //     北牆：大型全像廣告螢幕　中間：永® 查詢終端（查魔物、物品在哪個時空，替你連過去＝出口）

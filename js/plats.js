@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/plats.js": "20261226165554" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/plats.js": "20261226180559" });
 // #PLATS 無人家具城（使用者 12/25，A 級）：擺錯地方的家具＝敵人（AI 用 js/ai-bosses.js 的 bossKit；招式表、數值在 js/data/plats.js）
 //   這裡：註冊敵人（platsSofa…）、戰鬥房間（plats，變體＝地圖上的一組家具）、家具的畫法（R.PlatsArt：戰鬥、地圖共用）
 //   家具不是人形：畫成家具本身＋一雙生氣的眼睛

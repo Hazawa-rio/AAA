@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sw00003-art.js": "20261226165554" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sw00003-art.js": "20261226180559" });
 // #SW00003 索德綜合學院：場景的細節（使用者 11/26：細化學院的場景細節）
 //   js/worlds/sw00003.js 的 drawFloor 交給這裡畫：地面、建築、裝飾。只畫鏡頭附近（vis），碰撞和區域都不變。
 //   風格：崙山＝竹林深山、石台、灰瓦木屋；紅蓮流＝櫻花林、室內木造（木地板、榻榻米、紙拉門）；埃里托德＝皇家城堡（石磚、紅毯、塔樓）；

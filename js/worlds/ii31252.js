@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226165554" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226180559" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -64,7 +64,7 @@
       const type = pick(types), lay = LAYOUT[type](), stories = D.stories[type];
       // 一則完整的故事：2～3 段，一個字一個字寫（使用者 12/26）
       const story = Math.floor(Math.random() * stories.length), S0 = stories[story];
-      const C = D.collapse, collapsed = Math.random() < Math.min(C.max, C.base + C.per * (st?.visited || 0));
+      const C = D.collapse, first = !prev, collapsed = !first && Math.random() < Math.min(C.max, C.base + C.per * (st?.visited || 0));
       const spots = shuffle(lay.spots);
       const people = shuffle(D.people[type]).map((f, i) => ({ x: spots[i % spots.length].x + rnd(-20, 20), y: spots[i % spots.length].y + rnd(-10, 10), f, s: "ok" }));
       const loot = Array.from({ length: Math.floor(Math.random() * (D.loot.max + 1)) }, (_, i) => { const p = spots[(spots.length - 1 - i) % spots.length]; return { x: p.x + rnd(-40, 40), y: p.y + rnd(-30, 30), got: false }; });
@@ -72,9 +72,9 @@
       // 散落的文字：貼在牆上、地上
       const notes = shuffle(D.notes).slice(0, 2 + Math.floor(Math.random() * 2)).map(([k, t]) => { for (let g = 0; g < 30; g++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (!lay.solids.some((q) => x > q.x - 30 && x < q.x + q.w + 30 && y > q.y - 30 && y < q.y + q.h + 30) && !lay.doors.some((d) => dist(x, y, d.x, d.y) < 120)) return { x, y, k, t }; } return null; }).filter(Boolean);
       const sign = (() => { const o = lay.doors.map((_, i) => i).filter((i) => i !== entry); return pick(o.length ? o : [0]); })();
-      return { type, story, paras: S0.paras.slice(), duty: S0.duty, p: 0, c: 0, wait: rnd(1.2, 2.2), g: null, typed: false, notes, done: false, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
+      return { first, type, story, paras: S0.paras.slice(), duty: S0.duty, p: 0, c: 0, wait: rnd(1.2, 2.2), g: null, typed: false, notes, done: false, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
     }
-    if (!st) { st = run.ii = { visited: 0, loc: null, nid: 1 }; st.loc = newLoc(null); placeAtEntry(); save(); setTimeout(() => toast(L.arrive), 900); }
+    if (!st) { st = run.ii = { visited: 0, loc: null, nid: 1 }; st.loc = newLoc(null); placeAtEntry(); save(); }
     if (!st.loc.paras) { st.loc = newLoc(null); placeAtEntry(); save(); }      // 舊存檔（一行一行的字幕）→ 換一個新的地點
     let lay = LAYOUT[st.loc.type]();
     function placeAtEntry() {
@@ -232,6 +232,7 @@
     }
     function danger(dt) {
       const Lc = st.loc, Dg = D.danger, k = dt * (1 + Lc.t / Dg.ramp) * (Lc.collapsed ? 1 : Dg.calm);
+      if (Lc.first) return;      // 使用者 12/26：第一個房間必定不會崩壞，也不會有東西融化（很日常）；後面才有突然起手的感覺
       if (!Lc.collapsed && Math.random() < D.collapse.sudden * dt) collapse();
       if (Lc.threats.length < 3 && Math.random() < Dg.melt * k) melt("melt");
       if (Lc.threats.length < 3 && Math.random() < Dg.crowd * k) melt("crowd");
@@ -308,8 +309,10 @@
     let saveT = 0, started = false, askedSoft = false;
     function update(dt) {
       if (dead || leaving) return;
-      if (!started) { started = true; sound(); hud(); }
-      if (!askedSoft && !II.asked() && !R.Trans?.busy && st.loc.t > 0.6) { askedSoft = true; askSoft(); }      // 和諧模式平常在進場的轉場動畫裡選（js/transitions.js）；直接進來（測試）才問
+      // 使用者 12/26：選完和諧設定才正式進入——進場轉場還在播、或還沒選過，時空都先停著（字不寫、什麼都不會發生）
+      if (R.Trans?.busy) return;
+      if (!II.asked()) { if (!askedSoft && !api.isBusy()) { askedSoft = true; askSoft(); } return; }      // 和諧模式平常在進場的轉場動畫裡選（js/transitions.js）；直接進來（測試）才問
+      if (!started) { started = true; sound(); hud(); if (st.loc.first && st.loc.t < 0.1) setTimeout(() => toast(L.arrive), 600); }
       if ((logT -= dt) <= 0) { logT = rnd(45, 80); voice(pick(D.outside.logs)); }
       if (afterQ != null && (afterQ -= dt) <= 0) { afterQ = null; logT = rnd(30, 50); voice(pick(D.outside.after)); }
       if (showT > 0 && (showT -= dt) <= 0) el.classList.remove("on");
