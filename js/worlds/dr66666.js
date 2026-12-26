@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226213157" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dr66666.js": "20261226224401" });
 // #DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   兩條路都算正規化：
 //     ① 偷走龍蛋：古龍睡在寶山正中間，龍蛋在牠背後的巢裡。走在金幣上會發出聲音（畫面下方的「聲音」量表），
@@ -17,7 +17,8 @@
     trip.qdata = trip.qdata || {};
     const q = (trip.qdata.dr = trip.qdata.dr || { egg: null, dragon: null, lastAt: Date.now() });
     const PK = LZ.peek, rndIn = (a) => a[0] + Math.random() * (a[1] - a[0]);
-    const drg = { x: DG.x, y: DG.y, awake: 0, noise: 0, breath: null, bt: LZ.breath.every, far: 0, peek: rndIn(PK.every), eye: 0 };
+    const CH = LZ.chase;
+    const drg = { x: DG.x, y: DG.y, awake: 0, noise: 0, breath: null, bt: LZ.breath.every, far: 0, peek: rndIn(PK.every), eye: 0, rise: 0, chase: false };
     const LB = run.lastBattle;
     if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at;
@@ -26,6 +27,8 @@
       save();
     }
     const alive = () => q.dragon !== "down";
+    // 打完仗回來還抱著龍蛋：古龍又要爬起來（比較快）
+    if (q.egg === "carry" && q.dragon !== "down") drg.rise = drg.riseMax = CH.riseAgain;
     const inHoard = (x, y) => x > HO.x && x < HO.x + HO.w && y > HO.y && y < HO.y + HO.h;
 
     // 古龍擋路
@@ -42,7 +45,7 @@
         const pnl = document.getElementById("wxPanel"), sync = () => bar.classList.toggle("hide", !!pnl && !pnl.classList.contains("hidden"));
         if (pnl) new MutationObserver(sync).observe(pnl, { attributes: true, attributeFilter: ["class"] }); sync();
       }
-      const st = !alive() ? "古龍倒下了" : drg.awake > 0 ? "古龍醒著！" : "古龍睡著";
+      const st = !alive() ? "古龍倒下了" : drg.rise > 0 ? `古龍正在爬起來……（${Math.ceil(drg.rise)}）` : drg.chase ? "古龍在追你！" : drg.awake > 0 ? "古龍醒著！" : "古龍睡著";
       bar.innerHTML = `<div class="et-meter"><b>聲音</b><span><i style="width:${Math.round(Math.min(1, drg.noise / LZ.wake) * 100)}%;background:${drg.awake > 0 ? "#e8202a" : "linear-gradient(90deg,#f2d048,#e8702a)"}"></i></span><small>${esc(st)}${q.egg === "carry" ? "・抱著龍蛋" : ""}</small></div>`;
     }
 
@@ -51,9 +54,22 @@
     function update(dt, now) {
       const moved = dist(me.x, me.y, lx, ly) > 0.5; lx = me.x; ly = me.y;
       // 龍蛋、祭壇
-      if (!q.egg && dist(me.x, me.y, MAP.nest.x, MAP.nest.y) < 55) { q.egg = "carry"; save(); toast("抱起了龍蛋——好重、好燙。慢慢走，別吵醒牠"); }
-      if (q.egg === "carry" && dist(me.x, me.y, MAP.altar.x, MAP.altar.y) < 80) { q.egg = "done"; save(); toast("龍蛋放上了洞口的祭壇。祭壇亮了一下，龍蛋安靜地發著光"); }
-      if (alive()) {
+      if (!q.egg && dist(me.x, me.y, MAP.nest.x, MAP.nest.y) < 55) {
+        q.egg = "carry"; save();
+        // 使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來
+        if (alive()) { if (drg.awake > 0) startChase(); else { drg.rise = drg.riseMax = CH.rise; drg.eye = 0; toast("抱起了龍蛋——背後傳來一聲低吼。古龍醒了，正撐起身子……快跑！"); api.sfx?.("sounds/rex-roar.mp3"); } }
+        else toast("抱起了龍蛋——好重、好燙");
+      }
+      if (q.egg === "carry" && dist(me.x, me.y, MAP.altar.x, MAP.altar.y) < 80) {
+        q.egg = "done"; save(); toast("龍蛋放上了洞口的祭壇。祭壇亮了一下，龍蛋安靜地發著光");
+        if (alive() && (drg.chase || drg.rise > 0)) { drg.chase = false; drg.rise = 0; drg.awake = 0; drg.breath = null; drg.noise = 0; drg.x = DG.x; drg.y = DG.y; setTimeout(() => toast("古龍看見祭壇上的光，停了下來。牠低頭看了很久，然後慢慢飛回了寶山"), 1200); }
+      }
+      if (alive() && drg.rise > 0) {
+        // 古龍正在爬起來：抖、吼，還不會動
+        const was = drg.rise; drg.rise -= dt;
+        if (was > CH.rise / 2 && drg.rise <= CH.rise / 2) toast("金幣嘩啦嘩啦地從古龍背上滑下來——牠快站起來了");
+        if (drg.rise <= 0) startChase();
+      } else if (alive()) {
         // 聲音
         const mult = (sneak() ? LZ.sneak : 1) * (q.egg === "carry" ? LZ.egg : 1);
         if (moved) drg.noise += (inHoard(me.x, me.y) && !onSlab(me.x, me.y) ? LZ.coin : dist(me.x, me.y, drg.x, drg.y) < 900 ? LZ.walk : 0) * mult * dt;
@@ -81,18 +97,21 @@
       }
       if ((barT -= dt) <= 0) { barT = 0.2; renderBar(); }
     }
+    function startChase() { drg.rise = 0; drg.chase = true; drg.awake = 1; drg.bt = 2; api.sfx?.("sounds/rex-roar.mp3"); api.sfx?.("sounds/bird-wings.mp3"); toast("古龍展開翅膀飛了起來——牠在追你！把龍蛋送到洞口的祭壇！"); }
     function awakeTick(dt, now) {
       const d = dist(me.x, me.y, drg.x, drg.y);
-      if (d > 900) { drg.awake -= dt * 2; } else drg.awake = Math.max(drg.awake, 6);
+      if (drg.chase) drg.awake = 1;                 // 追蛋的時候不會回去睡
+      else if (d > 900) { drg.awake -= dt * 2; } else drg.awake = Math.max(drg.awake, 6);
       if (drg.awake <= 0) { drg.awake = 0; drg.noise = 40; drg.breath = null; toast("古龍噴了一口煙，又慢慢閉上了眼睛"); return; }
       // 慢慢追（不離開寶山太遠）
-      if (d > 120 && !drg.breath) { const sp = 70 * dt, nx = drg.x + ((me.x - drg.x) / d) * sp, ny = drg.y + ((me.y - drg.y) / d) * sp; if (nx > HO.x - 200 && nx < HO.x + HO.w + 200 && ny > HO.y - 100 && ny < HO.y + HO.h + 260) { drg.x = nx; drg.y = ny; } }
+      if (drg.chase) { if (d > 100 && !drg.breath) { const sp = CH.speed * dt; drg.x += ((me.x - drg.x) / d) * sp; drg.y += ((me.y - drg.y) / d) * sp; } }
+      else if (d > 120 && !drg.breath) { const sp = 70 * dt, nx = drg.x + ((me.x - drg.x) / d) * sp, ny = drg.y + ((me.y - drg.y) / d) * sp; if (nx > HO.x - 200 && nx < HO.x + HO.w + 200 && ny > HO.y - 100 && ny < HO.y + HO.h + 260) { drg.x = nx; drg.y = ny; } }
       if (d < DG.r + 50 && !api.isBusy()) { api.ambushBattle("dragon"); return; }
       // 龍息
       const B = LZ.breath;
       if (!drg.breath && (drg.bt -= dt) <= 0 && d < B.range + 200) { drg.breath = { a: Math.atan2(me.y - drg.y, me.x - drg.x), t: B.warn }; }
       if (drg.breath && (drg.breath.t -= dt) <= 0) {
-        const a = drg.breath.a, half = (B.half * Math.PI) / 180; drg.breath = null; drg.bt = B.every;
+        const a = drg.breath.a, half = (B.half * Math.PI) / 180; drg.breath = null; drg.bt = drg.chase ? CH.breathEvery : B.every;
         let da = Math.abs(Math.atan2(me.y - drg.y, me.x - drg.x) - a); if (da > Math.PI) da = Math.PI * 2 - da;
         api.sfx?.("sounds/boss-laser.mp3"); flames = { a, t: 0.5 };
         if (d < B.range && da < half) { const n = Math.max(1, Math.round(api.maxHp() * B.dmg)); run.hp = Math.max(1, run.hp - n); save(); api.renderHud(); api.fx.push({ k: "num", x: me.x, y: me.y - 40, text: `-${n}`, color: "#e53935", t: performance.now(), dur: 900 }); toast("被龍息燒到了！"); }
@@ -145,11 +164,15 @@
       const B = LZ.breath, half = (B.half * Math.PI) / 180;
       if (drg.breath) { ctx.fillStyle = `rgba(229,57,53,${0.18 + 0.12 * Math.sin(now / 60)})`; ctx.beginPath(); ctx.moveTo(drg.x, drg.y); ctx.arc(drg.x, drg.y, B.range, drg.breath.a - half, drg.breath.a + half); ctx.closePath(); ctx.fill(); }
       if (flames && flames.t > 0) { const g = ctx.createRadialGradient(drg.x, drg.y, 20, drg.x, drg.y, B.range); g.addColorStop(0, "rgba(255,240,120,.9)"); g.addColorStop(0.5, "rgba(255,140,30,.7)"); g.addColorStop(1, "rgba(200,40,20,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(drg.x, drg.y); ctx.arc(drg.x, drg.y, B.range, flames.a - half, flames.a + half); ctx.closePath(); ctx.fill(); }
-      const wink = drg.awake <= 0 && drg.eye > 0 ? (drg.eye > PK.dur ? 0.35 : 1) : 0;
-      IS.dragon(ctx, drg.x, drg.y - 20, 56, now, { sleep: drg.awake <= 0, wink });
+      const wink = drg.awake <= 0 && drg.rise <= 0 && drg.eye > 0 ? (drg.eye > PK.dur ? 0.35 : 1) : 0;
+      if (drg.rise > 0) {          // 爬起來：一邊抖一邊慢慢抬高，金幣往下掉
+        const k = 1 - drg.rise / (drg.riseMax || CH.rise), sh = Math.sin(now / 30) * 4;
+        IS.dragon(ctx, drg.x + sh, drg.y - 20 - k * 40, 56 + k * 6, now, { sleep: false });
+        for (let i = 0; i < 6; i++) { const t = ((now / 600 + i / 6) % 1); ctx.fillStyle = "#f2c84a"; ctx.beginPath(); ctx.ellipse(drg.x - 60 + i * 24, drg.y - 40 + t * 70, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+      } else IS.dragon(ctx, drg.x, drg.y - 20, 56, now, { sleep: drg.awake <= 0, wink });
       if (wink === 1) { ctx.strokeStyle = "rgba(255,224,72,.35)"; ctx.lineWidth = 3; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.arc(drg.x, drg.y, PK.near, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); text("（睜著一隻眼）", drg.x, drg.y - 150, "#ffe048", 13, 900); }
-      if (drg.awake <= 0 && !wink) { for (let k = 0; k < 3; k++) { const t = ((now / 1600 + k / 3) % 1); ctx.globalAlpha = 1 - t; text("Z", drg.x + 50 + t * 40, drg.y - 90 - t * 60, "#f2e2c0", 14 + k * 4, 900); } ctx.globalAlpha = 1; }
-      text(drg.awake > 0 ? "古龍（醒著！）" : "沉睡的古龍", drg.x, drg.y - 130, drg.awake > 0 ? "#ff6a4a" : "#f2e2c0", 14, 900);
+      if (drg.awake <= 0 && drg.rise <= 0 && !wink) { for (let k = 0; k < 3; k++) { const t = ((now / 1600 + k / 3) % 1); ctx.globalAlpha = 1 - t; text("Z", drg.x + 50 + t * 40, drg.y - 90 - t * 60, "#f2e2c0", 14 + k * 4, 900); } ctx.globalAlpha = 1; }
+      text(drg.rise > 0 ? "古龍（正在爬起來）" : drg.chase ? "古龍（追著龍蛋！）" : drg.awake > 0 ? "古龍（醒著！）" : "沉睡的古龍", drg.x, drg.y - 130, drg.awake > 0 ? "#ff6a4a" : "#f2e2c0", 14, 900);
       // 抱著龍蛋
       if (q.egg === "carry") egg(me.x + 22, me.y - 30, now);
     }
