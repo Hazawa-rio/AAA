@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226162752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261226163304" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -62,11 +62,8 @@
     function newLoc(prev) {
       const types = Object.keys(D.places).filter((k) => k !== prev?.type || Math.random() < 0.15);
       const type = pick(types), lay = LAYOUT[type](), stories = D.stories[type];
-      const story = Math.floor(Math.random() * stories.length), S0 = stories[story], kind = S0.type || "say";
-      // 文本的類型：標題先出現；廣播、童謠加上記號（使用者 12/26：一句話裡不要有太近的矛盾——順序不打亂，矛盾留在隔好幾句之後）
-      const deco = (l) => (kind === "pa" ? `【廣播】${l}` : kind === "song" && !l.startsWith("（") ? `♪ ${l}` : l);
-      let lines = (S0.title ? [S0.title] : []).concat(S0.lines.map(deco));
-      lines = lines.flatMap((l, i) => (i > 0 && Math.random() < D.narrate.repeat ? [l, l] : [l]));
+      // 一則完整的故事：2～3 段，一個字一個字寫（使用者 12/26）
+      const story = Math.floor(Math.random() * stories.length), S0 = stories[story];
       const C = D.collapse, collapsed = Math.random() < Math.min(C.max, C.base + C.per * (st?.visited || 0));
       const spots = shuffle(lay.spots);
       const people = shuffle(D.people[type]).map((f, i) => ({ x: spots[i % spots.length].x + rnd(-20, 20), y: spots[i % spots.length].y + rnd(-10, 10), f, s: "ok" }));
@@ -75,9 +72,10 @@
       // 散落的文字：貼在牆上、地上
       const notes = shuffle(D.notes).slice(0, 2 + Math.floor(Math.random() * 2)).map(([k, t]) => { for (let g = 0; g < 30; g++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (!lay.solids.some((q) => x > q.x - 30 && x < q.x + q.w + 30 && y > q.y - 30 && y < q.y + q.h + 30) && !lay.doors.some((d) => dist(x, y, d.x, d.y) < 120)) return { x, y, k, t }; } return null; }).filter(Boolean);
       const sign = (() => { const o = lay.doors.map((_, i) => i).filter((i) => i !== entry); return pick(o.length ? o : [0]); })();
-      return { type, story, kind, notes, lines, shown: [], next: rnd(1.2, 2.2), done: false, doneT: 0, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
+      return { type, story, paras: S0.paras.slice(), duty: S0.duty, p: 0, c: 0, wait: rnd(1.2, 2.2), g: null, typed: false, notes, done: false, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
     }
     if (!st) { st = run.ii = { visited: 0, loc: null, nid: 1 }; st.loc = newLoc(null); placeAtEntry(); save(); setTimeout(() => toast(L.arrive), 900); }
+    if (!st.loc.paras) { st.loc = newLoc(null); placeAtEntry(); save(); }      // 舊存檔（一行一行的字幕）→ 換一個新的地點
     let lay = LAYOUT[st.loc.type]();
     function placeAtEntry() {
       const d = LAYOUT[st.loc.type]().doors[st.loc.entry], c = { x: X + 1000, y: Y + 600 }, a = Math.atan2(c.y - d.y, c.x - d.x);
@@ -192,22 +190,36 @@
     function hud() { sw.textContent = II.soft() ? "和諧模式：開" : "和諧模式：關"; }
     function voice(t) { logText = t; showT = 9; el.querySelector(".ii-log").textContent = t; el.classList.add("on"); el.classList.toggle("bad", !!st.loc.collapsed && !II.soft()); }
     // ===== 敘事者 =====
+    // 一個字一個字寫：寫完一段停一下、清掉、寫下一段；全部寫完＝牆上出現「門不會打開。除非有人承認。」
     function narrate(dt) {
-      const Lc = st.loc;
-      if (Lc.done) return;
-      if (Lc.shown.length >= Lc.lines.length) { if ((Lc.doneT += dt) >= D.narrate.done) { Lc.done = true; save(); toast(L.open); } return; }
-      if ((Lc.next -= dt) > 0) return;
-      Lc.next = rnd(D.narrate.gap[0], D.narrate.gap[1]);
-      const raw = Lc.lines[Lc.shown.length];
-      Lc.shown.push({ raw, g: Lc.collapsed ? II.glitchText(raw, 0.5) : null });
-      if (Lc.kind === "pa") SND.chime(); else SND.blip();
-      if (Math.random() < 0.6) save();
+      const Lc = st.loc, N = D.narrate;
+      if (Lc.typed) return;
+      if ((Lc.wait -= dt) > 0) return;
+      const P = Lc.paras[Lc.p];
+      if (Lc.c >= P.length) {                     // 這一段寫完了
+        if (Lc.p + 1 < Lc.paras.length) { Lc.p++; Lc.c = 0; Lc.g = Lc.collapsed ? II.glitchText(Lc.paras[Lc.p], 0.5) : null; Lc.wait = 0.6; }
+        else { Lc.typed = true; SND.chime(); }
+        save(); return;
+      }
+      const ch = P[Lc.c++];
+      Lc.wait = 1 / N.cps + ("，、".includes(ch) ? N.comma : "。？！…".includes(ch) ? N.stop : 0);
+      if (Lc.c >= P.length) Lc.wait += N.para;
+      if (ch.trim()) SND.blip();
+      if (Lc.c % 12 === 0) save();
     }
+    // 承認（負起責任）才能出去
+    function dutyAsk() {
+      const Lc = st.loc, Du = D.duty;
+      api.dlg("……", { name: "……", face: "　", color: "#1a1a1a" }, `${Du.ask.replace("{duty}", esc(Lc.duty))}<br><input id="iiDuty" type="text" autocomplete="off" style="margin-top:8px;width:100%;font-size:16px;padding:6px 8px" placeholder="……">`,
+        `<button type="button" class="primary" data-act="iiDuty">說出來</button><button type="button" class="ghost" data-act="iiRefuse">不是我的錯</button>`, "", true);
+      setTimeout(() => document.getElementById("iiDuty")?.focus(), 50);
+    }
+    const norm = (t) => String(t || "").replace(/[\s，。、！？「」"'.,!?]/g, "");
 
     // ===== 崩壞、怪事 =====
     function collapse() {
       const Lc = st.loc; if (Lc.collapsed) return;
-      Lc.collapsed = true; for (const s of Lc.shown) s.g = II.glitchText(s.raw, 0.5);
+      Lc.collapsed = true; if (Lc.paras) Lc.g = II.glitchText(Lc.paras[Lc.p], 0.5);
       sound(); hud(); afterQ = rnd(5, 9);
     }
     function melt(kind) {
@@ -277,7 +289,7 @@
     // ===== 門 =====
     function door(i) {
       const Lc = st.loc;
-      if (!Lc.done) return toast(Lc.collapsed ? II.glitchText(L.locked, 0.4) : L.locked);
+      if (!Lc.done) { if (Lc.typed) return dutyAsk(); return toast(Lc.collapsed ? II.glitchText(L.locked, 0.4) : L.locked); }
       if (leaving) return;
       const E = D.exit, p = Math.min(E.max, E.base + E.per * st.visited) * (i === Lc.sign ? E.sign : 1);
       if (Math.random() < p) return escape();
@@ -384,21 +396,25 @@
         for (const l of lay.lamps) { ctx.fillStyle = "#3a3a44"; ctx.fillRect(l.x + 10, l.y - 60, 8, 74); ctx.fillStyle = Math.sin(now / 300 + l.x) > 0.7 ? "#e83a3a" : "#4ad86a"; ctx.beginPath(); ctx.arc(l.x + 14, l.y - 64, 9, 0, Math.PI * 2); ctx.fill(); }
       }
       lay.doors.forEach((d, i) => drawDoor(d, i, now));
-      // 牆上的字幕
-      const W0 = lay.wall, show = Lc.shown.slice(-3);
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      show.forEach((s, i) => {
-        const age = show.length - 1 - i, t = Lc.collapsed ? (s.g || s.raw) : s.raw;
-        let size = 26; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; while (ctx.measureText(t).width > W0.w && size > 12) { size--; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; }
-        const y = W0.y - age * (size + 8), a = [1, 0.5, 0.25][age];
-        // 文本的類型：簡訊＝對話框、公告＝一張紙、日記和作文＝米色的字
-        const tw = ctx.measureText(t).width;
-        if (Lc.kind === "sms") { const me2 = /^我 /.test(s.raw); ctx.fillStyle = `rgba(${me2 ? "60,140,90" : "40,40,48"},${0.55 * a})`; api.rr(W0.x - tw / 2 - 12, y - size / 2 - 6, tw + 24, size + 12, 10); ctx.fill(); }
-        else if (Lc.kind === "notice") { ctx.fillStyle = `rgba(244,242,236,${0.85 * a})`; ctx.fillRect(W0.x - tw / 2 - 14, y - size / 2 - 6, tw + 28, size + 12); }
-        ctx.lineWidth = 4; ctx.strokeStyle = `rgba(0,0,0,${(Lc.kind === "notice" ? 0 : 0.5) * a})`; ctx.strokeText(t, W0.x, y);
-        const base = Lc.kind === "notice" ? "40,40,48" : Lc.kind === "diary" || Lc.kind === "essay" ? "255,238,200" : "255,255,255";
-        ctx.fillStyle = Lc.collapsed && !II.soft() ? `rgba(255,70,70,${a})` : `rgba(${base},${a})`; ctx.fillText(t, W0.x, y);
-      });
+      // 牆上的字：一段完整的敘事，一個字一個字寫出來（自動換行）；全部寫完之後是「門不會打開。除非有人承認。」
+      {
+        const W0 = { ...lay.wall, w: Math.min(lay.wall.w, 760) }, raw = Lc.typed ? (Lc.done ? "" : D.duty.wall) : Lc.paras[Lc.p];
+        let t = Lc.typed ? raw : raw.slice(0, Lc.c);
+        if (Lc.collapsed && !Lc.typed && Lc.g) t = Lc.g.slice(0, Math.round((Lc.c / raw.length) * Lc.g.length));
+        const size = 22, lh = 32; ctx.font = `900 ${size}px 'Noto Sans TC',sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        const rows = []; let row = "";
+        for (const ch of t) { if (ctx.measureText(row + ch).width > W0.w) { rows.push(row); row = ""; } row += ch; }
+        if (row || !rows.length) rows.push(row);
+        const x0 = W0.x - W0.w / 2;
+        const caret = !Lc.typed && Math.floor(now / 450) % 2 === 0;
+        rows.forEach((r2, i) => {
+          const y = W0.y + i * lh;
+          ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.strokeText(r2, x0, y);
+          ctx.fillStyle = Lc.collapsed && !II.soft() ? "rgba(255,70,70,1)" : "rgba(255,255,255,1)"; ctx.fillText(r2, x0, y);
+          if (caret && i === rows.length - 1) { const w = ctx.measureText(r2).width; ctx.fillRect(x0 + w + 3, y - size / 2, 3, size); }
+        });
+        ctx.textAlign = "center";
+      }
       // 散落的文字
       for (const n of Lc.notes || []) {
         const pal = { 便利貼: "#f4e070", 塗鴉: null, 傳單: "#f4f2ee", 課表: "#e8f0f4", 收據: "#fbfbf6", 名牌: "#f4f0e8", 照片的背面: "#ece8e0", 公告: "#f4f2ee" }[n.k];
@@ -457,6 +473,13 @@
       api.dlg(`（${rel}？）`, { name: rel, face: q.f, color: "#5a5a64" }, esc(st.loc.collapsed ? II.glitchText(line, 0.35) : line), "", "", true);
     }
     function act(a, b) {
+      if (a === "iiDuty") {
+        const v = document.getElementById("iiDuty")?.value;
+        if (norm(v) && norm(v) === norm(st.loc.duty)) { st.loc.done = true; save(); api.closePanel(); toast(D.duty.ok); SND.chime(); }
+        else { api.closePanel(); toast(st.loc.collapsed ? II.glitchText(D.duty.wrong, 0.4) : D.duty.wrong); }
+        return true;
+      }
+      if (a === "iiRefuse") { api.closePanel(); toast(st.loc.collapsed ? II.glitchText(D.duty.refuse, 0.3) : D.duty.refuse); return true; }
       if (a === "iiSoft") { II.setSoft(b.dataset.v === "1"); api.closePanel(); hud(); return true; }
       if (a === "iiOut") { api.closePanel(); const to = b.dataset.to; if (to) setTimeout(() => R.Transit.go(trip, run, to), 300); else toast("外面什麼都沒有。"); return true; }
       return false;

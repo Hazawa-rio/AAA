@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ii31252.js": "20261226162752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ii31252.js": "20261226163304" });
 // 地圖：#いI31252 痛痛飛走了（SSS 級；使用者 12/26）
 //   只有一個「地點」大小的空間：每次推開門，這裡就換成另一個日常的地點（教室、超商、公寓的走廊、樓梯間、街上），
 //   家具、門、人都由 js/worlds/ii31252.js 照這一次的地點產生（碰撞走 HOOK.blocked）
