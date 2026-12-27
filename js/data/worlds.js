@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228031203" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228032842" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -725,6 +725,21 @@ RPG.Data.add("worlds", {
     "color": "#8a6a3a",
     "ready": true
   }
+});
+RPG.Data.add("transit.WI00210", {
+  "id": "WI00210",
+  "playable": true,
+  "obj": "station",
+  "chance": 0.15,
+  "hint": "一扇鐵捲門，門後傳來輸送帶轟隆隆的聲音",
+  "name": "稍等一會",
+  "kind": "rest",
+  "ring": 1,
+  "ang": 110,
+  "enterFrom": "*",
+  "// enterFrom": "使用者 12/28：不分主題的過渡時空",
+  "links": [],
+  "desc": "多個輸送帶組合的工廠。倒數三秒後閘門打開、輸送帶啟動；沿路去拉拉桿，拉到越多，到終點時所有人拿到越多金幣。終點隨機離開。"
 });
 RPG.Data.add("transit.RT40217", {
   "id": "RT40217",

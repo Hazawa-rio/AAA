@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228031203" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228032842" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -32,7 +32,8 @@ RPG.Data.add("stations", {
     "board": { "name": "委託欄", "face": "委", "color": "#8a5a2a", "greet": "酒館的委託單被搬到這裡來了。今天這三個時空在找人——選一張，那扇門就會通往那裡。" },
     "bounty": { "name": "懸賞板", "face": "賞", "color": "#a82a1a", "greet": "釘在板子上的懸賞單。打倒指定的 Boss、帶回指定的東西，回到驛站就能領賞。" },
     "quest": { "name": "任務欄", "face": "任", "color": "#3a6a4a", "greet": "跑腿的小任務。接下之後才開始算。" },
-    "bartender": { "name": "酒保・桑恩", "face": "桑", "color": "#7a4a2a",
+    "bartender": { "name": "酒保・桑恩", "face": "桑", "color": "#2f6f6a",
+      "// color": "使用者 12/28：和酒館的桑恩長得一樣（白色方塊、青綠色的邊和字）",
       "greet": "喲，在這裡也碰得到你。驛站的吧檯小了點，調酒的手藝可沒變。",
       "lines": ["驛站是時空和時空中間的空檔。大家都只是路過。", "委託欄上的三張單子，每次來都不一樣。看運氣吧。", "懸賞要回到驛站才能領——當然，前提是你回得來。", "聽說有一間很新的休息站，招牌上有個奇怪的符號。我是不太喜歡那種地方。"] },
     "// drinks": "驛站的特調（用金幣買，取代手上那杯；下一場戰鬥就生效）：adds＝調料（js/profile.js 的 INGREDIENTS）",
@@ -77,6 +78,21 @@ RPG.Data.add("stations", {
     },
     "// goods": "道具屋賣的專屬道具（js/data/items.js 的 ag 開頭）＋一般藥水",
     "goods": ["agElixir", "agEther", "agBomb", "agHolyWater", "agScroll", "agHaste", "potionHp", "potionMp"]
+  },
+
+  "// belt": "#WI00210 稍等一會（使用者 12/28：多個輸送帶組合的工廠；全員到中央倒數三秒→開閘門、輸送帶啟動；拉桿平台數＝玩家數，拉桿打開通往終點的輸送帶；全員到終點後照拉到的拉桿數給所有人金幣，終點隨機離開）。數值、文字是 Claude 定的",
+  "belt": {
+    "speed": 95, "count": 3, "perLever": 60, "slots": 6, "w": 64,
+    "// slots": "拉桿平台的位置有 6 個；每次隨機挑「玩家數」個放拉桿（單人＝1 個）。沒有拉桿的平台，通往終點的黃色輸送帶一開始就是開的（不會卡住），但不算獎勵",
+    "arrive": "一座輸送帶縱橫交錯的工廠。中央的閘門上亮著三顆紅燈。",
+    "count3": "三……", "count2": "二……", "count1": "一……", "go": "閘門打開了，輸送帶動起來了！",
+    "lever": "拉下拉桿——遠處一條黃色的輸送帶轟隆隆地動了起來",
+    "noLever": "這座平台上沒有拉桿",
+    "pulled": "拉桿已經拉下來了",
+    "end": "到終點了。",
+    "reward": "拉下了 {n} 根拉桿：每個人得到 {g} 金幣",
+    "none": "一根拉桿都沒有拉……沒有獎勵",
+    "leave": "終點的出口隨機通往某個時空"
   },
 
   "// gas": "#RT40217 逸世奇旅（使用者 12/28：郊區的加油站、紫紅色的夕陽；最多坐 7 個人的車、買零食、露天桌椅休息。和角色聊天的功能還不用做）。店員台詞是 Claude 寫的（NPC）",
