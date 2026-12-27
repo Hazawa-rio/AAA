@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261227174358" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261227174748" });
 // 地圖：#DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   火山底下的大洞窟。南邊是洞口（祭壇＝把龍蛋放上去的地方）；中間有兩條熔岩河，各有一座石橋
 //   北邊是古龍的寶山：一整片金幣（走在上面會發出聲音），古龍睡在正中間，龍蛋在古龍背後的巢裡

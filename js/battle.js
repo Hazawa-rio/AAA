@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227174358" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227174748" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -560,6 +560,7 @@
       if (u.team === "player") {
         this.phase = "player";
         this.emit({ type: "turn", unit: u });
+        if (u === this.player) this.startOffTurnMoves();
       } else {
         this.phase = "enemy";
         this.emit({ type: "turn", unit: u });
@@ -775,27 +776,45 @@
     //   flank＝你移動後繞到你的側面或背後
     //   guard＝回到隊伍裡最強的那隻（Boss／大隻的）身邊守著
     //   AI 有 offTurnMove 就照牠自己的
-    //   使用者 12/27：怪物不用跟著玩家一起動——預設全部 none，只有資料裡指定 offTurn 的怪物才會在回合外移動（閃避照舊看智力）
-    offTurnStyle(e) { return this.room.grid ? "none" : e.def.offTurn || "none"; }
-    enemyOffTurnMove(actionId) {
-      if (!this.barOn || this.offTurn() || this.phase !== "player") return;
+    //   使用者 12/27：怪物不只在你移動時才跟著動——在你的回合裡，牠們照自己的傾向、在任何時機（每隻各自隔一段隨機的時間）決定要不要移動
+    offTurnStyle(e) { return e.def.offTurn || (this.room.grid ? "none" : e.def.bigBar ? "none" : e.def.keep ? "kite" : "chase"); }
+    enemyOffTurnMove() {}      // （舊的：跟著玩家的每個動作動；改成下面的計時）
+    startOffTurnMoves() {
+      clearTimeout(this._otTimer);
+      if (!this.barOn) return;
+      const now = performance.now();
+      for (const e of this.mainEnemies()) e._otNext = now + 800 + Math.random() * 1600;
+      const tick = () => {
+        if (this.phase !== "player" || this.current !== this.player || this.dead || this.checkEndQuiet?.()) return;
+        const t = performance.now();
+        for (const e of this.mainEnemies()) if ((e._otNext || 0) <= t) { e._otNext = t + 1200 + Math.random() * 2000; this.offTurnStep(e); }
+        this._otTimer = setTimeout(tick, 250);
+      };
+      this._otTimer = setTimeout(tick, 400);
+    }
+    offTurnStep(e) {
       const p = this.player;
-      for (const e of this.mainEnemies()) {
-        if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) < 40 || this.moveRadius(e) < 20) continue;
-        const A = R.AI[e.def.ai];
-        if (A?.offTurnMove) { A.offTurnMove(this, e, actionId); continue; }
-        const st = this.offTurnStyle(e), d = dist(e.x, e.y, p.x, p.y), reach = e.r + this.cfg.body + 30;
-        if (st === "kite") {
-          const keep = e.def.keep || 260;
-          if (d < keep * 0.75) { const a = Math.atan2(e.y - p.y, e.x - p.x); this.enemyMoveToward(e, { x: e.x + Math.cos(a) * (keep - d), y: e.y + Math.sin(a) * (keep - d) }, 0); }
-        } else if (st === "chase") {
-          if (actionId === "move" && d > reach * 2.2) this.enemyMoveToward(e, p, reach + 40);
-        } else if (st === "flank") {
-          if (actionId === "move") { const side = parseInt(String(e.id).replace(/\D/g, "") || "0") % 2 ? 1 : -1, a = p.facing + Math.PI / 2 * side + (d < reach * 1.5 ? Math.PI / 4 * side : 0); this.enemyMoveToward(e, { x: p.x + Math.cos(a) * (reach + 30), y: p.y + Math.sin(a) * (reach + 30) }, 10); }
-        } else if (st === "guard") {
-          const lead = this.mainEnemies().filter((x) => x !== e && x.alive).sort((a, b) => (b.def.bigBar ? 1e6 : b.maxHp) - (a.def.bigBar ? 1e6 : a.maxHp))[0];
-          if (lead && dist(e.x, e.y, lead.x, lead.y) > lead.r + e.r + 120) this.enemyMoveToward(e, lead, lead.r + e.r + 60);
-        }
+      if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) < 40 || this.moveRadius(e) < 20) return;
+      const A = R.AI[e.def.ai];
+      if (A?.offTurnMove) return A.offTurnMove(this, e);
+      this._quietMove = true; try { this._offTurnStep(e, p); } finally { this._quietMove = false; }
+      this.emit();
+    }
+    _offTurnStep(e, p) {
+      const st = this.offTurnStyle(e), d = dist(e.x, e.y, p.x, p.y), reach = e.r + this.cfg.body + 30;
+      // 一次最多用掉剩下移動條的一半（留一點給之後）
+      const cap = (pt) => { const dd = dist(e.x, e.y, pt.x, pt.y), m = Math.min(dd, this.mvLeft(e) * 0.5); return dd < 1 ? pt : { x: e.x + (pt.x - e.x) / dd * m, y: e.y + (pt.y - e.y) / dd * m }; };
+      if (st === "kite") {
+        const keep = e.def.keep || 260;
+        if (d < keep * 0.8) { const a = Math.atan2(e.y - p.y, e.x - p.x); this.enemyMoveToward(e, cap({ x: e.x + Math.cos(a) * (keep - d), y: e.y + Math.sin(a) * (keep - d) }), 0); }
+      } else if (st === "chase") {
+        if (d > reach * 2) this.enemyMoveToward(e, cap(p), reach + 40);
+      } else if (st === "flank") {
+        const side = parseInt(String(e.id).replace(/\D/g, "") || "0") % 2 ? 1 : -1, a = p.facing + Math.PI * (0.5 + 0.25 * Math.random()) * side, want = { x: p.x + Math.cos(a) * (reach + 30), y: p.y + Math.sin(a) * (reach + 30) };
+        if (dist(e.x, e.y, want.x, want.y) > 60) this.enemyMoveToward(e, cap(want), 10);
+      } else if (st === "guard") {
+        const lead = this.mainEnemies().filter((x) => x !== e && x.alive).sort((a, b) => (b.def.bigBar ? 1e6 : b.maxHp) - (a.def.bigBar ? 1e6 : a.maxHp))[0];
+        if (lead && dist(e.x, e.y, lead.x, lead.y) > lead.r + e.r + 120) this.enemyMoveToward(e, cap(lead), lead.r + e.r + 60);
       }
     }
 
@@ -1372,7 +1391,7 @@
             const from = { x: u.x, y: u.y };
             u.x = nx; u.y = ny; u.facing = ang;
             this.enemySpend(u, cost, from);
-            this.say(`${u.name} 移動`);
+            if (!this._quietMove) this.say(`${u.name} 移動`);      // 回合外的移動不洗戰鬥紀錄
             this.emit({ type: "move", unit: u });
             return true;
           }
