@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261228072036" });
 // 轉場動畫（使用者 12/26）
 //   ・每個時空都有一個自己的進場動畫：走進出口（in：畫面被蓋住）→ 換頁 → 新的時空（out：畫面打開）＋字幕
 //     每個時空用哪一種、什麼顏色寫在 js/data/transitions.js；沒寫的照等級和代號自動挑
@@ -174,8 +174,57 @@
       for (let i = 0; i < cols; i++) { const sp = 0.15 + hash(i) * 0.3, head = ((t * sp + hash(i + 1) * H) % (H * 1.4)) - H * 0.2, len = Math.round((6 + hash(i + 2) * 14) * (0.4 + c)); for (let k = 0; k < len; k++) { const y = head - k * s; if (y < -s || y > H) continue; g.globalAlpha = (1 - k / len) * (0.3 + c * 0.7); g.fillStyle = k ? P[1] : P[2]; g.fillText(CH[(i * 7 + k * 3 + Math.floor(t / 150)) % CH.length], i * s + s / 2, y); } }
       g.globalAlpha = 1;
     },
+    // ===== 使用者 12/28：更多轉場 =====
+    slash(g, W, H, c, t, P) {      // 斜斬：兩道刀光斜著切過，畫面跟著被蓋住
+      const k = ease(clamp(c)), d = Math.hypot(W, H);
+      g.save(); g.translate(W / 2, H / 2); g.rotate(-0.5);
+      g.fillStyle = P[0]; g.fillRect(-d, -d, d * 2, d * k);                     // 上半往下
+      g.fillRect(-d, d - d * k, d * 2, d * k);                                  // 下半往上
+      g.fillStyle = P[1]; g.fillRect(-d, -d + d * k - 6, d * 2, 6); g.fillRect(-d, d - d * k, d * 2, 6);
+      const f = Math.max(0, 1 - Math.abs(c - 0.5) * 3); if (f > 0) { g.globalAlpha = f; g.fillStyle = P[2]; g.fillRect(-d, -3, d * 2, 6); g.globalAlpha = 1; }
+      g.restore();
+    },
+    shutter(g, W, H, c, t, P) {    // 相機光圈：六片葉片轉著收起來
+      const R0 = Math.hypot(W, H) / 2, r = (1 - c) * R0 * 1.1, n = 6;
+      g.fillStyle = P[0];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + c * 1.4, a2 = a + (Math.PI * 2) / n;
+        g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r); g.lineTo(W / 2 + Math.cos(a) * R0 * 2, H / 2 + Math.sin(a) * R0 * 2);
+        g.lineTo(W / 2 + Math.cos(a2) * R0 * 2, H / 2 + Math.sin(a2) * R0 * 2); g.lineTo(W / 2 + Math.cos(a2 + 0.5) * r, H / 2 + Math.sin(a2 + 0.5) * r); g.closePath(); g.fill();
+        g.strokeStyle = P[1]; g.lineWidth = 3; g.stroke();
+      }
+      if (c > 0.96) { g.fillStyle = P[0]; g.fillRect(0, 0, W, H); }
+    },
+    diamonds(g, W, H, c, t, P) {   // 菱形格子從左到右長大
+      const s = 70, cols = Math.ceil(W / s) + 2, rows = Math.ceil(H / (s / 2)) + 2;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const x = i * s + (j % 2) * (s / 2), y = j * (s / 2), k = clamp(c * 2 - (x / W) * 0.9); if (k <= 0) continue;
+        const h = (s / 2) * k * 1.05; g.fillStyle = (i + j) % 3 ? P[0] : P[1];
+        g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + h, y); g.lineTo(x, y + h); g.lineTo(x - h, y); g.closePath(); g.fill();
+      }
+    },
+    spiral(g, W, H, c, t, P) {     // 方塊沿著螺旋從外圈往裡面填
+      const n = 10, s = Math.ceil(Math.max(W, H) / n), cols = Math.ceil(W / s), rows = Math.ceil(H / s), order = [];
+      let x0 = 0, y0 = 0, x1 = cols - 1, y1 = rows - 1;
+      while (x0 <= x1 && y0 <= y1) { for (let x = x0; x <= x1; x++) order.push([x, y0]); for (let y = y0 + 1; y <= y1; y++) order.push([x1, y]); if (y0 < y1) for (let x = x1 - 1; x >= x0; x--) order.push([x, y1]); if (x0 < x1) for (let y = y1 - 1; y > y0; y--) order.push([x0, y]); x0++; y0++; x1--; y1--; }
+      const m = Math.ceil(order.length * c * 1.02);
+      for (let k = 0; k < m && k < order.length; k++) { const [x, y] = order[k]; g.fillStyle = k === m - 1 ? P[2] : k % 7 ? P[0] : P[1]; g.fillRect(x * s, y * s, s + 1, s + 1); }
+    },
+    bars(g, W, H, c, t, P) {       // 橫條左右交錯滑進來
+      const n = 9, h = H / n;
+      for (let i = 0; i < n; i++) { const k = ease(clamp(c * 1.4 - (i / n) * 0.4)), w = W * k; g.fillStyle = i % 3 === 1 ? P[1] : P[0]; if (i % 2) g.fillRect(W - w, i * h, w, h + 1); else g.fillRect(0, i * h, w, h + 1); g.fillStyle = P[2]; g.fillRect(i % 2 ? W - w : w - 3, i * h, 3, h); }
+    },
+    hexes(g, W, H, c, t, P) {      // 六角形蜂巢從中間往外一格一格亮起
+      const r = 44, dx = r * 1.732, dy = r * 1.5, R0 = Math.hypot(W, H) / 2;
+      for (let j = -1; j * dy < H + r; j++) for (let i = -1; i * dx < W + r; i++) {
+        const x = i * dx + (j % 2 ? dx / 2 : 0), y = j * dy, k = clamp(c * 1.8 - (Math.hypot(x - W / 2, y - H / 2) / R0) * 0.8); if (k <= 0) continue;
+        g.fillStyle = (i * 3 + j) % 5 ? P[0] : P[1]; g.beginPath(); for (let a = 0; a < 6; a++) { const aa = Math.PI / 6 + (a * Math.PI) / 3; g.lineTo(x + Math.cos(aa) * r * k * 1.02, y + Math.sin(aa) * r * k * 1.02); } g.closePath(); g.fill();
+      }
+    },
   };
-  const AUTO = { C: ["iris", "leaves", "blinds"], B: ["pixels", "ink", "checker", "bubbles"], A: ["doors", "pages", "ripple", "gears"], S: ["sand", "curtain", "swirl"], SS: ["snow", "static", "fog"], SSS: ["glitch", "stars", "ink"] };
+  const AUTO = { C: ["iris", "leaves", "blinds", "bars"], B: ["pixels", "ink", "checker", "bubbles", "diamonds"], A: ["doors", "pages", "ripple", "gears", "slash", "hexes"], S: ["sand", "curtain", "swirl", "shutter"], SS: ["snow", "static", "fog", "spiral"], SSS: ["glitch", "stars", "ink"] };
+  // 換頁（戰鬥、酒館、其他頁面）時用的快速轉場（使用者 12/28）
+  const QUICK = { battle: ["slash", "shutter", "bars", "diamonds"], tavern: ["doors", "iris", "blinds"], world: ["hexes", "spiral", "iris", "checker"], other: ["iris", "bars", "diamonds", "hexes"] };
   function cfg(id) {
     const d = DATA()[id]; if (d) return d;
     const w = R.Commissions?.WORLDS?.[id], rk = w?.rank || "B", L = AUTO[rk] || AUTO.B, h = [...String(id)].reduce((a, ch) => a + ch.charCodeAt(0), 0);
@@ -186,13 +235,15 @@
   // ===== 播放 =====
   function canvas() {
     const cv = document.createElement("canvas"), dpr = Math.min(2, devicePixelRatio || 1);
-    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none";
+    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;visibility:visible";
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv);
     const g = cv.getContext("2d"); g.scale(dpr, dpr);
     return { cv, g, W: innerWidth, H: innerHeight };
   }
   function play(id, mode, done, opts = {}) {
+    if (mode === "out" && T.revealed && !document.documentElement.classList.contains("rpg-cover")) { done?.(); return; }      // 換頁遮罩已經用快速轉場打開了：不要再蓋一次
     const C = cfg(id), S = STYLES[C.s] || STYLES.iris, P = C.c, { cv, g, W, H } = canvas();
+    if (mode === "out") { T.outing = true; takeCover(); }
     const Dur = mode === "in" ? 1150 : 1000;
     let t0 = performance.now(), paused = false, chosen = !C.choice || mode === "in";
     T.busy++;
@@ -200,13 +251,62 @@
     const frame = (now) => {
       const q = paused ? 0 : Math.min(1, (now - t0) / Dur), c = mode === "in" ? ease(q) : 1 - ease(q);
       g.clearRect(0, 0, W, H); S(g, W, H, c, now, P);
+      if (mode === "out") uncover();
       if (mode === "in" && q > 0.92) { g.globalAlpha = (q - 0.92) / 0.08; g.fillStyle = P[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
       if (!chosen && !paused) { paused = true; ask(C.choice, () => { chosen = true; paused = false; t0 = performance.now(); }); }
       if (paused || q < 1) requestAnimationFrame(frame);
-      else { if (mode === "out") cv.remove(); T.busy = Math.max(0, T.busy - 1); done?.(); }
+      else { if (mode === "out") { cv.remove(); T.outing = false; T.revealed = true; } else cover(P[0], C.s); T.busy = Math.max(0, T.busy - 1); done?.(); }
     };
     requestAnimationFrame(frame);
   }
+
+  // ===== 換頁遮罩（使用者 12/28）=====
+  //   換頁的時候，新的一頁載入到一半會閃一下還沒畫好的網頁骨架。
+  //   → 離開前把「遮罩的顏色＋樣式」記在 sessionStorage（rpg.cover）；每一頁 <head> 的一小段程式一開始就用那個顏色蓋住整頁（html.rpg-cover）；
+  //     這一頁畫好了（load＋兩個畫面）再播「打開」的轉場。從出口進時空的那種（R.Trans.play out）自己打開。
+  //   R.Trans.go(網址, { style, color, replace })：先播一段快速的「蓋上」再換頁；沒用這個的換頁（location.href…）也會在 pagehide 時記下預設的遮罩
+  const COVER = "rpg.cover";
+  function cover(c, st) { try { sessionStorage.setItem(COVER, JSON.stringify({ c: c || "#0d0b10", s: st || null, at: Date.now() })); } catch (e) { /* 忽略 */ } }
+  function takeCover() { try { const v = JSON.parse(sessionStorage.getItem(COVER) || "null"); sessionStorage.removeItem(COVER); return v; } catch (e) { return null; } }
+  function uncover() { document.documentElement.classList.remove("rpg-cover"); }
+  const pageKind = () => { const p = location.pathname; return /battle\.html/.test(p) ? "battle" : /tavern\.html/.test(p) ? "tavern" : /world\.html/.test(p) ? "world" : "other"; };
+  const pick = (L, seed) => L[Math.abs(seed | 0) % L.length];
+  function quick(mode, st, P, done, dur) {
+    const S = STYLES[st] || STYLES.iris, { cv, g, W, H } = canvas(), Dur = dur || (mode === "in" ? 620 : 700), t0 = performance.now();
+    cv.style.visibility = "visible";
+    if (mode === "out") T.outing = true;
+    const frame = (now) => {
+      const q = Math.min(1, (now - t0) / Dur), c = mode === "in" ? ease(q) : 1 - ease(q);
+      g.clearRect(0, 0, W, H); S(g, W, H, c, now, P);
+      if (mode === "out") uncover();
+      if (mode === "in" && q > 0.9) { g.globalAlpha = (q - 0.9) / 0.1; g.fillStyle = P[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+      if (q < 1) requestAnimationFrame(frame);
+      else { if (mode === "out") { cv.remove(); T.outing = false; T.revealed = true; } done?.(); }
+    };
+    requestAnimationFrame(frame);
+  }
+  // 這一頁的顏色（打開時的亮色）：時空頁用那個時空的顏色
+  function accent() {
+    if (pageKind() === "world") { try { const w = R.Profile?.trip?.()?.world; if (w) return cfg(String(w).split("/")[0]).c; } catch (e) { /* 忽略 */ } }
+    return null;
+  }
+  function reveal() {
+    if (T.outing || !document.documentElement.classList.contains("rpg-cover")) { takeCover(); return; }
+    const v = takeCover() || {}, base = v.c || "#0d0b10", A = accent(), kind = pageKind();
+    const st = v.s && STYLES[v.s] ? v.s : kind === "world" && A ? (cfg(String(R.Profile.trip().world).split("/")[0]).s) : pick(QUICK[kind], Date.now() / 997);
+    quick("out", st, [base, A?.[1] || "#f08a2c", A?.[2] || "#ffffff"]);
+  }
+  function go(href, o = {}) {
+    if (go.going) return; go.going = true;
+    const kind = /battle\.html/.test(href) ? "battle" : /tavern\.html/.test(href) ? "tavern" : /world\.html/.test(href) ? "world" : "other";
+    const st = o.style && STYLES[o.style] ? o.style : pick(QUICK[kind], Date.now() / 1009), base = o.color || "#0d0b10";
+    T.busy++;
+    quick("in", st, [base, o.accent || "#f08a2c", "#ffffff"], () => { cover(base, st); o.replace ? location.replace(href) : (location.href = href); });
+  }
+  addEventListener("pagehide", () => { try { if (!sessionStorage.getItem(COVER)) cover("#0d0b10", null); } catch (e) { /* 忽略 */ } });
+  addEventListener("pageshow", (e) => { if (e.persisted) { uncover(); takeCover(); } });      // 上一頁回來（bfcache）：直接打開
+  const startReveal = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(reveal, 40)));
+  if (document.readyState === "complete") startReveal(); else addEventListener("load", startReveal);
   // 轉場途中的選擇（畫面被蓋住的時候問）
   const CHOICES = {
     iiSoft: { q: "和諧模式", sub: "調淡獵奇的畫面（顏色、密度、真實感）。玩法不變。之後也可以在左上角切換。", a: ["原樣進入", "和諧模式"], key: "rpg.ii.soft", val: ["0", "1"] },
@@ -225,7 +325,7 @@
   // ===== 時空隧道（原本的進場動畫；現在是失敗、被沖回酒館）=====
   function tunnel(mode, done) {
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
-    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none";
+    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;visibility:visible";
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     document.body.appendChild(cv);
     const D = mode === "in" ? 1500 : 1100, t0 = performance.now();
@@ -252,8 +352,9 @@
       const flash = mode === "in" ? Math.max(0, (q - 0.78) / 0.22) : Math.max(0, 1 - q / 0.35);
       if (flash > 0) { ctx.globalAlpha = flash; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
       ctx.globalAlpha = 1;
+      if (mode === "out") uncover();
       if (q < 1) requestAnimationFrame(frame);
-      else { if (mode === "out") cv.remove(); done?.(); }
+      else { if (mode === "out") { cv.remove(); T.revealed = true; } else cover("#ffffff", null); done?.(); }
     };
     requestAnimationFrame(frame);
   }
@@ -267,7 +368,7 @@
     let w = null; try { w = sessionStorage.getItem("rpg.washed"); sessionStorage.removeItem("rpg.washed"); } catch (e) { /* 忽略 */ }
     if (w === "1") tunnel("out");
   }
-  const T = (R.Trans = { busy: 0, play, tunnel, washBack, washOut, STYLES, cfg, whoosh });
+  const T = (R.Trans = { busy: 0, play, tunnel, washBack, washOut, STYLES, cfg, whoosh, go, cover, reveal, QUICK });
   // 酒館：如果是被沖回來的，播隧道的另一頭
   if (/tavern\.html$/.test(location.pathname) || /tavern\.html/.test(location.href)) {
     const go = () => setTimeout(washOut, 30);

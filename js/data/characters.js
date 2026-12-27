@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261228072036" });
 // 適格者的資料與數值：簡介、基礎數值（stats）、成長（growth）、技能的名字、說明、數值（傷害 base、範圍、冷卻…）、被動、強化樹的說明、測試數值面板（tune）。
 // 一個角色一份：RPG.Data.add("char.<角色 id>", { ... })。程式（js/characters/<id>.js）裡只剩函式。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -673,7 +673,7 @@ RPG.Data.add("char.firsler", {
     "spd": 0.1
   },
   "field": {
-    "basicRange": 80,
+    "basicRange": 300,
     "q": {
       "name": "射出箭矢",
       "type": "arrow",
@@ -776,6 +776,9 @@ RPG.Data.add("char.firsler", {
     }
   },
   "tune": [
+    ["快速射擊 每支傷害", "kick", "base", 1, 12, 1],
+    ["快速射擊 支數", "kick", "shots", 1, 6, 1],
+    ["快速射擊 射程", "kick", "range", 100, 600, 10],
     [
       "隱蔽 打空機率",
       "passive",
@@ -908,15 +911,27 @@ RPG.Data.add("char.firsler", {
   "// tune": "數值調整面板：[標籤, 技能 id 或 \"passive\", 欄位, 最小, 最大, 間距]",
   "skills": {
     "kick": {
-      "name": "踢腿",
+      "name": "快速射擊",
+      "// name": "使用者 12/28：普攻從踢腿改成快速射擊（改音效、射程）；技能代號沿用 kick",
       "slot": "普攻",
       "key": "a",
-      "sound": "sounds/firsler-kick.mp3",
+      "sound": "sounds/firsler-load.mp3",
+      "rate": 1.45,
+      "// rate": "音效加快（連射的手感）",
+      "tags": [
+        "projectile"
+      ],
       "ap": 1,
-      "base": 10,
-      "range": 70,
-      "size": 56,
-      "desc": "朝前方踢出，打到面前一小塊方形範圍內的敵人，造成 10 × 攻擊力% 傷害。點敵人直接踢，按 A 可以朝任何方向踢"
+      "base": 4,
+      "shots": 3,
+      "// shots": "一次連射幾支小箭（每支 base × 攻擊力%）",
+      "gap": 0.09,
+      "// gap": "每支之間隔幾秒",
+      "spreadDeg": 5,
+      "// spreadDeg": "左右散開的角度",
+      "range": 300,
+      "projectileSpeed": 1300,
+      "desc": "朝一個方向快速連射 3 支小箭，每支造成 4 × 攻擊力% 傷害，射程 300；穿過煙霧的小箭 ×1.5。會被掩體擋住。點敵人直接射，按 A 可以朝任何方向射"
     },
     "load": {
       "name": "上膛",

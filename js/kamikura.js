@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kamikura.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/kamikura.js": "20261228072036" });
 // #AH00999 勇者之後：轉生勇者・悠久神藏的 Boss 戰（使用者 12/27）
 //   一身外掛、超級魔法，但完全沒腦子操作——
 //   技能特效：大量複雜的魔法陣（多層圓環、符文、星形、旋轉）＋複雜的魔法彈幕，魔法類型多樣（火、冰、雷、風、光、闇、水）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228072036" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -58,7 +58,8 @@
     code(id) { return R.Commissions?.WORLDS?.[id]?.code || "#" + id.replace(/^#/, ""); },      // 有自己代號寫法的時空（例如 #いI31252）照資料
     // 委託時空：可能冒出哪些過渡時空的出口（時空網上連到這裡、而且做好了的過渡時空）
     //   enterFrom：只從這幾個時空進得去（例如南瓜王國：只有從萬聖節旅館的大門走出去才會到）
-    worldCandidates(world) { return (R.WorldNet?.TRANSIT || []).filter((t) => (t.enterFrom === "*" ? !!R.Commissions?.WORLDS?.[world] && !R.Commissions.WORLDS[world].campaign : t.enterFrom ? t.enterFrom.includes(world) : t.links.includes(world)) && this.playable(t.id)); },      // enterFrom "*"：哪個時空都可能（例如樂透店）
+    // SSS 級時空（使用者 12/28）：只能從隨機出口離開，不會出現任何過渡時空的出口
+    worldCandidates(world) { if (R.Commissions?.WORLDS?.[String(world || "").split("/")[0]]?.rank === "SSS") return []; return (R.WorldNet?.TRANSIT || []).filter((t) => (t.enterFrom === "*" ? !!R.Commissions?.WORLDS?.[world] && !R.Commissions.WORLDS[world].campaign : t.enterFrom ? t.enterFrom.includes(world) : t.links.includes(world)) && this.playable(t.id)); },      // enterFrom "*"：哪個時空都可能（例如樂透店）
     // 過渡時空：隨機出口可能通往的地方（連到這裡的、或同一圈附近做好了的時空）
     randomPool(id, exclude) {
       const n = this.node(id), ring = n?.ring ?? 0, net = R.WorldNet.build();

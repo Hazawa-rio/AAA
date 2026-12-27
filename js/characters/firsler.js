@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261228072036" });
 // 角色：弗爾斯勒
 // 每個技能提供：
 //   status(battle, unit) → { ready, cost, label, note, reason, aim }
@@ -122,37 +122,47 @@
     skills: {
       // ---------- 普攻 ----------
       kick: {
+        // 快速射擊（使用者 12/28，原本是踢腿）：朝方向連射幾支小箭，每支是投射物（shot：撞到掩體就停），穿過煙霧 ×smokeMult
         status(b, u) {
           return { ready: true, cost: this.ap, label: this.name, aim: { type: "enemy", range: this.range, free: true } };
         },
-        // 方形範圍：面前的一塊正方形（中心在身體前方）
-        box(u, arg) {
+        dir(u, arg) {
           const t = arg.target ? arg.target : arg;
           if (!t || !Number.isFinite(t.x)) err("請點選敵人或方向");
-          const ang = Math.atan2(t.y - u.y, t.x - u.x);
-          return { shape: "rect", x: u.x + Math.cos(ang) * (u.r - 6), y: u.y + Math.sin(ang) * (u.r - 6), ang, length: this.size, width: this.size };
+          const L = Math.hypot(t.x - u.x, t.y - u.y) || 1;
+          return { dx: (t.x - u.x) / L, dy: (t.y - u.y) / L };
         },
-        hits(b, u, box) { return b.targetsFor(u).filter((e) => R.geo.inRect(e.x, e.y, box, e.r * 0.8) && b.seen(u, e)); },
+        bolts(b, u, arg) {
+          const { dx, dy } = this.dir(u, arg), base = Math.atan2(dy, dx), n = this.shots, sp = (this.spreadDeg * Math.PI) / 180, mult = C.skills.load.smokeMult;
+          const out = [];
+          for (let k = 0; k < n; k++) {
+            const a = base + (n > 1 ? (k / (n - 1) - 0.5) * 2 * sp : 0), ddx = Math.cos(a), ddy = Math.sin(a);
+            const from = { x: u.x + ddx * (u.r - 4), y: u.y + ddy * (u.r - 4) }, h = firstHit(b, from.x, from.y, ddx, ddy, this.range);
+            const to = { x: from.x + ddx * h.t, y: from.y + ddy * h.t };
+            const boosted = smokes(b).some((z) => R.geo.pointSeg(z.x, z.y, from.x, from.y, to.x, to.y) <= z.r);
+            out.push({ from, to, boosted, hit: h.hit, mult: boosted ? mult : 1, delay: k * this.gap });
+          }
+          return out;
+        },
         predict(b, u, arg) {
           const t = arg.target;
           if (t && (!t.alive || t.team === u.team)) err("請點選一個敵人");
           if (t && b.reach(u, t) > this.range) err("距離太遠");
-          return this.hits(b, u, this.box(u, arg));
+          return [...new Set(this.bolts(b, u, arg).map((o) => o.hit).filter(Boolean))];
         },
-        preview(b, u, arg) { const box = this.box(u, arg); return { shapes: [box], hits: this.hits(b, u, box) }; },
+        preview(b, u, arg) {
+          const L = this.bolts(b, u, arg);
+          return { shapes: L.map((o) => ({ shape: "line", x1: o.from.x, y1: o.from.y, x2: o.to.x, y2: o.to.y, width: 8 })), hits: [...new Set(L.map((o) => o.hit).filter(Boolean))] };
+        },
         use(b, u, arg) {
-          const box = this.box(u, arg);
-          u.facing = box.ang;
-          b.say(`${u.name} 使用「踢腿」`);
-          b.emit({ type: "sfx", sound: this.sound });
-          b.emit({ type: "fxShape", shape: box, color: "#c2477a", dur: 320 });
-          const hits = this.hits(b, u, box);
-          if (!hits.length) {
-            b.say("……踢空了");
-            b.emit({ type: "miss", x: box.x + Math.cos(box.ang) * this.size / 2, y: box.y + Math.sin(box.ang) * this.size / 2 });
-            return;
-          }
-          for (const t of hits) { b.emit({ type: "kick", unit: u, target: t }); b.damage(u, t, this.base); }
+          const L = this.bolts(b, u, arg);
+          u.facing = Math.atan2(L[0].to.y - u.y, L[0].to.x - u.x);
+          b.say(`${u.name} 使用「${this.name}」`);
+          for (const o of L) b.emit({ type: "sfx", sound: this.sound, rate: this.rate || 1, delay: o.delay });
+          b.emit({ type: "arrow", speed: this.projectileSpeed, arrows: L.map((o) => ({ from: o.from, to: o.to, boosted: o.boosted, delayDist: o.delay * this.projectileSpeed })) });
+          const hits = L.filter((o) => o.hit && o.hit.alive);
+          if (!hits.length) { b.say("……沒射中"); return; }
+          for (const o of hits) if (o.hit.alive) b.damage(u, o.hit, this.base, o.mult, o.boosted ? "（煙霧 ×1.5）" : "");
         },
       },
 

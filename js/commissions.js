@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261228072036" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -2504,6 +2504,13 @@
         else if (fail) { const got = c.sos ? 0 : Math.floor(((c.reward.coins || 0) * k) / n); coins += got;       /* 求救：未完成拿不到任何獎勵 */ lines.push({ title: c.title, coins: got, xp: 0, k, n, failed: true }); }
       }
       return { coins, xp, license, lines };
+    },
+    // 任何時空（含過渡時空、裏時空 "代號/場景"）的名字、代號：WORLDS 沒有的（過渡時空）從 R.WorldNet.TRANSIT 找，再找不到就用代號
+    worldOf(id) {
+      const W = this.WORLDS; if (W[id]) return W[id];
+      const base = String(id || "").split("/")[0]; if (W[base]) return W[base];
+      const n = R.WorldNet?.TRANSIT?.find((t) => t.id === base);
+      return n ? { code: "#" + n.id, name: n.name, summary: n.desc, rank: n.rank || "—", transit: !n.branch, branch: !!n.branch } : { code: "#" + base, name: "", rank: "—" };
     },
     rewardText(r) { return [r.coins ? `時空幣 ${r.coins}` : "", r.xp ? `經驗 ${r.xp}` : "", r.license ? `執照經驗 ${r.license}` : ""].filter(Boolean).join("・") || "金幣"; },
   };

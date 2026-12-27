@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228072036" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -44,7 +44,7 @@
     if (to && R.MAPS[to]) {
       const old = P.trip(), t = R.WorldNet?.TRANSIT?.find((x) => x.id === to);
       R.Adventure?.start?.();
-      P.setTrip({ status: "away", accepted: [], browse: !t, free: !t, transit: !!t, done: [], progress: {}, qcount: {}, qdata: {}, char: q.get("char") || old.char || P.get?.()?.char || Object.keys(R.CHARACTERS)[0], world: to, scene: q.get("scene") || null, run: { hp: null, gold: 0, items: [], defeated: [], picked: [], traps: [], pos: null, cd: {}, test: true } });
+      P.setTrip({ status: "away", accepted: [], browse: !t, free: !t, transit: !!t, done: [], progress: {}, qcount: {}, qdata: {}, char: q.get("char") || old.char || P.get?.()?.char || Object.keys(R.CHARACTERS)[0], world: to, scene: q.get("scene") || null, run: { hp: null, gold: Math.max(0, Math.floor(+q.get("gold") || 0)), items: [], defeated: [], picked: [], traps: [], pos: null, cd: {}, test: true } });      // gold：測試面板設定的金幣（使用者 12/28）
       history.replaceState(null, "", "world.html");
     }
   }

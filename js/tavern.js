@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261228072036" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1456,13 +1456,19 @@ try {
     const byRank = {};
     for (const [id, w] of Object.entries(W)) if (w.ready !== false && !w.campaign) (byRank[w.rank] = byRank[w.rank] || []).push(row(id, w.name, w.rank));
     for (const t of T) if (t.playable && t.branch) (byRank[t.rank] = byRank[t.rank] || []).push(row(t.id, t.name, `${t.rank}・${R.WorldNet.KIND[t.kind]?.name || "分支"}`));      // 有難度的分支時空（使用者 12/27）
+    let testGold = 0; try { testGold = +localStorage.getItem("rpg.testGold") || 0; } catch (e) {}
     const html = `<p class="tv-note">測試用：用現在的角色（<b>${esc(curChar().name)}</b>）開一趟新的冒險，直接進到選的時空（會蓋掉這一趟）。沒有地圖的時空進去會回到酒館。</p>`
+      + `<div class="tv-row" style="align-items:center;gap:8px;margin:0 0 8px"><label class="tv-note" style="margin:0">出發時的金幣（測試）</label><input id="tvTestGold" type="number" min="0" step="50" value="${testGold}" style="width:110px"><span class="muted">`
+      + [0, 200, 1000, 9999].map((g) => `<button type="button" class="ghost small" data-gold="${g}">${g}</button>`).join("") + `</span></div>`
       + CM.RANKS.filter((r) => byRank[r]).map((r) => `<div class="dh"><b>${r} 級</b></div><div>${byRank[r].join("")}</div>`).join("")
       + `<div class="dh"><b>過渡時空</b></div><div>${T.filter((t) => t.playable && !t.branch).map((t) => row(t.id, t.name, "過渡")).join("")}</div>`;
     panelId = "testEnter"; panelOpen = true; panel.classList.remove("hidden");
     $("#tvPanelTitle").textContent = "測試：進入時空";
     const body = $("#tvPanelBody"); body.innerHTML = html;
-    body.querySelectorAll("[data-enter]").forEach((b) => b.addEventListener("click", () => { location.href = `world.html?enter=${encodeURIComponent(b.dataset.enter)}&char=${encodeURIComponent(curChar().id)}`; }));
+    const gIn = $("#tvTestGold"), keepGold = () => { try { localStorage.setItem("rpg.testGold", String(Math.max(0, Math.floor(+gIn.value || 0)))); } catch (e) {} };
+    gIn.addEventListener("change", keepGold);
+    body.querySelectorAll("[data-gold]").forEach((b) => b.addEventListener("click", () => { gIn.value = b.dataset.gold; keepGold(); }));
+    body.querySelectorAll("[data-enter]").forEach((b) => b.addEventListener("click", () => { keepGold(); location.href = `world.html?enter=${encodeURIComponent(b.dataset.enter)}&char=${encodeURIComponent(curChar().id)}&gold=${Math.max(0, Math.floor(+gIn.value || 0))}`; }));
   });
   $("#logoutBtn").addEventListener("click", () => {
     P.logout();
@@ -1524,7 +1530,7 @@ try {
   }
   else if (P.trip().status === "away") {
     // 還在時空裡：委託沒完成不能回來
-    const t = P.trip(), W = R.Commissions.WORLDS[t.world];
+    const t = P.trip(), W = R.Commissions.worldOf(t.world);
     panelOpen = true;
     $("#awayNote").innerHTML = `你還在 <b>${W.code} ${esc(W.name)}</b>。接下的委託全部完成之前，回不了酒館。`;
     $("#away").classList.remove("hidden");

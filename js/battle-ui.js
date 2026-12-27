@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228065700" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228072036" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -289,7 +289,7 @@
     } else {
       // 全員戰敗：委託失敗，這輪冒險結束，回到酒館
       // 完成的委託照常拿報酬；沒完成的只能照進度比例拿時空幣
-      const CM = R.Commissions, W = CM.WORLDS[t.world];
+      const CM = R.Commissions, W = CM.worldOf(t.world);
       const st = CM.settle(t, true);
       R.Profile.addCoins(st.coins);
       if (st.xp && R.Progress) R.Progress.addXp(t.char, st.xp);
