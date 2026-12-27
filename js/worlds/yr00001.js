@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261228043300" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261228043729" });
 // #YR00001 永® 休息站（過渡時空；使用者 12/26）：地圖在 js/maps/yr00001.js，懸賞、任務在 js/bounty.js，台詞、廣告在 js/data/stations.js
 //   未來風格，永駐投資建立；到處是永生計畫的廣告（看不出全貌）
 //   沒有懸賞單、不能用委託決定出口——查詢終端：查某個魔物或物品在哪個時空，付連線費（每輪冒險第一次免費）就連過去＝出口
@@ -46,6 +46,7 @@
       const norm = (t) => String(t).toLowerCase().replace(/[「」『』・\s]/g, "");
       const render = () => {
         const q = norm(inp.value); lastQ = inp.value;
+        if (q.includes("永逸")) { out.innerHTML = `<div class="yr-sub" style="color:#ff6a6a">${esc(S.terminalYongyi || "請勿在終端留下永逸兩字。")}</div>`; return; }      // 使用者 12/28：廣告「請勿在終端留下永逸兩字」
         if (!q) { out.innerHTML = wantRows.length ? `<div class="yr-sub">懸賞中的目標</div>${wantRows.map(row).join("")}` : `<div class="yr-sub">請輸入關鍵字。</div>`; return; }
         const hits = idx.filter((e) => norm(e.name).includes(q)).sort((a, b) => (b.want - a.want) || (norm(a.name).indexOf(q) - norm(b.name).indexOf(q)) || a.name.length - b.name.length);
         out.innerHTML = hits.length ? `<div class="yr-sub">找到 ${hits.length} 筆${hits.length > 12 ? "（顯示前 12 筆，請再輸入詳細一點）" : ""}</div>${hits.slice(0, 12).map(row).join("")}` : `<div class="yr-sub">查無「${esc(inp.value)}」。</div>`;
