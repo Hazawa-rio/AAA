@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227175314" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227175636" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -641,7 +641,7 @@
         // 完美閃避：金色的光圈＋字，畫面頓一下
         fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 70, color: "#ffc83a", t, dur: 450 });
         fx.push({ k: "ring", x: ev.unit.x, y: ev.unit.y, r: 120, color: "#fff2b0", t: t + 80, dur: 520 });
-        fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - ev.unit.r - 34, text: `完美閃避！+${ev.n} 行動點`, color: "#e8a81a", t, dur: 1300 });
+        fx.push({ k: "num", x: ev.unit.x, y: ev.unit.y - ev.unit.r - 34, text: `完美閃避！+${ev.n} ${ev.what || "行動點"}`, color: "#e8a81a", t, dur: 1300 });
         playSound("sounds/guan-chime.mp3", 1.25);      // 借觀知命的鈴聲（沒有專屬音效）
         break;
       case "bossUlt":
