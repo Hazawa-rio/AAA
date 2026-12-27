@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261227200652" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-kit.js": "20261227201802" });
 // 一般敵人的「攻擊方式」和「特有被動」（Boss 有自己的 AI，不在這裡）
 // 攻擊方式（style）：wolf／gunner 這兩種 AI 讀 def.style，沒設定就是原本的打法
 //   近戰（wolf）：charge 衝撞・hitRun 打帶跑・sweep 揮掃・frenzy 連咬
@@ -136,7 +136,7 @@
     // 圖鑑和戰鬥畫面用的一行說明
     describe(def) {
       const s = def?.style && STYLES[def.style], t = def?.trait && TRAITS[def.trait], m = TEMPERS[temperOf(def)];
-      return { style: s ? `${s.name}：${s.desc}` : "", trait: t ? `${t.name}：${t.desc}` : "", temper: m && R.AI?.[def?.ai]?.offTurnAttack ? `${m.name}：${m.desc}` : "" };
+      return { style: s ? `${s.name}：${s.desc}` : "", trait: t ? `${t.name}：${t.desc}` : "", temper: m && R.AI?.[def?.ai] ? `${m.name}：${m.desc}` : "" };
     },
   };
 })();

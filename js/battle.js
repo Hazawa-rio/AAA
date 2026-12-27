@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227200652" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227201802" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -812,26 +812,26 @@
     // ---- 回合外出手（使用者 12/27）：雙倍行動點的規則也給怪物用，看牠的性子（enemy-kit.js 的 TEMPERS）
     temperOf(e) { return this.barOn && !this.room.grid && !this.realtime ? (R.EnemyKit?.temperOf?.(e.def) || "none") : "none"; }
     // 反擊用的額外行動點（使用者 12/27）：支援回合外出手的敵人行動點 +counterAp（一般 2、Boss 3），這幾點只留給你的回合（被打時反擊、急性子／高智力出手）
-    counterApOf(u) { if (u.team !== "enemy" || !this.barOn || this.room.grid || !R.AI[u.def.ai]?.offTurnAttack) return 0; return u.def.counterAp ?? (u.def.boss || u.def.bigBar ? this.cfg.counterAp?.boss ?? 3 : this.cfg.counterAp?.normal ?? 2); }
+    counterApOf(u) { if (u.team !== "enemy" || !this.barOn || this.room.grid || this.realtime || u.part || u.def.host || u.def.noTurn || !R.AI[u.def.ai]) return 0; return u.def.counterAp ?? (u.def.boss || u.def.bigBar ? this.cfg.counterAp?.boss ?? 3 : this.cfg.counterAp?.normal ?? 2); }
     ensureCounterAp(u) { if (u._cAp != null) return; u._cAp = this.counterApOf(u); u.maxAp += u._cAp; u.ap += u._cAp; }
     // 自己的回合要留下的行動點＝反擊用的額外行動點＋高智力要留的一次攻擊（cost × 2，留了之後自己還能打一下才留）
     offTurnKeep(u) {
       this.ensureCounterAp(u);
       let keep = Math.min(u.ap, u._cAp || 0);
       const A = R.AI[u.def.ai];
-      if (this.temperOf(u) === "smart" && A?.offTurnCost) { const c = A.offTurnCost(u), k2 = c * this.cfg.offTurnMultiplier; if (u.ap - keep >= k2 + c) keep += k2; }
+      if (this.temperOf(u) === "smart") { const c = this.offCost(u), k2 = c * this.cfg.offTurnMultiplier; if (u.ap - keep >= k2 + c) keep += k2; }
       return keep;
     }
     // 被打時反擊（使用者 12/27）：你的回合裡打到牠、你又在牠的攻擊範圍內 → 一定機率反擊（行動點 ×2），你的每個回合每隻最多 counterMax 次
     maybeCounter(e) {
       if (!this.barOn || this.room.grid || this.realtime || this.phase !== "player" || this.current !== this.player || !e.alive || e._otBusy || e.part || e.def.host) return;
       const A = R.AI[e.def.ai], C = this.cfg.counter || {}, now = performance.now();
-      if (!A?.offTurnReady || e.state.stunUntil >= this.round || e.state.busy || (e._counters || 0) >= (C.max ?? 2) || now < (e._ctNext || 0)) return;
+      if (!A || e.def.noTurn || e.state.stunUntil >= this.round || e.state.busy || (e._counters || 0) >= (C.max ?? 2) || now < (e._ctNext || 0)) return;
       this.ensureCounterAp(e);
-      if (!A.offTurnReady(this, e)) return;
+      if (!this.offReady(e)) return;
       if (Math.random() >= (C.chance?.[this.temperOf(e)] ?? 0.5)) return;
       e._counters = (e._counters || 0) + 1; e._ctNext = now + (C.gap ?? 900); e._otBusy = true;
-      setTimeout(() => { if (this.phase === "player" && e.alive && A.offTurnReady(this, e)) this.offTurnAttack(e, "counter"); else e._otBusy = false; }, 250 + Math.random() * 250);
+      setTimeout(() => { if (this.phase === "player" && e.alive && this.offReady(e)) this.offTurnAttack(e, "counter"); else e._otBusy = false; }, 250 + Math.random() * 250);
     }
     offTurnEdge() {        // 高智力的怪覺得「現在占優勢」的理由
       const p = this.player;
@@ -843,12 +843,42 @@
     }
     offTurnWants(e) {
       const st = this.temperOf(e), A = R.AI[e.def.ai];
-      if (st === "none" || !A?.offTurnReady || !e.alive || e.part || e.def.host || e.state.stunUntil >= this.round || e.state.busy || !this.player.alive) return false;
+      if (st === "none" || !A || e.def.noTurn || !e.alive || e.part || e.def.host || e.state.stunUntil >= this.round || e.state.busy || !this.player.alive) return false;
       if (st === "smart" && !this.offTurnEdge()) return false;
-      return !!A.offTurnReady(this, e);
+      return this.offReady(e);
+    }
+    // ---- 回合外出手的通用版本（使用者 12/27：不用另外設計技能，用牠原本的招式；AI 有寫 offTurnReady／offTurnAttack／offTurnCost 就用 AI 的）
+    offCost(u) {
+      const A = R.AI[u.def.ai]; if (A?.offTurnCost) return A.offTurnCost(u);
+      let c = Infinity; for (const v of Object.values(u.def)) if (v && typeof v === "object" && typeof v.ap === "number" && v.ap > 0 && (v.length || v.radius || v.range || v.base)) c = Math.min(c, v.ap);
+      return Number.isFinite(c) ? c : 1;
+    }
+    offReach(u) {        // 牠的招式大概打得到多遠（沒寫 offTurnReady 的 AI 用）
+      if (u.def.offReach) return u.def.offReach;
+      let r = 0; for (const v of Object.values(u.def)) if (v && typeof v === "object" && typeof v.ap === "number") r = Math.max(r, v.length || 0, v.radius || 0, v.range || 0);
+      return r || 260;
+    }
+    offReady(e) {
+      const A = R.AI[e.def.ai]; if (A?.offTurnReady) return !!A.offTurnReady(this, e);
+      const p = this.player;
+      return e.ap >= this.offCost(e) * this.cfg.offTurnMultiplier && dist(e.x, e.y, p.x, p.y) - (p.r || this.cfg.body) - e.r <= Math.max(160, this.offReach(e));
+    }
+    // 沒寫 offTurnAttack 的 AI：讓牠用（除以 2 的）行動點照原本的 AI 動一次；回合開始時會倒數的冷卻（…Cd）不能因為這樣被多扣
+    async offRun(e) {
+      const A = R.AI[e.def.ai];
+      if (A.offTurnAttack) return A.offTurnAttack(this, e);
+      if (A.actOnce) return (await A.actOnce(this, e)) !== false;
+      const snap = {}; for (const [k, v] of Object.entries(e.state)) if (typeof v === "number" && /cd/i.test(k)) snap[k] = v;
+      const cd0 = { ...(e.cd || {}) };
+      const rv = e.def.reserveAp || 0; e.ap += rv;          // 會保留行動點閃避的 AI（殲滅矩陣…）：牠的 AI 只動用超過保留的部分，這裡先墊上，讓牠真的出得了手
+      await A.takeTurn(this, e);
+      e.ap = Math.max(0, e.ap - rv);
+      for (const [k, v] of Object.entries(snap)) if (typeof e.state[k] === "number" && e.state[k] < v) e.state[k] = v;
+      if (e.cd) for (const [k, v] of Object.entries(cd0)) if (e.cd[k] < v) e.cd[k] = v;
+      return true;
     }
     async offTurnAttack(e, reason) {
-      const A = R.AI[e.def.ai], k = this.cfg.offTurnMultiplier, a0 = e.ap, half = Math.floor(a0 / k), st = this.temperOf(e), why = this.offTurnEdge();
+      const A = R.AI[e.def.ai], k = this.cfg.offTurnMultiplier, a0 = e.ap, half = Math.min(Math.floor(a0 / k), A.offTurnAttack || A.actOnce ? Infinity : Math.max(2, this.offCost(e))) /* 通用版本一次最多給「一招」的份 */, st = this.temperOf(e), why = this.offTurnEdge();
       e._otBusy = true;
       try {
         if (half <= 0) return false;
@@ -860,7 +890,7 @@
         e.ap = half;
         const idx0 = this.idx, r0 = this.round;
         let did = false;
-        try { did = await A.offTurnAttack(this, e); } catch (err) { console.error(err); }
+        try { did = await this.offRun(e); } catch (err) { console.error(err); }
         const spent = half - Math.max(0, e.ap);
         if (this.idx === idx0 && this.round === r0) e.ap = a0 - spent * k;      // 出手到一半你結束了回合、輪到別人：行動點已經重算，不要蓋掉
         this.emit();
@@ -1095,7 +1125,7 @@
       if (dst === this.player && dst.alive) this.bark(dst, "hurt");          // 受傷台詞（角色有設定才會跳）
       if (dst.def.ai && dst.alive) R.AI[dst.def.ai]?.onHurt?.(this, dst);
       if (src && R.EnemyKit) R.EnemyKit.afterHit(this, src, dst, amount);          // 吸血、反刺
-      if (dst.team === "enemy" && src?.team === "player" && amount > 0) this.maybeCounter(dst);      // 被打時反擊
+      if (dst.team === "enemy" && src?.team === "player" && amount > 0) this.maybeCounter(dst.part && dst.parent ? dst.parent : dst);      // 打到部位：本體反擊      // 被打時反擊
       if (dst.summon && dst.alive && R.Items) R.Items.onSummonHurt(this, dst, src);
       if (dst === this.player && dst.alive && dst.items?.length && R.Items) R.Items.onHurt(this, dst, src);
       if (src === this.player && dst !== src && src.items?.length && R.Items) R.Items.onHit(this, src, dst);       // 例如凡塔黑
