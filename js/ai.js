@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227195447" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227200652" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -67,6 +67,10 @@
 
   // 史萊姆：低智力，只會在自己的回合把行動點全部用完（不會留點數）
   R.AI.slime = {
+    // 回合外只撞不走（使用者 12/27：被打時反擊）
+    offTurnReady(b, u) { const p = b.aggroTarget(u); return !!p && u.ap >= u.def.ram.ap * b.cfg.offTurnMultiplier && R.dist(u.x, u.y, p.x, p.y) <= u.def.ram.length + b.cfg.body; },
+    async offTurnAttack(b, u) { const p = b.aggroTarget(u); if (!p || u.ap < u.def.ram.ap || R.dist(u.x, u.y, p.x, p.y) > u.def.ram.length + b.cfg.body) return false; await b.enemyRam(u, p); return true; },
+    offTurnCost(u) { return u.def.ram.ap; },
     async takeTurn(b, u) {
       const d0 = u.def;
       let guard = 0;
@@ -790,7 +794,6 @@
     offTurnCost(u) { return u.def.bite.ap; },
     async takeTurn(b, u) {
       if (u.state.pounceCd > 0) u.state.pounceCd--;
-      const keep = b.offTurnKeep(u); u.ap -= keep;      // 高智力：留一次攻擊的行動點給你的回合
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 10) {
         const ok = await this.actOnce(b, u);
@@ -798,7 +801,6 @@
         if (!ok) break;
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
-      u.ap = Math.max(0, u.ap) + keep;
     },
   };
 
@@ -856,7 +858,6 @@
     async takeTurn(b, u) {
       if (u.state.spinCd > 0) u.state.spinCd--;
       if (u.state.rendCd > 0) u.state.rendCd--;
-      const keep = b.offTurnKeep(u); u.ap -= keep;
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 10) {
         const ok = await this.actOnce(b, u);
@@ -864,7 +865,6 @@
         if (!ok) break;
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
-      u.ap = Math.max(0, u.ap) + keep;
     },
   };
 
@@ -1296,7 +1296,6 @@
     offTurnCost(u) { return u.def.shot.ap; },
     async takeTurn(b, u) {
       const D = u.def;
-      const keep = b.offTurnKeep(u); u.ap -= keep;
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 8) {
         const t = b.aggroTarget(u), d = R.dist(u.x, u.y, t.x, t.y);
@@ -1309,7 +1308,7 @@
         b.emit();
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
-      u.ap = (b.temperOf(u) === "none" ? 0 : Math.max(0, u.ap)) + keep;
+      if (b.temperOf(u) === "none") u.ap = 0;
     },
   };
 

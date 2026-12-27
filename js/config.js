@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227195447" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227200652" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -17,6 +17,8 @@ RPG.CONFIG = {
   moveBar: 800,          // 使用者 12/27：800（原本 400 → 600）
   // 冷卻、大招充能：普攻、技能照舊每次算一次行動；移動弱化成「這回合走掉移動條的 tickAt（50%）時算一次」，一回合最多一次
   tickAt: 0.5,
+  counterAp: { normal: 2, boss: 3 },        // 使用者 12/27：支援回合外出手的敵人多這幾點行動點，只留給你的回合（反擊、急性子／高智力出手）
+  counter: { max: 2, gap: 900, chance: { eager: 0.85, smart: 0.7, none: 0.5 } },    // 被打時反擊：你的每個回合每隻最多 max 次、間隔 gap 毫秒、機率看性子
   offTurnMultiplier: 2, // 非自己回合也能行動（大招除外），行動點消耗 × 2
   // 完美閃避（使用者 12/25：鼓勵閃避、優化戰鬥手感）：敵人的預告攻擊快打下來的最後 window 秒內，用應急移動從範圍裡閃出去
   //   ＝完美閃避，回賺 refund 點行動點；兩次自己的回合之間最多 max 次（js/battle.js 的 telegraph）

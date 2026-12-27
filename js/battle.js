@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227195447" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227200652" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -507,6 +507,7 @@
         if (this.idx >= this.order.length) this.newRound();
       }
       const u = this.current;
+      this.ensureCounterAp(u);
       u.ap = u.maxAp;
       u.mv = this.cfg.moveBar; u.turnMoved = 0; u.moveTicked = false; u._cdSet?.clear?.();          // 移動條補滿；這回合花掉的行動點從 0 算
       // 上一次被扣的「下回合行動點」（例如沉重試煉）
@@ -791,7 +792,7 @@
       if (!this.barOn) return;
       const now = performance.now();
       for (const e of this.mainEnemies()) e._otNext = now + 800 + Math.random() * 1600;
-      for (const e of this.mainEnemies()) e._atkNext = now + 600;
+      for (const e of this.mainEnemies()) { this.ensureCounterAp(e); e._atkNext = now + 600; e._counters = 0; }
       const tick = () => {
         if (this.phase !== "player" || this.current !== this.player || this.dead || this.checkEndQuiet?.()) return;
         const t = performance.now();
@@ -810,8 +811,28 @@
     }
     // ---- 回合外出手（使用者 12/27）：雙倍行動點的規則也給怪物用，看牠的性子（enemy-kit.js 的 TEMPERS）
     temperOf(e) { return this.barOn && !this.room.grid && !this.realtime ? (R.EnemyKit?.temperOf?.(e.def) || "none") : "none"; }
-    // 高智力：留一次回合外攻擊的份（cost × 2）——但要留了之後自己的回合還能打一下才留，行動點太少的怪就不留
-    offTurnKeep(u) { const A = R.AI[u.def.ai]; if (this.temperOf(u) !== "smart" || !A?.offTurnCost) return 0; const c = A.offTurnCost(u), keep = c * this.cfg.offTurnMultiplier; return u.ap >= keep + c ? keep : 0; }
+    // 反擊用的額外行動點（使用者 12/27）：支援回合外出手的敵人行動點 +counterAp（一般 2、Boss 3），這幾點只留給你的回合（被打時反擊、急性子／高智力出手）
+    counterApOf(u) { if (u.team !== "enemy" || !this.barOn || this.room.grid || !R.AI[u.def.ai]?.offTurnAttack) return 0; return u.def.counterAp ?? (u.def.boss || u.def.bigBar ? this.cfg.counterAp?.boss ?? 3 : this.cfg.counterAp?.normal ?? 2); }
+    ensureCounterAp(u) { if (u._cAp != null) return; u._cAp = this.counterApOf(u); u.maxAp += u._cAp; u.ap += u._cAp; }
+    // 自己的回合要留下的行動點＝反擊用的額外行動點＋高智力要留的一次攻擊（cost × 2，留了之後自己還能打一下才留）
+    offTurnKeep(u) {
+      this.ensureCounterAp(u);
+      let keep = Math.min(u.ap, u._cAp || 0);
+      const A = R.AI[u.def.ai];
+      if (this.temperOf(u) === "smart" && A?.offTurnCost) { const c = A.offTurnCost(u), k2 = c * this.cfg.offTurnMultiplier; if (u.ap - keep >= k2 + c) keep += k2; }
+      return keep;
+    }
+    // 被打時反擊（使用者 12/27）：你的回合裡打到牠、你又在牠的攻擊範圍內 → 一定機率反擊（行動點 ×2），你的每個回合每隻最多 counterMax 次
+    maybeCounter(e) {
+      if (!this.barOn || this.room.grid || this.realtime || this.phase !== "player" || this.current !== this.player || !e.alive || e._otBusy || e.part || e.def.host) return;
+      const A = R.AI[e.def.ai], C = this.cfg.counter || {}, now = performance.now();
+      if (!A?.offTurnReady || e.state.stunUntil >= this.round || e.state.busy || (e._counters || 0) >= (C.max ?? 2) || now < (e._ctNext || 0)) return;
+      this.ensureCounterAp(e);
+      if (!A.offTurnReady(this, e)) return;
+      if (Math.random() >= (C.chance?.[this.temperOf(e)] ?? 0.5)) return;
+      e._counters = (e._counters || 0) + 1; e._ctNext = now + (C.gap ?? 900); e._otBusy = true;
+      setTimeout(() => { if (this.phase === "player" && e.alive && A.offTurnReady(this, e)) this.offTurnAttack(e, "counter"); else e._otBusy = false; }, 250 + Math.random() * 250);
+    }
     offTurnEdge() {        // 高智力的怪覺得「現在占優勢」的理由
       const p = this.player;
       if (p.state.stunUntil >= this.round || p.state.rooted) return "你動不了";
@@ -826,13 +847,16 @@
       if (st === "smart" && !this.offTurnEdge()) return false;
       return !!A.offTurnReady(this, e);
     }
-    async offTurnAttack(e) {
+    async offTurnAttack(e, reason) {
       const A = R.AI[e.def.ai], k = this.cfg.offTurnMultiplier, a0 = e.ap, half = Math.floor(a0 / k), st = this.temperOf(e), why = this.offTurnEdge();
       e._otBusy = true;
       try {
         if (half <= 0) return false;
-        this.say(st === "smart" ? `${e.name} 看準時機（${why}），趁你的回合出手！（行動點 ×${k}）` : `${e.name} 等不及了，趁你的回合出手！（行動點 ×${k}）`);
-        this.emit({ type: "buff", unit: e, text: st === "smart" ? "看準時機！" : "等不及了！", color: "#c62828" });
+        if (reason === "counter") { this.say(`${e.name} 反擊！（行動點 ×${k}）`); this.emit({ type: "buff", unit: e, text: "反擊！", color: "#c62828" }); }
+        else {
+          this.say(st === "smart" ? `${e.name} 看準時機（${why}），趁你的回合出手！（行動點 ×${k}）` : `${e.name} 等不及了，趁你的回合出手！（行動點 ×${k}）`);
+          this.emit({ type: "buff", unit: e, text: st === "smart" ? "看準時機！" : "等不及了！", color: "#c62828" });
+        }
         e.ap = half;
         const idx0 = this.idx, r0 = this.round;
         let did = false;
@@ -1071,6 +1095,7 @@
       if (dst === this.player && dst.alive) this.bark(dst, "hurt");          // 受傷台詞（角色有設定才會跳）
       if (dst.def.ai && dst.alive) R.AI[dst.def.ai]?.onHurt?.(this, dst);
       if (src && R.EnemyKit) R.EnemyKit.afterHit(this, src, dst, amount);          // 吸血、反刺
+      if (dst.team === "enemy" && src?.team === "player" && amount > 0) this.maybeCounter(dst);      // 被打時反擊
       if (dst.summon && dst.alive && R.Items) R.Items.onSummonHurt(this, dst, src);
       if (dst === this.player && dst.alive && dst.items?.length && R.Items) R.Items.onHurt(this, dst, src);
       if (src === this.player && dst !== src && src.items?.length && R.Items) R.Items.onHit(this, src, dst);       // 例如凡塔黑
@@ -1217,7 +1242,10 @@
       if (!first) await this.wait(this.cfg.aiDelay);
       if (this.dead) return;
       // AI 出錯也要換下一位（不然戰鬥會卡在敵人回合：上面顯示我方、行動點卻一直加倍）
+      // 留給你回合的行動點（反擊用的額外行動點＋高智力要留的份）：自己的回合不能動用
+      const keep = this.offTurnKeep(u); u.ap -= keep;
       try { await R.AI[u.def.ai].takeTurn(this, u); } catch (e) { console.error(e); this.say(`（${u.name} 的行動出了錯，跳過）`); }
+      u.ap = Math.max(0, u.ap) + keep;
       if (this.scripted && !this.inFight) return;     // 教學戰鬥已經結束
       await this.waitProjectiles();
       if (u.alive && u.ap > 0 && u.def.reserveAp) this.say(`${u.name} 保留了 ${u.ap} 點行動點`);
