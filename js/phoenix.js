@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261228035206" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261228035336" });
 // #SK07777 浮空島的天空神殿：最後的 Boss「天空神殿的不死鳥」（使用者 12/27）
 //   場地：幾座浮島，島和島之間隨機吹著來回的氣流（風之橋，可以走）；浮島會隨時降落、升起，降落和升起之前都會提示
 //     ・站在正在降落的島上（或腳下的氣流停了）→ 傳送到最近的浮島，扣血（D.fall × 最大生命）
@@ -21,7 +21,8 @@
 
   // ===== 場地 =====
   function blob(seed) { const k = []; for (let i = 0; i < 12; i++) k.push(0.86 + ((IS.hash(seed, i) % 1000) / 1000) * 0.24); return k; }
-  function radiusAt(s, ang) { const n = s.k.length, f = (((ang / (Math.PI * 2)) % 1) + 1) % 1 * n, i = Math.floor(f), t = f - i; return s.R * (s.k[i % n] * (1 - t) + s.k[(i + 1) % n] * t); }
+  function radiusAt(s, ang) { return s.R; }      // 使用者 12/28：浮島照地圖（#SK07777）的畫法——圓形的島
+  function radiusAtBlob(s, ang) { const n = s.k.length, f = (((ang / (Math.PI * 2)) % 1) + 1) % 1 * n, i = Math.floor(f), t = f - i; return s.R * (s.k[i % n] * (1 - t) + s.k[(i + 1) % n] * t); }
   function init(b) {
     const t = now();
     const isles = D.isles.map(([x, y, r], i) => ({ i, x, y, R: r, k: blob(i * 7 + 3), st: "up", until: t + rnd(8, 16) * 1000 + i * 1500 }));
@@ -88,8 +89,35 @@
       else if (ok(A) && ok(B)) { L.st = "on"; L.until = t + sec(D.laneOn); L.dir = -L.dir; }       // 來回：每次吹起來方向相反
       else L.until = t + 1000;
     }
+    // 氣流直接輸送（使用者 12/28：跟天空神殿的地圖一樣）：踩上氣流（不在島上）→ 被吹到另一頭的島，速度 IS.D.sky.ride
+    const p = b.player;
+    if (p.alive && b._ph) {
+      const onIsleNow = P.isles.some((s) => inIsle(s, p.x, p.y, 10));
+      if (P.ride) {
+        const L = P.ride.L, A = P.isles[L.a], Bb = P.isles[L.b], to = P.ride.dir > 0 ? Bb : A, from = P.ride.dir > 0 ? A : Bb;
+        if (L.st === "off" || !ok(A) || !ok(Bb)) P.ride = null;
+        else {
+          const dd = dist(from.x, from.y, to.x, to.y), ux = (to.x - from.x) / dd, uy = (to.y - from.y) / dd, step = (EN.sky?.ride || 420) * (t - (P.ride.t || t)) / 1000;
+          P.ride.t = t;
+          const along = (p.x - from.x) * ux + (p.y - from.y) * uy + step;
+          p.x = from.x + ux * along; p.y = from.y + uy * along;
+          if (dist(p.x, p.y, to.x, to.y) < to.R - 40) P.ride = null;
+          b.emit({ type: "move", unit: p }); changed = true;
+        }
+      } else if (!onIsleNow) {
+        const L = P.lanes.find((l) => onLane(b, l, p.x, p.y));
+        if (L) {
+          const A = P.isles[L.a], Bb = P.isles[L.b], lp = P.lastPos || { x: p.x, y: p.y };
+          const mv = { x: p.x - lp.x, y: p.y - lp.y }, dot = mv.x * (Bb.x - A.x) + mv.y * (Bb.y - A.y);
+          // 沒有移動方向（例如被技能放上去）：往比較遠的那一頭
+          const dir = Math.abs(dot) > 1 ? (dot >= 0 ? 1 : -1) : (dist(p.x, p.y, Bb.x, Bb.y) > dist(p.x, p.y, A.x, A.y) ? 1 : -1);
+          P.ride = { L, dir, t }; b.emit({ type: "sfx", sound: "sounds/bird-wings.mp3" }); b.say(`${p.name} 被氣流吹著走`);
+        }
+      }
+      if (!P.ride) P.lastPos = { x: p.x, y: p.y };
+    }
     // 站不住的人：掉下去（玩家扣血；召喚物只傳送）
-    for (const u of b.units) if (u.alive && !u.def?.fly && !u.cage && !u.part && !(u.team === "enemy" && u.def?.ai === "phoenix") && !standable(b, u.x, u.y)) rescue(b, u, true);      // 玩家、召喚物、心魔…不會飛的都會掉
+    for (const u of b.units) if (u.alive && !(u === b.player && P.ride) && !u.def?.fly && !u.cage && !u.part && !(u.team === "enemy" && u.def?.ai === "phoenix") && !standable(b, u.x, u.y)) rescue(b, u, true);      // 玩家、召喚物、心魔…不會飛的都會掉
     if (changed) b.emit();
   }
   // 火焰
@@ -233,32 +261,32 @@
       c.save(); c.globalAlpha = 0.18 + k * 0.35; c.fillStyle = "#6a8aa0"; islePath(c, s, 0.75 + k * 0.25); c.fill(); c.restore();
       if (s.st === "warnUp") { c.save(); c.setLineDash([10, 8]); c.strokeStyle = "#2a8a3a"; c.lineWidth = 3; islePath(c, s); c.stroke(); c.setLineDash([]); c.fillStyle = "#2a7a2a"; c.font = "900 30px sans-serif"; c.textAlign = "center"; c.fillText("▲", s.x, s.y + 10 - Math.sin(t / 150) * 6); c.font = "700 13px 'Noto Sans TC',sans-serif"; c.fillText("浮島要升起來了", s.x, s.y + 34); c.restore(); }
     }
-    // 島的底部
+    // 島的底部（跟天空神殿的地圖一樣：咖啡色的倒錐）
     for (const s of P.isles) if (ok(s)) {
-      const sh = s.st === "warnDown" ? Math.sin(t / 40) * 3 : 0;
-      c.fillStyle = "#8a5a3a"; c.beginPath(); c.moveTo(s.x - s.R * 0.85 + sh, s.y + 10); c.quadraticCurveTo(s.x - s.R * 0.3 + sh, s.y + s.R * 1.1, s.x + sh, s.y + s.R * 1.25); c.quadraticCurveTo(s.x + s.R * 0.3 + sh, s.y + s.R * 1.1, s.x + s.R * 0.85 + sh, s.y + 10); c.fill();
+      const sh = s.st === "warnDown" ? Math.sin(t / 40) * 3 : 0, r = s.R;
+      c.fillStyle = "#7a5a3a"; c.beginPath(); c.moveTo(s.x - r + sh, s.y); c.quadraticCurveTo(s.x - r * 0.4 + sh, s.y + r * 1.3, s.x + sh, s.y + r * 1.5); c.quadraticCurveTo(s.x + r * 0.4 + sh, s.y + r * 1.3, s.x + r + sh, s.y); c.fill();
     }
-    // 氣流（風之橋）：藍色的雙線＋流動的風
+    // 氣流（風之橋）：跟天空神殿的地圖一樣——淡淡的白藍色帶子＋往風吹的方向流動的白線；快停的時候閃
     for (const L of P.lanes) {
-      if (L.st === "off") continue;
       const A = P.isles[L.a], Bb = P.isles[L.b]; if (!ok(A) || !ok(Bb)) continue;
-      if (L.st === "warn" && Math.floor(t / 130) % 2) continue;
       const ang = Math.atan2(Bb.y - A.y, Bb.x - A.x), len = dist(A.x, A.y, Bb.x, Bb.y), w = D.laneW;
       c.save(); c.translate(A.x, A.y); c.rotate(ang);
-      c.fillStyle = L.st === "warn" ? "rgba(255,200,160,.35)" : "rgba(200,240,255,.45)"; c.fillRect(0, -w / 2, len, w);
-      c.strokeStyle = "#1aa8e8"; c.lineWidth = 4; c.lineCap = "round";
-      for (const sy of [-w / 2, w / 2]) { c.beginPath(); for (let x = 0; x <= len; x += 20) { const y = sy + Math.sin(x / 40 + L.i) * 3; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
-      c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2;
-      for (let k = 0; k < len; k += 55) { const s0 = (((k + L.dir * t / 5) % len) + len) % len, yy = ((k / 55) % 3 - 1) * 14; c.beginPath(); c.moveTo(s0, yy); c.lineTo(s0 + 22 * L.dir, yy); c.stroke(); }
+      if (L.st === "off") { c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([10, 14]); c.lineWidth = 2; c.strokeRect(0, -w / 2, len, w); c.setLineDash([]); c.restore(); continue; }
+      if (!(L.st === "warn" && Math.floor(t / 120) % 2)) {
+        c.fillStyle = L.st === "warn" ? "rgba(255,225,200,.5)" : "rgba(220,250,255,.5)"; c.fillRect(0, -w / 2, len, w);
+        c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 2;
+        for (let k = 0; k < len; k += 60) { const s0 = (((k + L.dir * t / 4) % len) + len) % len, yy = -w / 4 + ((k / 60) % 3) * 12; c.beginPath(); c.moveTo(s0, yy); c.lineTo(s0 + 30 * L.dir, yy); c.stroke(); }
+      }
       c.restore();
       if (L.st === "warn") { c.fillStyle = "#c8401a"; c.font = "700 12px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillText("氣流快停了", (A.x + Bb.x) / 2, (A.y + Bb.y) / 2 - D.laneW / 2 - 6); }
     }
-    // 島面：綠色的草＋咖啡色的邊（跟使用者的草圖一樣）
+    // 島面：跟天空神殿的地圖一樣（草地的地面＋淡淡的邊、一顆石頭）
     for (const s of P.isles) if (ok(s)) {
-      const warnD = s.st === "warnDown", sh = warnD ? Math.sin(t / 40) * 3 : 0;
-      c.save(); islePath(c, s, 1, sh, 0); c.fillStyle = "#b8e21e"; c.fill(); c.lineWidth = 12; c.strokeStyle = "#b87a56"; c.stroke();
-      if (warnD) { const k = 1 - (s.until - t) / (D.warn * 1000); c.lineWidth = 5; c.strokeStyle = `rgba(220,40,30,${0.5 + 0.5 * Math.sin(t / 90)})`; islePath(c, s, 1, sh, 0); c.stroke(); c.fillStyle = "rgba(200,30,20,.85)"; c.font = "900 30px sans-serif"; c.textAlign = "center"; c.fillText("▼", s.x + sh, s.y - s.R * 0.45 + Math.sin(t / 150) * 6); c.font = "700 13px 'Noto Sans TC',sans-serif"; c.fillText(`快沉下去了（${Math.max(0, (s.until - t) / 1000).toFixed(1)}）`, s.x + sh, s.y - s.R * 0.45 + 22); c.globalAlpha = k * 0.3; c.fillStyle = "#fff"; islePath(c, s, 1, sh, 0); c.fill(); }
-      c.restore();
+      const warnD = s.st === "warnDown", sh = warnD ? Math.sin(t / 40) * 3 : 0, r = s.R;
+      c.save(); c.beginPath(); c.arc(s.x + sh, s.y, r, 0, Math.PI * 2); c.clip(); IS.ground(c, "grass", s.x + sh - r, s.y - r, r * 2, r * 2, t); c.restore();
+      c.strokeStyle = "rgba(60,40,20,.35)"; c.lineWidth = 3; c.beginPath(); c.arc(s.x + sh, s.y, r, 0, Math.PI * 2); c.stroke();
+      if (s.i % 2) IS.rock?.(c, s.x + sh + r * 0.45, s.y + r * 0.35, 0.8);
+      if (warnD) { const k = 1 - (s.until - t) / (D.warn * 1000); c.lineWidth = 5; c.strokeStyle = `rgba(220,40,30,${0.5 + 0.5 * Math.sin(t / 90)})`; c.beginPath(); c.arc(s.x + sh, s.y, r, 0, Math.PI * 2); c.stroke(); c.fillStyle = "rgba(200,30,20,.85)"; c.font = "900 30px sans-serif"; c.textAlign = "center"; c.fillText("▼", s.x + sh, s.y - r * 0.45 + Math.sin(t / 150) * 6); c.font = "700 13px 'Noto Sans TC',sans-serif"; c.fillText(`快沉下去了（${Math.max(0, (s.until - t) / 1000).toFixed(1)}）`, s.x + sh, s.y - r * 0.45 + 22); c.save(); c.globalAlpha = k * 0.3; c.fillStyle = "#fff"; c.beginPath(); c.arc(s.x + sh, s.y, r, 0, Math.PI * 2); c.fill(); c.restore(); }
     }
   }
   // 不死鳥：燃燒的鳥（身體＋拍動的火焰翅膀＋長長的尾羽＋頭冠）
@@ -306,13 +334,13 @@
       playerStart: { x: D.isles[3][0], y: D.isles[3][1] + 20 },
       noGround: "那裡是雲海，沒有可以站的地方",
       noPath: "中間沒有島也沒有氣流，走不過去",
-      help: `<b>天空神殿的不死鳥</b>：<br>・你只能站在<b>浮島</b>和<b>藍色的氣流</b>上，中間斷掉就走不過去。<br>・浮島會隨時<b>降落</b>（紅色閃爍＋▼倒數）、之後再<b>升起</b>（虛線＋▲）；氣流快停的時候會閃。站在正在降落的島、或腳下的氣流停了 → 被風吹到最近的浮島，<b>扣 ${Math.round(D.fall * 100)}% 生命</b>。<br>・不死鳥的招式會在島上留下<b>火焰</b>（持續 ${D.fireTurns} 回合，跟瑪莉卡的火焰一樣）：回合開始站在火上、或走進火裡會燒傷 ${Math.round(D.fire * 100)}% 生命。<br>・${N.dive}（直線、留下一排火）、${N.feather}（扇形羽毛）、${N.burn}（你站的整座島燒起來）、${N.gust}（把你附近的氣流搧斷）。<br>・第一次被打倒時會<b>${N.rebirth}</b>重生，之後多一招${N.rain}。`,
+      help: `<b>天空神殿的不死鳥</b>：<br>・你只能站在<b>浮島</b>和<b>氣流</b>上，中間斷掉就走不過去；<b>踩上氣流會被直接吹到另一頭的島</b>（往你走的方向）。<br>・浮島會隨時<b>降落</b>（紅色閃爍＋▼倒數）、之後再<b>升起</b>（虛線＋▲）；氣流快停的時候會閃。站在正在降落的島、或腳下的氣流停了 → 被風吹到最近的浮島，<b>扣 ${Math.round(D.fall * 100)}% 生命</b>。<br>・不死鳥的招式會在島上留下<b>火焰</b>（持續 ${D.fireTurns} 回合，跟瑪莉卡的火焰一樣）：回合開始站在火上、或走進火裡會燒傷 ${Math.round(D.fire * 100)}% 生命。<br>・${N.dive}（直線、留下一排火）、${N.feather}（扇形羽毛）、${N.burn}（你站的整座島燒起來）、${N.gust}（把你附近的氣流搧斷）。<br>・第一次被打倒時會<b>${N.rebirth}</b>重生，之後多一招${N.rain}。`,
       walkFn: (b, x, y) => standable(b, x, y),
       rescue: (b, u) => rescue(b, u, false),
       onStart(b) {
         init(b);
         const P = b._ph;
-        P.timer = setInterval(() => { if (b.dead || b.phase === "over") { clearInterval(P.timer); return; } try { tick(b); } catch (e) { console.error(e); } }, 120);
+        P.timer = setInterval(() => { if (b.dead || b.phase === "over") { clearInterval(P.timer); return; } try { tick(b); } catch (e) { console.error(e); } }, 50);
       },
       onPlayerMove(b) { burn(b, "m"); },
       drawUnder(ctx, t, B) { drawSky(ctx, t, B); drawIsles(ctx, t, B); },
