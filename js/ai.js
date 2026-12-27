@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227182453" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227194947" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -766,11 +766,31 @@
       if (b.enemyMoveToward(u, goal, 6)) return true;
       if (b.enemyMoveToward(u, t, reach * 0.7)) return true;
       b.say(u.kind === "wolf" ? `${u.name} 低吼著繞圈` : `${u.name} 在原地打量著你`);
-      u.ap = 0;
+      if (b.temperOf(u) === "none") u.ap = 0;          // 有性子的（急性子、高智力）把剩下的行動點留到你的回合
       return false;
     },
+    // ---- 回合外出手（使用者 12/27）：不移動，只在打得到的時候打一下；ap 是 battle.offTurnAttack 已經除以 2 的份
+    offTurnReady(b, u) {
+      const t = wolfTarget(b, u); if (!t) return false;
+      const M = wolfMoves(u), d = R.dist(u.x, u.y, t.x, t.y), reach = u.def.bite.length + (t.r || b.cfg.body) * 0.6, k = b.cfg.offTurnMultiplier;
+      return (M.sweep && d <= M.sweep.radius && u.ap >= M.sweep.ap * k) || (d <= reach && u.ap >= M.bite.ap * k)
+        || (M.pounce && !(u.state.pounceCd > 0) && d > reach && d <= M.pounce.length + (t.r || 0) * 0.5 && u.ap >= M.pounce.ap * k);
+    },
+    async offTurnAttack(b, u) {
+      const t = wolfTarget(b, u); if (!t) return false;
+      const M = wolfMoves(u), d = R.dist(u.x, u.y, t.x, t.y), reach = u.def.bite.length + (t.r || b.cfg.body) * 0.6;
+      if (M.sweep && d <= M.sweep.radius && u.ap >= M.sweep.ap) { await b.enemySpin(u, M.sweep, M.sweep.name); return true; }
+      if (d <= reach && u.ap >= M.bite.ap) { await b.enemyLunge(u, t, M.bite, M.bite.name || "撕咬", false); return true; }
+      if (M.pounce && !(u.state.pounceCd > 0) && d > reach && d <= M.pounce.length + (t.r || 0) * 0.5 && u.ap >= M.pounce.ap) {
+        u.state.pounceCd = M.pounce.cooldown + 1;
+        await b.enemyLunge(u, t, M.pounce, M.pounce.name || "飛撲", true); return true;
+      }
+      return false;
+    },
+    offTurnCost(u) { return u.def.bite.ap; },
     async takeTurn(b, u) {
       if (u.state.pounceCd > 0) u.state.pounceCd--;
+      const keep = b.offTurnKeep(u); u.ap -= keep;      // 高智力：留一次攻擊的行動點給你的回合
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 10) {
         const ok = await this.actOnce(b, u);
@@ -778,6 +798,7 @@
         if (!ok) break;
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
+      u.ap = Math.max(0, u.ap) + keep;
     },
   };
 
@@ -814,12 +835,28 @@
       }
       if (d <= reach && u.ap >= D.bite.ap) { await b.enemyLunge(u, t, D.bite, D.bite.name || "撕咬", false); return true; }
       if (b.enemyMoveToward(u, t, reach * 0.7)) return true;
-      u.ap = 0;
+      if (b.temperOf(u) === "none") u.ap = 0;
       return false;
     },
+    offTurnReady(b, u) {
+      const D = u.def, t = wolfTarget(b, u); if (!t) return false;
+      const d = R.dist(u.x, u.y, t.x, t.y), reach = D.bite.length + (t.r || b.cfg.body) * 0.6, k = b.cfg.offTurnMultiplier;
+      return (!(u.state.spinCd > 0) && d <= D.spin.radius - 10 && u.ap >= D.spin.ap * k) || (d <= reach && u.ap >= D.bite.ap * k)
+        || (!(u.state.rendCd > 0) && d > reach && d <= D.rend.length && u.ap >= D.rend.ap * k);
+    },
+    async offTurnAttack(b, u) {
+      const D = u.def, t = wolfTarget(b, u); if (!t) return false;
+      const d = R.dist(u.x, u.y, t.x, t.y), reach = D.bite.length + (t.r || b.cfg.body) * 0.6;
+      if (!(u.state.spinCd > 0) && u.ap >= D.spin.ap && d <= D.spin.radius - 10) { u.state.spinCd = D.spin.cooldown + 1; await b.enemySpin(u, D.spin, D.spin.name || "雙刃迴旋"); return true; }
+      if (d <= reach && u.ap >= D.bite.ap) { await b.enemyLunge(u, t, D.bite, D.bite.name || "撕咬", false); return true; }
+      if (!(u.state.rendCd > 0) && u.ap >= D.rend.ap && d > reach && d <= D.rend.length) { u.state.rendCd = D.rend.cooldown + 1; await b.enemyLunge(u, t, D.rend, D.rend.name || "撕裂撲擊", true); return true; }
+      return false;
+    },
+    offTurnCost(u) { return u.def.bite.ap; },
     async takeTurn(b, u) {
       if (u.state.spinCd > 0) u.state.spinCd--;
       if (u.state.rendCd > 0) u.state.rendCd--;
+      const keep = b.offTurnKeep(u); u.ap -= keep;
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 10) {
         const ok = await this.actOnce(b, u);
@@ -827,6 +864,7 @@
         if (!ok) break;
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
+      u.ap = Math.max(0, u.ap) + keep;
     },
   };
 
@@ -1253,8 +1291,12 @@
 
   // ===== 海盜火槍手：保持距離開火 =====
   R.AI.gunner = {
+    offTurnReady(b, u) { const t = b.aggroTarget(u); return !!t && u.ap >= u.def.shot.ap * b.cfg.offTurnMultiplier && R.dist(u.x, u.y, t.x, t.y) <= shotRange(u.def); },
+    async offTurnAttack(b, u) { const t = b.aggroTarget(u); if (!t || u.ap < u.def.shot.ap || R.dist(u.x, u.y, t.x, t.y) > shotRange(u.def)) return false; await gunnerShot(b, u, t); return true; },
+    offTurnCost(u) { return u.def.shot.ap; },
     async takeTurn(b, u) {
       const D = u.def;
+      const keep = b.offTurnKeep(u); u.ap -= keep;
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 8) {
         const t = b.aggroTarget(u), d = R.dist(u.x, u.y, t.x, t.y);
@@ -1267,7 +1309,7 @@
         b.emit();
         if (u.ap > 0) await b.wait(b.cfg.aiDelay);
       }
-      u.ap = 0;
+      u.ap = (b.temperOf(u) === "none" ? 0 : Math.max(0, u.ap)) + keep;
     },
   };
 

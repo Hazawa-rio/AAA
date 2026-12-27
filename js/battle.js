@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227182453" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227194947" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -791,17 +791,61 @@
       if (!this.barOn) return;
       const now = performance.now();
       for (const e of this.mainEnemies()) e._otNext = now + 800 + Math.random() * 1600;
+      for (const e of this.mainEnemies()) e._atkNext = now + 600;
       const tick = () => {
         if (this.phase !== "player" || this.current !== this.player || this.dead || this.checkEndQuiet?.()) return;
         const t = performance.now();
-        for (const e of this.mainEnemies()) if ((e._otNext || 0) <= t) { e._otNext = t + 1200 + Math.random() * 2000; this.offTurnStep(e); }
+        for (const e of this.mainEnemies()) {
+          if (e._otBusy) continue;
+          if ((e._atkNext || 0) <= t && this.offTurnWants(e)) {          // 急性子／高智力：在你的回合出手（行動點 ×2）
+            e._atkNext = t + 1400 + Math.random() * 800; e._otBusy = true;
+            setTimeout(() => { if (this.phase === "player" && this.offTurnWants(e)) this.offTurnAttack(e); else e._otBusy = false; }, 200 + Math.random() * 400);      // 反應時間
+            continue;
+          }
+          if ((e._otNext || 0) <= t) { e._otNext = t + 1200 + Math.random() * 2000; this.offTurnStep(e); }
+        }
         this._otTimer = setTimeout(tick, 250);
       };
       this._otTimer = setTimeout(tick, 400);
     }
+    // ---- 回合外出手（使用者 12/27）：雙倍行動點的規則也給怪物用，看牠的性子（enemy-kit.js 的 TEMPERS）
+    temperOf(e) { return this.barOn && !this.room.grid && !this.realtime ? (R.EnemyKit?.temperOf?.(e.def) || "none") : "none"; }
+    // 高智力：留一次回合外攻擊的份（cost × 2）——但要留了之後自己的回合還能打一下才留，行動點太少的怪就不留
+    offTurnKeep(u) { const A = R.AI[u.def.ai]; if (this.temperOf(u) !== "smart" || !A?.offTurnCost) return 0; const c = A.offTurnCost(u), keep = c * this.cfg.offTurnMultiplier; return u.ap >= keep + c ? keep : 0; }
+    offTurnEdge() {        // 高智力的怪覺得「現在占優勢」的理由
+      const p = this.player;
+      if (p.state.stunUntil >= this.round || p.state.rooted) return "你動不了";
+      if (this.mvLeft(p) < 160) return "你的移動條快用完了";
+      if (p.hp <= p.maxHp * 0.35) return "你的血量很低";
+      if (this.slowed(p)) return "你被減速了";
+      return "";
+    }
+    offTurnWants(e) {
+      const st = this.temperOf(e), A = R.AI[e.def.ai];
+      if (st === "none" || !A?.offTurnReady || !e.alive || e.part || e.def.host || e.state.stunUntil >= this.round || e.state.busy || !this.player.alive) return false;
+      if (st === "smart" && !this.offTurnEdge()) return false;
+      return !!A.offTurnReady(this, e);
+    }
+    async offTurnAttack(e) {
+      const A = R.AI[e.def.ai], k = this.cfg.offTurnMultiplier, a0 = e.ap, half = Math.floor(a0 / k), st = this.temperOf(e), why = this.offTurnEdge();
+      e._otBusy = true;
+      try {
+        if (half <= 0) return false;
+        this.say(st === "smart" ? `${e.name} 看準時機（${why}），趁你的回合出手！（行動點 ×${k}）` : `${e.name} 等不及了，趁你的回合出手！（行動點 ×${k}）`);
+        this.emit({ type: "buff", unit: e, text: st === "smart" ? "看準時機！" : "等不及了！", color: "#c62828" });
+        e.ap = half;
+        const idx0 = this.idx, r0 = this.round;
+        let did = false;
+        try { did = await A.offTurnAttack(this, e); } catch (err) { console.error(err); }
+        const spent = half - Math.max(0, e.ap);
+        if (this.idx === idx0 && this.round === r0) e.ap = a0 - spent * k;      // 出手到一半你結束了回合、輪到別人：行動點已經重算，不要蓋掉
+        this.emit();
+        return did;
+      } finally { e._otBusy = false; }
+    }
     offTurnStep(e) {
       const p = this.player;
-      if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) - this.mvReserve(e) < 40 || this.moveRadius(e) < 20) return;
+      if (e._otBusy || !e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) - this.mvReserve(e) < 40 || this.moveRadius(e) < 20) return;
       const A = R.AI[e.def.ai];
       if (A?.offTurnMove) return A.offTurnMove(this, e);
       if (this.offTurnStyle(e) === "none") return;

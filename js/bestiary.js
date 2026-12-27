@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261227182453" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261227194947" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -118,7 +118,7 @@
           for (const [n, t] of [...(D.bxSkills || []), ...(SKILLS[sp] || [])]) sks.push(`<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`);
           body += `<div class="bx-stats">${st.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join("")}</div>${sks.length ? `<ul class="bx-skills">${sks.join("")}</ul>` : ""}`;
           const kit = R.EnemyKit?.describe(D);          // 攻擊方式、特有被動（js/enemy-kit.js）
-          if (kit?.style || kit?.trait) body += `<ul class="bx-skills">${kit.style ? `<li><b>攻擊方式</b><span>${esc(kit.style)}</span></li>` : ""}${kit.trait ? `<li><b>被動</b><span>${esc(kit.trait)}</span></li>` : ""}</ul>`;
+          if (kit?.style || kit?.trait || kit?.temper) body += `<ul class="bx-skills">${kit.style ? `<li><b>攻擊方式</b><span>${esc(kit.style)}</span></li>` : ""}${kit.trait ? `<li><b>被動</b><span>${esc(kit.trait)}</span></li>` : ""}${kit.temper ? `<li><b>性子</b><span>${esc(kit.temper)}</span></li>` : ""}</ul>`;
           const also = Object.entries(BY_WORLD).filter(([w, l]) => w !== tab && l.includes(sp)).map(([w]) => W[w]?.name || "試煉");
           if (also.length) body += `<p class="bx-also">也出現在：${esc(also.join("、"))}</p>`;
         }
