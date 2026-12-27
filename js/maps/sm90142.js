@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sm90142.js": "20261228050642" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sm90142.js": "20261228050929" });
 // 地圖：#SM90142 大採購的地方（A 級；使用者 12/26）
 //   一間大型超市。南邊是門口大廳（前門＝自動門）；中間一整排結帳櫃台，把大廳和賣場隔開：
 //     正中間的櫃台窗口有三個三滾閘＝入口（只進不出；錢包裝不滿一台購物車就轉不動）
@@ -21,7 +21,7 @@
   const fridge = { id: "fridge", x: 120, y: 420, w: 110, h: 1520, cat: "fresh" };                // 西牆：冷藏櫃
   const cases = { id: "cases", x: 1100, y: 110, w: 1400, h: 90 };                                // 北牆：精品玻璃櫃（寶物）
   const keyDesk = { id: "keys", x: 300, y: 110, w: 520, h: 90 };                                 // 西北角：鑰匙櫃台
-  const boost = { id: "boost", x: 2700, y: 110, w: 380, h: 90 };                                 // 北牆東邊：今日特價專櫃（角色增幅寶物使用者說還不用做）
+  const boost = { id: "boost", x: 2700, y: 110, w: 380, h: 90 };                                 // 北牆東邊：今日特價專櫃（刻印＝角色增幅寶物，使用者說還不用做）
   const store = { x: 3260, y: 100, w: 300, h: 900 };                                             // 東北角：倉庫
   const crates = [[3330, 300], [3470, 420], [3320, 620], [3480, 760]].map(([x, y]) => ({ x: x - 50, y: y - 40, w: 100, h: 80 }));
   const bins = [[1000, 1180], [1900, 1180], [2800, 1180], [400, 2040], [3100, 2040]].map(([x, y], i) => ({ id: `bin${i}`, x: x - 55, y: y - 35, w: 110, h: 70 }));
