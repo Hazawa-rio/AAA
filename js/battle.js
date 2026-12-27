@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227075727" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227154123" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -800,6 +800,9 @@
       if (this.offTurn() || !(apSpent > 0 || this.freeAP)) { u._cdSet.clear(); return; }
       // 新規則（使用者 12/27）：這回合花掉的行動點到上限的 50%，冷卻 −1、大招 +1 充能——一回合最多一次
       if (!this.room.legacyMove && !this.freeAP) {
+        // 使用者 12/27：普攻視作一次行動——每次普攻，其他技能的冷卻 −1（大招充能還是照下面一回合一次）
+        const basicId = u.def.basic || this.char.basic;
+        if (actionId === basicId) for (const k of Object.keys(u.cd)) if (k !== basicId && u.cd[k] > 0) u.cd[k]--;
         u.turnSpent = (u.turnSpent || 0) + apSpent;
         if (u.ticked || u.turnSpent < (u.maxAp || u.def.ap) * (this.cfg.tickAt ?? 0.5)) { return; }       // 還沒到一半（剛設的冷卻先留著，到一半那次才一起算）
         u.ticked = true;
