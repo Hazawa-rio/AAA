@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tutorial.js": "20261227155215" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tutorial.js": "20261227173244" });
 // 新手引導房的劇本：NPC 羽澤璃央一步一步教戰鬥系統
 // 由 battle-ui.js 在房間設定 script: "tutorial" 時呼叫 RPG.Tutorial.attach(battle, ui)
 //   ui.dialog(lines) → Promise（玩家點完所有對話後 resolve）
@@ -24,7 +24,8 @@
     intro: "你好啊，歡迎來到占位符AAA的戰鬥系統教學，因為我現在只做了戰鬥系統所以只有戰鬥系統的教學",
     move: "首先 你是一個方塊，這個藍色圈圈是你的移動範圍，你可以任意點擊來移動，要到下個階段的時候在我旁邊按E就好了",
     demon: "這是伊爾舒的角色被動，擊殺這些心魔就可以為你疊加陰霾，只要在虛線範圍內就可以點擊心魔來使用普攻",
-    ap: "接下來是最重要的行動值，普攻和技能都需要行動值。移動不花行動值，而是扣血條下面那條藍色的移動條，走多遠扣多少，每回合補滿。每次普攻、使用技能都會讓技能冷卻減一、大招充能加一格；移動的話，要這回合走掉一半的移動條才算一次，一回合最多一次。",
+    bar: "先說移動條。移動不花行動值，而是扣血量左邊那條黃色的移動條，你頭上也有一條細的。走多遠扣多少，可以分好幾次走，每回合補滿。這回合走掉一半的移動條，技能冷卻會減一、大招充能加一格，一回合最多一次。",
+    ap: "再來是最重要的行動值，就是你頭上的藍色菱形。普攻和技能都要花行動值，每用一次，技能冷卻會減一、大招充能加一格。行動值一樣每回合補滿。",
     skills: "你的Q技能可以把心魔拉過來 E技能可以引爆心魔，試試看在你的行動值內疊滿陰霾",
     emergency: "當然，不是你的回合也能行動：用剩下的移動條閃開攻擊，或是消耗2倍的行動值使用技能，大招除外。不過這時候花的行動值，不會減少技能冷卻、也不會充能大招。所以自己的回合別把移動條走光了。",
     fight: "那麼看來你也差不多知道戰鬥機制了，接下來打光我的血條就沒有後續了",
@@ -100,7 +101,7 @@
       this.stage = "talk";
       b.allowed = new Set();
       b.emit();
-      await this.ui.dialog([LINES.ap, LINES.skills]);
+      await this.ui.dialog([LINES.bar, LINES.ap, LINES.skills]);      // 移動條、行動值分開說（使用者 12/27）
       this.startChallenge();
       await this.waitFor("challengeDone");
       P.ap = P.maxAp; P.mv = b.cfg.moveBar;               // 完成後回復所有行動值
