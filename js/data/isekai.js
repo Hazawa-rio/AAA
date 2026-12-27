@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227201802" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227213523" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -70,6 +70,7 @@ RPG.Data.add("isekai", {
       "pounce": { "name": "竄出水面", "ap": 2, "length": 380, "width": 70, "base": 28, "reaction": 1.0, "cooldown": 2, "sound": "sounds/snake-hiss.mp3" } },
     "isDrownedKing": { "name": "沉沒的國王", "ai": "bossKit", "color": "#2a6a8a", "hp": 3400, "atk": 35, "df": 13, "spd": 10, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDrowned"] },
     "ahHero": { "name": "轉生勇者・悠久神藏", "ai": "ahHero", "color": "#c8a02a", "hp": 3600, "atk": 34, "df": 12, "spd": 11, "ap": 5, "r": 40, "bigBar": true },
+    "isPhoenix": { "name": "天空神殿的不死鳥", "ai": "phoenix", "fly": true, "color": "#ff7a2a", "hp": 3000, "atk": 33, "df": 11, "spd": 13, "ap": 5, "r": 42, "bigBar": true },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
@@ -166,6 +167,7 @@ RPG.Data.add("isekai", {
     "serpents": { "name": "海蛇", "ground": "sunken", "xp": 640, "list": [["isSerpent", 470, 170], ["isSerpent", 810, 170]] },
     "drownedKing": { "name": "沉沒的國王", "ground": "sunken", "xp": 3000, "boss": true, "list": [["isDrownedKing", 640, 200]] },
     "kamikura": { "name": "轉生勇者・悠久神藏", "ground": "forest", "xp": 3400, "boss": true, "list": [["ahHero", 640, 190]] },
+    "phoenix": { "name": "天空神殿的不死鳥", "ground": "isles", "xp": 3000, "boss": true, "list": [["isPhoenix", 640, 130]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
   "// fairy": "妖精之泉（#FY00721）：三件失物；妖精拿出來的兩樣假的（fakes）＋你丟下去的那一樣（real）",
@@ -223,6 +225,19 @@ RPG.Data.add("isekai", {
   "tide": { "cycle": 40, "low": 0.42, "rise": 0.1, "high": 0.38, "flood": 0.5, "sweepDmg": 0.1 },
   "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉；ride＝踏上風之橋後被風送過去的速度（像素／秒；使用者 12/27：自動送到走的方向）",
   "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5, "ride": 420 },
+  "phoenix": {
+    "note": "使用者 12/27：天空神殿的最後 Boss。場地是會升起、降落的浮島（隨機用氣流連著）；不死鳥的火會留在島上。數值、招式名是 Claude 定的",
+    "dive": 26, "feather": 12, "burn": 24, "rain": 20, "fire": 0.05, "fireTurns": 2, "fall": 0.1, "rebirth": 0.55,
+    "isles": [[400, 175, 118], [930, 160, 112], [190, 470, 120], [660, 470, 130], [1110, 500, 112]],
+    "links": [[0, 1], [0, 2], [0, 3], [1, 3], [1, 4], [2, 3], [3, 4]],
+    "up": [14, 22], "down": [7, 11], "warn": 3, "warnUp": 2, "laneOn": [9, 15], "laneOff": [3, 7], "laneWarn": 2.5, "minUp": 3, "laneW": 64,
+    "names": { "dive": "烈焰俯衝", "feather": "火羽齊射", "burn": "焚島之翼", "gust": "斷風", "rain": "燎原火雨", "rebirth": "涅槃" },
+    "lines": {
+      "start": "鐘聲把沉睡在神殿頂上的不死鳥喚醒了——牠張開燃燒的翅膀，浮島一座一座開始上下浮沉！",
+      "rebirth": "不死鳥化成一團火焰……又從火焰裡重生了！",
+      "win": "不死鳥的火焰平靜下來，化成一陣溫暖的風吹過雲海。浮島停止了浮沉，風回到了天空神殿。"
+    }
+  },
   "// fort": "魔王軍的前線要塞（#MF06666）：守衛的視線 range（小步走時 sneakRange；站著不動 stillRange）、half 半角（度）；被看到時警戒值每秒 +see（走動時 ×moveMul），沒被看到每秒 -calm；滿了＝警鐘（戰鬥）；破壞投石機 sabotage 秒、會讓警戒 +noise",
   "fort": { "range": 340, "sneakRange": 200, "stillRange": 150, "half": 32, "see": 0.6, "moveMul": 1.8, "calm": 0.25, "sabotage": 2.6, "noise": 0.18, "guardSpeed": 70 },
   "// lair": "龍的巢穴（#DR66666）：noise 聲音（走在金幣上 coin（石板上不會）、一般 walk；小步走（點近的地方）sneak 的倍率、sneakSpeed 的速度；抱著龍蛋時連石板上也有 eggBase 的聲音；chase＝偷走龍蛋之後（使用者 12/26：偷完蛋還是得被龍追，但龍要花時間起來）：古龍花 rise 秒爬起來（打完仗回來還抱著蛋的話 riseAgain 秒），然後飛著追你（speed，不管岩壁和熔岩），每 breathEvery 秒噴一次龍息，直到龍蛋放上祭壇；geyser＝路上的熔岩泉（每 cycle 秒一次：先 warn 秒地面發紅，再噴 burst 秒；噴的時候站在半徑 r 以內扣最大生命 dmg 的比例）；peek＝淺眠：每隔 every 秒偷睜一隻眼（先 warn 秒半睜、再 dur 秒全睜），睜眼時在 near 以內移動，每秒 noise 的聲音（站著不動就沒事）；抱著龍蛋 egg 的倍率；每秒消退 decay）；到 wake 龍就醒；awake 醒著的秒數；breath 龍息（間隔、傷害＝最大生命的比例）",

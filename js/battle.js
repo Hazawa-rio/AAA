@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227201802" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227213523" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -370,6 +370,7 @@
     }
     walkOk(u, x, y) {
       if (this.onObstacle(u, x, y)) return false;
+      if (this.room.walkFn && u.team === "player") return !!this.room.walkFn(this, x, y, u);      // 能站的地方由房間決定（例如不死鳥的浮島：島和風之橋）
       const w = this.room.walk;
       if (!w || u.team !== "player") return true;
       const m = (u.r || this.cfg.body) * 0.7 * (this.char.drawScale || 1);     // 霍夫曼的方塊比較大：離船邊也要遠一點
@@ -385,6 +386,7 @@
         }
         return;
       }
+      if (this.room.walkFn && u.team === "player") { this.room.rescue?.(this, u); return; }
       const w = this.room.walk;
       if (!w) return;
       const m = (u.r || this.cfg.body) * 0.7 * (this.char.drawScale || 1) + 1;
@@ -988,6 +990,11 @@
       if (d > this.moveRadius(u) + 0.5) throw new ActionError("超出移動範圍");
       if (d < Math.max(1, (u.r || B) * 0.8)) throw new ActionError("這個是你");        // 點到自己身上
       if (this.onObstacle(u, x, y)) throw new ActionError(`那裡有${this.obstacleAt(u, x, y)}`);
+      if (this.room.walkFn && u.team === "player") {      // 浮島這種地形：終點要站得住，路上也不能有斷掉的地方（每 12px 檢查一次）
+        if (!this.room.walkFn(this, x, y, u)) throw new ActionError(this.room.noGround || "那裡沒有可以站的地方");
+        const n = Math.ceil(d / 12);
+        for (let i = 1; i < n; i++) if (!this.room.walkFn(this, u.x + (x - u.x) * i / n, u.y + (y - u.y) * i / n, u)) throw new ActionError(this.room.noPath || "中間沒有路（走不過去）");
+      }
       if (this.blocked(u, x, y)) throw new ActionError("那裡有其他單位");
       const cage = this.cageOf(u);
       if (cage && !this.inCage(cage, x, y, B * 0.6)) throw new ActionError(`被聖牢籠困住了！攻擊牢籠 ${cage.hp} 次才能出去`);

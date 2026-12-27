@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227201802" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227213523" });
 // #SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   風之橋：一陣一陣地吹，亮著＝可以走，快停之前會閃；走到沒有島也沒有風的地方＝掉下去 → 落在下面的雲之島（扣血），點上升氣流回起點
 //   三座島上的風之水晶（點一下）→ 中央的島到神殿的風之橋出現 → 點天空之鐘＝正規化
@@ -11,6 +11,12 @@
     const ctx = api.ctx(), IS = R.Isekai, SK = IS.D.sky, I = MAP.isl, BW = MAP.bridgeW;
     trip.qdata = trip.qdata || {};
     const q = (trip.qdata.sk = trip.qdata.sk || { lit: [0, 0, 0], rung: false, falls: 0 });
+    // 使用者 12/27：敲鐘會喚醒不死鳥 → 打贏才正規化（js/phoenix.js）
+    const LB = run.lastBattle;
+    if (LB && LB.room === "isField" && LB.variant === "phoenix" && LB.at > (q.lastAt || 0)) {
+      q.lastAt = LB.at;
+      if (LB.result === "win" && !q.won) { q.won = true; save(); setTimeout(() => api.dlg("天空神殿", { name: "天空神殿的不死鳥", face: "鳥", color: "#ff7a2a" }, api.esc(IS.D.phoenix.lines.win), "", "", true), 700); }
+    }
     const lit = () => q.lit.filter(Boolean).length;
     const t0 = performance.now();
     let falling = null, graceUntil = t0 + SK.grace * 1000, ride = null, lastPos = { x: me.x, y: me.y };
@@ -32,8 +38,12 @@
       }
       const U = MAP.updraft; if (dist(p.x, p.y, U.x, U.y) < 60) { api.goTo({ x: U.x, y: U.y + 20 }, { type: "hook", reach: 40, fn: () => { me.x = I.A.x; me.y = I.A.y + 40; me.target = null; me.path = null; graceUntil = performance.now() + 1500; api.sfx?.("sounds/dragon-wings.mp3"); toast("上升氣流把你吹回了起點的島"); } }); return true; }
       const Bl = MAP.bell; if (dist(p.x, p.y, Bl.x, Bl.y) < 60) {
-        if (q.rung) { toast("鐘聲還在雲海上迴盪"); return true; }
-        api.goTo({ x: Bl.x, y: Bl.y + 70 }, { type: "hook", reach: 40, fn: () => { q.rung = true; q.ringAt = Date.now(); save(); api.sfx?.("sounds/boss-electric.mp3"); toast("「噹——」天空之鐘的聲音傳遍了整片雲海"); } });
+        if (q.won) { toast("鐘聲還在雲海上迴盪"); return true; }
+        api.goTo({ x: Bl.x, y: Bl.y + 70 }, { type: "hook", reach: 40, fn: () => {
+          q.rung = true; q.ringAt = Date.now(); save(); api.sfx?.("sounds/passion-bell.mp3");      // 使用者 12/27：改成鐘聲
+          api.dlg("天空之鐘", { name: "天空之鐘", face: "鐘", color: "#d8a838" }, api.esc("「噹——」天空之鐘的聲音傳遍了整片雲海。") + "<br>" + api.esc(IS.D.phoenix.lines.start), "", "", true);
+          api.afterClose(() => setTimeout(() => api.ambushBattle("phoenix"), 200));
+        } });
         return true;
       }
       return false;

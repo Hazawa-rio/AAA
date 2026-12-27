@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sk07777.js": "20261227201802" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sk07777.js": "20261227213523" });
 // 地圖：#SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   雲上的一群浮空島，用一陣陣的「風之橋」連起來（風會停，停的時候走在上面會掉下去）；最上面的島是天空神殿，掛著天空之鐘
 //   最下面有一座比較大的雲之島（掉下去的人都會落在這裡），邊緣的上升氣流可以把人吹回南邊的起點
@@ -39,9 +39,9 @@
       { id: "h3", kind: "harpies", x: 1700, y: 1000 },
       { id: "g1", kind: "skyGuard", x: 1300, y: 640 },
     ],
-    normalizeProgress: (trip) => (q(trip).rung ? 1 : Math.min(0.9, lit(trip) * 0.3)),
-    normalized: (trip) => !!q(trip).rung,
-    normalizeText: (trip) => (q(trip).rung ? "天空之鐘響了" : lit(trip) >= 3 ? "通往神殿的風之橋出現了，去敲天空之鐘" : `點亮浮空島上的風之水晶（${lit(trip)} / 3）`),
+    normalizeProgress: (trip) => (q(trip).won ? 1 : q(trip).rung ? 0.95 : Math.min(0.9, lit(trip) * 0.3)),
+    normalized: (trip) => !!q(trip).won,
+    normalizeText: (trip) => (q(trip).won ? "打倒了不死鳥，風回到了天空神殿" : q(trip).rung ? "鐘聲喚醒了不死鳥——再敲一次鐘挑戰牠" : lit(trip) >= 3 ? "通往神殿的風之橋出現了，去敲天空之鐘" : `點亮浮空島上的風之水晶（${lit(trip)} / 3）`),
     npcs: [window.RPG.Data.merge("npc.sk07777.keeper", { id: "keeper", x: 1180, y: 2200, color: "#e8f0ff", job: "cleric" })],
   };
 })();
