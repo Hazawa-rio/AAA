@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227154123" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227154440" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -506,7 +506,7 @@
       }
       const u = this.current;
       u.ap = u.maxAp;
-      u.mv = this.cfg.moveBar; u.turnSpent = 0; u.ticked = false; u._cdSet?.clear?.();          // 移動條補滿；這回合花掉的行動點從 0 算
+      u.mv = this.cfg.moveBar; u.turnMoved = 0; u.moveTicked = false; u._cdSet?.clear?.();          // 移動條補滿；這回合花掉的行動點從 0 算
       // 上一次被扣的「下回合行動點」（例如沉重試煉）
       if (u.state.apPenalty) {
         const n = Math.min(u.ap, u.state.apPenalty);
@@ -692,6 +692,7 @@
       this._move(this.player, x, y, cost);
       if (this.offTurn()) this.noteEvade(from);       // 應急移動：完美閃避的判定用（移動成功才記；移動前的位置、時間）
       this.countAction(this.player, "move", cost);
+      this.moveTick(this.player, dist(from.x, from.y, this.player.x, this.player.y));      // 新規則：走掉一半移動條，算一次冷卻／充能
       this.char.onAction?.(this, this.player, "move", cost);     // 角色強化的「行動後」效果
       this.enemyAfterPlayer("move");
       this.afterPlayerAction();
@@ -795,19 +796,19 @@
     // 自己回合內每做一次「有消耗行動點」的行動：冷卻 -1、大招充能 +1
     // 不算的：不花行動點的行動（例如上膛後免費射箭）、非自己回合的應急行動
     // （教學中不消耗行動點的階段照樣會算，不然冷卻永遠不會好）
-    countAction(u, actionId, apSpent) {
-      u.actions++;
+    // 冷卻、大招充能（使用者 12/27）：自己回合的普攻、技能照舊每次都算一次行動（冷卻 −1、充能 +1）；
+    //   移動被弱化——不再每走一步就算，而是這回合走掉的距離到移動條的一半（tickAt）時算一次，一回合最多一次（見 moveTick）
+    moveTick(u, d) {
+      if (!this.barOn || this.offTurn() || u.moveTicked) return;
+      u.turnMoved = (u.turnMoved || 0) + d;
+      if (u.turnMoved < this.cfg.moveBar * (this.cfg.tickAt ?? 0.5)) return;
+      u.moveTicked = true;
+      this.emit({ type: "buff", unit: u, text: "移動：冷卻 −1・充能 +1", color: "#2f8fd6" });
+      this.countAction(u, "moveTick", 1, true);
+    }
+    countAction(u, actionId, apSpent, counted) {
+      if (!counted) u.actions++;
       if (this.offTurn() || !(apSpent > 0 || this.freeAP)) { u._cdSet.clear(); return; }
-      // 新規則（使用者 12/27）：這回合花掉的行動點到上限的 50%，冷卻 −1、大招 +1 充能——一回合最多一次
-      if (!this.room.legacyMove && !this.freeAP) {
-        // 使用者 12/27：普攻視作一次行動——每次普攻，其他技能的冷卻 −1（大招充能還是照下面一回合一次）
-        const basicId = u.def.basic || this.char.basic;
-        if (actionId === basicId) for (const k of Object.keys(u.cd)) if (k !== basicId && u.cd[k] > 0) u.cd[k]--;
-        u.turnSpent = (u.turnSpent || 0) + apSpent;
-        if (u.ticked || u.turnSpent < (u.maxAp || u.def.ap) * (this.cfg.tickAt ?? 0.5)) { return; }       // 還沒到一半（剛設的冷卻先留著，到一半那次才一起算）
-        u.ticked = true;
-        this.emit({ type: "buff", unit: u, text: "冷卻 −1・充能 +1", color: "#2f8fd6" });
-      }
       for (const k of Object.keys(u.cd)) if (u.cd[k] > 0 && !u._cdSet.has(k)) u.cd[k]--;
       u._cdSet.clear();
       const ult = u.def.ultimate;
