@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228072036" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228073202" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -8,6 +8,7 @@
   const R = window.RPG, P = R.Profile, CM = R.Commissions, BAG = R.Bag;
   if (R.Progress) R.Progress.useAdventure = true;          // 這輪冒險自己的成長與寶物
   const $ = (s) => document.querySelector(s);
+  { const f = document.getElementById("wxFade"); if (f) document.body.appendChild(f); }      // 使用者 12/28：轉場的暗幕放到最外層，整個視窗都蓋得到（地圖外框有縮放）
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 
@@ -611,6 +612,8 @@
     $("#wxFade").classList.toggle("scare", SCARE);
     $("#wxFade").classList.remove("hidden");
     run.pendingBattle = url; save();
+    // 使用者 12/28：延長原本的轉場——字樣和暗幕留到戰鬥頁載好才淡出（js/transitions.js 的換頁遮罩）
+    R.Trans?.cover?.("#0a0a0e", "fade", label, SCARE ? "rgba(122,63,176,.95)" : ambush ? "rgba(229,57,53,.95)" : "rgba(240,138,44,.9)");
     setTimeout(() => { location.replace(url); }, 900);         // replace：不留歷史紀錄（上一頁回不到地圖）
   }
   const base = () => `battle.html?char=${encodeURIComponent(CH.id)}&from=world`;
