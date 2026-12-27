@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227154440" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261227155132" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -14,7 +14,7 @@ RPG.CONFIG = {
   moveCost: 1,          // （舊規則；黑白迷城這類 legacyMove 的房間才用）移動一次的行動點
   // 使用者 12/27：移動和行動點分開——每個單位一條「移動條」（大家一樣長），走多遠扣多少，可以分段走，自己回合開始補滿；
   //   速度只決定一次最多走多遠；敵人回合閃躲照 1 倍扣；行動點只拿來出招。房間 legacyMove＝維持舊規則（黑白迷城）
-  moveBar: 600,          // 使用者 12/27：長一點（原本 400）
+  moveBar: 800,          // 使用者 12/27：800（原本 400 → 600）
   // 冷卻、大招充能：普攻、技能照舊每次算一次行動；移動弱化成「這回合走掉移動條的 tickAt（50%）時算一次」，一回合最多一次
   tickAt: 0.5,
   offTurnMultiplier: 2, // 非自己回合也能行動（大招除外），行動點消耗 × 2

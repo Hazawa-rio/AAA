@@ -135,6 +135,8 @@ button { font-family: inherit; cursor: pointer; }
 .skill.cooling:disabled { opacity: .65; }
 .skill.armed { box-shadow: 0 0 0 4px rgba(194,71,122,.25); border-color: #c2477a; }
 .bar.charge i { background: linear-gradient(90deg, #f4aac8, #c2477a); }
+.bar.mv i { background: linear-gradient(90deg, #ffe07a, #f2b01e); }       /* 移動條（使用者 12/27：黃色，放在血量左邊） */
+.bar.mv span { color: var(--ink); text-shadow: 0 0 3px #fff, 0 0 2px #fff; font-weight: 600; }
 .chip.done { opacity: .55; }
 #tunerBody h3 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; color: var(--ink); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 .panel p { margin: 12px 0 0; }
@@ -364,4 +366,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .star-zoom button { width: 30px; height: 30px; padding: 0; font: 700 16px/1 "Noto Sans TC", sans-serif; color: #e8ecff; background: rgba(20,18,50,.75); border: 1px solid rgba(190,200,255,.35); border-radius: 6px; cursor: pointer; }
 .star-zoom button:hover { background: rgba(60,56,120,.85); }
 .star-zoom span { margin-left: 4px; font-size: 11px; color: rgba(200,206,240,.6); }
-/* build */ :root { --build-css-style-css: "20261227154440"; }
+/* build */ :root { --build-css-style-css: "20261227155132"; }

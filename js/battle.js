@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227154440" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227155132" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -766,6 +766,26 @@
     enemyAfterPlayer(actionId) {
       if (this.phase === "over") return;
       for (const e of this.mainEnemies()) R.AI[e.def.ai]?.afterPlayerAction?.(this, e, actionId);
+      this.enemyOffTurnMove(actionId);
+    }
+    // 使用者 12/27：敵人在自己的回合外也能用剩下的移動條自由移動（跟玩家在敵人回合閃躲一樣，1 倍扣）
+    //   AI 有 offTurnMove 就照牠的；沒有的話：遠程（def.keep）被你靠近就退開、近戰在你走遠時跟上一段；Boss（bigBar）只用自己 AI 的
+    enemyOffTurnMove(actionId) {
+      if (!this.barOn || this.offTurn() || this.phase !== "player" || this.room.grid) return;      // 格子房間（黑白迷城）的棋子不在回合外亂走
+      const p = this.player;
+      for (const e of this.mainEnemies()) {
+        if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) < 40 || this.moveRadius(e) < 20) continue;
+        const A = R.AI[e.def.ai];
+        if (A?.offTurnMove) { A.offTurnMove(this, e, actionId); continue; }
+        if (e.def.bigBar) continue;
+        const d = dist(e.x, e.y, p.x, p.y);
+        if (e.def.keep) {
+          if (d < e.def.keep * 0.75) { const a = Math.atan2(e.y - p.y, e.x - p.x); this.enemyMoveToward(e, { x: e.x + Math.cos(a) * (e.def.keep - d), y: e.y + Math.sin(a) * (e.def.keep - d) }, 0); }
+        } else if (actionId === "move") {
+          const reach = e.r + this.cfg.body + 30;
+          if (d > reach * 2.2) this.enemyMoveToward(e, p, reach + 40);
+        }
+      }
     }
 
     endTurn() {

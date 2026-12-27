@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227154440" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227155132" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -977,6 +977,8 @@
     if (fb) { fb.disabled = !myTurn() || dlg.active || B.phase === "over"; fb.textContent = `撤退 ${Math.round(fleeChance() * 100)}%`; }
     if (SCARE) { setBar(".bar.hp", u.maxHp - u.hp, u.maxHp, `驚嚇值 ${u.maxHp - u.hp} / ${u.maxHp}`); $(".bar.hp").classList.add("scare"); }
     else setBar(".bar.hp", u.hp, u.maxHp, `HP ${u.hp} / ${u.maxHp}${u.shield ? `（護盾 ${u.shield}）` : ""}`);
+    $(".bar.mv").classList.toggle("hidden", !B.barOn);
+    if (B.barOn) setBar(".bar.mv", Math.round(B.mvLeft(u)), B.cfg.moveBar, `移動 ${Math.round(B.mvLeft(u))} / ${B.cfg.moveBar}`);
     // 魔力條：有魔力的角色才顯示
     const mpBar = $(".bar.mp");
     if (mpBar) {
@@ -2776,15 +2778,15 @@
       }
       if (u.shield > 0) { ctx.fillStyle = "rgba(47,143,214,.85)"; ctx.fillRect(bx, by - 4, bw * Math.min(1, u.shield / u.maxHp), 3); }
     }
-      // 移動條（使用者 12/27：敵我都顯示）：血條下面一條細的藍色；預覽移動時要扣的那一截變淡
+      // 移動條（使用者 12/27：敵我都顯示）：血條下面一條細的黃色；預覽移動時要扣的那一截變淡
     if (B.barOn && u.alive && !u.part && !u.def.host && !u.def.noTurn) {
         const bw = 46, bx = p.x - bw / 2, by = p.y + BL + 5 + (u.def.bigBar ? -2 : 0);
         const M = B.cfg.moveBar, left = B.mvLeft(u) / M;
         let spend = 0;
         if (u === B.player && mode === "move" && mouse.in && canAct() && !unitAt(mouse)) spend = Math.min(B.mvLeft(u), dist(p.x, p.y, mouse.x, mouse.y)) / M;
-        ctx.fillStyle = "#e4eef6"; ctx.fillRect(bx, by + 7, bw, 3);
-        ctx.fillStyle = "#1aa3e8"; ctx.fillRect(bx, by + 7, bw * Math.max(0, left - spend), 3);
-        if (spend > 0) { ctx.fillStyle = "rgba(26,163,232,.35)"; ctx.fillRect(bx + bw * (left - spend), by + 7, bw * spend, 3); }
+        ctx.fillStyle = "#f3ecd6"; ctx.fillRect(bx, by + 7, bw, 3);
+        ctx.fillStyle = "#f2b01e"; ctx.fillRect(bx, by + 7, bw * Math.max(0, left - spend), 3);
+        if (spend > 0) { ctx.fillStyle = "rgba(242,176,30,.35)"; ctx.fillRect(bx + bw * (left - spend), by + 7, bw * spend, 3); }
       }
     ctx.globalAlpha = 1;
 

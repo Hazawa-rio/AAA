@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261227154440" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/chess.js": "20261227155132" });
 // #CB00064 黑白迷城（使用者 12/25，B 級）：8×8 棋盤上的戰鬥
 //   敵我都只能停在 64 個格子上（玩家照原本的移動距離、停在最近的空格子：battle.js 的 gridSnap／gridFix）
 //   棋子照西洋棋的規則移動和攻擊，攻擊都有紅框預告：
@@ -52,7 +52,7 @@
         wave: rm.pieces.map(([t, c, r]) => Object.assign({ kind: kindOf(side, t) }, center(c, r))),
       };
     }
-    R.CONFIG.rooms.chess = { legacyMove: true,        // 黑白迷城：維持舊的移動規則（使用者 12/27）
+    R.CONFIG.rooms.chess = {        // 黑白迷城：也用移動條（使用者 12/27）；格子上的移動照舊吸到格子中心
       name: "黑白迷城的棋盤", desc: "8×8 的棋盤", hidden: true, grid: G,
       walk: { x: G.x0, y: G.y0, w: G.sq * N, h: G.sq * N },
       help: D.help, variants,
@@ -70,7 +70,7 @@
           ctx.strokeStyle = "rgba(200,60,50,.8)"; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.strokeRect(ch.x - G.sq / 2 + 4, ch.y - G.sq / 2 + 4, G.sq - 8, G.sq - 8); ctx.setLineDash([]);
         }
         // 自己的回合：走得到的格子
-        if (B.phase === "player" && B.player.alive && B.player.ap >= B.cfg.moveCost) {
+        if (B.phase === "player" && B.player.alive && (B.barOn ? B.mvLeft(B.player) >= 6 : B.player.ap >= B.cfg.moveCost)) {
           const R0 = B.moveRadius(B.player) + 1;
           for (const p of B.gridCenters()) if (Math.hypot(p.x - B.player.x, p.y - B.player.y) <= R0 && Math.hypot(p.x - B.player.x, p.y - B.player.y) > 4 && B.gridFree(B.player, p)) {
             ctx.fillStyle = "rgba(60,160,110,.35)"; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.fill();
