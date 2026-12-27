@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261228043300" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -32,6 +32,7 @@
     gfRibbon: { stats: {} },
     // #HL07777 歡樂大王的樂透店（使用者 12/28）
     lotClover: { stats: {} },
+    bossGriffin: { stats: {} }, bossFrostFang: { stats: {} }, bossPaladinCrest: { stats: {} }, bossPhoenix: { stats: {} }, bossChimera: { stats: {} }, bossMandrake: { stats: {} }, bossSlimeCrown: { stats: {} }, bossKraken: { stats: {} },
     lotCrown: { stats: {}, onPerfect(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("歡樂大王的小王冠閃了一下——行動點 +1"); } } },
     lotBall: { stats: {}, dmgMult() { return this.lo + Math.random() * (this.hi - this.lo); } },
     // #AG00001 冒險者協會的道具屋（使用者 12/27）

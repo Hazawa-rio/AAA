@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228043300" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -200,6 +200,11 @@
         case "station":    // 時空驛站：掛著燈籠的木造驛站門，門楣上一塊「驛」字牌
           door(58, 92, "#6a3a1e", "#8a5232"); c.fillStyle = "#3a2214"; c.fillRect(x - 40, y - 118, 80, 18); c.fillStyle = "#f4d890"; c.font = "900 13px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("時空驛站", x, y - 109);
           c.fillStyle = ok ? `rgba(255,160,60,${0.8 + 0.2 * Math.sin(t / 240)})` : "#6a2a1a"; c.beginPath(); c.ellipse(x + 42, y - 84, 9, 12, 0, 0, Math.PI * 2); c.fill(); break;
+        case "guild":      // 冒險者協會（使用者 12/28：門上的字＝冒險者協會）：釘著鐵框的厚木門＋交叉的劍和盾
+          door(58, 92, "#5a3a1e", "#7a5230"); c.fillStyle = "#3a2214"; c.fillRect(x - 46, y - 118, 92, 18); c.fillStyle = "#f4d890"; c.font = "900 12px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("冒險者協會", x, y - 109);
+          c.strokeStyle = "#3a3a42"; c.lineWidth = 3; c.strokeRect(x - 52, y - 96, 104, 96); c.fillStyle = "#3a3a42"; for (const yy of [y - 70, y - 30]) c.fillRect(x - 52, yy, 104, 4);
+          c.strokeStyle = "#d8dce4"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 14, y - 64); c.lineTo(x + 14, y - 36); c.moveTo(x + 14, y - 64); c.lineTo(x - 14, y - 36); c.stroke();
+          c.fillStyle = ok ? "#c8a050" : "#6a5a3a"; c.beginPath(); c.moveTo(x - 9, y - 58); c.lineTo(x + 9, y - 58); c.lineTo(x + 9, y - 46); c.lineTo(x, y - 38); c.lineTo(x - 9, y - 46); c.closePath(); c.fill(); break;
         case "yong":       // 永® 休息站：白色的自動門＋青色的光條，門上是 永® 的標誌
           c.fillStyle = "#e8eef2"; c.fillRect(x - 40, y - 104, 80, 104); c.fillStyle = ok ? `rgba(80,230,240,${0.5 + 0.3 * Math.sin(t / 300)})` : "#3a4a52"; c.fillRect(x - 32, y - 96, 30, 96); c.fillRect(x + 2, y - 96, 30, 96);
           c.fillStyle = "#1a2a32"; c.fillRect(x - 26, y - 128, 52, 22); c.fillStyle = "#5ae8f0"; c.font = "900 14px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("永®", x, y - 117); break;
@@ -214,7 +219,7 @@
       const { trip, run, MAP, me } = api, CM = R.Commissions, here = trip.world, transit = this.isTransit(here);
       const tx = (trip.tx = trip.tx || {});
       T.arrive(here);
-      let near = null, asked = 0, hinted = false;
+      let near = null, asked = 0, hinted = false, guildChecked = false;
       const W = R.Commissions.WORLDS[here];
       const allDone = () => trip.accepted.every((x) => trip.done.includes(x));
       // 從通道進來的委託時空（browse）：地圖上標記可以接的委託人，走過去談話接取（一次最多 RULE.maxAccept 張）
@@ -276,6 +281,8 @@
         let pick = cands.filter((t) => Math.random() < (t.chance ?? RULE.worldChance));
         // guaranteeOnce（例如冒險者協會）：這一輪冒險還沒去過的話，一定會出現（出口照舊要正規化之後才看得到）
         const adv0 = R.Adventure?.get(); for (const t of cands) if (t.guaranteeOnce && !(adv0?.guaranteed || []).includes(t.id) && !pick.includes(t)) pick.push(t);         // chance：這個過渡時空出現的機率（例如時空驛站、永® 休息站比較難遇到）
+        // guildReturn（冒險者協會；使用者 12/28）：接了協會的打 Boss 懸賞／任務而且已經打倒了 → 一定會有回協會領獎勵的出口
+        if (R.Bounty?.guildReturn?.()) for (const t of cands) if (t.guildReturn && !pick.includes(t)) pick.push(t);
         if (!pick.length) { const c2 = cands.filter((t) => !t.chance); pick = [(c2.length ? c2 : cands)[Math.floor(Math.random() * (c2.length ? c2 : cands).length)]]; }        // 至少一個（優先挑一般的過渡時空）
         const fixedAt = spreadSpots(cands);
         tx.exits = pick.map((t, i) => {
@@ -330,6 +337,14 @@
           // 委託做完才有機會冒出出口（browse：至少接過一張而且都做完，或這裡已經沒有委託可以接）；意外跳級一進來就有
           // 使用者 12/24：出口不再看委託——一進委託時空就決定好（只在主場景擲；子場景的座標不一樣）
           if (!transit && !tx.rolled && !trip.scene) rollWorld();
+          // 出口擲過之後才打倒協會的 Boss：補上回冒險者協會的出口（每次載入地圖檢查一次）
+          if (!transit && tx.rolled && !trip.scene && !guildChecked) {
+            guildChecked = true;
+            if (R.Bounty?.guildReturn?.()) {
+              const cands = T.worldCandidates(here), g = cands.find((t) => t.guildReturn);
+              if (g && !(tx.exits || []).some((e) => e.to === g.id)) { const at = spreadSpots(cands)[g.id]; if (at) { tx.exits = [...(tx.exits || []), { to: g.id, x: at.x, y: at.y, label: g.name, hint: g.hint, obj: g.obj, at: Date.now() + 600, scene: null }]; api.save(); } }
+            }
+          }
           const exits = tx.exits || [];
           // 使用者 12/6：出口出現時不做任何提示（聲音、文字都沒有），只記下已經出現過
           for (const e of exits) if (visible(e) && !(tx.seen || []).includes(key(e))) { tx.seen = [...(tx.seen || []), key(e)]; api.save(); }

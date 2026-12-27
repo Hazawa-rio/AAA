@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261228043300" });
 // 懸賞與任務（使用者 12/26：時空驛站、永® 休息站）
 //   這一輪冒險共用：存在 R.Adventure 的 bounty（換時空、回酒館都還在；冒險結束就清掉）
 //   懸賞（時空驛站貼出）：boss＝打倒某個時空的 Boss（接下之後打倒才算）、item＝帶來某個時空的物品（行囊裡有就能交）
@@ -92,6 +92,8 @@
         s.quests.push(Object.assign({}, q, { start: s.c[q.type] || 0 })); return { ok: true, text: `接下任務：${q.text}` };
       }) || { ok: false, text: "（測試模式：沒有冒險進行中）" };
     },
+    // 冒險者協會（使用者 12/28）：協會的打 Boss 懸賞（guild）已經打倒、或協會任務「打倒 Boss」已經完成 → 出口一定有回協會的路
+    guildReturn() { const s = this.get(); if (!s) return false; return s.active.some((b) => b.guild && b.type === "boss" && b.done) || s.quests.some((q) => q.guild && q.type === "rpgBoss" && this.questLeft(q, s) <= 0); },
     questLeft(q, s = this.get()) { return Math.max(0, q.need - ((s?.c?.[q.type] || 0) - (q.start || 0))); },
     ready(b, run) { return b.type === "boss" ? !!b.done : (R.Bag?.count(run?.items || [], b.item) || 0) >= b.need; },
     // 交付：發獎勵到這一趟的 run（金幣、行囊）和寶物欄；fee＝金幣的手續費比例
@@ -141,7 +143,7 @@
     goals(run) {
       const s = this.get(); if (!s) return [];
       const out = [];
-      for (const b of s.active) out.push(["懸賞", `${bountyText(b)}${this.ready(b, run) ? "——可以交付了（時空驛站，或永® 休息站代收）" : ""}`]);
+      for (const b of s.active) out.push([b.guild ? "協會懸賞" : "懸賞", `${bountyText(b)}${this.ready(b, run) ? (b.guild ? "——可以交付了（回冒險者協會）" : "——可以交付了（時空驛站，或永® 休息站代收）") : ""}`]);
       for (const q of s.quests) { const l = this.questLeft(q, s); out.push([q.guild ? "協會任務" : "任務", `${q.text}${l ? `（還差 ${l}）` : q.guild ? "——完成了，回冒險者協會領取" : "——完成了，回驛站或休息站領取"}`]); }
       return out;
     },

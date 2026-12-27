@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lq98741.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lq98741.js": "20261228043300" });
 // #LQ98741 碎水（使用者 12/28）：大水珠、溺亡者的畫法（照使用者的兩張圖），溺亡者的敵人資料、戰鬥房間 lqField
 //   world.html、battle.html 都載入；數值在 js/data/lq98741.js
 //   大水珠：淡藍色、上圓下面滴著水的一團，兩個深藍的橢圓眼睛、一個小圓嘴（地圖上遊蕩，一碰就變水花）

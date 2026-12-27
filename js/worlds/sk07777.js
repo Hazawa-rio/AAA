@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261228043300" });
 // #SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   風之橋：一陣一陣地吹，亮著＝可以走，快停之前會閃；走到沒有島也沒有風的地方＝掉下去 → 落在下面的雲之島（扣血），點上升氣流回起點
 //   三座島上的風之水晶（點一下）→ 中央的島到神殿的風之橋出現 → 點天空之鐘＝正規化
@@ -15,7 +15,7 @@
     const LB = run.lastBattle;
     if (LB && LB.room === "isField" && LB.variant === "phoenix" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at;
-      if (LB.result === "win" && !q.won) { q.won = true; save(); setTimeout(() => api.dlg("天空神殿", { name: "天空神殿的不死鳥", face: "鳥", color: "#ff7a2a" }, api.esc(IS.D.phoenix.lines.win), "", "", true), 700); }
+      if (LB.result === "win" && !q.won) { q.won = true; const g = R.Items?.LIST?.bossPhoenix ? R.Items.give(api.CH.id, "bossPhoenix") : null; save(); setTimeout(() => api.dlg("天空神殿", { name: "天空神殿的不死鳥", face: "鳥", color: "#ff7a2a" }, api.esc(IS.D.phoenix.lines.win) + (g ? "<br><br>" + api.esc(g.ok ? `戰利品：${g.text}` : `戰利品「不死鳥的尾羽」：${g.text}`) : ""), "", "", true), 700); }      // 使用者 12/28：Boss 的戰利品＝特殊寶物
     }
     const lit = () => q.lit.filter(Boolean).length;
     const t0 = performance.now();

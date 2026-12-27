@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228043300" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -83,10 +83,20 @@ RPG.Data.add("isekai", {
       "bite": { "name": "聖劍", "ap": 1, "length": 130, "width": 96, "base": 20, "reaction": 0.95, "sound": "sounds/ilshu-slash.mp3" },
       "pounce": { "name": "盾擊衝鋒", "ap": 2, "length": 300, "width": 90, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
     "isHolyCommander": { "name": "聖騎士團長", "ai": "bossKit", "color": "#f2d048", "hp": 2600, "atk": 32, "df": 14, "spd": 11, "ap": 4, "r": 44, "bigBar": true },
+    "isChimera": {"name": "荒野的奇美拉", "ai": "bossKit", "color": "#c8702a", "hp": 2500, "atk": 31, "df": 11, "spd": 13, "ap": 4, "r": 50, "bigBar": true},
+    "isMandrake": {"name": "幽谷的曼陀羅花", "ai": "bossKit", "color": "#8a3ab8", "hp": 2400, "atk": 30, "df": 10, "spd": 6, "ap": 4, "r": 48, "bigBar": true},
+    "isMandrakeling": {"name": "曼陀羅的幼苗", "ai": "wolf", "color": "#a86ad8", "hp": 90, "atk": 14, "df": 3, "spd": 11, "ap": 3, "r": 20},
+    "isSlimeKing": {"name": "巨型史萊姆王", "ai": "bossKit", "color": "#3ab86a", "hp": 2800, "atk": 30, "df": 9, "spd": 9, "ap": 4, "r": 64, "bigBar": true, "sounds": {"move": "sounds/slime-move.mp3"}},
+    "isKraken": {"name": "深淵海怪", "ai": "bossKit", "color": "#4a2a6a", "hp": 3800, "atk": 34, "df": 12, "spd": 8, "ap": 5, "r": 60, "bigBar": true},
+    "isTentacle": {"name": "海怪的觸手", "ai": "wolf", "color": "#6a3a8a", "hp": 160, "atk": 18, "df": 5, "spd": 7, "ap": 3, "r": 24},
     "isPhoenix": { "name": "天空神殿的不死鳥", "ai": "phoenix", "fly": true, "color": "#ff7a2a", "hp": 3000, "atk": 33, "df": 11, "spd": 13, "ap": 5, "r": 42, "bigBar": true },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
+    "isChimera": {"help": "獅子撲擊：直線撲過來（往旁邊躲）；三頭齊吼：獅子、山羊、蛇三個頭一起吼出扇形（站在縫隙）；山羊的落雷：雷一道一道跟著你落下（一直移動）；蛇尾毒霧：留下會變大的毒霧；火焰吐息：繞著牠旋轉的火焰；生命剩一半時會「狂暴」清掉半個場地（站到另一半）", "keep": 220, "moves": [{"use": "line", "name": "獅子撲擊", "dash": true, "ap": 2, "cd": 0, "range": 600, "length": 520, "width": 110, "base": 23, "reaction": 0.95, "sound": "sounds/dino-roar.mp3", "words": ["（獅子的頭低吼了一聲）"]}, {"use": "fan", "name": "三頭齊吼", "n": 3, "spread": 50, "length": 600, "width": 70, "ap": 2, "cd": 1, "base": 20, "reaction": 1.0, "sound": "sounds/dino-roar.mp3"}, {"use": "follow", "name": "山羊的落雷", "n": 4, "gap": 0.45, "radius": 75, "ap": 2, "cd": 1, "base": 12, "reaction": 0.8}, {"use": "cloud", "name": "蛇尾毒霧", "radius": 85, "grow": 28, "ap": 1, "cd": 2, "base": 13}, {"use": "rotor", "name": "火焰吐息", "arms": 1, "steps": 5, "half": 14, "radius": 380, "gap": 0.32, "ap": 2, "cd": 1, "base": 18, "reaction": 0.8}, {"use": "half", "name": "狂暴", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3, "sound": "sounds/dino-roar.mp3"}], "phase2": {"line": "（三個頭同時抬起來，發出不一樣的叫聲）", "ap": 1}},
+    "isMandrake": {"help": "尖叫：以牠為中心的一大圈（跑出去）；纏繞的藤蔓：橫跨全場的平行長條（站在縫隙）；根刺：從地底一根一根跟著你刺上來（一直移動）；催眠花粉：留下會變大的花粉；種子彈：一圈種子落在你周圍；會長出曼陀羅的幼苗；生命剩一半時「絕命尖叫」清掉半個場地", "keep": 420, "moves": [{"use": "spin", "name": "尖叫", "radius": 260, "ap": 2, "cd": 1, "base": 22, "reaction": 1.0, "sound": "sounds/guan-chime.mp3", "words": ["（刺耳的尖叫）"]}, {"use": "lanes", "name": "纏繞的藤蔓", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 19, "reaction": 1.1}, {"use": "follow", "name": "根刺", "n": 5, "gap": 0.4, "radius": 65, "ap": 2, "cd": 0, "base": 11, "reaction": 0.8}, {"use": "cloud", "name": "催眠花粉", "radius": 90, "grow": 30, "ap": 1, "cd": 2, "base": 13}, {"use": "rain", "name": "種子彈", "pattern": "around", "n": 6, "radius": 65, "spread": 210, "stagger": 0.1, "ap": 2, "cd": 1, "base": 12, "reaction": 1.0}, {"use": "half", "name": "絕命尖叫", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 25, "reaction": 1.3, "sound": "sounds/guan-chime.mp3"}, {"use": "call", "kind": "isMandrakeling", "ap": 2, "max": 3, "n": 2, "line": "（地面鼓了起來，長出了好幾株小小的曼陀羅）"}], "phase2": {"line": "（花瓣全部張開了，露出一張扭曲的臉）", "ap": 1}},
+    "isSlimeKing": {"help": "王的重壓：在你腳下蓋上影子，下次輪到牠時整隻壓下來（先離開）；彈跳衝撞：直線彈過來；黏液雨：一圈黏液落在你周圍；酸液沼：留下會變大的酸液；會分裂出小史萊姆；生命剩一半時「大爆漿」清掉半個場地", "keep": 180, "moves": [{"use": "stamp", "name": "王的重壓", "n": 2, "radius": 130, "ap": 1, "cd": 1, "base": 28, "sound": "sounds/slime-slam.mp3"}, {"use": "line", "name": "彈跳衝撞", "dash": true, "ap": 2, "cd": 0, "range": 560, "length": 480, "width": 140, "base": 22, "reaction": 1.0, "sound": "sounds/slime-slam.mp3", "words": ["（噗嚕噗嚕）"]}, {"use": "rain", "name": "黏液雨", "pattern": "around", "n": 6, "radius": 75, "spread": 220, "stagger": 0.1, "ap": 2, "cd": 1, "base": 13, "reaction": 1.0}, {"use": "cloud", "name": "酸液沼", "radius": 95, "grow": 30, "ap": 1, "cd": 2, "base": 13}, {"use": "half", "name": "大爆漿", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3, "sound": "sounds/slime-slam.mp3"}, {"use": "call", "kind": "slime", "ap": 2, "max": 3, "n": 2, "line": "（史萊姆王的身體一抖，分裂出了小史萊姆）"}], "phase2": {"line": "（王冠歪了一邊，史萊姆王氣得整隻漲紅）", "ap": 1}},
+    "isKraken": {"help": "觸手橫掃：好幾條觸手繞著牠轉（跟著空隙走）；觸手拍擊：橫跨全場的平行長條（站在縫隙）；黑潮漩渦：把你拉過去再爆開；墨汁：留下會變大的墨；觸手追擊：一根一根跟著你拍下來（一直移動）；會伸出觸手；生命剩一半時「深淵海嘯」清掉半個場地", "keep": 300, "moves": [{"use": "rotor", "name": "觸手橫掃", "arms": 3, "steps": 4, "half": 13, "radius": 400, "gap": 0.35, "ap": 2, "cd": 1, "base": 20, "reaction": 0.8}, {"use": "lanes", "name": "觸手拍擊", "width": 50, "gap": 125, "ap": 2, "cd": 1, "base": 21, "reaction": 1.1, "sound": "sounds/slime-slam.mp3"}, {"use": "pull", "name": "黑潮漩渦", "dist": 170, "radius": 150, "ap": 2, "cd": 1, "range": 560, "base": 21, "reaction": 1.0}, {"use": "cloud", "name": "墨汁", "radius": 90, "grow": 30, "ap": 1, "cd": 2, "base": 14}, {"use": "follow", "name": "觸手追擊", "n": 5, "gap": 0.42, "radius": 70, "ap": 2, "cd": 0, "base": 12, "reaction": 0.8}, {"use": "half", "name": "深淵海嘯", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 28, "reaction": 1.3, "sound": "sounds/slime-slam.mp3"}, {"use": "call", "kind": "isTentacle", "ap": 2, "max": 3, "n": 2, "line": "（水面破開，又伸出了好幾條觸手）"}], "phase2": {"line": "（海面整個黑了下來，海怪睜開了第二隻眼睛）", "ap": 1}},
     "isGriffin": {
       "help": "俯衝：朝你直線衝過來，衝到終點（往旁邊躲）；連續俯衝：一次衝好幾下，每下重新瞄準；影子：在你腳下蓋上影子，下次輪到牠時從天上撲下來（先離開）；落羽：一圈羽毛落在你周圍；會叫來鷹身女妖；生命剩一半時更快",
       "keep": 260,
@@ -226,6 +236,16 @@ RPG.Data.add("isekai", {
     "hkRound1": { "name": "試煉・第一場：見習聖騎士", "ground": "arena", "xp": 420, "list": [["isTrainee", 400, 180], ["isTrainee", 640, 130], ["isTrainee", 880, 180]] },
     "hkRound2": { "name": "試煉・第二場：聖騎士", "ground": "arena", "xp": 620, "list": [["isPaladin", 480, 170], ["isPaladin", 800, 170]] },
     "hkRound3": { "name": "試煉・最終場：聖騎士團長", "ground": "arena", "xp": 2400, "boss": true, "list": [["isHolyCommander", 640, 160]] },
+    "chimera": {"name": "荒野的奇美拉", "ground": "waste", "xp": 2400, "boss": true, "list": [["isChimera", 640, 170]]},
+    "chWyrms": {"name": "荒野的幼龍", "ground": "waste", "xp": 420, "list": [["isWyrm", 470, 170], ["isWyrm", 810, 170]]},
+    "chSalamanders": {"name": "荒野的火蜥蜴", "ground": "waste", "xp": 420, "list": [["isSalamander", 470, 150], ["isSalamander", 810, 150]]},
+    "mandrake": {"name": "幽谷的曼陀羅花", "ground": "bloom", "xp": 2300, "boss": true, "list": [["isMandrake", 640, 180]]},
+    "mdSprouts": {"name": "曼陀羅的幼苗", "ground": "bloom", "xp": 360, "list": [["isMandrakeling", 420, 170], ["isMandrakeling", 640, 140], ["isMandrakeling", 860, 170]]},
+    "slimeKing": {"name": "巨型史萊姆王", "ground": "swamp", "xp": 2400, "boss": true, "list": [["isSlimeKing", 640, 190]]},
+    "slSlimes": {"name": "沼澤的大史萊姆", "ground": "swamp", "xp": 200, "list": [["slime", 420, 170], ["slime", 640, 140], ["slime", 860, 170]]},
+    "kraken": {"name": "深淵海怪", "ground": "abyss", "xp": 3600, "boss": true, "list": [["isKraken", 640, 170]]},
+    "abSerpents": {"name": "黑潮的海蛇", "ground": "abyss", "xp": 700, "list": [["isSerpent", 470, 170], ["isSerpent", 810, 170]]},
+    "abTentacles": {"name": "海怪的觸手", "ground": "abyss", "xp": 600, "list": [["isTentacle", 420, 170], ["isTentacle", 640, 130], ["isTentacle", 860, 170]]},
     "phoenix": { "name": "天空神殿的不死鳥", "ground": "isles", "xp": 3000, "boss": true, "list": [["isPhoenix", 640, 130]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
@@ -286,6 +306,10 @@ RPG.Data.add("isekai", {
   "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5, "ride": 420 },
   "lairs": {
     "_說明": "打 Boss 正規化的獨立時空（js/isekai-lair.js）：goal＝還沒正規化時的目標、warn＝挑戰前的警告、win＝打贏、done＝正規化之後",
+    "CH03030": {"name": "奇美拉的荒野", "goal": "打倒在荒野遊蕩的奇美拉", "warn": "獅子的頭先轉過來，接著是山羊的頭，最後是尾巴上的蛇——三雙眼睛同時盯住了你。", "win": "奇美拉的三個頭一個接一個垂了下來。荒野上第一次只聽得到風聲。", "done": "奇美拉倒下了，荒野安靜下來"},
+    "MD02020": {"name": "曼陀羅花的幽谷", "goal": "拔掉幽谷深處的曼陀羅花", "warn": "巨大的花苞慢慢轉向你。花瓣底下好像有一張嘴——它正在吸氣。", "win": "曼陀羅花最後一聲尖叫變成了嘆息，花瓣一片一片落下。幽谷裡的霧散了。", "done": "曼陀羅花枯萎了，幽谷的霧散了"},
+    "SL01010": {"name": "巨型史萊姆王的沼澤", "goal": "打倒沼澤的巨型史萊姆王", "warn": "沼澤中央那座綠色的小山動了一下——那是史萊姆王。頭上還戴著一頂小小的王冠。", "win": "史萊姆王「噗」地一聲癱成一大灘，王冠滾到了你的腳邊。", "done": "史萊姆王癱成一灘，沼澤平靜了"},
+    "AB09090": {"name": "深淵海怪的黑潮", "goal": "擊退從黑潮裡浮上來的深淵海怪", "warn": "黑色的海面鼓了起來。先是一條觸手，然後是十條——最後，一隻比船還大的眼睛浮出了水面。", "win": "深淵海怪的觸手一條條沉回海裡，黑潮退了，海水重新變回藍色。", "done": "深淵海怪沉回海底，黑潮退了"},
     "GR04040": {
       "name": "獅鷲的斷崖",
       "goal": "打倒在斷崖上築巢的獅鷲",

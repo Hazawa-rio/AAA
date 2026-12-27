@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ag00001.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ag00001.js": "20261228043300" });
 // 地圖：#AG00001 冒險者協會（過渡時空・RPG 主題；使用者 12/27）
 //   石牆、木地板的協會大廳：
 //     北牆：三座出發的傳送陣（委託告示板每次挑三個劍與魔法的國度，選一國＝那座傳送陣通往那裡；只連 RPG 主題）
@@ -24,6 +24,7 @@
     tables: [[640, 900], [960, 1000], [1280, 900], [700, 1130]].map(([x, y]) => ({ x: x - 60, y: y - 34, w: 120, h: 68 })),
     solids: [],
     arrive: { x: 1000, y: 1170 },
+    backDoor: { x: 120, y: 1190 },      // 使用者 12/28：後門＝離開到不是劍與魔法國度的時空
     portal: { x: -999, y: -999 },
     exits: [], randomSpots: [], noDelay: true,
     zone: { dy: 62, r: 46 },

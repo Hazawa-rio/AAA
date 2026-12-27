@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228043300" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -173,6 +173,34 @@ RPG.Data.add("worlds", {
     "summary": "一片終年不融的雪原。雪原深處睡著一頭冰霜巨狼，牠呼出的氣讓整片土地結冰，冰原狼群在雪地裡遊蕩。打倒巨狼，雪才會開始融。",
     "geography": ["南：雪原的入口", "中間：松樹林、冰原狼群", "北：冰霜巨狼的冰窩"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#5aa8d8", "ready": true, "style": "isekai"
+  },
+  "CH03030": {
+    "code": "#CH03030",
+    "name": "奇美拉的荒野",
+    "summary": "一片乾裂的荒野，到處是曬白的骨頭。這裡住著一隻奇美拉——獅子的身體、背上長著山羊頭、尾巴是一條蛇。幼龍和火蜥蜴都繞著牠的地盤走。",
+    "geography": ["南：荒野的入口", "中間：乾裂的土地、骨頭、幼龍和火蜥蜴", "北：奇美拉的巢（一圈岩石）"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#c8702a", "ready": true, "style": "isekai"
+  },
+  "MD02020": {
+    "code": "#MD02020",
+    "name": "曼陀羅花的幽谷",
+    "summary": "一座終年起霧的幽谷，開滿會發光的花。深處長著一株巨大的曼陀羅花，聽到它尖叫的人都睡著了，再也沒醒來。",
+    "geography": ["南：幽谷的入口", "中間：發光的花、霧、曼陀羅的幼苗", "北：巨大的曼陀羅花"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#8a3ab8", "ready": true, "style": "isekai"
+  },
+  "SL01010": {
+    "code": "#SL01010",
+    "name": "巨型史萊姆王的沼澤",
+    "summary": "一片冒著泡泡的沼澤，史萊姆多到踩不完。沼澤中央那座綠色的小山，其實是戴著王冠的巨型史萊姆王。",
+    "geography": ["南：沼澤的入口", "中間：一攤攤綠水、香蒲、史萊姆", "北：史萊姆王的綠水池"],
+    "rank": "A", "level": "建議 Lv 25～35", "color": "#3ab86a", "ready": true, "style": "isekai"
+  },
+  "AB09090": {
+    "code": "#AB09090",
+    "name": "深淵海怪的黑潮",
+    "summary": "海岸邊的海水變成了黑色。黑潮裡住著一隻深淵海怪，觸手會把靠近的船整艘拖下去。礁岩上爬滿了海蛇和斷掉還在動的觸手。",
+    "geography": ["南：礁岩的入口", "中間：黑色的礁岩、海蛇、觸手", "北：黑潮（深淵海怪）"],
+    "rank": "S", "level": "建議 Lv 35～45", "color": "#4a2a6a", "ready": true, "style": "isekai"
   },
   "ET11789": {
     "code": "#ET11789",
@@ -810,17 +838,19 @@ RPG.Data.add("transit.HL07777", {
 RPG.Data.add("transit.AG00001", {
   "id": "AG00001",
   "playable": true,
-  "obj": "station",
+  "obj": "guild",
   "chance": 0.35,
   "guaranteeOnce": true,
+  "guildReturn": true,
+  "// guildReturn": "使用者 12/28：接了協會的打 Boss 懸賞或任務、而且已經打倒 → 這個時空一定有回協會的出口（js/transit.js、R.Bounty.guildReturn）",
   "// guaranteeOnce": "使用者 12/27：在劍與魔法的國度（RPG 主題）完成正規化，這一輪冒險一定會有一次通往冒險者協會的出口",
   "hint": "一扇釘著鐵框的厚木門，上面掛著交叉的劍和盾",
   "name": "冒險者協會",
   "kind": "hub",
   "ring": 1.5,
   "ang": 290,
-  "enterFrom": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666", "HK00777", "GR04040", "FW06060"],
-  "links": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666", "HK00777", "GR04040", "FW06060"],
+  "enterFrom": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666", "HK00777", "GR04040", "FW06060", "CH03030", "MD02020", "SL01010", "AB09090"],
+  "links": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666", "HK00777", "GR04040", "FW06060", "CH03030", "MD02020", "SL01010", "AB09090"],
   "desc": "劍與魔法的國度之間的冒險者協會：委託告示板、討伐懸賞、協會任務、酒場，還有只在這裡賣的道具和寶物。只通往劍與魔法的國度。"
 });
 RPG.Data.add("transit.ST00001", {
@@ -872,6 +902,10 @@ RPG.Data.add("transit.YR00001", {
   "ring": 2.6,
   "ang": 192,
   "links": [
+    "AB09090",
+    "SL01010",
+    "MD02020",
+    "CH03030",
     "FW06060",
     "GR04040",
     "HK00777",

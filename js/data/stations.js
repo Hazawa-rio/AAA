@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228043300" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -47,6 +47,7 @@ RPG.Data.add("stations", {
 
   "// guild": "#AG00001 冒險者協會（使用者 12/27：RPG 主題的過渡時空，只連 RPG 主題的時空；功能和驛站一樣，加上專屬任務、專屬的寶物和道具）。台詞是 Claude 寫的（NPC）",
   "guild": {
+    "backDoor": "協會的後門。推開之後通往哪裡誰也說不準——只知道外面不會是劍與魔法的國度。",
     "board": { "name": "委託告示板", "face": "委", "color": "#8a5a2a", "greet": "從各個劍與魔法的國度送來的委託書。選一國，對面的傳送陣就會通往那裡。" },
     "bounty": { "name": "討伐懸賞", "face": "討", "color": "#a82a1a", "greet": "協會發出的討伐令和收集令——只收劍與魔法的國度的魔物。完成之後回到協會領賞。" },
     "quest": { "name": "協會任務", "face": "任", "color": "#2a6a8a", "greet": "冒險者協會的專屬任務。只有協會能交付，報酬也比較好。" },

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ag00001.js": "20261228041321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ag00001.js": "20261228043300" });
 // #AG00001 冒險者協會（過渡時空・RPG 主題；使用者 12/27）：地圖在 js/maps/ag00001.js，台詞在 js/data/stations.js 的 guild
 //   功能和時空驛站一樣（共用 js/worlds/st00001.js 的 R.makeStation）：
 //     委託告示板：每次挑三個劍與魔法的國度（RPG 主題），選一國＝那座傳送陣通往那裡（只連 RPG 主題）
@@ -74,6 +74,10 @@
     for (const t of MAP.tables) { ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.ellipse(t.x + t.w / 2, t.y + t.h / 2 + 8, t.w / 2, t.h / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#7a4a26"; ctx.beginPath(); ctx.ellipse(t.x + t.w / 2, t.y + t.h / 2, t.w / 2, t.h / 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#c8a050"; ctx.fillRect(t.x + t.w / 2 - 14, t.y + t.h / 2 - 12, 10, 16); ctx.fillRect(t.x + t.w / 2 + 6, t.y + t.h / 2 - 8, 10, 16); }
     // 進來的門（南）
     ctx.fillStyle = "#3a2214"; ctx.fillRect(930, MAP.h - 46, 140, 46); ctx.fillStyle = "#6a4024"; ctx.fillRect(938, MAP.h - 40, 60, 40); ctx.fillRect(1002, MAP.h - 40, 60, 40);
+    // 後門（西南角）：通往劍與魔法的國度以外的時空
+    { const D0 = MAP.backDoor; ctx.fillStyle = "#2a180c"; ctx.fillRect(D0.x - 40, D0.y - 100, 80, 100); ctx.fillStyle = "#5a3a20"; ctx.fillRect(D0.x - 32, D0.y - 92, 64, 92); ctx.strokeStyle = "#3a2214"; ctx.lineWidth = 2; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(D0.x - 32 + k * 16, D0.y - 92); ctx.lineTo(D0.x - 32 + k * 16, D0.y); ctx.stroke(); }
+      ctx.fillStyle = "#c8a050"; ctx.beginPath(); ctx.arc(D0.x + 20, D0.y - 46, 3, 0, Math.PI * 2); ctx.fill(); api.text("後門", D0.x, D0.y - 112, "#f4d890", 14, 900);
+      if (Math.hypot(me.x - D0.x, me.y - D0.y) < 180) api.text("點後門離開 ▲", D0.x, D0.y + 22, "#f4d890", 12, 900); }
     // 吊燈（火光）
     for (const x of [400, 1000, 1600]) { const k = 0.6 + 0.1 * Math.sin(now / 500 + x); const g = ctx.createRadialGradient(x, 640, 10, x, 640, 440); g.addColorStop(0, `rgba(255,190,110,${0.2 * k})`); g.addColorStop(1, "rgba(255,190,110,0)"); ctx.fillStyle = g; ctx.fillRect(x - 440, 220, 880, 880); }
   }
@@ -90,9 +94,25 @@
     goWord: (i) => `踏進第 ${i + 1} 座傳送陣`, door: (i) => `第 ${i + 1} 座傳送陣`,
     normalizeText: () => "冒險者協會：委託告示板選一國，從傳送陣出發（只通往劍與魔法的國度）。討伐懸賞、協會任務、酒場、道具屋也可以看看",
     worlds: () => (R.Bounty?.rpgWorlds() || []).filter((w) => R.Transit?.playable(w) && !SPECIAL.includes(w)),
-    bounties: () => R.Bounty?.genBounties(G().bountyPost, R.Bounty.rpgWorlds()),
+    bounties: () => (R.Bounty?.genBounties(G().bountyPost, R.Bounty.rpgWorlds()) || []).map((b) => ({ ...b, guild: true })),      // guild：回協會的出口（R.Bounty.guildReturn）
     quests: () => R.Bounty?.genQuests(G().quests.post, G().quests),
     drawFloor, drawNpc,
+    // 後門（使用者 12/28）：隨機到一個不是劍與魔法國度的時空（C～A 級，不含過渡時空、戰役）
+    click(H, p) {
+      const D0 = MAP.backDoor; if (Math.hypot(p.x - D0.x, p.y - (D0.y - 50)) > 70) return false;
+      H.api.goTo({ x: D0.x + 60, y: D0.y }, { type: "hook", reach: 80, fn: () => H.api.dlg("後門", { name: "後門", face: "門", color: "#5a3a20" }, H.api.esc(G().backDoor || "協會的後門。推開之後通往哪裡，連櫃台小姐也說不準——只知道不會是劍與魔法的國度。"), `<button type="button" class="primary" data-act="agBack">推開後門</button><button type="button" class="ghost" data-close>算了</button>`, "", true) });
+      return true;
+    },
+    act(H, a) {
+      if (a !== "agBack") return false;
+      const T = R.Transit, net = R.WorldNet?.build(), WS = R.Commissions?.WORLDS || {};
+      const pool = Object.keys(WS).filter((w) => !R.Bounty?.isRpg(w) && !WS[w].campaign && T.playable(w) && !T.isTransit(w) && (net?.nodes?.[w]?.ring ?? 9) <= 2);
+      const to = pick(pool); H.api.closePanel();
+      if (!to) { H.api.toast("後門外面什麼也沒有。"); return true; }
+      H.api.toast(`推開後門——通往 ${WS[to].code || to} ${WS[to].name || ""}`);
+      setTimeout(() => T.go(H.api.trip, H.api.run, to), 900);
+      return true;
+    },
     talk(H, n) {
       if (n.id === "reception") { H.api.dlg(n.name, { name: n.name, face: n.face, color: n.color }, H.api.esc(G().receptionist.greet) + "<br>" + H.api.esc(pick(G().receptionist.lines))); return true; }
       return false;
