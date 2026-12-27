@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261227213523" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261227213845" });
 // #SK07777 浮空島的天空神殿：最後的 Boss「天空神殿的不死鳥」（使用者 12/27）
 //   場地：幾座浮島，島和島之間隨機吹著來回的氣流（風之橋，可以走）；浮島會隨時降落、升起，降落和升起之前都會提示
 //     ・站在正在降落的島上（或腳下的氣流停了）→ 傳送到最近的浮島，扣血（D.fall × 最大生命）
@@ -27,7 +27,7 @@
     const isles = D.isles.map(([x, y, r], i) => ({ i, x, y, R: r, k: blob(i * 7 + 3), st: "up", until: t + rnd(8, 16) * 1000 + i * 1500 }));
     const lanes = D.links.map(([a, c], i) => ({ a, b: c, st: Math.random() < 0.6 ? "on" : "off", until: t + rnd(4, 12) * 1000, dir: Math.random() < 0.5 ? 1 : -1, i }));
     if (!lanes.some((L) => L.st === "on")) lanes[0].st = "on";
-    b._ph = { isles, lanes, fires: [], lastRound: 0, t0: t };
+    b._ph = { isles, lanes, t0: t };
   }
   const ok = (s) => s.st === "up" || s.st === "warnDown";
   function inIsle(s, x, y, m = 6) { return ok(s) && dist(x, y, s.x, s.y) < radiusAt(s, Math.atan2(y - s.y, x - s.x)) - m; }
@@ -74,7 +74,7 @@
       if (s.st === "up") {
         if (P.isles.filter((x) => x.st === "up").length > D.minUp) { s.st = "warnDown"; s.until = t + D.warn * 1000; }
         else s.until = t + rnd(3, 6) * 1000;
-      } else if (s.st === "warnDown") { s.st = "down"; s.until = t + sec(D.down); P.fires = P.fires.filter((f) => f.isle !== s.i); b.say("一座浮島沉進了雲海裡"); b.emit({ type: "sfx", sound: "sounds/dragon-wings.mp3" }); }
+      } else if (s.st === "warnDown") { s.st = "down"; s.until = t + sec(D.down); b.zones = b.zones.filter((z) => !(z.type === "fire" && z.isle === s.i && z.owner?.def?.ai === "phoenix")); b.say("一座浮島沉進了雲海裡"); b.emit({ type: "sfx", sound: "sounds/dragon-wings.mp3" }); }
       else if (s.st === "down") { s.st = "warnUp"; s.until = t + D.warnUp * 1000; }
       else { s.st = "up"; s.until = t + sec(D.up); b.say("一座浮島從雲海裡升了起來"); }
     }
@@ -93,14 +93,17 @@
     if (changed) b.emit();
   }
   // 火焰
+  // 火焰＝跟瑪莉卡的烈火之舞同一種場地效果（b.zones 的 type "fire"，畫法也一樣），只是放的人是不死鳥、燒的是你
+  const fires = (b) => b.zones.filter((z) => z.type === "fire" && z.owner?.def?.ai === "phoenix");
   function addFire(b, x, y, r = 40) {
-    const P = b._ph, s = isleAt(b, x, y); if (!P || !s) return;
-    if (P.fires.some((f) => dist(f.x, f.y, x, y) < r * 0.8)) { const f = P.fires.find((f) => dist(f.x, f.y, x, y) < r * 0.8); f.turns = D.fireTurns; return; }
-    P.fires.push({ x, y, r, turns: D.fireTurns, isle: s.i, t0: now() });
+    const s = isleAt(b, x, y), owner = b.units.find((u) => u.def?.ai === "phoenix"); if (!s || !owner) return;
+    const old = fires(b).find((f) => dist(f.x, f.y, x, y) < r * 0.8);
+    if (old) { old.turnsLeft = D.fireTurns; return; }
+    b.zones.push({ id: "pf" + Math.random().toString(36).slice(2, 7), type: "fire", owner, x, y, r, base: 0, turnsLeft: D.fireTurns, burned: {}, isle: s.i });
   }
   function burn(b, why) {
-    const p = b.player, P = b._ph; if (!P || !p.alive) return;
-    const f = P.fires.find((f) => dist(f.x, f.y, p.x, p.y) < f.r + (p.r || 20) * 0.5); if (!f) return;
+    const p = b.player; if (!b._ph || !p.alive) return;
+    const f = fires(b).find((f) => dist(f.x, f.y, p.x, p.y) < f.r + (p.r || 20) * 0.5); if (!f) return;
     if (p._phBurn === b.round + why) return; p._phBurn = b.round + why;
     const amt = Math.max(1, Math.round(p.maxHp * D.fire));
     p.hp = Math.max(1, p.hp - amt);
@@ -109,7 +112,7 @@
   }
 
   // ===== 招式 =====
-  function shout(b, u, key, big) { u.state.talk = { text: N[key] + "！", until: now() + 2000 }; b.say(`不死鳥：${N[key]}！`); if (big) b.emit({ type: "bossUlt", unit: u, text: N[key] }); b.emit({ type: "sfx", sound: "sounds/dragon-wings.mp3" }); }
+  function shout(b, u, key, big) { b.skillTag(u, N[key], 2.2); b.say(`不死鳥：${N[key]}！`); if (big) b.emit({ type: "bossUlt", unit: u, text: N[key] }); b.emit({ type: "sfx", sound: "sounds/dragon-wings.mp3" }); }
   async function feather(b, u) {
     shout(b, u, "feather");
     const p = b.player, a0 = Math.atan2(p.y - u.y, p.x - u.x), n = u.state.reborn ? 7 : 5;
@@ -183,9 +186,7 @@
     redirect(b, u, amount) { if (!u.state.reborn && amount >= u.hp) { amount = Math.max(0, u.hp - 1); rebirth(b, u); } return amount; },
     onAnyTurnStart(b, u, cur) {
       if (cur !== b.player || !b._ph) return;
-      const P = b._ph;
-      if (P.lastRound !== b.round) { P.lastRound = b.round; for (const f of P.fires) f.turns--; P.fires = P.fires.filter((f) => f.turns > 0); }
-      burn(b, "t");
+      burn(b, "t");      // 火焰的回合數照放置者（不死鳥）自己的回合算（b.tickZones），跟瑪莉卡的火一樣
     },
     async takeTurn(b, u) {
       if (!u.state.started) { u.state.started = true; b.say(LN.start); await b.wait(0.6); }
@@ -259,8 +260,6 @@
       if (warnD) { const k = 1 - (s.until - t) / (D.warn * 1000); c.lineWidth = 5; c.strokeStyle = `rgba(220,40,30,${0.5 + 0.5 * Math.sin(t / 90)})`; islePath(c, s, 1, sh, 0); c.stroke(); c.fillStyle = "rgba(200,30,20,.85)"; c.font = "900 30px sans-serif"; c.textAlign = "center"; c.fillText("▼", s.x + sh, s.y - s.R * 0.45 + Math.sin(t / 150) * 6); c.font = "700 13px 'Noto Sans TC',sans-serif"; c.fillText(`快沉下去了（${Math.max(0, (s.until - t) / 1000).toFixed(1)}）`, s.x + sh, s.y - s.R * 0.45 + 22); c.globalAlpha = k * 0.3; c.fillStyle = "#fff"; islePath(c, s, 1, sh, 0); c.fill(); }
       c.restore();
     }
-    // 火焰
-    for (const f of P.fires) { IS.fire(c, f.x, f.y + 10, t + f.x, f.r / 40); c.fillStyle = "rgba(255,90,20,.22)"; c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill(); }
   }
   // 不死鳥：燃燒的鳥（身體＋拍動的火焰翅膀＋長長的尾羽＋頭冠）
   const EA = (R.EnemyArt = R.EnemyArt || {});
@@ -287,7 +286,6 @@
     c.fillStyle = "#ffd84a"; c.beginPath(); c.moveTo(p.x - s * 0.1, y - s * 0.68); c.lineTo(p.x, y - s * 0.45); c.lineTo(p.x + s * 0.1, y - s * 0.68); c.fill();
     for (let i = -1; i <= 1; i++) { c.fillStyle = i ? "#ffb02a" : "#ff5a1a"; c.beginPath(); c.moveTo(p.x + i * s * 0.12, y - s * 1.0); c.quadraticCurveTo(p.x + i * s * 0.3, y - s * 1.4 + Math.sin(t / 150 + i) * 4, p.x + i * s * 0.05, y - s * 1.55); c.quadraticCurveTo(p.x, y - s * 1.2, p.x + i * s * 0.12, y - s * 1.0); c.fill(); }
     c.fillStyle = "#3a1a0a"; c.beginPath(); c.arc(p.x - s * 0.13, y - s * 0.8, 3.5, 0, Math.PI * 2); c.arc(p.x + s * 0.13, y - s * 0.8, 3.5, 0, Math.PI * 2); c.fill();
-    if (u.state?.talk && t < u.state.talk.until) { const tx = u.state.talk.text; c.font = "900 16px 'Noto Sans TC',sans-serif"; const w = c.measureText(tx).width + 22; c.fillStyle = "rgba(255,246,230,.96)"; c.strokeStyle = "#e85a1a"; c.lineWidth = 3; c.beginPath(); c.roundRect(p.x - w / 2, y - s * 2.3, w, 30, 8); c.fill(); c.stroke(); c.fillStyle = "#a83a0a"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(tx, p.x, y - s * 2.3 + 15); }
     c.restore();
   };
   EA.isPhoenix.top = 70;
@@ -308,7 +306,7 @@
       playerStart: { x: D.isles[3][0], y: D.isles[3][1] + 20 },
       noGround: "那裡是雲海，沒有可以站的地方",
       noPath: "中間沒有島也沒有氣流，走不過去",
-      help: `<b>天空神殿的不死鳥</b>：<br>・你只能站在<b>浮島</b>和<b>藍色的氣流</b>上，中間斷掉就走不過去。<br>・浮島會隨時<b>降落</b>（紅色閃爍＋▼倒數）、之後再<b>升起</b>（虛線＋▲）；氣流快停的時候會閃。站在正在降落的島、或腳下的氣流停了 → 被風吹到最近的浮島，<b>扣 ${Math.round(D.fall * 100)}% 生命</b>。<br>・不死鳥的招式會在島上留下<b>火焰</b>（持續 ${D.fireTurns} 回合）：回合開始站在火上、或走進火裡會燒傷 ${Math.round(D.fire * 100)}% 生命。<br>・${N.dive}（直線、留下一排火）、${N.feather}（扇形羽毛）、${N.burn}（你站的整座島燒起來）、${N.gust}（把你附近的氣流搧斷）。<br>・第一次被打倒時會<b>${N.rebirth}</b>重生，之後多一招${N.rain}。`,
+      help: `<b>天空神殿的不死鳥</b>：<br>・你只能站在<b>浮島</b>和<b>藍色的氣流</b>上，中間斷掉就走不過去。<br>・浮島會隨時<b>降落</b>（紅色閃爍＋▼倒數）、之後再<b>升起</b>（虛線＋▲）；氣流快停的時候會閃。站在正在降落的島、或腳下的氣流停了 → 被風吹到最近的浮島，<b>扣 ${Math.round(D.fall * 100)}% 生命</b>。<br>・不死鳥的招式會在島上留下<b>火焰</b>（持續 ${D.fireTurns} 回合，跟瑪莉卡的火焰一樣）：回合開始站在火上、或走進火裡會燒傷 ${Math.round(D.fire * 100)}% 生命。<br>・${N.dive}（直線、留下一排火）、${N.feather}（扇形羽毛）、${N.burn}（你站的整座島燒起來）、${N.gust}（把你附近的氣流搧斷）。<br>・第一次被打倒時會<b>${N.rebirth}</b>重生，之後多一招${N.rain}。`,
       walkFn: (b, x, y) => standable(b, x, y),
       rescue: (b, u) => rescue(b, u, false),
       onStart(b) {

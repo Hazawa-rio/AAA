@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227213523" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227213845" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1302,6 +1302,15 @@
       this.char.onEnemyAction?.(this, u, from);     // 玩家角色的強化對「敵人行動」的效果（例如慘白瘟疫）
     }
 
+    // 頭頂的招式名（使用者 12/27）：「魔狼 的撕咬」→「撕咬」；同一招連續預告只會刷新時間
+    skillTag(u, text, sec = 1.9) {
+      if (!u || !text) return;
+      const s = String(text).replace(new RegExp("^" + String(u.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*的"), "").replace(/^「|」$/g, "").trim();
+      const t = performance.now();
+      if (u._tag && u._tag.text === s && t < u._tag.until) { u._tag.until = t + sec * 1000; return; }
+      u._tag = { text: s, t0: t, until: t + sec * 1000 };
+      this.emit();
+    }
     // ---------- 預告攻擊 ----------
     // shape：rect（x,y,ang,length,width）/ sector（x,y,ang,half,radius）/ circle（x,y,radius）
     // 先顯示範圍、等 reaction 秒，再判定玩家有沒有在範圍內
@@ -1310,6 +1319,7 @@
     // once：同一招好幾個範圍共用的物件（{ hit: false }）——其中一個打中玩家之後，其他的不再打玩家（例如一排落點、十字交叉點）
     async telegraph(owner, t, { base, sound, label, missText, hitText, mult = 1, onHit, onAny, noDamage, quiet, once } = {}) {
       t.owner = owner;
+      if (owner && owner.team !== "player" && label) this.skillTag(owner, label);      // 敵人的招式名顯示在頭上
       t.total = t.reaction;
       t.deadline = performance.now() + t.reaction * 1000;
       this.threats.push(t);

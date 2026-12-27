@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227213523" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227213845" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -1627,7 +1627,7 @@
           ctx.fillStyle = i % 2 ? "rgba(255,140,30,.85)" : "rgba(255,210,90,.85)";
           ctx.beginPath(); ctx.moveTo(fx0 - 6, fy0); ctx.quadraticCurveTo(fx0 - 4, fy0 - h * 0.6, fx0 + Math.sin(now / 90 + i) * 3, fy0 - h); ctx.quadraticCurveTo(fx0 + 4, fy0 - h * 0.6, fx0 + 6, fy0); ctx.closePath(); ctx.fill();
         }
-        ctx.globalAlpha = 0.7; label(z.turnsLeft <= 0 ? "火焰・下次輪到你時熄滅" : `火焰・還有 ${z.turnsLeft} 回合`, z.x, z.y + z.r + 10, "#c8501a", 10); ctx.globalAlpha = 1;
+        ctx.globalAlpha = 0.7; label(z.turnsLeft <= 0 ? (z.owner?.team === "enemy" ? `火焰・下次輪到${z.owner.name}時熄滅` : "火焰・下次輪到你時熄滅") : `火焰・還有 ${z.turnsLeft} 回合`, z.x, z.y + z.r + 10, "#c8501a", 10); ctx.globalAlpha = 1;
       } else if (z.type === "gearField") {
         drawGearClock(z, now);
       }
@@ -2661,6 +2661,23 @@
     marks.forEach(([t, c], i) => label(t, p.x - (marks.length - 1) * 16 + i * 32, p.y + u.r + 44, c, 10));
   }
 
+  // 頭頂的招式名（使用者 12/27：比戰鬥紀錄清楚，敵人的招式一律顯示在頭上；B.skillTag 設定）
+  function drawSkillTags(now) {
+    for (const u of B.units) {
+      const g = u._tag; if (!g || now > g.until) continue;
+      if (u.state?.talk && now < u.state.talk.until) continue;      // 自己有對話框的 Boss（例如悠久神藏）用自己的
+      const p = pos(u), top = R.EnemyArt?.[u.kind]?.top ?? 16, y = Math.max(22, p.y - (u.r || 22) - top - 30);      // 太靠上就別超出畫面
+      const k = Math.min(1, (now - g.t0) / 140), fade = Math.min(1, (g.until - now) / 300), col = u.def?.color || "#c62828";
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(p.x, y); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
+      ctx.font = "900 15px 'Noto Sans TC', sans-serif"; const w = ctx.measureText(g.text).width + 22;
+      ctx.fillStyle = "rgba(255,253,246,.97)"; ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-w / 2, -15, w, 30, 9); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6, 15); ctx.lineTo(0, 23); ctx.lineTo(6, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,253,246,.97)"; ctx.fillRect(-7, 12, 14, 4);
+      ctx.fillStyle = "#3a1a10"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(g.text, 0, 1);
+      ctx.restore();
+    }
+  }
   function drawUnit(u, now) {
     if (u.def.host) return;                     // 不參戰的主持人由房間自己畫（例如大莊家斯賓沃迪）
     if (u.state?.casinoHidden) return;          // 被猜位子的杯子蓋住：看不見
@@ -3508,6 +3525,7 @@
         if (J.flash > 0.02 && u.alive && !u.def.bigBar) { const r = (u.r || 22) * 1.05; ctx.globalAlpha = J.flash * 0.75; ctx.fillStyle = "#fff"; roundRect(p.x - r, p.y - r, r * 2, r * 2, 6); ctx.fill(); ctx.globalAlpha = 1; }
         ctx.restore();
       });
+      drawSkillTags(now);
       // 死神的收割目標：紅色的瞄準圈
       for (const e of B.units) {
         const m = e.alive && e.state?.mark;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227213523" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261227213845" });
 // 角色：瑪莉卡（索德綜合學院埃里托德分校的優秀畢業生，用蛇腹劍）
 // 魔力角色：只有在「燃火狀態」下，普攻和所有技能才會花魔力
 // 被動「烈火之舞」：燃火狀態下，所有攻擊都會在攻擊範圍留下火焰；敵人在火焰裡移動、或回合開始時站在火焰裡，就會被燒傷（傷害隨攻擊力提高）
@@ -75,11 +75,11 @@
       if (b.player.alive) b.bark(b.player, "burn", 0.3);
       b.damage(b.player, e, z.base, 1, "（烈火之舞・燒傷）");
     },
-    inFire(b, x, y, r) { return b.zones.filter((z) => z.type === "fire" && R.dist(z.x, z.y, x, y) <= z.r + r * 0.5); },
+    inFire(b, x, y, r) { return b.zones.filter((z) => z.type === "fire" && z.owner?.team !== "enemy" && R.dist(z.x, z.y, x, y) <= z.r + r * 0.5); },
     // 敵人移動：走進或穿過火焰就燒傷
     onEnemyAction(b, e, from) {
       if (!from || !e.alive) return;
-      for (const z of b.zones) if (z.type === "fire" && R.geo.pointSeg(z.x, z.y, from.x, from.y, e.x, e.y) <= z.r + e.r * 0.5) this.burn(b, z, e);
+      for (const z of b.zones) if (z.type === "fire" && z.owner?.team !== "enemy" && R.geo.pointSeg(z.x, z.y, from.x, from.y, e.x, e.y) <= z.r + e.r * 0.5) this.burn(b, z, e);
     },
     onTurnStart(b, unit) {
       if (unit === b.player) {

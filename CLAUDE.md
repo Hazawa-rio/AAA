@@ -35,6 +35,12 @@
 
 ## 新增內容的步驟
 
+**動手前先找以前有沒有類似的做法**（使用者 12/27）：新的機制、特效、介面先搜尋專案裡有沒有做過類似的，能沿用就沿用，風格才統一。例如：
+- 場地火焰 → 瑪莉卡的烈火之舞（`b.zones` 的 `type: "fire"`，畫法在 `battle-ui.js` 的 `drawZones`）
+- 敵人的招式名 → 顯示在頭頂（`b.skillTag(u, 名字)`；`telegraph` 有 `label` 會自動顯示），不要只寫進戰鬥紀錄
+- 清單、布告欄、終端機、牌桌這類玩法 → `js/board-ui.js` 的 `R.BoardUI.open`，不要塞進對話框
+- 只能站在某些地方的戰鬥場地 → 房間的 `walkFn`／`rescue`（範本 `js/phoenix.js`）
+
 **新的頁面**
 1. 在根目錄建 `<名稱>.html`，照現有頁面的 `<head>`：`<meta name="build">`、`css/style.css`、需要的 js（`?v=` 版本號交給 `stamp_version.py` 蓋）。
 2. 頁面邏輯寫在 `js/<名稱>.js`，掛在全域 `window.RPG`（`const R = window.RPG`），不要用 ES module、不要引入打包工具。

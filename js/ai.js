@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227213523" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227213845" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -1243,7 +1243,7 @@
     if (st === "snipe") return b.enemyLunge(u, t, { ...S, name: "狙擊", length: shotRange(D), width: Math.round(S.width * 0.6), base: Math.round(S.base * 1.35), reaction: +(S.reaction + 0.45).toFixed(2) }, "狙擊", false);
     if (st === "burst") {
       b.enemySpend(u, S.ap);
-      b.say(`${u.name} 連射！`);
+      b.say(`${u.name} 連射！`); b.skillTag(u, "連射");
       const a0 = Math.atan2(t.y - u.y, t.x - u.x);
       u.facing = a0;
       for (let i = 0; i < 3 && u.alive && !b.dead; i++) {
@@ -1256,7 +1256,7 @@
     }
     if (st === "spread") {
       b.enemySpend(u, S.ap);
-      b.say(`${u.name} 準備散射！`);
+      b.say(`${u.name} 準備散射！`); b.skillTag(u, "散射");
       const a0 = Math.atan2(t.y - u.y, t.x - u.x);
       u.facing = a0;
       const shots = [-0.32, 0, 0.32].map((off) => {
@@ -1267,7 +1267,7 @@
     }
     if (st === "lob") {
       b.enemySpend(u, S.ap);
-      b.say(`${u.name} 往你腳下丟了東西！`);
+      b.say(`${u.name} 往你腳下丟了東西！`); b.skillTag(u, S.name || "投擲");
       u.facing = Math.atan2(t.y - u.y, t.x - u.x);
       return b.telegraph(u, { shape: "circle", x: t.x, y: t.y, radius: 80, reaction: +(S.reaction * 1.3).toFixed(2) }, { base: Math.round(S.base * 0.9), sound: S.sound, label: `${u.name} 的拋射` });
     }
