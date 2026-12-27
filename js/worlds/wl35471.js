@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227175636" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227181152" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -201,15 +201,24 @@
         const row = (cy, k) => { let o = ""; for (let i = 0; i < 7; i++) { const t = (i - 3) / 3, x = 60 + t * 40, y = cy + k * t * t * 14, big = i === 1 || i === 5; o += big ? `<path d="M${x - 5} ${y - k * 2} Q${x} ${y + k * 18} ${x + 5} ${y - k * 2} Z" fill="#4a1810"/>` : `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2.4" fill="#4a1810" opacity=".75"/>`; } return o; };
         return `<svg class="wl-fang" viewBox="0 0 120 90" aria-label="牙印">${row(26, 1)}${row(68, -1)}<circle cx="80" cy="36" r="6" fill="#e8d4a8" stroke="#2a0e08" stroke-width="2.4"/><path d="M80 29 L81 23 M86 35 L92 33 M75 40 L70 44 M84 41 L88 46" stroke="#2a0e08" stroke-width="1.6"/></svg>`;
       })();
-      const rows = wl.roster.map((id) => {
-        const O = outlawDef(id), o = wl.o[id], caught = wl.caught.includes(id), on = wl.target === id;
-        if (id === "morgan") return `<div class="wl-poster morgan${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>${FANG}<br><b class="wl-bounty">賞金 ${O.bounty}</b><br>
-          ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>你查到的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
-        return `<div class="wl-poster${caught ? " caught" : ""}${on ? " on" : ""}"><b>${esc(O.name)}</b> <span class="wl-stars">${stars(O.danger)}</span><br>
-          <small>${esc(O.poster)}</small><br><small>賞金 ${O.bounty}｜正規化 +${id === "morgan" && !O.ready ? "？" : Math.round(O.norm * 100) + "%"}｜${caught ? "已落網" : `最可能的藏身處 ${o.cands.length} 個`}</small><br>
-          ${caught ? "" : on ? "<i>正在搜查</i>" : btn("wlPick", "搜查這個人", ` data-id="${id}"`)}${o.log.length ? `<details><summary>已知的情報（${o.log.length}）</summary><small>${o.log.map(esc).join("<br>")}</small></details>` : ""}</div>`;
+      // 使用者 12/27：通緝令不用對話框，改成一面告示板的介面（一張一張的通緝海報）
+      const face = (O) => `<div class="wl-mug" style="--c:${O.color || "#6a4a2a"};--h:${O.hat || "#3a2a1a"}"><i class="hat"></i><span>${esc(O.face || "?")}</span></div>`;
+      const intel = (o, label) => o.log.length ? `<details class="wl-intel"><summary>${label}（${o.log.length}）</summary><ul>${o.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></details>` : `<p class="wl-intel none">還沒有情報</p>`;
+      const posters = wl.roster.map((id) => {
+        const O = outlawDef(id), o = wl.o[id], caught = wl.caught.includes(id), on = wl.target === id, fang = id === "morgan";
+        const stamp = caught ? `<b class="wl-stamp">已落網</b>` : on ? `<b class="wl-stamp on">搜查中</b>` : "";
+        const act = caught ? "" : on ? `<div class="wl-act on">正在搜查這個人</div>` : `<button type="button" class="primary wl-act" data-act="wlPick" data-id="${id}">搜查這個人</button>`;
+        return `<article class="wl-poster${fang ? " morgan" : ""}${caught ? " caught" : ""}${on ? " on" : ""}"><i class="pin"></i>
+          <header>WANTED<small>${fang ? "生死不論" : "活捉或死亡皆可"}</small></header>
+          ${fang ? FANG : face(O)}
+          <h3>${esc(O.name)}</h3><div class="wl-stars" title="危險程度">${stars(O.danger)}</div>
+          <div class="wl-bounty">賞金 <b>${O.bounty}</b> 金幣</div>
+          ${fang ? "" : `<p class="wl-desc">${esc(O.poster)}</p><div class="wl-meta"><span>正規化 +${Math.round(O.norm * 100)}%</span><span>${caught ? "已落網" : `可能的藏身處 ${o.cands.length} 個`}</span></div>`}
+          ${intel(o, fang ? "你查到的情報" : "已知的情報")}${act}${stamp}</article>`;
       }).join("");
-      api.dlg("通緝令", NPC("saloon"), `<div class="wl-board">${rows}</div>`, `<button type="button" class="ghost" data-close>離開</button>`, "", true);
+      const T = wl.target && outlawDef(wl.target);
+      api.openPanel("金馬刺酒館・通緝告示板", `<div class="wl-ui"><div class="wl-top"><span>${T ? `目前搜查：<b>${esc(T.name)}</b>` : "選一個人搜查——同時只能追一個"}</span><span>已落網 ${wl.caught.length} / ${wl.roster.length}</span></div><div class="wl-board">${posters}</div></div>`);
+      api.panel.classList.add("wl-ui-on"); api.afterClose(() => api.panel.classList.remove("wl-ui-on"));
     }
     // 賭桌：三戰兩勝的比大小（贏了：情報＋20 金幣）
     let poker = null;

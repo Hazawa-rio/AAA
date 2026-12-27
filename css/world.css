@@ -200,17 +200,9 @@ body.world-page #fit { margin: 0 auto; }
 .mini-btn.collapsed { bottom: 12px; }
 /* build */ :root { --build-css-world-css: "20261225233424"; }
 /* #WL35471 狂野之地：通緝令、賭桌 */
-.wl-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; max-height: 52vh; overflow: auto; font-size: 14px; line-height: 1.5; }
-.wl-poster { background: #f4e4c0; border: 2px solid #8a5a2a; border-radius: 4px; padding: 8px 10px; box-shadow: 2px 3px 0 rgba(90,50,20,.25); }
-.wl-poster.on { border-color: #c8281e; box-shadow: 0 0 0 3px rgba(200,40,30,.25); }
-.wl-poster.caught { opacity: .55; filter: grayscale(.6); }
-.wl-poster b { color: #5a2a10; }
-.wl-poster small { color: #5a4028; }
-.wl-poster button { margin-top: 6px; font-size: 13px; padding: 3px 10px; }
 .wl-stars { color: #c8281e; letter-spacing: 1px; }
 .wl-card { display: inline-block; min-width: 26px; padding: 2px 4px; border: 1.5px solid #3a2414; border-radius: 3px; background: #fff; text-align: center; font-weight: 900; }
 /* build */ :root { --build-css-world-css: "20261226003323"; }
-.wl-poster.morgan { text-align: center; background: #e8d4a8; }
 .wl-fang { width: 120px; height: 90px; display: inline-block; margin: 4px 0; }
 /* build */ :root { --build-css-world-css: "20261226003608"; }
 .wl-bounty { font-size: 18px; color: #8a1a10; letter-spacing: 1px; }
@@ -289,3 +281,36 @@ body.world-page #fit { margin: 0 auto; }
 .et-hint { font-size: 11px; color: #f4f4f0; background: rgba(20,26,30,.7); padding: 2px 10px; border-radius: 4px; }
 /* build */ :root { --build-css-world-css: "20261226191909"; }
 /* build */ :root { --build-css-world-css: "20261227175636"; }
+
+/* 狂野之地：通緝告示板（使用者 12/27：用介面，不用對話框） */
+#wxPanel.wl-ui-on .tv-card { width: min(1180px, calc(100% - 28px)); max-height: calc(100% - 28px); background: linear-gradient(#6b4423, #5a3818); border: 6px solid #3a2410; color: #f4e4c0; box-shadow: 0 12px 40px rgba(0,0,0,.5), inset 0 0 0 2px #8a5a2a; }
+#wxPanel.wl-ui-on .tv-card > header h2 { color: #f4d48a; letter-spacing: .1em; text-shadow: 0 2px 0 #2a1608; }
+#wxPanel.wl-ui-on .tv-card > header button { color: #f4e4c0; background: #3a2410; border: 1px solid #a87a4a; }
+.wl-ui { background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 2px, transparent 2px 46px); }
+.wl-top { display: flex; justify-content: space-between; gap: 12px; padding: 4px 6px 10px; font-size: 14px; color: #f0dcb0; }
+.wl-top b { color: #ffd77a; }
+.wl-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px 14px; max-height: 68vh; overflow: auto; padding: 10px 6px 14px; }
+.wl-poster { position: relative; background: radial-gradient(ellipse at 30% 20%, #f8ecd0, #ead6a6 70%, #d8bd84); color: #3a220e; border-radius: 2px; padding: 16px 12px 12px; text-align: center; box-shadow: 3px 5px 0 rgba(20,10,0,.35); font-size: 13px; line-height: 1.45; transform: rotate(var(--rot, -.6deg)); transition: transform .15s; }
+.wl-poster:nth-child(2n) { --rot: .8deg; } .wl-poster:nth-child(3n) { --rot: -1.2deg; }
+.wl-poster:hover { transform: rotate(0) translateY(-3px); }
+.wl-poster .pin { position: absolute; top: 5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e88, #8a1a1a); box-shadow: 1px 2px 2px rgba(0,0,0,.4); }
+.wl-poster header { font: 900 26px/1 Georgia, "Times New Roman", serif; letter-spacing: .12em; color: #4a1a08; border-bottom: 2px double #6a3a18; padding-bottom: 4px; margin-bottom: 8px; }
+.wl-poster header small { display: block; font: 600 11px/1.6 sans-serif; letter-spacing: .2em; color: #7a4a24; }
+.wl-mug { position: relative; width: 74px; height: 74px; margin: 4px auto 6px; border: 4px solid var(--c); border-radius: 6px; background: #fbf3df; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #fff8; }
+.wl-mug span { font-size: 32px; font-weight: 900; color: var(--c); }
+.wl-mug .hat { position: absolute; top: -12px; left: -10px; right: -10px; height: 12px; background: var(--h); border-radius: 50% 50% 3px 3px / 80% 80% 3px 3px; }
+.wl-poster .wl-fang { width: 110px; display: block; margin: 0 auto 4px; }
+.wl-poster h3 { margin: 4px 0 0; font-size: 15px; color: #4a1a08; }
+.wl-stars { color: #a8281a; letter-spacing: 2px; font-size: 13px; }
+.wl-bounty { margin: 4px 0; font-size: 13px; color: #5a3010; } .wl-bounty b { font: 900 22px Georgia, serif; color: #8a1a0a; }
+.wl-desc { margin: 4px 0; text-align: left; color: #4a3018; }
+.wl-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: #6a4a28; border-top: 1px dashed #a88a5a; padding-top: 4px; }
+.wl-intel { margin: 6px 0 0; text-align: left; font-size: 12px; } .wl-intel summary { cursor: pointer; color: #6a3a18; font-weight: 700; }
+.wl-intel ul { margin: 4px 0 0; padding-left: 16px; max-height: 120px; overflow: auto; } .wl-intel.none { color: #9a7a50; text-align: center; }
+.wl-act { margin-top: 8px; width: 100%; } div.wl-act.on { font-weight: 700; color: #a8281a; }
+.wl-poster.on { box-shadow: 0 0 0 3px #c8281e, 3px 5px 0 rgba(20,10,0,.35); }
+.wl-poster.caught { filter: grayscale(.7) brightness(.92); }
+.wl-stamp { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); border: 4px solid #b8201a; color: #b8201a; padding: 2px 14px; font-size: 26px; letter-spacing: .2em; border-radius: 6px; opacity: .85; pointer-events: none; white-space: nowrap; background: rgba(248,236,208,.35); }
+.wl-stamp.on { font-size: 18px; top: 18%; left: 78%; border-width: 3px; opacity: .7; }
+.wl-poster.morgan { background: radial-gradient(ellipse at 30% 20%, #efdcb0, #d8bd84 70%, #b8995a); }
+/* build */ :root { --build-css-world-css: "20261227181152"; }
