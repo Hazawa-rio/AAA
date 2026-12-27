@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228030831" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228031203" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -83,7 +83,7 @@ RPG.Data.add("stations", {
   "gas": {
     "clerk": { "name": "加油站的店員", "face": "店", "color": "#d8603a", "lines": ["要加油嗎？……喔，不是開車來的啊。", "零食在架子上，結帳找我就好。", "夕陽很漂亮吧？這裡的太陽好像一直都不下山。", "那台車？一直停在那裡，鑰匙插著。要坐就坐吧，反正會載你去某個地方。", "露天的桌子可以隨便坐，不用點東西。"] },
     "shop": { "name": "加油站的便利商店", "keeper": "加油站的店員", "color": "#d8603a", "greet": "歡迎光臨～零食飲料都在這裡。", "goods": ["rtHotdog", "rtChips", "rtCoffee", "rtEnergy", "colaCan", "potionHp"] },
-    "car": { "name": "七人座的休旅車", "text": "一台七人座的休旅車，鑰匙插在上面，引擎還是溫的。坐上去，它會載你去某個地方。", "go": "坐上休旅車——車子沿著夕陽的方向開出去" },
+    "car": { "name": "休旅車", "text": "一台休旅車，鑰匙插在上面，引擎還是溫的。坐上去，它會載你去某個地方。", "go": "坐上休旅車——車子沿著夕陽的方向開出去" },
     "rest": { "text": "在露天的桌子坐下來，看著紫紅色的夕陽。風有一點涼。", "heal": 1, "chat": "（之後可以在這裡和角色聊天、問問題）" },
     "arrive": "一間郊區的加油站。天空是紫紅色的，夕陽一直掛在遠處的山頭上。"
   },

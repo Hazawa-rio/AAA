@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217.js": "20261228030831" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217.js": "20261228031203" });
 // 地圖：#RT40217 逸世奇旅（過渡時空；使用者 12/28）
 //   郊區的加油站，天空是紫紅色的夕陽（太陽一直掛在遠處的山頭上）
 //   北邊：天空、遠山、橫過去的公路　中間：加油站的雨棚和兩座加油機　東邊：便利商店（店員、零食）
-//   西邊：露天桌椅（休息點）　南邊：七人座的休旅車（坐上去＝隨機前往某個時空）
+//   西邊：露天桌椅（休息點）　南邊：休旅車（七人座＝多人玩法一次最多 7 人；坐上去＝隨機前往某個時空）
 //   玩法在 js/worlds/rt40217.js，文字在 js/data/stations.js 的 gas
 (function () {
   const R = (window.RPG = window.RPG || {});

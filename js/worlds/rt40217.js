@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217.js": "20261228030831" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217.js": "20261228031203" });
 // #RT40217 逸世奇旅（過渡時空；使用者 12/28）：郊區的加油站、紫紅色的夕陽，挺單純的一個地方
 //   便利商店：買零食（MAP.shops，不用先做委託）　露天桌椅：坐下來休息（每次來一次，回滿生命）
 //     ・之後要在這裡和角色聊天（問角色問題、每次一個、不同地方問到不同問題）——還不用做，先留位置（rest.chat）
@@ -80,7 +80,6 @@
       ctx.fillStyle = "#f4c0a0"; for (let k = 0; k < 3; k++) ctx.fillRect(C.x + 44 + k * 66, C.y + 10, 54, 36);      // 映著夕陽的車窗
       ctx.fillStyle = "#1a1a20"; for (const x of [C.x + 60, C.x + C.w - 60]) { ctx.beginPath(); ctx.arc(x, C.y + C.h - 8, 22, 0, Math.PI * 2); ctx.fill(); }
       ctx.fillStyle = "#ffe8a0"; ctx.fillRect(C.x + C.w - 14, C.y + 56, 10, 18);
-      api.text("七人座的休旅車", C.x + C.w / 2, C.y - 18, "#fff0e0", 15, 900);
       // 整片的夕陽色調
       ctx.fillStyle = "rgba(200,60,110,.08)"; ctx.fillRect(0, 400, W, MAP.h - 400);
     }
