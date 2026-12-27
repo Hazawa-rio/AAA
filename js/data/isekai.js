@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228035336" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228041321" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -70,10 +70,61 @@ RPG.Data.add("isekai", {
       "pounce": { "name": "竄出水面", "ap": 2, "length": 380, "width": 70, "base": 28, "reaction": 1.0, "cooldown": 2, "sound": "sounds/snake-hiss.mp3" } },
     "isDrownedKing": { "name": "沉沒的國王", "ai": "bossKit", "color": "#2a6a8a", "hp": 3400, "atk": 35, "df": 13, "spd": 10, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDrowned"] },
     "ahHero": { "name": "轉生勇者・悠久神藏", "ai": "ahHero", "color": "#c8a02a", "hp": 3600, "atk": 34, "df": 12, "spd": 11, "ap": 5, "r": 40, "bigBar": true },
+    "// 12/28 魔物 Boss 的獨立時空": "使用者 12/28：劍與魔法的國度多一些打 Boss 正規化的獨立時空（協會的懸賞選項就越多）。數值、招式名是 Claude 定的",
+    "isGriffin": { "name": "斷崖的獅鷲", "ai": "bossKit", "fly": true, "color": "#c8902a", "hp": 2300, "atk": 30, "df": 10, "spd": 14, "ap": 4, "r": 46, "bigBar": true },
+    "isFrostWolf": { "name": "冰霜巨狼", "ai": "bossKit", "color": "#8ac8e8", "hp": 3600, "atk": 36, "df": 12, "spd": 13, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isIceWolf"] },
+    "isIceWolf": { "name": "冰原狼", "ai": "wolf", "color": "#a8d8f0", "hp": 150, "atk": 27, "df": 6, "spd": 14, "ap": 3, "r": 26, "flank": 0.8, "style": "frenzy", "trait": "pack",
+      "bite": { "name": "撕咬", "ap": 1, "length": 110, "width": 80, "base": 19, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3" },
+      "pounce": { "name": "飛撲", "ap": 2, "length": 330, "width": 70, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-bite.mp3" } },
+    "isTrainee": { "name": "見習聖騎士", "ai": "wolf", "color": "#c8b070", "hp": 130, "atk": 24, "df": 7, "spd": 11, "ap": 3, "r": 27, "flank": 0.6, "style": "charge", "trait": "ambush",
+      "bite": { "name": "斬擊", "ap": 1, "length": 120, "width": 86, "base": 17, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "突刺", "ap": 2, "length": 340, "width": 60, "base": 19, "reaction": 1.0, "cooldown": 2, "sound": "sounds/ilshu-slash.mp3" } },
+    "isPaladin": { "name": "聖騎士", "ai": "wolf", "color": "#e8d890", "hp": 230, "atk": 28, "df": 13, "spd": 9, "ap": 3, "r": 30, "flank": 0.3, "style": "charge", "trait": "armor",
+      "bite": { "name": "聖劍", "ap": 1, "length": 130, "width": 96, "base": 20, "reaction": 0.95, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "盾擊衝鋒", "ap": 2, "length": 300, "width": 90, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
+    "isHolyCommander": { "name": "聖騎士團長", "ai": "bossKit", "color": "#f2d048", "hp": 2600, "atk": 32, "df": 14, "spd": 11, "ap": 4, "r": 44, "bigBar": true },
     "isPhoenix": { "name": "天空神殿的不死鳥", "ai": "phoenix", "fly": true, "color": "#ff7a2a", "hp": 3000, "atk": 33, "df": 11, "spd": 13, "ap": 5, "r": 42, "bigBar": true },
     "isDragon": { "name": "古龍", "ai": "bossKit", "color": "#b8282a", "hp": 2600, "atk": 33, "df": 12, "spd": 11, "ap": 4, "r": 60, "bigBar": true, "sounds": { "move": "sounds/dragon-flap.mp3" } }
   },
   "kits": {
+    "isGriffin": {
+      "help": "俯衝：朝你直線衝過來，衝到終點（往旁邊躲）；連續俯衝：一次衝好幾下，每下重新瞄準；影子：在你腳下蓋上影子，下次輪到牠時從天上撲下來（先離開）；落羽：一圈羽毛落在你周圍；會叫來鷹身女妖；生命剩一半時更快",
+      "keep": 260,
+      "moves": [
+        { "use": "line", "name": "俯衝", "dash": true, "ap": 2, "cd": 0, "range": 640, "length": 560, "width": 100, "base": 22, "reaction": 0.95, "sound": "sounds/eagle-2.mp3", "words": ["（尖銳的鷹嘯）"] },
+        { "use": "chain", "name": "連續俯衝", "n": 3, "ap": 3, "cd": 2, "length": 420, "width": 90, "base": 14, "reaction": 0.85, "sound": "sounds/eagle-1.mp3" },
+        { "use": "stamp", "name": "影子", "radius": 110, "ap": 1, "cd": 1, "base": 26, "sound": "sounds/eagle-2.mp3" },
+        { "use": "rain", "name": "落羽", "pattern": "around", "n": 5, "radius": 70, "spread": 200, "stagger": 0.1, "ap": 2, "cd": 1, "base": 13, "reaction": 1.0 },
+        { "use": "call", "kind": "isHarpy", "ap": 2, "max": 2, "line": "（獅鷲長嘯一聲，鷹身女妖從崖邊飛了上來）" }
+      ],
+      "phase2": { "line": "（獅鷲的羽毛豎了起來，眼睛變成金色）", "ap": 1 }
+    },
+    "isFrostWolf": {
+      "help": "冰霜吐息：扇形的好幾道冰（站在縫隙）；冰柱：跟著你一根一根落下（一直移動）；寒霧：留下會慢慢變大的霧，每次輪到牠時炸一次；背後撕咬：瞬間繞到你背後咬一口（打中回血）；會叫來冰原狼；生命剩一半時會用雪崩（分界線一側全部清掉）",
+      "keep": 240,
+      "moves": [
+        { "use": "fan", "name": "冰霜吐息", "n": 5, "spread": 44, "length": 620, "width": 40, "ap": 2, "cd": 0, "base": 20, "reaction": 1.0, "sound": "sounds/dragon-wings.mp3", "words": ["（呼出的白氣凍住了地面）"] },
+        { "use": "follow", "name": "冰柱", "n": 4, "gap": 0.45, "radius": 70, "ap": 2, "cd": 1, "base": 11, "reaction": 0.8 },
+        { "use": "cloud", "name": "寒霧", "radius": 90, "grow": 30, "ap": 1, "cd": 2, "base": 14 },
+        { "use": "blink", "name": "背後撕咬", "ap": 2, "cd": 1, "behind": 90, "half": 60, "radius": 150, "base": 24, "reaction": 0.95, "sound": "sounds/wolf-bite.mp3" },
+        { "use": "half", "name": "雪崩", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3, "sound": "sounds/dragon-wings.mp3" },
+        { "use": "call", "kind": "isIceWolf", "ap": 2, "max": 2, "line": "（冰霜巨狼仰天長嚎，雪原上傳來狼群的回應）" }
+      ],
+      "phase2": { "line": "（暴風雪颳了起來，巨狼的毛結滿了冰）", "ap": 1 }
+    },
+    "isHolyCommander": {
+      "help": "聖十字：穿過你的十字長條（往斜的方向躲）；光之審判：橫跨全場的平行長條（站在縫隙）；盾之架勢：架起盾牌，這時打牠會被反擊（等牠的回合過了再打）；聖劍迴旋：身邊一圈；會叫來聖騎士；生命剩一半時會展開神聖領域（分界線一側全部清掉）",
+      "keep": 200,
+      "moves": [
+        { "use": "cross", "name": "聖十字", "ap": 2, "cd": 0, "length": 800, "width": 60, "base": 21, "reaction": 1.0, "sound": "sounds/guan-chime.mp3", "words": ["以聖光之名。", "試煉，開始。"] },
+        { "use": "lanes", "name": "光之審判", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 20, "reaction": 1.1, "sound": "sounds/guan-chime.mp3", "words": ["站穩了——光不會偏袒任何人。"] },
+        { "use": "stance", "name": "盾之架勢", "ap": 1, "cd": 2, "base": 22, "words": ["來吧，打過來。"] },
+        { "use": "spin", "name": "聖劍迴旋", "radius": 150, "ap": 2, "cd": 1, "base": 22, "reaction": 0.95, "sound": "sounds/ilshu-slash.mp3" },
+        { "use": "half", "name": "神聖領域", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 24, "reaction": 1.3, "sound": "sounds/guan-chime.mp3", "words": ["這裡是聖域。"] },
+        { "use": "call", "kind": "isPaladin", "ap": 2, "max": 1, "line": "騎士團，列陣！" }
+      ],
+      "phase2": { "line": "……不錯。那麼，我也拿出真本事吧。", "ap": 1 }
+    },
     "isDrownedKing": {
       "help": "海神的三叉戟：三根尖並排刺過來（站在縫隙），插進地裡炸出水花；潮浪：橫跨全場的平行長條（站在縫隙）；漩渦：把你拉過去再爆開；水滴：跟著你落下（一直移動）；會叫出溺死的騎士；生命剩一半時會用「海嘯」清掉半個場地（跨到另一邊）",
       "keep": 240,
@@ -167,6 +218,14 @@ RPG.Data.add("isekai", {
     "serpents": { "name": "海蛇", "ground": "sunken", "xp": 640, "list": [["isSerpent", 470, 170], ["isSerpent", 810, 170]] },
     "drownedKing": { "name": "沉沒的國王", "ground": "sunken", "xp": 3000, "boss": true, "list": [["isDrownedKing", 640, 200]] },
     "kamikura": { "name": "轉生勇者・悠久神藏", "ground": "forest", "xp": 3400, "boss": true, "list": [["ahHero", 640, 190]] },
+    "griffin": { "name": "斷崖的獅鷲", "ground": "cliff", "xp": 2200, "boss": true, "list": [["isGriffin", 640, 160]] },
+    "frostWolf": { "name": "冰霜巨狼", "ground": "frost", "xp": 3200, "boss": true, "list": [["isFrostWolf", 640, 170]] },
+    "iceWolves": { "name": "冰原狼", "ground": "frost", "xp": 260, "list": [["isIceWolf", 470, 170], ["isIceWolf", 810, 170]] },
+    "iceWolves3": { "name": "冰原狼群", "ground": "frost", "xp": 380, "list": [["isIceWolf", 400, 180], ["isIceWolf", 640, 130], ["isIceWolf", 880, 180]] },
+    "cliffHarpies": { "name": "崖邊的鷹身女妖", "ground": "cliff", "xp": 300, "list": [["isHarpy", 470, 170], ["isHarpy", 810, 170]] },
+    "hkRound1": { "name": "試煉・第一場：見習聖騎士", "ground": "arena", "xp": 420, "list": [["isTrainee", 400, 180], ["isTrainee", 640, 130], ["isTrainee", 880, 180]] },
+    "hkRound2": { "name": "試煉・第二場：聖騎士", "ground": "arena", "xp": 620, "list": [["isPaladin", 480, 170], ["isPaladin", 800, 170]] },
+    "hkRound3": { "name": "試煉・最終場：聖騎士團長", "ground": "arena", "xp": 2400, "boss": true, "list": [["isHolyCommander", 640, 160]] },
     "phoenix": { "name": "天空神殿的不死鳥", "ground": "isles", "xp": 3000, "boss": true, "list": [["isPhoenix", 640, 130]] },
     "dragon": { "name": "古龍", "ground": "lair", "xp": 2600, "boss": true, "list": [["isDragon", 640, 210]] }
   },
@@ -225,6 +284,43 @@ RPG.Data.add("isekai", {
   "tide": { "cycle": 40, "low": 0.42, "rise": 0.1, "high": 0.38, "flood": 0.5, "sweepDmg": 0.1 },
   "// sky": "浮空島的天空神殿（#SK07777）：風之橋 cycle 秒一輪、亮著 on 的比例、熄掉前 warn 秒會閃；掉下去扣 fallDmg（最大生命的比例）；grace＝剛進來／打完仗回來幾秒內不會掉；ride＝踏上風之橋後被風送過去的速度（像素／秒；使用者 12/27：自動送到走的方向）",
   "sky": { "cycle": 7, "on": 0.6, "warn": 1.2, "fallDmg": 0.12, "grace": 2.5, "ride": 420 },
+  "lairs": {
+    "_說明": "打 Boss 正規化的獨立時空（js/isekai-lair.js）：goal＝還沒正規化時的目標、warn＝挑戰前的警告、win＝打贏、done＝正規化之後",
+    "GR04040": {
+      "name": "獅鷲的斷崖",
+      "goal": "打倒在斷崖上築巢的獅鷲",
+      "warn": "巢裡的獅鷲抬起頭，金色的眼睛盯著你。翅膀一張開，整片斷崖都暗了下來。",
+      "win": "獅鷲摔進了巢裡，再也飛不起來。山谷的風安靜下來，商隊的鈴聲又能從斷崖下面經過了。",
+      "done": "斷崖的巢空了，商隊又能通過"
+    },
+    "FW06060": {
+      "name": "冰霜巨狼的雪原",
+      "goal": "打倒雪原深處的冰霜巨狼",
+      "warn": "冰霜巨狼慢慢站起來，呼出的白氣在空中結成冰晶。遠方傳來一聲接一聲的狼嚎——牠的狼群也醒了。",
+      "win": "巨狼倒在雪地裡，身上的冰一塊一塊融化。這是第一次，雪原上吹來了不那麼冷的風。",
+      "done": "冰霜巨狼倒下了，雪原開始融雪"
+    },
+    "HK00777": {
+      "name": "聖騎士的試煉場",
+      "goal": "通過聖騎士團的三場試煉",
+      "rounds": [
+        "第一場：見習聖騎士。他們還年輕，但人數比你多。",
+        "第二場：聖騎士。盾牌很硬，別從正面硬打。",
+        "最後一場：聖騎士團長。打贏他，你就是這座試煉場承認的人了。"
+      ],
+      "after": [
+        "見習聖騎士們收起了劍，向你行禮。下一場在等你。",
+        "聖騎士們退下了。看台上的騎士開始交頭接耳——團長站起來了。"
+      ],
+      "win": "團長單膝跪下，把劍插進沙地：「試煉結束。從今天起，這座試煉場記得你的名字。」",
+      "done": "通過了三場試煉",
+      "herald": [
+        "歡迎來到聖騎士的試煉場。這裡一共三場，一場一場打。",
+        "準備好了就到北邊的大門。輸了也沒關係，下次從同一場開始。",
+        "團長很少親自上場——你要是走到第三場，看台上的人都會站起來看。"
+      ]
+    }
+  },
   "phoenix": {
     "note": "使用者 12/27：天空神殿的最後 Boss。場地是會升起、降落的浮島（隨機用氣流連著）；不死鳥的火會留在島上。數值、招式名是 Claude 定的",
     "dive": 26, "feather": 12, "burn": 24, "rain": 20, "fire": 0.05, "fireTurns": 2, "fall": 0.1, "rebirth": 0.55,
