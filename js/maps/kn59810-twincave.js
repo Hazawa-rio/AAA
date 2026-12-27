@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-twincave.js": "20261228050939" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kn59810-twincave.js": "20261228065700" });
 // 地圖：#KN59810 孿神星的三個洞穴（twincave1～3）：延綿鱷住在裡面；深處有特殊的固方陣、能打撈的遺留物。
 //   其中一個洞穴（每趟隨機）的盡頭，有損壞的「窒礙難行號」。
 (function () {
