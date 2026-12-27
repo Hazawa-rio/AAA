@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227182004" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261227182453" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -21,7 +21,8 @@
     if (Math.random() >= chance) return;
     // 攻擊快到的時候才動（畫面上看起來是在攻擊靠近時閃開）
     const delay = info.speed ? Math.min(0.8, (near / info.speed) * 0.65) : 0.05;
-    const src = info.src, ang0 = Math.atan2(u.y - src.y, u.x - src.x), R0 = b.moveRadius(u);
+    const src = info.src, ang0 = Math.atan2(u.y - src.y, u.x - src.x);
+    b._dodging = true; const R0 = b.moveRadius(u); b._dodging = false;      // 閃避可以用到移動條見底（平常留給閃避的那段）
     const still = () => info.repredict().filter((h) => h === u || h.parent === u).length;
     const opts = [];
     for (const off of [Math.PI / 2, -Math.PI / 2, Math.PI / 3, -Math.PI / 3, (2 * Math.PI) / 3, (-2 * Math.PI) / 3, 0]) {
@@ -36,11 +37,22 @@
     if (!opts.length) return;
     // 看得清楚（攻擊從遠處來）就比較會選到好的方向，否則常常亂躲
     const sharp = V.minSharp + (V.maxSharp - V.minSharp) * k;
+    // 使用者 12/27：閃避也照怪物的傾向挑方向——同樣躲得掉的方向裡，kite 往遠離玩家的方向、chase／flank 繞著玩家、guard 往隊伍裡最強的那隻靠
+    const st = b.offTurnStyle ? b.offTurnStyle(u, true) : "none", P = b.player;
+    const lead = st === "guard" ? b.mainEnemies().filter((x) => x !== u && x.alive).sort((a2, c) => c.maxHp - a2.maxHp)[0] : null;
+    const pref = (o) => {
+      const nx = u.x + o.dx, ny = u.y + o.dy, d0 = R.dist(u.x, u.y, P.x, P.y), d1 = R.dist(nx, ny, P.x, P.y);
+      if (st === "kite") return d1 - d0;                                  // 越遠越好
+      if (st === "chase" || st === "flank") return -Math.abs(d1 - d0);     // 跟玩家的距離維持住（側閃）
+      if (st === "guard" && lead) return -R.dist(nx, ny, lead.x, lead.y);
+      return 0;
+    };
     let pick;
     if (Math.random() < sharp) {
       const best = Math.min(...opts.map((o) => o.left));
       const good = opts.filter((o) => o.left === best);
-      pick = good[Math.floor(Math.random() * good.length)];
+      if (st !== "none") { const top = Math.max(...good.map(pref)); const g2 = good.filter((o) => pref(o) >= top - 30); pick = g2[Math.floor(Math.random() * g2.length)]; }
+      else pick = good[Math.floor(Math.random() * good.length)];
     } else pick = opts[Math.floor(Math.random() * opts.length)];
     b.shiftGroup(u, pick.dx, pick.dy);
     u.ap -= cost; b.spendMv(u, Math.hypot(pick.dx, pick.dy));
@@ -50,6 +62,8 @@
     b.emit({ type: "move", unit: u });
     b.emit({ type: "enemyDodge", unit: u, group: b.group(u), delay, failed: !!pick.left });
   }
+
+  R.AI.dodge = dodge;      // 沒有自己 react 的 AI，只要 def.dodge 有設定，battle.js 的 enemyReact 也會用這個閃避
 
   // 史萊姆：低智力，只會在自己的回合把行動點全部用完（不會留點數）
   R.AI.slime = {

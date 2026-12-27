@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261227182004" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261227182453" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -46,7 +46,7 @@ RPG.Data.add("stations", {
 
   "// rest": "#YR00001 永® 休息站（永駐投資建立）",
   "rest": {
-    "terminal": { "name": "永® 查詢終端", "face": "永", "color": "#2ab8c8", "greet": "歡迎使用永® 查詢終端。請選擇您想查詢的魔物或物品，本系統將為您連接最近的時空。" },
+    "terminal": { "name": "永® 查詢終端", "face": "永", "color": "#2ab8c8", "greet": "歡迎使用永® 查詢終端。請輸入您想查詢的魔物或物品名稱，本系統將為您連接最近的時空。" },
     "quest": { "name": "永® 任務看板", "face": "任", "color": "#3a8ab8", "greet": "永® 誠摯邀請您參與以下委任工作。完成後請回到任一永® 據點或時空驛站領取報酬。" },
     "counter": { "name": "代收服務機器人", "face": "代", "color": "#8a8ab8", "greet": "您好。永® 代收服務可以替您交付時空驛站的懸賞。手續費為報酬的百分之十。" },
     "connectFee": 20,

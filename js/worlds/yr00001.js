@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261227182004" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261227182453" });
 // #YR00001 永® 休息站（過渡時空；使用者 12/26）：地圖在 js/maps/yr00001.js，懸賞、任務在 js/bounty.js，台詞、廣告在 js/data/stations.js
 //   未來風格，永駐投資建立；到處是永生計畫的廣告（看不出全貌）
 //   沒有懸賞單、不能用委託決定出口——查詢終端：查某個魔物或物品在哪個時空，付連線費（每輪冒險第一次免費）就連過去＝出口
@@ -27,13 +27,33 @@
     const worldsOfItem = (id) => { const E = R.CONFIG.enemies, out = []; for (const [w, l] of Object.entries(B?.BY_WORLD || {})) { if (w === "TRIAL" || !R.Transit?.playable(w)) continue; if (l.some((k) => (E[k]?.drops || []).some((d) => d.item === id))) out.push(w); } return out; };
     const freeLeft = () => !R.Adventure?.get()?.yongFree;
     let tab = "boss", leaving = false;
+    // 使用者 12/27：查詢終端改成搜尋引擎——打字查索引（魔物、物品一起），不再一次列出全部
+    let lastQ = "";
     function terminal(text) {
       const s = BO?.get(), wanted = new Set((s?.active || []).map((b) => b.kind || b.item));
-      let list;
-      if (tab === "boss") list = (BO?.bossPool() || []).sort((a, b) => (wanted.has(b.kind) - wanted.has(a.kind))).map((x) => `<button type="button" class="st-q${wanted.has(x.kind) ? " want" : ""}" data-act="yrQ" data-id="boss:${x.kind}">${esc(BO.eName(x.kind))}${wanted.has(x.kind) ? "（懸賞中）" : seen(x.kind) ? "" : "（未遭遇）"}</button>`);
-      else list = (BO?.itemPool() || []).sort((a, b) => (wanted.has(b.item) - wanted.has(a.item))).map((x) => `<button type="button" class="st-q${wanted.has(x.item) ? " want" : ""}" data-act="yrQ" data-id="item:${x.item}">${esc(BO.iName(x.item))}${wanted.has(x.item) ? "（懸賞中）" : ""}</button>`);
-      const tabs = `<span class="st-tabs">${btn("yrTab", "魔物", ` data-id="boss"`, tab === "boss" ? "primary" : "ghost")}${btn("yrTab", "物品", ` data-id="item"`, tab === "item" ? "primary" : "ghost")}</span>`;
-      R.BoardUI.open(api, { title: S.terminal.name, theme: "term", who: NPC("terminal"), text: esc(text || S.terminal.greet), body: `<div class="bd-term-head">&gt; 永® 時空查詢系統　<span>QUERY://${tab === "boss" ? "MONSTER" : "ITEM"}</span></div>${tabs}<span class="st-qlist">${list.join("")}</span>`, foot: `<small>連線費 ${S.connectFee} 金幣${freeLeft() ? "（本輪冒險首次連線免費！）" : ""}</small>` });
+      const idx = [
+        ...(BO?.bossPool() || []).map((x) => ({ k: "boss", id: x.kind, name: BO.eName(x.kind), want: wanted.has(x.kind), tag: seen(x.kind) ? "" : "未遭遇" })),
+        ...(BO?.itemPool() || []).map((x) => ({ k: "item", id: x.item, name: BO.iName(x.item), want: wanted.has(x.item), tag: "" })),
+      ];
+      const row = (e) => `<button type="button" class="yr-hit${e.want ? " want" : ""}" data-act="yrQ" data-id="${e.k}:${esc(e.id)}"><span class="yr-kind">${e.k === "boss" ? "魔物" : "物品"}</span><b>${esc(e.name)}</b>${e.want ? `<em>懸賞中</em>` : e.tag ? `<small>${e.tag}</small>` : ""}</button>`;
+      const wantRows = idx.filter((e) => e.want);
+      R.BoardUI.open(api, { title: S.terminal.name, theme: "term", who: NPC("terminal"), text: esc(text || S.terminal.greet), cls: "yr-search",
+        body: `<div class="bd-term-head">&gt; 永® 時空查詢系統　<span>INDEX：${idx.length} 筆</span></div>
+          <label class="yr-box"><span>QUERY&gt;</span><input type="search" id="yrInput" autocomplete="off" spellcheck="false" placeholder="輸入魔物或物品的名字（例如：史萊姆、羽毛）" value="${esc(lastQ)}"></label>
+          <div class="yr-hits" id="yrHits"></div>`,
+        foot: `<small>連線費 ${S.connectFee} 金幣${freeLeft() ? "（本輪冒險首次連線免費！）" : ""}　｜　Enter：查第一筆</small>` });
+      const inp = document.getElementById("yrInput"), out = document.getElementById("yrHits");
+      const norm = (t) => String(t).toLowerCase().replace(/[「」『』・\s]/g, "");
+      const render = () => {
+        const q = norm(inp.value); lastQ = inp.value;
+        if (!q) { out.innerHTML = wantRows.length ? `<div class="yr-sub">懸賞中的目標</div>${wantRows.map(row).join("")}` : `<div class="yr-sub">請輸入關鍵字。</div>`; return; }
+        const hits = idx.filter((e) => norm(e.name).includes(q)).sort((a, b) => (b.want - a.want) || (norm(a.name).indexOf(q) - norm(b.name).indexOf(q)) || a.name.length - b.name.length);
+        out.innerHTML = hits.length ? `<div class="yr-sub">找到 ${hits.length} 筆${hits.length > 12 ? "（顯示前 12 筆，請再輸入詳細一點）" : ""}</div>${hits.slice(0, 12).map(row).join("")}` : `<div class="yr-sub">查無「${esc(inp.value)}」。</div>`;
+      };
+      inp.addEventListener("input", render);
+      inp.addEventListener("keydown", (ev) => { ev.stopPropagation(); if (ev.key === "Enter") { const f = out.querySelector(".yr-hit"); if (f) f.click(); } });
+      inp.addEventListener("keyup", (ev) => ev.stopPropagation());
+      render(); setTimeout(() => inp.focus(), 50);
     }
     function result(kind, id) {
       const ws = kind === "boss" ? worldsOfKind(id) : worldsOfItem(id), nm = kind === "boss" ? BO.eName(id) : BO.iName(id);

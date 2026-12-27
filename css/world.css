@@ -387,3 +387,17 @@ body.world-page #fit { margin: 0 auto; }
 .pk-mid small { display: block; font-weight: 400; letter-spacing: 0; color: #d8e8d0; font-size: 12px; }
 #wxPanel.bd-felt .bd-foot { justify-content: center; }
 /* build */ :root { --build-css-world-css: "20261227182004"; }
+
+/* 永® 查詢終端：搜尋引擎（使用者 12/27） */
+.yr-box { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; padding: 8px 10px; border: 1px solid #3a9a6a; background: rgba(80,255,160,.05); border-radius: 4px; position: relative; z-index: 1; }
+.yr-box span { color: #5adf98; font-weight: 700; }
+.yr-box input { flex: 1; background: transparent; border: none; outline: none; color: #b8ffd8; font: 16px "Consolas", "Menlo", monospace; caret-color: #8affc0; }
+.yr-box input::placeholder { color: #3a8a5e; }
+.yr-hits { display: grid; align-content: start; gap: 4px; min-height: 120px; max-height: 44vh; overflow: auto; position: relative; z-index: 1; }
+.yr-sub { font-size: 12px; color: #5adf98; margin: 4px 0; }
+#wxPanel.bd-term .yr-hit { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 10px; border: 1px solid #1f5a3c; border-radius: 3px; font-family: inherit; color: #bfffdc; background: transparent; cursor: pointer; }
+#wxPanel.bd-term .yr-hit:hover, #wxPanel.bd-term .yr-hit:focus { background: rgba(80,255,160,.12); border-color: #8affc0; }
+.yr-kind { font-size: 11px; padding: 1px 6px; border: 1px solid #3a9a6a; border-radius: 2px; color: #5adf98; }
+.yr-hit b { flex: 1; font-weight: 400; } .yr-hit small { color: #3a8a5e; } .yr-hit em { font-style: normal; font-size: 12px; background: #8affc0; color: #0a1410; padding: 0 6px; border-radius: 2px; }
+#wxPanel.bd-term .yr-hit.want { border-color: #8affc0; }
+/* build */ :root { --build-css-world-css: "20261227182453"; }
