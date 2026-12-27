@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261228022936" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261228025810" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -15,6 +15,7 @@ RPG.Data.add("bag.items", {
   "agHolyWater": {"name": "聖水", "desc": "教會祝福過的水。戰鬥中使用：最近的敵人虛弱（傷害降低）2 回合", "color": "#a8d8f0", "icon": "drop", "stack": 5, "use": {"weak": 2}, "battle": true, "price": 60, "sell": 20},
   "agScroll": {"name": "守護卷軸", "desc": "念出上面的咒文，身邊浮現光之盾。戰鬥中使用：得到最大生命 25% 的護盾", "color": "#d8b84a", "icon": "paper", "stack": 5, "use": {"shield": 0.25}, "battle": true, "price": 75, "sell": 25},
   "agHaste": {"name": "疾風藥", "desc": "喝了腳步會變輕。戰鬥中使用：回復 2 點行動點", "color": "#58b368", "icon": "potion", "stack": 3, "use": {"ap": 2}, "battle": true, "price": 110, "sell": 35},
+  "lqHair": {"name": "濕漉漉的頭髮", "desc": "溺亡者留下的一撮頭髮，怎麼擰都還在滴水。不值什麼錢", "color": "#3a3a48", "icon": "drop", "stack": 20, "price": 0, "sell": 3},
   "// 歡樂大王的樂透店": "#HL07777 歡樂大王的樂透店抽到的道具（使用者 12/28）",
   "lotSurprise": {"name": "驚喜箱", "desc": "樂透的安慰獎。下次戰鬥開始時會自動打開——可能是全場攻擊、負面狀態、噴出小怪，也可能是增益", "color": "#e8402a", "icon": "cube", "stack": 3, "price": 0, "sell": 5},
   "lotTicket": {"name": "命運的出口券", "desc": "樂透的小獎。上面印著一個時空的代號——在可以離開的地方使用，就從那裡出發", "color": "#d8a838", "icon": "ticket", "stack": 1, "use": {"goto": "ticket"}, "field": true, "price": 0, "sell": 20},

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261228022936" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bestiary.js": "20261228025810" });
 // 魔物圖鑑（酒館桌上的那本書）：以時空分類列出會戰鬥的生物
 // 遇到過＝顯示名字；完成一次戰鬥（打贏）＝顯示技能和數值
 // 同一個物種可以出現在好幾個時空（例如奇儂鎮和科考隊森林邊的魔狼）；遇到、打贏的紀錄是全部時空共用的
@@ -15,7 +15,8 @@
     WL35471: ["wlGunman", "wlBrawler", "wlCoyote", "wlRattler", "wlVulture", "wlO_snakeBill", "wlO_drunkTom", "wlO_mcTwins0", "wlO_mcTwins1", "wlO_widowMartha", "wlO_hawk", "wlO_dynoDan", "wlO_preacher", "wlO_redRosa", "wlMorgan"],      // 狂野之地（12/26）
     NO09080: ["noFrozen", "noWolf", "noWaver", "noResponder"],
     iI31252: ["iiMelt", "iiCrowd", "iiFace"],      // 痛痛飛走了（12/26）      // 無人響應（12/26）
-    GF01225: ["giftClerk"],      // 危害禮品店（12/25）
+    GF01225: ["giftClerk"],
+    LQ98741: ["lqDrowned"],      // 碎水的裏時空「一攤死水」（12/28）      // 危害禮品店（12/25）
     PLATS: ["platsSofa", "platsBed", "platsWardrobe", "platsBookshelf", "platsLamp", "platsChair", "platsTable", "platsDrawer", "platsFlatpack", "platsBathtub"],      // 無人家具城（12/25）
     CB00064: ["cbBPawn", "cbBRook", "cbBBishop", "cbBKnight", "cbBQueen", "cbBKing", "cbWPawn", "cbWRook", "cbWBishop", "cbWKnight", "cbWQueen", "cbWKing"],      // 黑白迷城（12/25）
     CI00001: ["slime", "wolf", "alphaWolf", "jelly", "pirate", "pirateGunner", "pirateCaptain", "wildSlime", "wildSlimeKing"],      // 野生史萊姆：東邊的草原（12/24 併進奇儂鎮）

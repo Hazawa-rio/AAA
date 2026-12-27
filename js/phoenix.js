@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261228022936" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/phoenix.js": "20261228025810" });
 // #SK07777 浮空島的天空神殿：最後的 Boss「天空神殿的不死鳥」（使用者 12/27）
 //   場地：幾座浮島，島和島之間隨機吹著來回的氣流（風之橋，可以走）；浮島會隨時降落、升起，降落和升起之前都會提示
 //     ・站在正在降落的島上（或腳下的氣流停了）→ 傳送到最近的浮島，扣血（D.fall × 最大生命）

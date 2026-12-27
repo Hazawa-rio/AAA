@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228022936" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228025810" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -725,6 +725,21 @@ RPG.Data.add("worlds", {
     "color": "#8a6a3a",
     "ready": true
   }
+});
+RPG.Data.add("transit.LQ98741", {
+  "id": "LQ98741",
+  "playable": true,
+  "obj": "station",
+  "chance": 0.12,
+  "hint": "一扇磁磚門，門縫底下滲出一點水",
+  "name": "碎水",
+  "kind": "rest",
+  "ring": 1.2,
+  "ang": 160,
+  "enterFrom": "*",
+  "// enterFrom": "使用者 12/28：不分主題的過渡時空，哪裡都可能冒出入口（機率低）",
+  "links": [],
+  "desc": "規律整齊擺著大量浴缸的空間。泡進水池可以回血，某些浴缸裡有一點錢；黑色的浴缸是隨機出口。撞散太多大水珠的話……"
 });
 RPG.Data.add("transit.HL07777", {
   "id": "HL07777",
