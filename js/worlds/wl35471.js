@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227181152" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wl35471.js": "20261227182004" });
 // #WL35471 狂野之地（使用者 12/26，S 級）：地圖在 js/maps/wl35471.js，敵人和畫法在 js/wildland.js，資料在 js/data/wildland.js
 //   固定玩法：決定搜查對象（酒館的通緝令）→ 調查 → 追捕 → 戰鬥
 //   1. 每次進來，酒館貼出 rosterSize 張通緝令（隨機抽）＋傑德・「獠牙」・摩根；每個亡命徒藏在一個隨機的藏身處（這一趟固定，存在 run.wl）
@@ -223,15 +223,25 @@
     // 賭桌：三戰兩勝的比大小（贏了：情報＋20 金幣）
     let poker = null;
     function pokerShow(msg, P) {
-      const cards = (a) => a.map((v) => `<span class="wl-card">${["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"][v]}</span>`).join(" ");
+      // 使用者 12/27：賭桌改成牌桌介面（不用對話框）——上面山姆、下面你，最新翻的那張有翻牌動畫
+      const RK = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"], SU = ["♠", "♥", "♦", "♣"];
+      const card = (v, i, a, who) => { const s = SU[(v * 7 + i * 3 + (who === "me" ? 1 : 0)) % 4], red = s === "♥" || s === "♦", last = i === a.length - 1 && P.fresh;
+        const res = P.me[i] === undefined || P.sam[i] === undefined ? "" : (who === "me" ? P.me[i] > P.sam[i] : P.sam[i] > P.me[i]) ? " win" : P.me[i] === P.sam[i] ? " tie" : " lose";
+        return `<div class="pk-card${red ? " red" : ""}${last ? " flip" : ""}${res}"><b>${RK[v]}</b><i>${s}</i><b class="br">${RK[v]}</b></div>`; };
+      const hand = (a, who) => a.length ? a.map((v, i) => card(v, i, a, who)).join("") : `<div class="pk-card back"></div>`;
+      const pips = (n, cls) => [0, 1].map((i) => `<i class="pk-pip ${i < n ? cls : ""}"></i>`).join("");
       const done = P.win >= 2 || P.lose >= 2;
-      api.dlg("賭桌", NPC("poker"), `${msg}<br><br>你：${cards(P.me)}　山姆：${cards(P.sam)}<br>（${P.win} 勝 ${P.lose} 敗）`,
-        done ? `<button type="button" class="ghost" data-close>離開</button>` : btn("wlDeal", "翻牌"), "", true);
+      P.fresh = false;
+      R.BoardUI.open(api, { title: "金馬刺酒館・賭桌", theme: "felt", who: NPC("poker"), text: msg,
+        body: `<div class="pk-table"><div class="pk-side"><span class="pk-name">山姆 ${pips(P.lose, "red")}</span><div class="pk-hand">${hand(P.sam, "sam")}</div></div>
+          <div class="pk-mid">比大小・三戰兩勝<small>A 最小、K 最大；平手再翻一張</small></div>
+          <div class="pk-side"><div class="pk-hand">${hand(P.me, "me")}</div><span class="pk-name">你 ${pips(P.win, "gold")}</span></div></div>`,
+        foot: done ? `<button type="button" class="ghost" data-close>離開賭桌</button>` : btn("wlDeal", P.me.length ? "再翻一張" : "翻牌") });
     }
     function pokerDeal() {
       const P = poker; if (!P) return;
       const a = 1 + Math.floor(Math.random() * 13), b = 1 + Math.floor(Math.random() * 13);
-      P.me.push(a); P.sam.push(b);
+      P.me.push(a); P.sam.push(b); P.fresh = true;
       let msg = a > b ? "這把你贏了。" : a < b ? "山姆咧嘴笑了。" : "平手——再翻一張。";
       if (a > b) P.win++; else if (a < b) P.lose++;
       if (P.win >= 2) {

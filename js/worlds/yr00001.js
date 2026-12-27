@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261227181152" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/yr00001.js": "20261227182004" });
 // #YR00001 永® 休息站（過渡時空；使用者 12/26）：地圖在 js/maps/yr00001.js，懸賞、任務在 js/bounty.js，台詞、廣告在 js/data/stations.js
 //   未來風格，永駐投資建立；到處是永生計畫的廣告（看不出全貌）
 //   沒有懸賞單、不能用委託決定出口——查詢終端：查某個魔物或物品在哪個時空，付連線費（每輪冒險第一次免費）就連過去＝出口
@@ -33,12 +33,12 @@
       if (tab === "boss") list = (BO?.bossPool() || []).sort((a, b) => (wanted.has(b.kind) - wanted.has(a.kind))).map((x) => `<button type="button" class="st-q${wanted.has(x.kind) ? " want" : ""}" data-act="yrQ" data-id="boss:${x.kind}">${esc(BO.eName(x.kind))}${wanted.has(x.kind) ? "（懸賞中）" : seen(x.kind) ? "" : "（未遭遇）"}</button>`);
       else list = (BO?.itemPool() || []).sort((a, b) => (wanted.has(b.item) - wanted.has(a.item))).map((x) => `<button type="button" class="st-q${wanted.has(x.item) ? " want" : ""}" data-act="yrQ" data-id="item:${x.item}">${esc(BO.iName(x.item))}${wanted.has(x.item) ? "（懸賞中）" : ""}</button>`);
       const tabs = `<span class="st-tabs">${btn("yrTab", "魔物", ` data-id="boss"`, tab === "boss" ? "primary" : "ghost")}${btn("yrTab", "物品", ` data-id="item"`, tab === "item" ? "primary" : "ghost")}</span>`;
-      api.dlg(S.terminal.name, NPC("terminal"), `<span class="st-wrap">${esc(text || S.terminal.greet)}${tabs}<span class="st-qlist">${list.join("")}</span><small>連線費 ${S.connectFee} 金幣${freeLeft() ? "（本輪冒險首次連線免費！）" : ""}</small></span>`, close, "", true);
+      R.BoardUI.open(api, { title: S.terminal.name, theme: "term", who: NPC("terminal"), text: esc(text || S.terminal.greet), body: `<div class="bd-term-head">&gt; 永® 時空查詢系統　<span>QUERY://${tab === "boss" ? "MONSTER" : "ITEM"}</span></div>${tabs}<span class="st-qlist">${list.join("")}</span>`, foot: `<small>連線費 ${S.connectFee} 金幣${freeLeft() ? "（本輪冒險首次連線免費！）" : ""}</small>` });
     }
     function result(kind, id) {
       const ws = kind === "boss" ? worldsOfKind(id) : worldsOfItem(id), nm = kind === "boss" ? BO.eName(id) : BO.iName(id);
       const rows = ws.map((w) => { const W = R.Commissions?.WORLDS?.[w] || {}; return `<span class="st-card"><b>${esc(R.Transit.code(w))} ${esc(R.Transit.name(w))}</b><span class="st-body"><small>${esc(BO.rankOf(w))} 級</small></span>${btn("yrGo", freeLeft() ? "連接（首次免費）" : `連接（${S.connectFee} 金幣）`, ` data-id="${w}"`)}</span>`; }).join("");
-      api.dlg(S.terminal.name, NPC("terminal"), `<span class="st-wrap">查詢結果：「${esc(nm)}」位於以下時空。<span class="st-cards">${rows || "查無資料。"}</span></span>`, btn("yrBack", "重新查詢", "", "ghost") + close, "", true);
+      R.BoardUI.open(api, { title: S.terminal.name, theme: "term", who: NPC("terminal"), text: `查詢結果：「${esc(nm)}」位於以下時空。`, body: `<div class="bd-term-head">&gt; RESULT　<span>${ws.length} 筆</span></div><span class="st-cards">${rows || "<span class=\"bd-none\">查無資料。</span>"}</span>`, foot: btn("yrBack", "重新查詢", "", "ghost") });
     }
     function connect(w) {
       if (leaving) return;
@@ -49,8 +49,8 @@
       toast(`永® 連線中……目的地：${R.Transit.name(w)}。感謝您使用永® 服務。`);
       setTimeout(() => R.Transit.go(trip, run, w), 1100);
     }
-    function questPanel(text) { api.dlg(S.quest.name, NPC("quest"), `<span class="st-wrap">${esc(text || S.quest.greet)}${BO ? BO.cardsHtml({ posted: [], quests: yr.quests, run, esc, bounties: false }) : ""}</span>`, close, "", true); }
-    function counter(text) { api.dlg(S.counter.name, NPC("counter"), `<span class="st-wrap">${esc(text || S.counter.greet)}${BO ? BO.cardsHtml({ posted: [], quests: [], run, esc, showPost: false, quests: false, fee: D().bounty.fee }) : ""}</span>`, close, "", true); }
+    function questPanel(text) { R.BoardUI.open(api, { title: `${S.quest.name}・任務`, theme: "yong", who: NPC("quest"), text: esc(text || S.quest.greet), body: BO ? BO.cardsHtml({ posted: [], quests: yr.quests, run, esc, bounties: false }) : "" }); }
+    function counter(text) { R.BoardUI.open(api, { title: `${S.counter.name}・懸賞交付`, theme: "yong", who: NPC("counter"), text: esc(text || S.counter.greet), body: BO ? BO.cardsHtml({ posted: [], quests: [], run, esc, showPost: false, quests: false, fee: D().bounty.fee }) : "" }); }
 
     // 清潔機器人：慢慢地來回掃地
     const robot = MAP.npcs.find((n) => n.id === "robot"); let rt = 0;

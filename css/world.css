@@ -314,3 +314,76 @@ body.world-page #fit { margin: 0 auto; }
 .wl-stamp.on { font-size: 18px; top: 18%; left: 78%; border-width: 3px; opacity: .7; }
 .wl-poster.morgan { background: radial-gradient(ellipse at 30% 20%, #efdcb0, #d8bd84 70%, #b8995a); }
 /* build */ :root { --build-css-world-css: "20261227181152"; }
+
+/* 布告欄／終端機／賭桌介面（js/board-ui.js，使用者 12/27） */
+#wxPanel.bd-ui .tv-card { width: min(1080px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+.bd-who { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin-bottom: 10px; border-radius: 8px; background: rgba(255,255,255,.55); }
+.bd-who .face { flex: none; width: 38px; height: 38px; border: 3px solid; border-radius: 6px; display: grid; place-items: center; font-weight: 900; background: #fff; }
+.bd-who b { font-size: 13px; } .bd-who p { margin: 2px 0 0; font-size: 14px; line-height: 1.55; }
+.bd-body { max-height: 62vh; overflow: auto; }
+.bd-body .st-cards { max-height: none; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px 12px; }
+.bd-body .st-h { font-weight: 800; letter-spacing: .05em; }
+.bd-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+.bd-none { opacity: .7; }
+/* 軟木布告欄（時空驛站） */
+#wxPanel.bd-cork .tv-card { background: radial-gradient(circle at 20% 30%, #c89a62 0 1px, transparent 2px) 0 0/9px 9px, radial-gradient(circle at 70% 60%, #a8763e 0 1px, transparent 2px) 0 0/13px 13px, #b98a52; border: 10px solid #6a4424; box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 0 18px rgba(60,30,10,.45); }
+#wxPanel.bd-cork .tv-card > header h2 { color: #fff4dc; text-shadow: 0 2px 0 #4a2a10; }
+#wxPanel.bd-cork .tv-card > header button { background: #fff4dc; }
+#wxPanel.bd-cork .st-h { color: #fff4dc; text-shadow: 0 1px 0 #4a2a10; }
+#wxPanel.bd-cork .st-card { position: relative; background: #fffbea; border: none; border-radius: 2px; padding: 16px 12px 10px; box-shadow: 2px 4px 0 rgba(40,20,0,.3); transform: rotate(-.8deg); }
+#wxPanel.bd-cork .st-card:nth-child(2n) { transform: rotate(.9deg); background: #fff3c4; }
+#wxPanel.bd-cork .st-card:nth-child(3n) { background: #e8f4ff; }
+#wxPanel.bd-cork .st-card::before { content: ""; position: absolute; top: 4px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8fd0ff, #1a5a9a); box-shadow: 1px 2px 2px rgba(0,0,0,.35); }
+#wxPanel.bd-cork .st-card.post::before { background: radial-gradient(circle at 35% 35%, #ff9a8a, #a8281a); }
+#wxPanel.bd-cork .st-card.ready { box-shadow: 0 0 0 3px #2a8a4a, 2px 4px 0 rgba(40,20,0,.3); }
+#wxPanel.bd-cork .st-card > b { display: block; font-size: 12px; letter-spacing: .3em; color: #8a5a2a; border-bottom: 1px dashed #c8a878; margin-bottom: 4px; }
+/* 永®（休息站）：白色、青色的乾淨面板 */
+#wxPanel.bd-yong .tv-card { background: linear-gradient(#f7fbfc, #e6f2f4); border: 2px solid #2ab8c8; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,40,60,.35); }
+#wxPanel.bd-yong .tv-card > header h2 { color: #1a5a68; letter-spacing: .08em; }
+#wxPanel.bd-yong .tv-card > header h2::before { content: "永® "; color: #2ab8c8; }
+#wxPanel.bd-yong .bd-who { background: #fff; border: 1px solid #c8e8ec; }
+#wxPanel.bd-yong .st-h { color: #1a5a68; }
+#wxPanel.bd-yong .st-card { background: #fff; border: 1px solid #c8e8ec; border-left: 5px solid #2ab8c8; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,60,80,.08); }
+#wxPanel.bd-yong .st-card.ready { border-left-color: #2a9a5a; box-shadow: 0 0 0 2px rgba(42,154,90,.35); }
+#wxPanel.bd-yong .st-card > b { color: #2a8a9a; }
+/* 查詢終端：黑底綠字的螢幕 */
+#wxPanel.bd-term .tv-card { background: #0a1410; border: 10px solid #2a3236; border-radius: 16px; color: #8affc0; font-family: "Consolas", "Menlo", monospace; box-shadow: 0 12px 40px rgba(0,0,0,.55), inset 0 0 30px rgba(40,255,140,.12); }
+#wxPanel.bd-term .tv-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 6px; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+#wxPanel.bd-term .tv-card { position: relative; }
+#wxPanel.bd-term .tv-card > header h2 { color: #8affc0; text-shadow: 0 0 6px rgba(80,255,160,.6); }
+#wxPanel.bd-term .tv-card > header button, #wxPanel.bd-term button { background: transparent; color: #8affc0; border: 1px solid #3a9a6a; position: relative; z-index: 1; }
+#wxPanel.bd-term button.primary { background: #1a6a44; color: #eafff2; }
+#wxPanel.bd-term .bd-who { background: rgba(80,255,160,.06); border: 1px solid #1f5a3c; }
+#wxPanel.bd-term .bd-who .face { background: #0a1410; }
+#wxPanel.bd-term .bd-who p::after { content: "▌"; animation: bdBlink 1s steps(1) infinite; margin-left: 2px; }
+@keyframes bdBlink { 50% { opacity: 0; } }
+.bd-term-head { display: flex; justify-content: space-between; font-size: 13px; color: #5adf98; border-bottom: 1px solid #1f5a3c; padding-bottom: 4px; }
+#wxPanel.bd-term .st-q { background: transparent; color: #8affc0; border: 1px solid #2a7a52; border-radius: 3px; font-family: inherit; }
+#wxPanel.bd-term .st-q:hover { background: rgba(80,255,160,.12); }
+#wxPanel.bd-term .st-q.want { background: #8affc0; color: #0a1410; }
+#wxPanel.bd-term .st-qlist { max-height: 48vh; }
+#wxPanel.bd-term .st-card { background: rgba(80,255,160,.05); border: 1px solid #2a7a52; color: #bfffdc; }
+#wxPanel.bd-term small { color: #5adf98; }
+/* 賭桌：綠色絨布 */
+#wxPanel.bd-felt .tv-card { background: radial-gradient(ellipse at 50% 45%, #2f7a4a, #164a2a 75%); border: 12px solid #5a3418; border-radius: 26px; color: #f4ead0; box-shadow: 0 12px 40px rgba(0,0,0,.5), inset 0 0 0 2px #c8a052; width: min(760px, calc(100% - 28px)); }
+#wxPanel.bd-felt .tv-card > header h2 { color: #f4d48a; }
+#wxPanel.bd-felt .tv-card > header button { background: #f4ead0; }
+#wxPanel.bd-felt .bd-who { background: rgba(0,0,0,.25); color: #f4ead0; } #wxPanel.bd-felt .bd-who .face { background: #f4ead0; }
+.pk-table { display: grid; gap: 10px; padding: 6px 0; }
+.pk-side { display: grid; justify-items: center; gap: 6px; }
+.pk-name { font-weight: 800; letter-spacing: .1em; display: flex; align-items: center; gap: 6px; }
+.pk-pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #f4ead0; display: inline-block; }
+.pk-pip.gold { background: #f4c84a; border-color: #f4c84a; } .pk-pip.red { background: #e8463a; border-color: #e8463a; }
+.pk-hand { display: flex; gap: 10px; min-height: 112px; align-items: center; perspective: 600px; }
+.pk-card { position: relative; width: 74px; height: 104px; border-radius: 8px; background: #fffdf6; color: #1a1a1a; box-shadow: 2px 4px 0 rgba(0,0,0,.35); display: grid; place-items: center; }
+.pk-card.red { color: #c8281e; }
+.pk-card b { position: absolute; top: 5px; left: 7px; font: 900 17px Georgia, serif; } .pk-card b.br { top: auto; left: auto; bottom: 5px; right: 7px; transform: rotate(180deg); }
+.pk-card i { font-style: normal; font-size: 34px; }
+.pk-card.back { background: repeating-linear-gradient(45deg, #8a1a1a 0 6px, #a8282a 6px 12px); border: 4px solid #fffdf6; }
+.pk-card.win { box-shadow: 0 0 0 3px #f4c84a, 2px 4px 0 rgba(0,0,0,.35); } .pk-card.lose { opacity: .55; } .pk-card.tie { box-shadow: 0 0 0 3px #9ab8c8, 2px 4px 0 rgba(0,0,0,.35); }
+.pk-card.flip { animation: pkFlip .55s ease-out both; }
+@keyframes pkFlip { 0% { transform: rotateY(180deg) translateY(-20px); filter: brightness(.3); } 55% { filter: brightness(.3); } 100% { transform: none; filter: none; } }
+.pk-mid { text-align: center; font-weight: 800; letter-spacing: .15em; color: #f4d48a; border-top: 1px dashed rgba(244,212,138,.5); border-bottom: 1px dashed rgba(244,212,138,.5); padding: 6px 0; }
+.pk-mid small { display: block; font-weight: 400; letter-spacing: 0; color: #d8e8d0; font-size: 12px; }
+#wxPanel.bd-felt .bd-foot { justify-content: center; }
+/* build */ :root { --build-css-world-css: "20261227182004"; }
