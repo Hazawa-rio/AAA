@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227173244" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227174358" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -775,7 +775,8 @@
     //   flank＝你移動後繞到你的側面或背後
     //   guard＝回到隊伍裡最強的那隻（Boss／大隻的）身邊守著
     //   AI 有 offTurnMove 就照牠自己的
-    offTurnStyle(e) { return e.def.offTurn || (this.room.grid ? "none" : e.def.bigBar ? "none" : e.def.keep ? "kite" : "chase"); }
+    //   使用者 12/27：怪物不用跟著玩家一起動——預設全部 none，只有資料裡指定 offTurn 的怪物才會在回合外移動（閃避照舊看智力）
+    offTurnStyle(e) { return this.room.grid ? "none" : e.def.offTurn || "none"; }
     enemyOffTurnMove(actionId) {
       if (!this.barOn || this.offTurn() || this.phase !== "player") return;
       const p = this.player;
