@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227194947" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227195447" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -130,7 +130,7 @@ RPG.Data.add("worlds", {
     "name": "魔王軍的前線要塞",
     "summary": "魔王軍在山谷裡紮營的前線要塞。投石機已經對準了山另一頭的王都，指揮官的帳篷裡放著明天的攻城計畫。圍牆南邊有一個破洞——守衛還沒發現。",
     "geography": ["南：山坡、圍牆的破洞", "中間：一頂頂帳篷、巡邏的守衛", "北：三台投石機", "中間偏北：指揮帳篷（攻城計畫）"],
-    "rank": "A", "level": "建議 Lv 25～35", "color": "#5a2a3a", "ready": true, "style": "isekai"
+    "rank": "C", "level": "建議 Lv 1～10", "color": "#5a2a3a", "ready": true, "style": "isekai"
   },
   "SK07777": {
     "code": "#SK07777",
@@ -739,6 +739,7 @@ RPG.Data.add("transit.ST00001", {
   "links": [
     "EL07070",
     "HM00321",
+    "MF06666",
     "FY00721",
     "ET11789",
     "SM90142",
@@ -777,7 +778,6 @@ RPG.Data.add("transit.YR00001", {
     "AH00999",
     "SC00999",
     "SK07777",
-    "MF06666",
     "UP00404",
     "DR66666",
     "DN10010",
@@ -969,6 +969,7 @@ RPG.Data.add("transit.TR00089", {
   "ang": 128,
   "links": [
     "HM00321",
+    "MF06666",
     "ET11789",
     "TR00088",
     "BC00003",

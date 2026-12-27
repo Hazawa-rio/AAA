@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227194947" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261227195447" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
@@ -10,7 +10,7 @@ RPG.Data.add("isekai", {
       "bite": { "name": "生鏽的短刀", "ap": 1, "length": 90, "width": 64, "base": 15, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3" },
       "pounce": { "name": "跳過來砍", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3" } },
     "isGoblinArcher": { "name": "哥布林弓手", "ai": "gunner", "color": "#4a8a3a", "hp": 60, "atk": 18, "df": 4, "spd": 11, "ap": 3, "r": 22, "keep": 260, "style": "snipe", "trait": "evasive",
-      "shot": { "name": "歪歪的箭", "ranged": true, "ap": 2, "length": 560, "width": 26, "base": 14, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+      "shot": { "name": "歪歪的箭", "ranged": true, "ap": 2, "length": 560, "width": 26, "base": 14, "reaction": 1.0, "sound": "sounds/firsler-load.mp3" } },
     "isMimicB": { "name": "寶箱怪", "ai": "wolf", "color": "#b8822a", "hp": 110, "atk": 21, "df": 8, "spd": 9, "ap": 3, "r": 28, "flank": 0.3, "style": "charge", "trait": "ambush",
       "bite": { "name": "蓋子一咬", "ap": 1, "length": 100, "width": 80, "base": 18, "reaction": 0.8, "sound": "sounds/wolf-bite.mp3" },
       "pounce": { "name": "跳過來", "ap": 2, "length": 260, "width": 80, "base": 19, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
@@ -18,7 +18,7 @@ RPG.Data.add("isekai", {
       "bite": { "name": "骨劍", "ap": 1, "length": 110, "width": 70, "base": 19, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3" },
       "pounce": { "name": "喀啦喀啦衝過來", "ap": 2, "length": 300, "width": 70, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
     "isSkelArcher": { "name": "骷髏弓手", "ai": "gunner", "color": "#d8d2c0", "hp": 84, "atk": 24, "df": 5, "spd": 10, "ap": 3, "r": 24, "keep": 280, "style": "burst", "trait": "evasive",
-      "shot": { "name": "骨箭", "ranged": true, "ap": 2, "length": 600, "width": 26, "base": 18, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+      "shot": { "name": "骨箭", "ranged": true, "ap": 2, "length": 600, "width": 26, "base": 18, "reaction": 1.0, "sound": "sounds/firsler-load.mp3" } },
     "isGolem": { "name": "石魔像", "ai": "slime", "color": "#8a8478", "fill": "rgba(138,132,120,.2)", "hp": 170, "atk": 27, "df": 14, "spd": 6, "ap": 3, "r": 36, "block": true, "trait": "thickHide",
       "ram": { "name": "石拳", "ap": 1, "length": 110, "width": 90, "base": 22, "reaction": 0.9, "sound": "sounds/slime-ram.mp3" },
       "slam": { "name": "踏地", "ap": 2, "radius": 130, "range": 360, "base": 24, "cooldown": 2, "sound": "sounds/slime-slam.mp3" } },
@@ -51,11 +51,11 @@ RPG.Data.add("isekai", {
       "pounce": { "name": "跳過來", "ap": 2, "length": 280, "width": 80, "base": 28, "reaction": 0.95, "cooldown": 2, "sound": "sounds/slime-ram.mp3" } },
     "isUndeadKing": { "name": "骷髏王", "ai": "bossKit", "color": "#4a6ab8", "hp": 3000, "atk": 34, "df": 13, "spd": 11, "ap": 4, "r": 50, "bigBar": true, "meltOnDeath": ["isDeathKnight", "isBoneS"] },
     "isDemonPalm": { "name": "魔皇的手掌", "ai": "bossKit", "fly": true, "color": "#3ab8f0", "hp": 4400, "atk": 37, "df": 14, "spd": 13, "ap": 4, "r": 56, "bigBar": true },
-    "isOrc": { "name": "魔王軍的獸人兵", "ai": "wolf", "color": "#6a8a4a", "hp": 140, "atk": 26, "df": 9, "spd": 10, "ap": 3, "r": 28, "flank": 0.5, "style": "charge", "trait": "armor",
-      "bite": { "name": "大斧", "ap": 1, "length": 120, "width": 90, "base": 21, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3" },
-      "pounce": { "name": "衝撞", "ap": 2, "length": 320, "width": 80, "base": 23, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
-    "isDarkArcher": { "name": "魔王軍的暗精靈弓手", "ai": "gunner", "color": "#5a3a7a", "hp": 96, "atk": 25, "df": 5, "spd": 12, "ap": 3, "r": 24, "keep": 300, "style": "snipe", "trait": "evasive",
-      "shot": { "name": "黑羽箭", "ranged": true, "ap": 2, "length": 640, "width": 26, "base": 19, "reaction": 1.0, "sound": "sounds/pirate-gun.mp3" } },
+    "isOrc": { "name": "魔王軍的獸人兵", "ai": "wolf", "color": "#6a8a4a", "hp": 100, "atk": 20, "df": 6, "spd": 10, "ap": 3, "r": 28, "flank": 0.5, "style": "charge", "trait": "armor",
+      "bite": { "name": "大斧", "ap": 1, "length": 120, "width": 90, "base": 16, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3" },
+      "pounce": { "name": "衝撞", "ap": 2, "length": 320, "width": 80, "base": 18, "reaction": 1.0, "cooldown": 2, "sound": "sounds/robot-move.mp3" } },
+    "isDarkArcher": { "name": "魔王軍的暗精靈弓手", "ai": "gunner", "color": "#5a3a7a", "hp": 68, "atk": 19, "df": 4, "spd": 12, "ap": 3, "r": 24, "keep": 300, "style": "snipe", "trait": "evasive",
+      "shot": { "name": "黑羽箭", "ranged": true, "ap": 2, "length": 640, "width": 26, "base": 15, "reaction": 1.0, "sound": "sounds/firsler-load.mp3" } },
     "isHarpy": { "name": "鷹身女妖", "ai": "wolf", "fly": true, "color": "#c8a06a", "hp": 120, "atk": 26, "df": 5, "spd": 15, "ap": 3, "r": 25, "flank": 0.9, "style": "hitRun", "trait": "evasive",
       "bite": { "name": "利爪", "ap": 1, "length": 110, "width": 80, "base": 19, "reaction": 0.9, "sound": "sounds/eagle-1.mp3" },
       "pounce": { "name": "俯衝", "ap": 2, "length": 360, "width": 70, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/eagle-2.mp3" } },
@@ -157,8 +157,8 @@ RPG.Data.add("isekai", {
     "demonPalm": { "name": "魔皇的手掌", "ground": "ruin", "xp": 4200, "boss": true, "list": [["isDemonPalm", 640, 200]] },
     "farmSlimes": { "name": "偷吃作物的大史萊姆", "ground": "farm", "xp": 120, "list": [["slime", 480, 180], ["slime", 800, 180]] },
     "farmSlimes3": { "name": "史萊姆的大家族", "ground": "farm", "xp": 170, "list": [["slime", 380, 190], ["slime", 640, 140], ["slime", 900, 190]] },
-    "orcs": { "name": "巡邏的獸人兵", "ground": "camp", "xp": 330, "list": [["isOrc", 470, 180], ["isOrc", 810, 180]] },
-    "alarm": { "name": "警鐘響了！", "ground": "camp", "xp": 420, "list": [["isOrc", 380, 190], ["isDarkArcher", 640, 120], ["isOrc", 900, 190]] },
+    "orcs": { "name": "巡邏的獸人兵", "ground": "camp", "xp": 170, "list": [["isOrc", 470, 180], ["isOrc", 810, 180]] },
+    "alarm": { "name": "警鐘響了！", "ground": "camp", "xp": 230, "list": [["isOrc", 380, 190], ["isDarkArcher", 640, 120], ["isOrc", 900, 190]] },
     "harpies": { "name": "鷹身女妖", "ground": "sky", "xp": 380, "list": [["isHarpy", 470, 170], ["isHarpy", 810, 170]] },
     "harpies3": { "name": "鷹身女妖的群", "ground": "sky", "xp": 520, "list": [["isHarpy", 380, 190], ["isHarpy", 640, 120], ["isHarpy", 900, 190]] },
     "skyGuard": { "name": "神殿的守護石像", "ground": "sky", "xp": 560, "list": [["isSkyGuard", 640, 150], ["isHarpy", 420, 220]] },
