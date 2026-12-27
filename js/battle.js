@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227174748" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227175314" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -777,7 +777,7 @@
     //   guard＝回到隊伍裡最強的那隻（Boss／大隻的）身邊守著
     //   AI 有 offTurnMove 就照牠自己的
     //   使用者 12/27：怪物不只在你移動時才跟著動——在你的回合裡，牠們照自己的傾向、在任何時機（每隻各自隔一段隨機的時間）決定要不要移動
-    offTurnStyle(e) { return e.def.offTurn || (this.room.grid ? "none" : e.def.bigBar ? "none" : e.def.keep ? "kite" : "chase"); }
+    offTurnStyle(e) { return e.def.offTurn || (this.room.grid || e.def.bigBar || e.def.boss || e.def.parts || this.units.some((x) => x.parent === e) ? "none" : e.def.keep ? "kite" : "chase"); }      // Boss、有部位的（殲滅矩陣這種整體一起動的）回合外不動
     enemyOffTurnMove() {}      // （舊的：跟著玩家的每個動作動；改成下面的計時）
     startOffTurnMoves() {
       clearTimeout(this._otTimer);
@@ -797,6 +797,7 @@
       if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) < 40 || this.moveRadius(e) < 20) return;
       const A = R.AI[e.def.ai];
       if (A?.offTurnMove) return A.offTurnMove(this, e);
+      if (this.offTurnStyle(e) === "none") return;
       this._quietMove = true; try { this._offTurnStep(e, p); } finally { this._quietMove = false; }
       this.emit();
     }
