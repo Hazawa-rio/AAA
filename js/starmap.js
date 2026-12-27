@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261228073202" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261228073903" });
 // 星空圖（使用者 12/24：時空網改成「星空圖」——不是一開始就攤開的固定環狀圖，玩家越玩、解鎖越多的星和星線，跨輪保留）
 //   星＝時空（委託時空、過渡時空）；星線＝走過的通道
 //   點亮：
@@ -81,6 +81,18 @@
       const a = ((n.ang ?? hash(n.id) % 360) * Math.PI) / 180, rr = RING_R(n.ring ?? 0);
       pos[n.id] = { x: Math.cos(a) * rr, y: Math.sin(a) * rr * ELL };
     }
+    // 使用者 12/28：星空圖很大，盡量不要重疊——太靠近的星互相推開一點（固定的結果，每次打開都一樣）
+    { const ids = Object.keys(pos).sort(), MIN = 30;
+      for (let it = 0; it < 60; it++) {
+        let moved = false;
+        for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+          const A = pos[ids[i]], B = pos[ids[j]], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 0.01;
+          if (d >= MIN) continue;
+          const push = (MIN - d) / 2, ux = d > 0.01 ? dx / d : 1, uy = d > 0.01 ? dy / d : 0;
+          A.x -= ux * push; A.y -= uy * push; B.x += ux * push; B.y += uy * push; moved = true;
+        }
+        if (!moved) break;
+      } }
     let st = S.states(), sel = opt.sel || null, hov = null, view = { x: 0, y: 0, k: 1 }, raf = 0, alive = true, fitK = 1, zoomed = false;
     const bg = [];
     { let s = 12345; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 260; i++) bg.push({ x: rnd(), y: rnd(), r: rnd() * 1.3 + 0.2, a: rnd() * 0.6 + 0.15, p: rnd() * 6 }); }
@@ -130,6 +142,7 @@
         ctx.fillStyle = "#ffe2a8"; ctx.font = "700 11px 'Noto Sans TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText("酒館", c.x, c.y + 24); }
       // 星
       ctx.textAlign = "center";
+      const labels = [], stars = [];
       for (const [id, k] of Object.entries(st)) {
         const n = N.nodes[id], p = scr(pos[id]); if (!n) continue;
         const big = !n.transit, col = rankColor(id), tw = 0.85 + 0.15 * Math.sin(now / 500 + (hash(id) % 10));
@@ -144,8 +157,25 @@
         ctx.globalAlpha = 1; ctx.fillStyle = big ? "#fff" : "#dfe6ff"; starShape(p.x, p.y, rr, big ? 4 : 4); ctx.fill();
         ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 0.32, 0, Math.PI * 2); ctx.fill();
         if (id === sel) { ctx.strokeStyle = "#ffe2a8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, rr + 6 + Math.sin(now / 250) * 1.5, 0, Math.PI * 2); ctx.stroke(); }
-        if (big || id === hov || id === sel || view.k > fitK * 1.7) { ctx.fillStyle = "rgba(235,238,255,.9)"; ctx.font = `${id === sel ? 700 : 500} 11px 'Noto Sans TC', sans-serif`; ctx.fillText(n.name, p.x, p.y + rr + 13); }
+        if (big || id === hov || id === sel || view.k > fitK * 1.7) labels.push({ id, n, p, rr, pri: id === sel ? 3 : id === hov ? 2 : big ? 1 : 0 });
+        stars.push({ x: p.x, y: p.y, r: rr });
       }
+      // 名字：照重要程度一個一個放（選中、滑鼠指著的先放），試下、上、右、左、斜角；都會蓋到別的名字或星就不寫（選中、指著的一定寫）
+      labels.sort((a, b) => b.pri - a.pri || a.p.y - b.p.y);
+      const boxes = [], hit = (b) => boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y) || stars.some((st0) => st0.x > b.x - st0.r * 0.6 && st0.x < b.x + b.w + st0.r * 0.6 && st0.y > b.y - st0.r * 0.6 && st0.y < b.y + b.h + st0.r * 0.6);
+      ctx.textBaseline = "middle";
+      for (const L of labels) {
+        ctx.font = `${L.id === L.sel ? 700 : L.pri === 3 ? 700 : 500} 11px 'Noto Sans TC', sans-serif`;
+        const w = ctx.measureText(L.n.name).width + 4, h = 14, g0 = L.rr + 4, { x, y } = L.p;
+        const C = [[x - w / 2, y + g0], [x - w / 2, y - g0 - h], [x + g0, y - h / 2], [x - g0 - w, y - h / 2], [x + g0 * 0.7, y + g0 * 0.7], [x - g0 * 0.7 - w, y + g0 * 0.7], [x + g0 * 0.7, y - g0 * 0.7 - h], [x - g0 * 0.7 - w, y - g0 * 0.7 - h]];
+        let at = null;
+        for (const [bx, by] of C) { const b = { x: bx, y: by, w, h }; if (!hit(b)) { at = b; break; } }
+        if (!at) { if (L.pri < 2) continue; at = { x: C[0][0], y: C[0][1], w, h }; }
+        boxes.push(at);
+        if (L.pri >= 2) { ctx.fillStyle = "rgba(8,8,24,.75)"; ctx.fillRect(at.x - 2, at.y, at.w + 4, at.h); }
+        ctx.fillStyle = L.pri >= 2 ? "#ffe2a8" : "rgba(235,238,255,.9)"; ctx.textAlign = "center"; ctx.fillText(L.n.name, at.x + at.w / 2, at.y + h / 2 + 0.5);
+      }
+      ctx.textBaseline = "alphabetic";
       raf = requestAnimationFrame(draw);
     }
     function pick(e) {

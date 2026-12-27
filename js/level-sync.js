@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261228073202" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20261228073903" });
 // 等級同步（使用者 12/6：「降低 C 到 SSS 之間被等級綁死」）
 //   地圖探索的戰鬥：敵人的強度照「玩家的等級」動態調整（多人＝取最高的那位），
 //   所以等級高的人回到前面的時空也不能輾壓；等級低的人跑到後面的時空，敵人也會照他的等級來——
@@ -30,12 +30,29 @@
       const n = R.WorldNet?.TRANSIT?.find((t) => t.id === world); if (n?.rank) return n.rank; if (n) return RANKS[Math.max(0, Math.min(5, Math.floor(n.ring || 0)))];
       return null;
     },
+    // 使用者 12/28：「動態等級平衡要避免玩家靠等級壓制」——除了生命、攻擊的成長，等級帶來的其他強化也要算進去：
+    //   防禦（每一下扣固定值：等級高了小怪打不痛）、強化點（每 5 等 1 點）、行動值（每 15 等 +1）、技能強化（10／20／30／40／50 等）
+    //   → 敵人的生命 ×（輸出比），敵人的傷害 ×（讓「一下扣掉生命的比例」和設計等級一樣）
+    TYP_HIT: 26,          // 估算用：設計等級時敵人一下的原始傷害（扣防禦之前）
+    UPG_POWER: 0.06,      // 估算用：每一次技能強化讓輸出 +6%
+    POINT_SPLIT: 0.5,     // 估算用：強化點一半加攻擊、一半加生命
+    power(ch, L) {
+      const g = ch.growth || {}, st = ch.stats || {}, P = R.Progress || {}, PV = P.POINT_VALUE || { hp: 10, atk: 2 };
+      const pts = Math.floor(L / (P.POINT_EVERY || 5)), split = this.POINT_SPLIT;
+      const atk = (st.atk || 15) + (g.atk || 0) * (L - 1) + pts * split * (PV.atk || 2);
+      const hp = (st.hp || 100) + (g.hp || 0) * (L - 1) + pts * (1 - split) * (PV.hp || 10);
+      const df = (st.df || 5) + (g.df || 0) * (L - 1);
+      const ap0 = st.ap || 6, ap = ap0 + Math.min(P.AP_MAX_BONUS ?? 4, Math.floor(L / (P.AP_EVERY || 15)));
+      const ups = [...(P.EQ_LEVELS || [10, 30, 40, 50]), P.W_LEVEL || 20].filter((x) => L >= x).length;
+      return { hp, df, out: (1 + atk / 100) * (ap / ap0) * (1 + this.UPG_POWER * ups) };
+    },
     mults(ch, level, worldRank, license) {
-      const g = ch.growth || {}, st = ch.stats || {}, ld = this.DESIGN[worldRank] || 5;
-      const hpAt = (L) => (st.hp || 100) + (g.hp || 0) * (L - 1), outAt = (L) => 1 + ((st.atk || 15) + (g.atk || 0) * (L - 1)) / 100;
+      const ld = this.DESIGN[worldRank] || 5, A = this.power(ch, level), D = this.power(ch, ld), raw = this.TYP_HIT;
       const up = Math.max(0, RANKS.indexOf(worldRank) - Math.max(0, RANKS.indexOf(license || "C")));
       const chain = 1 + this.CHAIN * up, clamp = (v) => Math.max(this.MIN, Math.min(this.MAX, v));
-      return { hp: clamp((outAt(level) / outAt(ld)) * chain), dmg: clamp((hpAt(level) / hpAt(ld)) * chain), level, design: ld, up, chain };
+      // 傷害：想要（raw×m − 防禦L）÷ 生命L ＝（raw − 防禦D）÷ 生命D
+      const dmg = (Math.max(1, raw - D.df) * (A.hp / D.hp) + A.df) / raw;
+      return { hp: clamp((A.out / D.out) * chain), dmg: clamp(dmg * chain), level, design: ld, up, chain };
     },
     xpFor(base, m) {
       const P = R.Progress; if (!P || !m) return base;
