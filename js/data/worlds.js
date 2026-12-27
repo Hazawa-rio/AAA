@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228025810" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228030831" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -725,6 +725,21 @@ RPG.Data.add("worlds", {
     "color": "#8a6a3a",
     "ready": true
   }
+});
+RPG.Data.add("transit.RT40217", {
+  "id": "RT40217",
+  "playable": true,
+  "obj": "station",
+  "chance": 0.15,
+  "hint": "一塊被夕陽照成紫紅色的加油站招牌",
+  "name": "逸世奇旅",
+  "kind": "rest",
+  "ring": 0.8,
+  "ang": 230,
+  "enterFrom": "*",
+  "// enterFrom": "使用者 12/28：不分主題的過渡時空，哪裡都可能冒出入口",
+  "links": [],
+  "desc": "郊區的加油站，天空是紫紅色的夕陽。可以買點零食，在露天的桌子休息；停著一台七人座的休旅車，坐上去會載你去某個地方。"
 });
 RPG.Data.add("transit.LQ98741", {
   "id": "LQ98741",

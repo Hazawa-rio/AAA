@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261228025810" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261228030831" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -15,6 +15,11 @@ RPG.Data.add("bag.items", {
   "agHolyWater": {"name": "聖水", "desc": "教會祝福過的水。戰鬥中使用：最近的敵人虛弱（傷害降低）2 回合", "color": "#a8d8f0", "icon": "drop", "stack": 5, "use": {"weak": 2}, "battle": true, "price": 60, "sell": 20},
   "agScroll": {"name": "守護卷軸", "desc": "念出上面的咒文，身邊浮現光之盾。戰鬥中使用：得到最大生命 25% 的護盾", "color": "#d8b84a", "icon": "paper", "stack": 5, "use": {"shield": 0.25}, "battle": true, "price": 75, "sell": 25},
   "agHaste": {"name": "疾風藥", "desc": "喝了腳步會變輕。戰鬥中使用：回復 2 點行動點", "color": "#58b368", "icon": "potion", "stack": 3, "use": {"ap": 2}, "battle": true, "price": 110, "sell": 35},
+  "// 逸世奇旅": "#RT40217 逸世奇旅（郊區的加油站）的便利商店賣的零食（使用者 12/28；數值暫定）",
+  "rtHotdog": {"name": "加油站的熱狗", "desc": "在滾輪上轉了不知道多久的熱狗。回復 30% 生命", "color": "#c8603a", "icon": "hotdog", "stack": 5, "use": {"hp": 0.3}, "field": true, "battle": true, "price": 28, "sell": 8},
+  "rtChips": {"name": "洋芋片", "desc": "鹽味的。回復 15% 生命", "color": "#e8c040", "icon": "fries", "stack": 8, "use": {"hp": 0.15}, "field": true, "battle": true, "price": 12, "sell": 3},
+  "rtCoffee": {"name": "罐裝咖啡", "desc": "微糖。戰鬥中回復 40% 魔力", "color": "#6a4a2a", "icon": "can", "stack": 5, "use": {"mp": 0.4}, "battle": true, "price": 25, "sell": 7},
+  "rtEnergy": {"name": "能量飲料", "desc": "喝了心跳會變快。戰鬥中回復 1 點行動點", "color": "#3ac85a", "icon": "can", "stack": 3, "use": {"ap": 1}, "battle": true, "price": 55, "sell": 15},
   "lqHair": {"name": "濕漉漉的頭髮", "desc": "溺亡者留下的一撮頭髮，怎麼擰都還在滴水。不值什麼錢", "color": "#3a3a48", "icon": "drop", "stack": 20, "price": 0, "sell": 3},
   "// 歡樂大王的樂透店": "#HL07777 歡樂大王的樂透店抽到的道具（使用者 12/28）",
   "lotSurprise": {"name": "驚喜箱", "desc": "樂透的安慰獎。下次戰鬥開始時會自動打開——可能是全場攻擊、負面狀態、噴出小怪，也可能是增益", "color": "#e8402a", "icon": "cube", "stack": 3, "price": 0, "sell": 5},

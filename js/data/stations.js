@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228025810" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228030831" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -77,6 +77,15 @@ RPG.Data.add("stations", {
     },
     "// goods": "道具屋賣的專屬道具（js/data/items.js 的 ag 開頭）＋一般藥水",
     "goods": ["agElixir", "agEther", "agBomb", "agHolyWater", "agScroll", "agHaste", "potionHp", "potionMp"]
+  },
+
+  "// gas": "#RT40217 逸世奇旅（使用者 12/28：郊區的加油站、紫紅色的夕陽；最多坐 7 個人的車、買零食、露天桌椅休息。和角色聊天的功能還不用做）。店員台詞是 Claude 寫的（NPC）",
+  "gas": {
+    "clerk": { "name": "加油站的店員", "face": "店", "color": "#d8603a", "lines": ["要加油嗎？……喔，不是開車來的啊。", "零食在架子上，結帳找我就好。", "夕陽很漂亮吧？這裡的太陽好像一直都不下山。", "那台車？一直停在那裡，鑰匙插著。要坐就坐吧，反正會載你去某個地方。", "露天的桌子可以隨便坐，不用點東西。"] },
+    "shop": { "name": "加油站的便利商店", "keeper": "加油站的店員", "color": "#d8603a", "greet": "歡迎光臨～零食飲料都在這裡。", "goods": ["rtHotdog", "rtChips", "rtCoffee", "rtEnergy", "colaCan", "potionHp"] },
+    "car": { "name": "七人座的休旅車", "text": "一台七人座的休旅車，鑰匙插在上面，引擎還是溫的。坐上去，它會載你去某個地方。", "go": "坐上休旅車——車子沿著夕陽的方向開出去" },
+    "rest": { "text": "在露天的桌子坐下來，看著紫紅色的夕陽。風有一點涼。", "heal": 1, "chat": "（之後可以在這裡和角色聊天、問問題）" },
+    "arrive": "一間郊區的加油站。天空是紫紅色的，夕陽一直掛在遠處的山頭上。"
   },
 
   "// lotto": "#HL07777 歡樂大王的樂透店（使用者 12/28：歡樂大王＝一隻手偶開的樂透店；一人（每個角色、每輪冒險）買一次；門可以直接隨機離開）。歡樂大王的台詞是 Claude 寫的（NPC）；永逸的八卦等使用者補（gossip）",
