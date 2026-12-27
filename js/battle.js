@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227155132" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261227155215" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -768,22 +768,32 @@
       for (const e of this.mainEnemies()) R.AI[e.def.ai]?.afterPlayerAction?.(this, e, actionId);
       this.enemyOffTurnMove(actionId);
     }
-    // 使用者 12/27：敵人在自己的回合外也能用剩下的移動條自由移動（跟玩家在敵人回合閃躲一樣，1 倍扣）
-    //   AI 有 offTurnMove 就照牠的；沒有的話：遠程（def.keep）被你靠近就退開、近戰在你走遠時跟上一段；Boss（bigBar）只用自己 AI 的
+    // 使用者 12/27：敵人在自己的回合外也能用剩下的移動條自由移動（1 倍扣）——怎麼動照敵人的「回合外傾向」（def.offTurn）：
+    //   none＝很回合制，回合外不動（黑白迷城的棋子這類；Boss 預設也是，照自己的 AI）
+    //   kite＝被你靠近就退開到 keep 的距離（遠程預設）
+    //   chase＝你走遠了就跟上一段（近戰預設）
+    //   flank＝你移動後繞到你的側面或背後
+    //   guard＝回到隊伍裡最強的那隻（Boss／大隻的）身邊守著
+    //   AI 有 offTurnMove 就照牠自己的
+    offTurnStyle(e) { return e.def.offTurn || (this.room.grid ? "none" : e.def.bigBar ? "none" : e.def.keep ? "kite" : "chase"); }
     enemyOffTurnMove(actionId) {
-      if (!this.barOn || this.offTurn() || this.phase !== "player" || this.room.grid) return;      // 格子房間（黑白迷城）的棋子不在回合外亂走
+      if (!this.barOn || this.offTurn() || this.phase !== "player") return;
       const p = this.player;
       for (const e of this.mainEnemies()) {
         if (!e.alive || e.part || e.def.host || e.def.noTurn || !e.spd || e.state.stunUntil >= this.round || e.state.busy || this.mvLeft(e) < 40 || this.moveRadius(e) < 20) continue;
         const A = R.AI[e.def.ai];
         if (A?.offTurnMove) { A.offTurnMove(this, e, actionId); continue; }
-        if (e.def.bigBar) continue;
-        const d = dist(e.x, e.y, p.x, p.y);
-        if (e.def.keep) {
-          if (d < e.def.keep * 0.75) { const a = Math.atan2(e.y - p.y, e.x - p.x); this.enemyMoveToward(e, { x: e.x + Math.cos(a) * (e.def.keep - d), y: e.y + Math.sin(a) * (e.def.keep - d) }, 0); }
-        } else if (actionId === "move") {
-          const reach = e.r + this.cfg.body + 30;
-          if (d > reach * 2.2) this.enemyMoveToward(e, p, reach + 40);
+        const st = this.offTurnStyle(e), d = dist(e.x, e.y, p.x, p.y), reach = e.r + this.cfg.body + 30;
+        if (st === "kite") {
+          const keep = e.def.keep || 260;
+          if (d < keep * 0.75) { const a = Math.atan2(e.y - p.y, e.x - p.x); this.enemyMoveToward(e, { x: e.x + Math.cos(a) * (keep - d), y: e.y + Math.sin(a) * (keep - d) }, 0); }
+        } else if (st === "chase") {
+          if (actionId === "move" && d > reach * 2.2) this.enemyMoveToward(e, p, reach + 40);
+        } else if (st === "flank") {
+          if (actionId === "move") { const side = parseInt(String(e.id).replace(/\D/g, "") || "0") % 2 ? 1 : -1, a = p.facing + Math.PI / 2 * side + (d < reach * 1.5 ? Math.PI / 4 * side : 0); this.enemyMoveToward(e, { x: p.x + Math.cos(a) * (reach + 30), y: p.y + Math.sin(a) * (reach + 30) }, 10); }
+        } else if (st === "guard") {
+          const lead = this.mainEnemies().filter((x) => x !== e && x.alive).sort((a, b) => (b.def.bigBar ? 1e6 : b.maxHp) - (a.def.bigBar ? 1e6 : a.maxHp))[0];
+          if (lead && dist(e.x, e.y, lead.x, lead.y) > lead.r + e.r + 120) this.enemyMoveToward(e, lead, lead.r + e.r + 60);
         }
       }
     }

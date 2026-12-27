@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/up00404.js": "20261227155132" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/up00404.js": "20261227155215" });
 // #UP00404 不死者的宮殿（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   外面（大地圖）：黑夜，只看得見身邊；點燃三座聖火盆（點下去就點燃，但周圍的亡者會醒來＝一場戰鬥），吊橋放下來 → 走到宮殿大門 → 進入宮殿
 //   墓園裡有些墳墓靠近就會爬出白骨兵（每座只會爬一次）
