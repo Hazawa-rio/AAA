@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/starmap.js": "20261227222012" });
 // 星空圖（使用者 12/24：時空網改成「星空圖」——不是一開始就攤開的固定環狀圖，玩家越玩、解鎖越多的星和星線，跨輪保留）
 //   星＝時空（委託時空、過渡時空）；星線＝走過的通道
 //   點亮：
@@ -66,7 +66,7 @@
       return !!(W && !W.campaign && W.ready !== false && !NO_DEPART.includes(id) && this.isLit(id));
     },
     node(id) { return net().nodes[id] || null; },
-    rankOf(id) { const n = net().nodes[id]; if (!n) return "C"; const W = R.Commissions?.WORLDS?.[id]; return W?.rank || (R.WorldNet.RINGS[Math.max(0, Math.min(5, Math.floor(n.ring || 0)))]?.rank) || "C"; },
+    rankOf(id) { const n = net().nodes[id]; if (!n) return "C"; const W = R.Commissions?.WORLDS?.[id]; return W?.rank || n.rank || (R.WorldNet.RINGS[Math.max(0, Math.min(5, Math.floor(n.ring || 0)))]?.rank) || "C"; },
     reset() { try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ } },
   });
 

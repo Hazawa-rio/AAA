@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227222012" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -817,6 +817,9 @@ RPG.Data.add("transit.CK00060", {
 });
 RPG.Data.add("transit.PK01031", {
   "id": "PK01031",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "fence",
   "enterFrom": [
@@ -844,6 +847,9 @@ RPG.Data.add("transit.PK01031", {
 });
 RPG.Data.add("transit.ER00120", {
   "id": "ER00120",
+  "branch": true,
+  "rank": "B",
+  "level": "建議 Lv 10～20",
   "playable": true,
   "obj": "surgery",
   "hint": "走廊的盡頭有一扇手術室的門，「手術中」的燈亮了",
@@ -869,6 +875,9 @@ RPG.Data.add("transit.ER00120", {
 });
 RPG.Data.add("transit.RT00318", {
   "id": "RT00318",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "chute",
   "hint": "某處傳來信件滑落的沙沙聲——一道郵件滑道打開了",
@@ -985,6 +994,9 @@ RPG.Data.add("transit.TR00089", {
 });
 RPG.Data.add("transit.KT33235", {
   "id": "KT33235",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "hole",
   "spots": {
@@ -1096,6 +1108,9 @@ RPG.Data.add("transit.CI00002", {
 });
 RPG.Data.add("transit.HW01032", {
   "id": "HW01032",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "lift",
   "hint": "電梯的按鈕多出了一個沒見過的年份",
@@ -1113,6 +1128,9 @@ RPG.Data.add("transit.HW01032", {
 });
 RPG.Data.add("transit.LB00043", {
   "id": "LB00043",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "microwave",
   "spots": {
@@ -1138,6 +1156,9 @@ RPG.Data.add("transit.LB00043", {
 });
 RPG.Data.add("transit.SN00513", {
   "id": "SN00513",
+  "branch": true,
+  "rank": "C",
+  "level": "建議 Lv 1～10",
   "playable": true,
   "obj": "snowdoor",
   "hint": "風雪好像停了——有一條雪地上的小路被燈塔的光照亮",

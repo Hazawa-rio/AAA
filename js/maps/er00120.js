@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00120.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/er00120.js": "20261227222012" });
 // 地圖：#ER00120 煎熬長廊（過渡時空・險地；有點偏執的急診室的延伸；使用者 12/4）
 //   四條筆直的長廊（由上到下 0～3），長廊之間的牆裡是手術室：
 //     有些手術室的門打開又是一條筆直的長廊（通道：連到上下兩條長廊），有些只是房間（葡萄糖針、病歷、空的）
@@ -21,6 +21,8 @@
   ];
   const MAP = (R.MAPS.ER00120 = {
     indoor: true, transit: true,
+    // 使用者 12/27：有難度的分支時空（B 級）——走到電梯＝正規化（js/worlds/er00120.js 回報進度）
+    normalizeProgress: (trip) => trip.tx?.np || 0, normalized: (trip) => (trip.tx?.np || 0) >= 1, normalizeText: (trip) => trip.tx?.nt || "走到最深那條長廊盡頭的電梯",
     bgm: "sounds/bgm-er.mp3",
     w: W, h: H,
     walk: [], solids: [], enemies: [], npcs: [],

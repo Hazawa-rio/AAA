@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227222012" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -58,7 +58,7 @@
   // 使用者 12/24：戰鬥還沒打完就回到地圖（上一頁、關掉分頁再打開）→ 送回那場戰鬥，不能用跳頁逃掉
   if (run.pendingBattle) { location.replace(run.pendingBattle); return; }
   const save = () => { if (R.Transit?.leaving) return; trip.run = run; P.setTrip(trip); };      // 走進通道之後（已經寫好下一趟）不要再用舊的這一趟蓋掉
-  const W0 = CM.WORLDS[trip.world] || (() => { const n = R.WorldNet?.TRANSIT.find((t) => t.id === trip.world); return n ? { code: "#" + n.id, name: n.name, summary: n.desc, rank: "—", transit: true } : { code: trip.world, name: trip.world }; })();
+  const W0 = CM.WORLDS[trip.world] || (() => { const n = R.WorldNet?.TRANSIT.find((t) => t.id === trip.world); return n ? { code: "#" + n.id, name: n.name, summary: n.desc, rank: n.rank || "—", transit: !n.branch, branch: !!n.branch } : { code: trip.world, name: trip.world }; })();
   // 有些時空有好幾個場景（例如旅館的後院墓園）：trip.scene 決定用哪一張地圖
   const MAP = (trip.scene && R.MAPS[`${trip.world}/${trip.scene}`]) || R.MAPS[trip.world];
   if (MAP === R.MAPS[trip.world]) trip.scene = null;

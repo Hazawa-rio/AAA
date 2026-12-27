@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261227222012" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -681,7 +681,7 @@ try {
     const risk = up > 0 ? `<b style="color:#e8505a">比你的執照（${lic}）高 ${up} 級：敵人更強，回報也更多</b>` : `你的執照 ${lic}`;
     if (k === "rumor") { el.innerHTML = `<p class="tv-note" style="margin:0"><b>？？？</b>　聽說那個方向有一個 ${rk} 級的地方。還沒有人走到過——要從附近的星找路過去。</p>`; return; }
     const away = P.trip().status === "away", ok = ST.canDepart(id);
-    el.innerHTML = `<div class="dh"><b>${esc(n.code)}</b> ${esc(n.name)}<span class="muted">・${rk} 級${n.transit ? "・" + esc(R.WorldNet.KIND[n.kind]?.name || "過渡時空") : ""}</span></div>
+    el.innerHTML = `<div class="dh"><b>${esc(n.code)}</b> ${esc(n.name)}<span class="muted">・${rk} 級${n.transit || n.branch ? "・" + esc(R.WorldNet.KIND[n.kind]?.name || "過渡時空") : ""}</span></div>
       <p class="tv-note" style="margin:4px 0">${esc(W?.summary || n.desc || "")}</p>
       <p class="tv-note" style="margin:0 0 6px">${risk}・這裡還有 ${ST.unwalkedFrom(id)} 條沒走過的星線</p>
       <div class="tv-row" style="margin:0">${ok ? `<button type="button" class="primary" data-act="starGo" data-w="${id}" ${away ? "disabled" : ""}>從這顆星出發</button>` : `<span class="tv-note" style="margin:0">${n.transit ? "過渡時空：只能從別的時空走過去" : W?.campaign ? "戰役：要在探索時發現" : "這裡還不能直接過去"}</span>`}</div>`;
@@ -1455,9 +1455,10 @@ try {
     const row = (id, name, tag) => `<button type="button" class="ghost small" data-enter="${id}" style="margin:3px">${esc("#" + id)} ${esc(name)}<span class="muted">${tag ? "・" + esc(tag) : ""}</span></button>`;
     const byRank = {};
     for (const [id, w] of Object.entries(W)) if (w.ready !== false && !w.campaign) (byRank[w.rank] = byRank[w.rank] || []).push(row(id, w.name, w.rank));
+    for (const t of T) if (t.playable && t.branch) (byRank[t.rank] = byRank[t.rank] || []).push(row(t.id, t.name, `${t.rank}・${R.WorldNet.KIND[t.kind]?.name || "分支"}`));      // 有難度的分支時空（使用者 12/27）
     const html = `<p class="tv-note">測試用：用現在的角色（<b>${esc(curChar().name)}</b>）開一趟新的冒險，直接進到選的時空（會蓋掉這一趟）。沒有地圖的時空進去會回到酒館。</p>`
       + CM.RANKS.filter((r) => byRank[r]).map((r) => `<div class="dh"><b>${r} 級</b></div><div>${byRank[r].join("")}</div>`).join("")
-      + `<div class="dh"><b>過渡時空</b></div><div>${T.filter((t) => t.playable).map((t) => row(t.id, t.name, "過渡")).join("")}</div>`;
+      + `<div class="dh"><b>過渡時空</b></div><div>${T.filter((t) => t.playable && !t.branch).map((t) => row(t.id, t.name, "過渡")).join("")}</div>`;
     panelId = "testEnter"; panelOpen = true; panel.classList.remove("hidden");
     $("#tvPanelTitle").textContent = "測試：進入時空";
     const body = $("#tvPanelBody"); body.innerHTML = html;

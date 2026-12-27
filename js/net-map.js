@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/net-map.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/net-map.js": "20261227222012" });
 // 時空網的頁面（net.html；注意：js/net.js 是連線用的 PeerJS，不要搞混）：把 js/world-net.js 的資料畫成同心圓的網狀圖（使用者 12/4 的參考圖）
 //   圈＝執照等級（內 C → 外 SSS，最外面是混沌）；點＝時空（圓點＝委託時空、星＝戰役、菱形＝延伸／變體／休息／素材／險地、方形＝主題轉接站／驛站、六角＝大轉接站／夾縫）
 //   線＝可能有的通道（手繪感的藍色細線）；點一個時空：亮起它的通道，右邊顯示說明
@@ -77,7 +77,7 @@
     const el = document.getElementById("netInfo");
     if (!n) { el.className = "muted"; el.innerHTML = "點一個時空看它連到哪裡。"; return; }
     const nb = links.filter(([a, b]) => a === n.id || b === n.id).map(([a, b]) => nodes[a === n.id ? b : a]).filter(Boolean).sort((a, b) => a.ring - b.ring);
-    const rank = n.transit ? `在 ${NET.RINGS[Math.floor(n.ring)]?.rank || "混沌"}${n.ring % 1 ? ` 和 ${NET.RINGS[Math.ceil(n.ring)]?.rank || "混沌"} 之間` : ""}` : `${n.rank} 級`;
+    const rank = n.branch ? `${n.rank} 級` : n.transit ? `在 ${NET.RINGS[Math.floor(n.ring)]?.rank || "混沌"}${n.ring % 1 ? ` 和 ${NET.RINGS[Math.ceil(n.ring)]?.rank || "混沌"} 之間` : ""}` : `${n.rank} 級`;
     el.className = ""; el.innerHTML = `<div><b style="font-size:16px">${n.name}</b> <span class="code">${n.code}</span></div>
       <div><span class="tag" style="background:${nodeColor(n)}">${NET.KIND[n.kind]?.name || n.kind}</span><span class="code">${rank}${n.of ? `・${nodes[n.of]?.name || n.of} 的${n.kind === "extend" ? "延伸" : "一部分"}` : ""}${!n.transit && !n.ready ? "・準備中" : ""}</span></div>
       <div style="margin:6px 0">${n.desc || ""}</div>

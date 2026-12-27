@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit-c.js": "20261227222012" });
 // C 圈附近的過渡時空（使用者 12/4 選的十個裡的九個；煎熬長廊在 js/maps/er00120.js）
 //   每個：一個固定入口（MAP.arrive）、幾個固定出口（MAP.exits：永遠通往同一個時空，每次開一半）、隨機出口的位置（MAP.randomSpots）
 //   出口什麼時候出現、能不能走進去：各自的 exitGate／exitReady（js/transit.js）
@@ -16,6 +16,13 @@
   const state = (api, k) => (api.run[k] = api.run[k] || {});
   const near = (me, x, y, r) => Math.hypot(me.x - x, me.y - y) < r;
   const exitsOf = (api) => api.trip.tx?.exits || [];
+  // 使用者 12/27：從某個時空分出來的過渡時空＝有難度的普通時空，各自有正規化條件（正規化之後出口才出現）
+  //   玩法每一幀回報進度：norm(api, 0～1, 說明)；地圖的 normalizeProgress／normalized／normalizeText 讀 trip.tx.np／nt
+  function norm(api, p, text) {
+    const tx = (api.trip.tx = api.trip.tx || {}), v = Math.max(tx.np || 0, Math.max(0, Math.min(1, p)));
+    if (tx.np !== v || tx.nt !== text) { tx.np = v; tx.nt = text; api.save(); }
+  }
+  const NORM = (first) => ({ normalizeProgress: (trip) => trip.tx?.np || 0, normalized: (trip) => (trip.tx?.np || 0) >= 1, normalizeText: (trip) => trip.tx?.nt || first });
   function restSpot(api, S, id, x, y, frac, why) {
     if (S["rest_" + id] || !near(api.me, x, y, 44)) return;
     S["rest_" + id] = 1; api.heal(Math.round(api.maxHp() * frac), why); api.save();
@@ -253,6 +260,7 @@
         exitGate(e) { if (!S.king) return false; return e.random ? !!S.mood : true; },
         speedMul() { return S.carry ? 0.85 : 1; },
         update(dt) {
+          norm(api, (S.reward ? 1 : Math.min(1, S.driven / GOAL)) * 0.6 + (S.king ? 0.4 : 0), S.reward && S.king ? "麥田保住了，國民大會也開過了" : `趕走偷吃麥子的烏鴉（${S.reward ? GOAL : Math.min(S.driven, GOAL)} / ${GOAL}）${S.king ? "" : "、去國民大會見南瓜國王"}`);
           // 扛起／放下稻草人
           if (!S.carry && !S.reward && near(me, PICK.x, PICK.y, 40)) { S.carry = 1; api.save(); api.sfx("sounds/slime-move.mp3"); }
           if (S.reward || S.ruined) { crows.length = 0; if (S.ruined && Date.now() > S.ruined) { S.ruined = 0; S.eaten = 0; S.driven = 0; api.save(); } return; }
@@ -340,6 +348,7 @@
       if (!S.told) { S.told = 1; api.save(); setTimeout(() => api.toast(`電梯門打開——樓層顯示「${Y.y}」。舞池中央，${Y.boss}正在等它的客人`), 900); }
       return {
         exitGate() { return won(); },
+        update() { norm(api, won() ? 1 : 0, won() ? "派對的主人滿意了，派對結束" : `把舞池中央的${Y.boss}嚇到滿意（打贏它）`); },
         drawEnemy(e, now, red) {
           if (e.id !== "hwBoss") return false;
           const c = api.ctx(), b = Math.sin(now / 300) * 4;
@@ -392,6 +401,7 @@
       return {
         exitGate(e) { return e.random ? S.read.length >= 3 : S.open.includes(e.to); },
         update() {
+          norm(api, Math.min(1, S.read.length / 3), S.read.length >= 3 ? "讀完三封寄錯的信，收件箱都找到了" : `撿起地上寄錯的信來讀（${S.read.length} / 3）`);
           api.MAP.piles.forEach((p, i) => {
             if (S.read.includes(i) || !near(api.me, p.x, p.y, 50)) return;
             S.read.push(i);
@@ -675,6 +685,7 @@
         blocked(x, y, h) { for (const t of TREES) if (Math.hypot(x - t.x, y - t.y) < t.r + h * 0.7) return true; return false; },
         update(dt) {
           restSpot(api, S, "bar", 510, 1010, 1, "在酒吧裡暖和起來。生命完全回復了");
+          norm(api, (S.story ? 0.5 : 0) + (S.rest_bar ? 0.5 : 0), S.story && S.rest_bar ? "聽完了燈塔的故事，也在酒吧暖和過了" : [S.story ? "" : "聽燈塔守說完故事", S.rest_bar ? "" : "到酒吧暖和身子"].filter(Boolean).join("、"));
           const t = performance.now();
           for (const e of api.enemies || []) {
             if (litP(e.x, e.y) || Math.hypot(me.x - e.x, me.y - e.y) < 150) seen[e.id] = t;
@@ -782,6 +793,7 @@
         speedMul() { return slow > 0 ? 0.55 : 1; },
         update(dt) {
           const el = (Date.now() - S.t0) / 1000;
+          norm(api, S.dinged ? 1 : Math.min(0.99, el / TIME), S.dinged ? "撐到「叮」了" : `在轉盤上撐到「叮」（還有 ${Math.max(0, Math.ceil(TIME - el))} 秒；被烤焦就不算）`);
           hurtCd -= dt; slow = 0; spinMul = 1;
           // 轉盤：人跟著轉
           ang += dt * 0.18 * spinMul;
@@ -790,7 +802,7 @@
           hist.push({ t: el, x: me.x, y: me.y }); while (hist.length > 600) hist.shift();
           if (over || el >= TIME) {
             if (!over && !S.dinged) {
-              S.dinged = 1; over = true; api.sfx("sounds/microwave-done.mp3");
+              S.dinged = 1; over = true; norm(api, 1, "撐到「叮」了"); api.sfx("sounds/microwave-done.mp3");
               const g = 20 + S.done * 8; api.run.gold += g; api.renderHud(); api.save();
               api.toast(`叮——！撐過了 ${S.done} 個事件，口袋裡多了 ${g} 金幣`);
               const L = exitsOf(api); const e = L.find((x) => x.random) || L[Math.floor(Math.random() * L.length)];
@@ -877,6 +889,8 @@
       let hitCd = 0;
       return {
         update(dt) {
+          S.far = Math.max(S.far || 0, me.x);
+          norm(api, Math.min(1, (S.far - 360) / (W - 700 - 360)), S.far >= W - 700 ? "跑到房間的另一頭了" : "被吸塵器追上之前，跑到房間的另一頭");
           const sp = Math.min(240, 120 + Math.max(0, S.x) / 28);      // 使用者 12/6：動得快一點
           if (S.x < W - 160) S.x += sp * dt;
           const gap = me.x - S.x;
@@ -930,4 +944,6 @@
     for (const e of M.exits || []) if (o.fixed?.[e.to]) e.obj = o.fixed[e.to];
     for (const r of M.randomSpots || []) if (o.random) r.obj = o.random;
   }
+  // 有難度的分支時空：正規化的說明（還沒開始時顯示的那一句）
+  for (const [id, first] of Object.entries({ PK01031: "趕走偷吃麥子的烏鴉、去國民大會見南瓜國王", HW01032: "把舞池中央的派對主人嚇到滿意", RT00318: "撿起地上寄錯的信來讀", SN00513: "聽燈塔守說完故事、到酒吧暖和身子", LB00043: "在轉盤上撐到「叮」", KT33235: "被吸塵器追上之前，跑到房間的另一頭" })) if (R.MAPS[id]) Object.assign(R.MAPS[id], NORM(first));
 })();

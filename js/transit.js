@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227222012" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -32,16 +32,19 @@
     // 正規化的進度（0～1）：一條具體的進度條（使用者 12/25）。地圖有 normalizeProgress 就用它；只有 normalized（沒有條件，例如家具城）＝null（不畫進度條）
     //   使用者 12/27：過渡時空都移除正規化限制——出口照自己的時間冒出來，不用先正規化；也不畫正規化的進度條
     progress(trip) {
-      if (this.isTransit(trip.world)) return null;
+      if (this.isTransit(trip.world) && !this.isBranch(trip.world)) return null;
       const M = R.MAPS?.[trip.world];
       if (M?.normalizeProgress) return Math.max(0, Math.min(1, M.normalizeProgress(trip)));
       if (M?.normalized) return null;
       const need = this.exploreNeed(trip.world);
       return need <= 0 ? 1 : Math.min(1, this.exploreScore(trip) / need);
     },
-    explored(trip) { if (this.isTransit(trip.world)) return true; const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
+    explored(trip) { if (this.isTransit(trip.world) && !this.isBranch(trip.world)) return true; const M = R.MAPS?.[trip.world]; if (M?.normalized) return !!M.normalized(trip); return this.exploreScore(trip) >= this.exploreNeed(trip.world); },
     node(id) { return R.WorldNet?.TRANSIT.find((t) => t.id === id) || null; },
     isTransit(id) { return !!this.node(id); },
+    // 使用者 12/27：從某個時空分出來的過渡時空（南瓜王國、某一年的萬聖節…）＝有難度的普通時空：各自有正規化條件，正規化之後出口才出現
+    //   （還是可以重複進去——「正規化後離開就不能再進」先不做）
+    isBranch(id) { return !!this.node(id)?.branch; },
     // 能不能從通道進去：過渡時空要有地圖；委託時空要做好了、有地圖、不是戰役
     // 使用者 12/26：區分過渡／非過渡——正規化完畢並離開的非過渡時空，這輪冒險裡不能再進去（過渡時空可以一直重複走）
     sealed(id) { return !this.isTransit(id) && !!R.Adventure?.get()?.sealed?.includes(id); },
@@ -133,7 +136,7 @@
       requestAnimationFrame(frame);
     },
     caption(id) {
-      const n = this.node(id), w = R.Commissions?.WORLDS[id], kind = n ? (R.WorldNet.KIND[n.kind]?.name || "過渡時空") : w ? `${w.rank} 級時空` : "";
+      const n = this.node(id), w = R.Commissions?.WORLDS[id], kind = n ? (n.branch ? `${n.rank} 級時空・${R.WorldNet.KIND[n.kind]?.name || ""}` : R.WorldNet.KIND[n.kind]?.name || "過渡時空") : w ? `${w.rank} 級時空` : "";
       const el = document.createElement("div");
       el.style.cssText = "position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9998;pointer-events:none;text-align:center;font-family:'Noto Sans TC',sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px #000;opacity:0;transition:opacity .6s ease";
       el.innerHTML = `<div style="font-size:14px;letter-spacing:.3em;opacity:.85">${this.code(id)}　${kind}</div><div style="font-size:42px;font-weight:900;letter-spacing:.12em;margin:6px 0 4px">${this.name(id)}</div><div style="width:240px;height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,#fff,transparent)"></div>`;
@@ -299,6 +302,7 @@
       const visible = (e) => {
         if ((e.scene || null) !== (trip.scene || null)) return false;        // 出口只在擲出它的場景（子場景座標不同）
         if (!transit && !T.explored(trip)) return false;                     // 委託時空：正規化進度還不夠，出口還沒出現（過渡時空沒有這個限制；使用者 12/27）
+        if (transit && T.isBranch(here) && !T.explored(trip)) return false;   // 有難度的分支時空：正規化之後出口才出現
         if (transit) { if (Date.now() - (tx.t0 || 0) < (e.delay || 0) * 1000 && !tx.seen?.includes(key(e))) return false; return H().exitGate ? H().exitGate(e) !== false : true; }
         return Date.now() >= (e.at || 0);
       };

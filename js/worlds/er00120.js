@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/er00120.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/er00120.js": "20261227222012" });
 // 玩法：#ER00120 煎熬長廊（過渡時空・險地；使用者 12/4）
 //   手術室的門：走到門前就打開（有的後面只是房間，有的又是一條筆直的長廊）
 //   停電的長廊：一走進去燈就滅了，只看得到身邊一小圈；「後悔也沒用」出現——
@@ -150,6 +150,9 @@
             if (s >= prev - ECG.hitR && s <= e.head + 4 && Math.abs(me.y - trace(i, Math.max(0, s)).y) < ECG.hitR + me.half && (!e.hitAt || t - e.hitAt > 1500)) { e.hitAt = t; hurt(ECG.dmg, "「後悔也沒用」——心電圖的箭頭穿過了你"); }
           }
         }
+        // 使用者 12/27：有難度的分支時空——走到最深那條長廊盡頭的電梯＝正規化（電梯的按鈕才會亮）
+        { const tx = (api.trip.tx = api.trip.tx || {}), atE = Math.hypot(me.x - MAP.elevator.x, me.y - MAP.elevator.y) < 90, p = atE ? 1 : Math.max(tx.np || 0, Math.min(0.9, (me.y - 150) / Math.max(1, MAP.elevator.y - 150) * 0.9));
+          if (p !== tx.np) { tx.np = p; tx.nt = p >= 1 ? "走到電梯了" : "走到最深那條長廊盡頭的電梯"; save(); } }
         if (Math.hypot(me.x - MAP.elevator.x, me.y - MAP.elevator.y) < 60 && !api.isBusy()) openElevator();
       },
       drawFloor(t, x0, y0) {

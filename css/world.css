@@ -400,4 +400,4 @@ body.world-page #fit { margin: 0 auto; }
 .yr-kind { font-size: 11px; padding: 1px 6px; border: 1px solid #3a9a6a; border-radius: 2px; color: #5adf98; }
 .yr-hit b { flex: 1; font-weight: 400; } .yr-hit small { color: #3a8a5e; } .yr-hit em { font-style: normal; font-size: 12px; background: #8affc0; color: #0a1410; padding: 0 6px; border-radius: 2px; }
 #wxPanel.bd-term .yr-hit.want { border-color: #8affc0; }
-/* build */ :root { --build-css-world-css: "20261227213845"; }
+/* build */ :root { --build-css-world-css: "20261227222012"; }

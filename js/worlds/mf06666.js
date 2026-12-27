@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mf06666.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mf06666.js": "20261227222012" });
 // #MF06666 魔王軍的前線要塞（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   潛行：守衛照路線巡邏，前方有視線的扇形（帳篷、箱子會擋住視線）。被看到時警戒值上升（畫面下方的量表）；
 //     小步走（點近的地方）視線比較短、站著不動更短；警戒值滿了＝警鐘：一場戰鬥，打完之後警戒值降一半、守衛回到路線上

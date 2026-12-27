@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261227213845" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261227222012" });
 // 時空網（使用者 12/4：依照簡單到困難、由內向外的網狀時空結構；遊戲流程改版的地圖資料）
 //   還沒接進遊戲流程：這份資料只決定「哪些時空之間可能有通道」。實際每次進入時空，開哪幾個通道、通往哪裡，之後照每一輪的種子隨機決定
 //   （使用者：不線性、帶隨機性，不會有永遠固定的出口到固定地點）
@@ -104,7 +104,8 @@
   function build() {
     const W = R.Commissions?.WORLDS || {}, nodes = {};
     for (const [id, [ring, ang]] of Object.entries(PLACE)) { const w = W[id] || {}; nodes[id] = { id, name: w.name || id, code: w.code || "#" + id, ring, ang, kind: w.campaign ? "campaign" : "commission", desc: w.summary || "", rank: w.rank, ready: w.ready !== false }; }
-    for (const t of TRANSIT) nodes[t.id] = { ...t, code: "#" + t.id, transit: true };
+    // 使用者 12/27：本來從某個時空分出來的過渡時空（branch）有自己的難度、當成普通時空（星空圖是大星、照難度上色；進出照舊走通道）
+    for (const t of TRANSIT) nodes[t.id] = { ...t, code: "#" + t.id, transit: !t.branch };
     const links = LINKS.map((l) => l.slice());
     for (const t of TRANSIT) for (const o of t.links) if (!links.some(([a, b]) => (a === t.id && b === o) || (a === o && b === t.id))) links.push([t.id, o]);
     // 沒寫角度的：取連到的時空的平均方向（只算已經有角度的）
