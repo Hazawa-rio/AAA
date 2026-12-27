@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wi00210.js": "20261228032842" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wi00210.js": "20261228035206" });
 // 地圖：#WI00210 稍等一會（過渡時空；使用者 12/28，照使用者的草圖）
 //   中央是起點（上面三顆紅燈、下面的閘門）；灰色的輸送帶像樹枝一樣分岔，通往六座拉桿平台，或直接到最下面的終點
 //   每座平台都有一條黃色的輸送帶通往終點（拉桿拉下來才會動）
@@ -30,7 +30,7 @@
   belts.forEach((s, i) => { s.i = i; s.r = rectOf(s); const d = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); s.dx = (s.b[0] - s.a[0]) / d; s.dy = (s.b[1] - s.a[1]) / d; s.len = d; });
   R.MAPS.WI00210 = {
     indoor: true, transit: true,
-    bgm: "sounds/bgm-chinon.mp3",
+    bgm: "sounds/bgm-wi-belt.mp3",      // 使用者 12/28 給的音樂
     w: W, h: H, BW,
     walk: [start, end, ...plats.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })), ...belts.map((s) => s.r)],
     start, end, plats, belts,

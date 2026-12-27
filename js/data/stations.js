@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228032842" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228035206" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -82,7 +82,8 @@ RPG.Data.add("stations", {
 
   "// belt": "#WI00210 稍等一會（使用者 12/28：多個輸送帶組合的工廠；全員到中央倒數三秒→開閘門、輸送帶啟動；拉桿平台數＝玩家數，拉桿打開通往終點的輸送帶；全員到終點後照拉到的拉桿數給所有人金幣，終點隨機離開）。數值、文字是 Claude 定的",
   "belt": {
-    "speed": 95, "count": 3, "perLever": 60, "slots": 6, "w": 64,
+    "speed": 340, "count": 3,
+    "// speed": "使用者 12/28：閘門一升起就開始，移動非常快（比走路快），所以有挑戰性", "perLever": 60, "slots": 6, "w": 64,
     "// slots": "拉桿平台的位置有 6 個；每次隨機挑「玩家數」個放拉桿（單人＝1 個）。沒有拉桿的平台，通往終點的黃色輸送帶一開始就是開的（不會卡住），但不算獎勵",
     "arrive": "一座輸送帶縱橫交錯的工廠。中央的閘門上亮著三顆紅燈。",
     "count3": "三……", "count2": "二……", "count1": "一……", "go": "閘門打開了，輸送帶動起來了！",
