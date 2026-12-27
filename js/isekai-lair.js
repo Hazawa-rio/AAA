@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228073903" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228075759" });
 // 劍與魔法的國度：「打 Boss 正規化」的獨立時空共用的做法（使用者 12/28：這個主題多一些打 Boss、打怪的時空，協會的懸賞選項就越多）
 //   R.Isekai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）
 //     設定：name、ground（frost 雪原／cliff 斷崖／arena 競技場）、w／h、arrive、minions（地圖上遊蕩的魔物群）、
@@ -147,6 +147,117 @@
   };
   EA.isTentacle.top = 30;
 
+
+  // ===== 魔王城（使用者 12/28）：四天王＋魔王 =====
+  // 火焰天王・熔岩巨獸：大型爬行恐龍，黑色岩殼、裂縫裡是熔岩
+  EA.isLavaBeast = function (c, u, p, t) {
+    const s = u.r || 64, y = p.y + Math.sin(t / 420) * 2, glow = 0.6 + 0.4 * Math.sin(t / 200);
+    c.save(); if (!u.alive) c.globalAlpha = 0.4;
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(p.x, p.y + s * 0.75, s * 1.4, s * 0.28, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#3a2a24"; for (const [dx, dy] of [[-0.8, 0.5], [-0.35, 0.6], [0.35, 0.6], [0.8, 0.5]]) { c.beginPath(); c.ellipse(p.x + dx * s, y + dy * s, s * 0.16, s * 0.24, 0, 0, Math.PI * 2); c.fill(); }      // 腳
+    c.strokeStyle = "#3a2a24"; c.lineWidth = s * 0.28; c.lineCap = "round"; c.beginPath(); c.moveTo(p.x + s * 0.8, y + s * 0.15); c.quadraticCurveTo(p.x + s * 1.5, y + s * 0.1, p.x + s * 1.75, y - s * 0.25 + Math.sin(t / 300) * 6); c.stroke();      // 尾巴
+    c.fillStyle = "#4a3028"; c.beginPath(); c.ellipse(p.x, y + s * 0.15, s * 1.0, s * 0.55, 0, 0, Math.PI * 2); c.fill();      // 身體
+    c.strokeStyle = `rgba(255,${120 + glow * 60},40,${0.7 + glow * 0.3})`; c.lineWidth = 3; c.shadowColor = "#ff6a1a"; c.shadowBlur = 10;      // 熔岩裂縫
+    for (let k = 0; k < 5; k++) { const x0 = p.x - s * 0.7 + k * s * 0.35; c.beginPath(); c.moveTo(x0, y - s * 0.25); c.lineTo(x0 + s * 0.1, y + s * 0.05); c.lineTo(x0 - s * 0.05, y + s * 0.35); c.stroke(); }
+    c.shadowBlur = 0;
+    c.fillStyle = "#2a1a16"; for (let k = 0; k < 6; k++) { const x0 = p.x - s * 0.75 + k * s * 0.3; c.beginPath(); c.moveTo(x0 - s * 0.1, y - s * 0.3); c.lineTo(x0, y - s * (0.62 + (k % 2) * 0.12)); c.lineTo(x0 + s * 0.1, y - s * 0.3); c.fill(); }      // 背上的岩刺
+    c.fillStyle = "#4a3028"; c.beginPath(); c.ellipse(p.x - s * 1.05, y - s * 0.05, s * 0.45, s * 0.3, -0.2, 0, Math.PI * 2); c.fill();      // 頭
+    c.fillStyle = "#ff8a2a"; c.beginPath(); c.moveTo(p.x - s * 1.45, y + s * 0.02); c.lineTo(p.x - s * 0.95, y + s * 0.08); c.lineTo(p.x - s * 1.4, y + s * 0.16); c.fill();      // 嘴裡的火
+    c.fillStyle = u.state?.p2 ? "#fff07a" : "#ffb02a"; c.shadowColor = "#ff6a1a"; c.shadowBlur = 8; c.beginPath(); c.arc(p.x - s * 1.15, y - s * 0.16, s * 0.06, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+    c.restore();
+  };
+  EA.isLavaBeast.top = 50;
+  // 寒冰天王・冰晶巨人：冰晶堆成的巨人（幾何的身體、肩膀上的冰晶）
+  EA.isCrystalGiant = function (c, u, p, t) {
+    const s = u.r || 62, y = p.y + Math.sin(t / 600) * 2, shine = 0.5 + 0.5 * Math.sin(t / 400);
+    c.save(); if (!u.alive) c.globalAlpha = 0.4;
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(p.x, p.y + s * 1.0, s * 1.0, s * 0.25, 0, 0, Math.PI * 2); c.fill();
+    const poly = (pts, fill) => { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, yy], i) => (i ? c.lineTo(p.x + x * s, y + yy * s) : c.moveTo(p.x + x * s, y + yy * s))); c.closePath(); c.fill(); c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 1.5; c.stroke(); };
+    poly([[-0.35, 0.5], [-0.55, 1.0], [-0.15, 1.0], [-0.1, 0.5]], "#7ac8e8"); poly([[0.35, 0.5], [0.55, 1.0], [0.15, 1.0], [0.1, 0.5]], "#7ac8e8");      // 腿
+    poly([[-0.6, -0.4], [0.6, -0.4], [0.45, 0.55], [-0.45, 0.55]], "#9ae0f4");      // 身體
+    poly([[-0.6, -0.4], [-1.05, 0.25], [-0.85, 0.35], [-0.5, -0.05]], "#7ac8e8"); poly([[0.6, -0.4], [1.05, 0.25], [0.85, 0.35], [0.5, -0.05]], "#7ac8e8");      // 手臂
+    poly([[-1.05, 0.25], [-1.2, 0.5], [-0.85, 0.58], [-0.8, 0.35]], "#c8f2ff"); poly([[1.05, 0.25], [1.2, 0.5], [0.85, 0.58], [0.8, 0.35]], "#c8f2ff");      // 拳頭
+    poly([[-0.25, -0.4], [-0.3, -0.75], [0, -0.9], [0.3, -0.75], [0.25, -0.4]], "#c8f2ff");      // 頭
+    for (const [x, h] of [[-0.55, 0.5], [-0.42, 0.35], [0.5, 0.55], [0.38, 0.32]]) poly([[x - 0.06, -0.4], [x, -0.4 - h], [x + 0.06, -0.4]], "#e8faff");      // 肩上的冰晶
+    c.fillStyle = `rgba(90,216,240,${0.6 + shine * 0.4})`; c.shadowColor = "#5ad8f0"; c.shadowBlur = 14; c.beginPath(); c.arc(p.x, y, s * 0.13, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;      // 胸口的光（燭台的水藍火）
+    c.fillStyle = "#1a4a6a"; c.fillRect(p.x - s * 0.15, y - s * 0.7, s * 0.08, s * 0.05); c.fillRect(p.x + s * 0.07, y - s * 0.7, s * 0.08, s * 0.05);
+    c.restore();
+  };
+  EA.isCrystalGiant.top = 60;
+  // 閃電天王・鳴雷積雲：一大團黑雲，裡面有黃色的雷光和兩隻眼睛
+  EA.isThunderCloud = function (c, u, p, t) {
+    const s = u.r || 58, y = p.y + Math.sin(t / 500) * 5, flash = (Math.sin(t / 90) > 0.93) || u.state?.p2 && Math.sin(t / 60) > 0.85;
+    c.save(); if (!u.alive) c.globalAlpha = 0.4;
+    c.fillStyle = "rgba(0,0,0,.15)"; c.beginPath(); c.ellipse(p.x, p.y + s * 1.2, s * 1.0, s * 0.22, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = flash ? "#6a6a7a" : "#3a3a4a";
+    for (const [dx, dy, r] of [[-0.7, 0.1, 0.45], [-0.3, -0.25, 0.55], [0.25, -0.3, 0.6], [0.7, 0.05, 0.45], [0, 0.2, 0.55], [-0.45, 0.3, 0.35], [0.45, 0.3, 0.38]]) { c.beginPath(); c.arc(p.x + dx * s + Math.sin(t / 700 + dx * 5) * 3, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = "#f2d048"; c.lineWidth = 3; c.shadowColor = "#f2d048"; c.shadowBlur = 10;
+    for (let k = 0; k < 3; k++) { const x0 = p.x + (k - 1) * s * 0.45, ph = (t / 300 + k) % 1; if (ph > 0.5) continue; c.beginPath(); c.moveTo(x0, y + s * 0.45); c.lineTo(x0 - 8, y + s * 0.7); c.lineTo(x0 + 6, y + s * 0.75); c.lineTo(x0 - 4, y + s * 1.05); c.stroke(); }
+    c.fillStyle = "#fff07a"; c.beginPath(); c.ellipse(p.x - s * 0.22, y - s * 0.05, s * 0.1, s * 0.06, 0.2, 0, Math.PI * 2); c.ellipse(p.x + s * 0.22, y - s * 0.05, s * 0.1, s * 0.06, -0.2, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+    c.restore();
+  };
+  EA.isThunderCloud.top = 40;
+  // 黑暗天王・黑暗法師（人類＝方塊）：紫色的方塊＋兜帽的陰影、發光的眼睛、法杖
+  EA.isDarkMage = function (c, u, p, t) {
+    const s = u.r || 34, x = p.x, y = p.y + Math.sin(t / 500) * 2;
+    c.save(); if (!u.alive) c.globalAlpha = 0.4;
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(x, p.y + s * 1.05, s * 0.9, s * 0.22, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "rgba(138,58,184,.25)"; c.beginPath(); c.arc(x, y, s * (1.4 + 0.1 * Math.sin(t / 300)), 0, Math.PI * 2); c.fill();      // 暗之氣
+    IS.rr(c, x - s * 0.85, y - s * 0.85, s * 1.7, s * 1.7, s * 0.25); c.fillStyle = "#4a1a6a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#c88af0"; c.stroke();
+    c.fillStyle = "#1a0a24"; c.beginPath(); c.moveTo(x - s * 0.65, y + s * 0.1); c.quadraticCurveTo(x, y - s * 1.0, x + s * 0.65, y + s * 0.1); c.closePath(); c.fill();      // 兜帽的陰影
+    c.fillStyle = "#e88af8"; c.shadowColor = "#c84af0"; c.shadowBlur = 8; c.fillRect(x - s * 0.3, y - s * 0.22, s * 0.16, s * 0.08); c.fillRect(x + s * 0.14, y - s * 0.22, s * 0.16, s * 0.08); c.shadowBlur = 0;
+    c.strokeStyle = "#6a4a2a"; c.lineWidth = 4; c.beginPath(); c.moveTo(x + s * 1.1, y + s * 0.9); c.lineTo(x + s * 1.1, y - s * 1.1); c.stroke();      // 法杖
+    c.fillStyle = "#c84af0"; c.shadowColor = "#c84af0"; c.shadowBlur = 12; c.beginPath(); c.arc(x + s * 1.1, y - s * 1.2, s * 0.18, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+    c.restore();
+  };
+  EA.isDarkMage.top = 20;
+  EA.isMageShadow = (c, u, p, t) => { c.save(); c.globalAlpha = (u.alive ? 0.75 : 0.3); EA.isDarkMage(c, { ...u, alive: true }, p, t); c.restore(); };
+  EA.isIceShard = function (c, u, p, t) { const s = u.r || 24; c.save(); if (!u.alive) c.globalAlpha = 0.4; c.fillStyle = "#9ae8f8"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y - s); c.lineTo(p.x + s * 0.7, p.y); c.lineTo(p.x + s * 0.3, p.y + s * 0.8); c.lineTo(p.x - s * 0.4, p.y + s * 0.8); c.lineTo(p.x - s * 0.7, p.y); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#1a4a6a"; c.fillRect(p.x - 7, p.y - 2, 4, 4); c.fillRect(p.x + 3, p.y - 2, 4, 4); c.restore(); };
+  EA.isSpark = function (c, u, p, t) { const s = u.r || 20; c.save(); if (!u.alive) c.globalAlpha = 0.4; c.fillStyle = "#fff07a"; c.shadowColor = "#f2d048"; c.shadowBlur = 14; c.beginPath(); c.arc(p.x, p.y, s * 0.7, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#f2d048"; c.lineWidth = 2; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + t / 200; c.beginPath(); c.moveTo(p.x + Math.cos(a) * s * 0.7, p.y + Math.sin(a) * s * 0.7); c.lineTo(p.x + Math.cos(a + 0.2) * s * 1.1, p.y + Math.sin(a + 0.2) * s * 1.1); c.stroke(); } c.shadowBlur = 0; c.restore(); };
+  // 傳奇燭台（使用者的草圖 shots/ref-sj/maou-candelabra.png）：彎曲的灰色燭台、中間像一顆頭，四根蠟燭＝紅、黃、水藍、紫
+  //   lit：哪幾根還亮著 { red, yellow, cyan, purple }；s＝大小
+  const CANDLE = { red: "#e8402a", yellow: "#f2d048", cyan: "#5ad8f0", purple: "#a84af0" };
+  function candelabra(c, x, y, s, t, lit, face) {
+    c.save(); c.lineCap = "round"; c.lineJoin = "round";
+    const arm = (pts, w) => { c.strokeStyle = "#8a8a92"; c.lineWidth = w * s; c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(x + a * s, y + b * s) : c.moveTo(x + a * s, y + b * s))); c.stroke(); };
+    arm([[-0.3, 0.05], [-0.8, 0.3], [-1.05, 0.55], [-1.05, 0.95], [-1.35, 0.95]], 0.07);      // 左下（紅）
+    arm([[-0.3, 0.05], [-0.6, -0.05], [-1.0, -0.05]], 0.06);                                    // 左上（黃）
+    arm([[0.25, -0.12], [0.5, -0.25], [0.5, -0.7]], 0.06);                                      // 上（水藍）
+    arm([[0.25, -0.12], [0.6, 0.1], [0.95, 0.4], [1.2, 0.45]], 0.07);                           // 右（紫）
+    c.fillStyle = "#8a8a92"; c.beginPath(); c.moveTo(x - 0.42 * s, y - 0.12 * s); c.lineTo(x + 0.28 * s, y - 0.2 * s); c.lineTo(x + 0.05 * s, y + 0.22 * s); c.closePath(); c.fill();      // 中間（像一顆頭）
+    if (face) { c.fillStyle = "#e8402a"; c.shadowColor = "#e8402a"; c.shadowBlur = 8; c.beginPath(); c.ellipse(x - 0.02 * s, y - 0.06 * s, 0.07 * s, 0.035 * s, 0, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; }
+    else { c.fillStyle = "#4a4a52"; c.fillRect(x - 0.08 * s, y - 0.08 * s, 0.12 * s, 0.04 * s); }
+    const candle = (cx, cy, col, on) => {
+      c.fillStyle = "#c8c8cc"; c.fillRect(cx - 0.05 * s, cy - 0.16 * s, 0.1 * s, 0.16 * s);
+      if (!on) { c.strokeStyle = "rgba(160,160,170,.5)"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy - 0.17 * s); c.quadraticCurveTo(cx + 6, cy - 0.3 * s, cx - 2, cy - 0.42 * s); c.stroke(); return; }      // 熄了：一縷煙
+      const f = Math.sin(t / 120 + cx) * 0.03 * s;
+      c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 16; c.beginPath(); c.moveTo(cx - 0.06 * s, cy - 0.17 * s); c.quadraticCurveTo(cx - 0.08 * s + f, cy - 0.4 * s, cx + f, cy - 0.62 * s); c.quadraticCurveTo(cx + 0.08 * s + f, cy - 0.4 * s, cx + 0.06 * s, cy - 0.17 * s); c.closePath(); c.fill(); c.shadowBlur = 0;
+    };
+    candle(x - 1.35 * s, y + 0.95 * s, CANDLE.red, lit.red); candle(x - 1.0 * s, y - 0.05 * s, CANDLE.yellow, lit.yellow);
+    candle(x + 0.5 * s, y - 0.7 * s, CANDLE.cyan, lit.cyan); candle(x + 1.2 * s, y + 0.45 * s, CANDLE.purple, lit.purple);
+    c.restore();
+  }
+  IS.candelabra = candelabra;
+  // 魔王：第一階段＝方塊（人形）＋雙角、黑色披風、紅眼；第二階段＝和燭台融合（使用者 12/28），變成草圖那個燭台的樣子
+  EA.isMaou = function (c, u, p, t) {
+    const s = u.r || 44, x = p.x, y = p.y + Math.sin(t / 500) * 2;
+    c.save(); if (!u.alive) c.globalAlpha = 0.4;
+    if (u.state?.p2) {
+      const g = c.createRadialGradient(x, y, 0, x, y, s * 2.6); g.addColorStop(0, "rgba(120,40,160,.35)"); g.addColorStop(1, "rgba(120,40,160,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 2.6, 0, Math.PI * 2); c.fill();
+      candelabra(c, x, y, s * 1.4, t, { red: true, yellow: true, cyan: true, purple: true }, true);
+      c.restore(); return;
+    }
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x, p.y + s * 1.05, s, s * 0.24, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#1a0a1a"; c.beginPath(); c.moveTo(x - s * 0.9, y - s * 0.5); c.lineTo(x - s * 1.35, y + s * 1.05); c.lineTo(x + s * 1.35, y + s * 1.05); c.lineTo(x + s * 0.9, y - s * 0.5); c.closePath(); c.fill();      // 披風
+    c.fillStyle = "#6a1a2a"; c.beginPath(); c.moveTo(x - s * 0.8, y - s * 0.45); c.lineTo(x - s * 1.15, y + s * 0.95); c.lineTo(x - s * 0.9, y + s * 0.95); c.closePath(); c.fill();
+    IS.rr(c, x - s * 0.85, y - s * 0.85, s * 1.7, s * 1.7, s * 0.25); c.fillStyle = "#3a1a4a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#c8a040"; c.stroke();
+    c.fillStyle = "#d8d0c0"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.55, y - s * 0.85); c.quadraticCurveTo(x + k * s * 1.1, y - s * 1.2, x + k * s * 0.9, y - s * 1.7); c.quadraticCurveTo(x + k * s * 0.8, y - s * 1.2, x + k * s * 0.3, y - s * 0.85); c.fill(); }      // 雙角
+    c.fillStyle = "#e8402a"; c.shadowColor = "#e8402a"; c.shadowBlur = 8; c.fillRect(x - s * 0.38, y - s * 0.2, s * 0.22, s * 0.09); c.fillRect(x + s * 0.16, y - s * 0.2, s * 0.22, s * 0.09); c.shadowBlur = 0;
+    c.fillStyle = "#c8a040"; c.font = `900 ${Math.round(s * 0.55)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("魔", x, y + s * 0.3);
+    c.restore();
+  };
+  EA.isMaou.top = 50;
+
   // ===== 地面 =====
   function groundOf(kind, c, x0, y0, w, h, now) {
     if (kind === "frost") {
@@ -178,9 +289,14 @@
       c.fillStyle = "#1a1a2a"; c.fillRect(x0, y0, w, h);
       for (let j = Math.floor(y0 / 90); j * 90 < y0 + h; j++) for (let i = Math.floor(x0 / 90); i * 90 < x0 + w; i++) { const hh = IS.hash(i, j + 13); if (hh % 4) continue; c.fillStyle = "rgba(60,60,90,.6)"; c.beginPath(); c.ellipse(i * 90 + (hh % 60), j * 90 + ((hh >> 4) % 60), 30, 14, 0, 0, Math.PI * 2); c.fill(); }
       c.strokeStyle = "rgba(120,90,180,.25)"; c.lineWidth = 2; for (let k = 0; k < 8; k++) { const y = y0 + ((k * 151 + now / 30) % h); c.beginPath(); for (let x = x0; x < x0 + w; x += 30) c.lineTo(x, y + Math.sin(x / 60 + now / 700) * 6); c.stroke(); }
+    } else if (/^castle/.test(kind)) {      // 魔王城：深色石磚；四座塔各帶自己的顏色（castleFire／castleIce／castleThunder／castleDark）
+      const tint = { castleFire: "rgba(232,64,42,", castleIce: "rgba(90,216,240,", castleThunder: "rgba(242,208,72,", castleDark: "rgba(168,74,240," }[kind] || "rgba(120,60,160,";
+      c.fillStyle = "#1e1a24"; c.fillRect(x0, y0, w, h);
+      for (let j = Math.floor(y0 / 48); j * 48 < y0 + h; j++) for (let i = Math.floor(x0 / 96) - 1; i * 96 < x0 + w; i++) { const hh = IS.hash(i, j + 21); c.fillStyle = hh % 3 ? "#26212e" : "#2c2636"; c.fillRect(i * 96 + (j % 2) * 48 + 2, j * 48 + 2, 92, 44); }
+      c.fillStyle = tint + (0.08 + 0.04 * Math.sin(now / 900)) + ")"; c.fillRect(x0, y0, w, h);
     } else IS.ground(c, "grass", x0, y0, w, h, now);
   }
-  const GROUNDS = ["frost", "cliff", "arena", "waste", "bloom", "swamp", "abyss"];
+  const GROUNDS = ["castle", "castleFire", "castleIce", "castleThunder", "castleDark", "frost", "cliff", "arena", "waste", "bloom", "swamp", "abyss"];
   // 戰鬥地面（isField 的變體；isekai.js 不認得的地面在這裡補上）
   const room = R.CONFIG?.rooms?.isField;
   if (room) {
@@ -192,6 +308,7 @@
       if (g === "arena") { ctx.strokeStyle = "rgba(120,90,50,.5)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(A.w / 2, A.h / 2, A.w * 0.46, A.h * 0.44, 0, 0, Math.PI * 2); ctx.stroke(); for (const [x, y] of [[60, 90], [A.w - 60, 90], [60, A.h - 40], [A.w - 60, A.h - 40]]) IS.banner(ctx, x, y - 30, "#f2d048", "✚", now); }
       if (g === "frost") for (const [x, y] of [[70, 110], [A.w - 70, 130], [60, A.h - 40], [A.w - 70, A.h - 40]]) IS.tree(ctx, x, y, 0.9, "pine", now);
       if (g === "abyss") { ctx.fillStyle = "#0a0a18"; ctx.fillRect(0, 0, A.w, 90); ctx.strokeStyle = "rgba(140,100,200,.5)"; ctx.lineWidth = 3; ctx.beginPath(); for (let x = 0; x <= A.w; x += 20) ctx.lineTo(x, 90 + Math.sin(x / 50 + now / 500) * 8); ctx.stroke(); }
+      if (/^castle/.test(g)) for (const [x, y] of [[60, 120], [A.w - 60, 120], [60, A.h - 30], [A.w - 60, A.h - 30]]) { ctx.fillStyle = "#3a3444"; ctx.fillRect(x - 18, y - 80, 36, 80); ctx.fillStyle = "#4a4456"; ctx.fillRect(x - 24, y - 88, 48, 10); const col = { castleFire: "232,64,42", castleIce: "90,216,240", castleThunder: "242,208,72" }[g] || "168,74,240"; ctx.fillStyle = `rgba(${col},${0.6 + 0.3 * Math.sin(now / 200 + x)})`; ctx.beginPath(); ctx.arc(x, y - 96, 8, 0, Math.PI * 2); ctx.fill(); }
       if (g === "swamp") for (const [x, y] of [[70, 110], [A.w - 70, 120], [60, A.h - 40], [A.w - 70, A.h - 40]]) IS.tree(ctx, x, y, 0.9, "round", now);
       if (g === "cliff") { ctx.fillStyle = "#3a5a7a"; ctx.fillRect(0, 0, A.w, 26); ctx.fillStyle = "#8a7a6a"; for (let x = 0; x < A.w; x += 40) ctx.fillRect(x, 20, 30, 14 + (x % 3) * 4); }
     };
@@ -202,11 +319,11 @@
     const W = cfg.w || 2400, H = cfg.h || 1800;
     // 裝飾（樹、石頭、冰）：固定種子，避開路、Boss 的巢、魔物
     let sd = cfg.seed || 777; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    const path = { x: W / 2 - 60, y: 380, w: 120, h: H - 420 }, nest = cfg.boss || cfg.gate;
+    const path = { x: W / 2 - 60, y: 380, w: 120, h: H - 420 }, nest = cfg.boss || cfg.gate || cfg.final;
     const deco = [];
     for (let i = 0; i < 260 && deco.length < (cfg.decorN ?? 70); i++) {
       const x = 80 + rnd() * (W - 160), y = 200 + rnd() * (H - 260);
-      if (Math.abs(x - W / 2) < 160 || dist(x, y, nest.x, nest.y) < 320 || dist(x, y, cfg.arrive.x, cfg.arrive.y) < 200 || (cfg.minions || []).some((m) => dist(x, y, m.x, m.y) < 150) || (cfg.npcs || []).some((n) => dist(x, y, n.x, n.y) < 140) || deco.some((d) => dist(d.x, d.y, x, y) < 110)) continue;
+      if (Math.abs(x - W / 2) < 160 || dist(x, y, nest.x, nest.y) < 320 || dist(x, y, cfg.arrive.x, cfg.arrive.y) < 200 || (cfg.minions || []).some((m) => dist(x, y, m.x, m.y) < 150) || (cfg.npcs || []).some((n) => dist(x, y, n.x, n.y) < 140) || (cfg.gates || []).some((g) => dist(x, y, g.x, g.y) < 260) || (cfg.avoid || []).some((a) => dist(x, y, a.x, a.y) < a.r) || deco.some((d) => dist(d.x, d.y, x, y) < 110)) continue;
       deco.push({ x, y, s: 0.8 + rnd() * 0.5, k: rnd() });
     }
     R.MAPS = R.MAPS || {};
@@ -220,9 +337,9 @@
       randomSpots: cfg.randomSpots || [{ x: cfg.arrive.x, y: cfg.arrive.y + 20, label: "入口" }],
       enemyWander: 120, enemySpeed: 52,
       enemies: (cfg.minions || []).map((m, i) => ({ id: "m" + i, kind: m.kind, x: m.x, y: m.y })),
-      normalizeProgress: (trip) => { const q = trip?.qdata?.[id] || {}; return q.won ? 1 : cfg.rounds ? Math.min(0.95, (q.round || 0) / cfg.rounds.length) : 0; },
+      normalizeProgress: (trip) => { const q = trip?.qdata?.[id] || {}; return q.won ? 1 : cfg.gates ? Math.min(0.95, Object.keys(q.cleared || {}).length / (cfg.gates.length + 1)) : cfg.rounds ? Math.min(0.95, (q.round || 0) / cfg.rounds.length) : 0; },
       normalized: (trip) => !!trip?.qdata?.[id]?.won,
-      normalizeText: (trip) => { const q = trip?.qdata?.[id] || {}; return q.won ? cfg.doneText : cfg.rounds ? `${cfg.goalText}（${q.round || 0} / ${cfg.rounds.length}）` : cfg.goalText; },
+      normalizeText: (trip) => { const q = trip?.qdata?.[id] || {}; return q.won ? cfg.doneText : cfg.gates ? `${cfg.goalText}（${Object.keys(q.cleared || {}).length} / ${cfg.gates.length}）` : cfg.rounds ? `${cfg.goalText}（${q.round || 0} / ${cfg.rounds.length}）` : cfg.goalText; },
       npcs: (cfg.npcs || []).map((n) => ({ ...n })),
     });
     R.WorldHooks = R.WorldHooks || {};
@@ -230,10 +347,17 @@
       const { me, run, trip, toast, save, esc } = api;
       const ctx = api.ctx(), q = (trip.qdata[id] = trip.qdata[id] || { won: false, round: 0, lastAt: 0 });
       // 剛打完一場 → 記下結果
-      const LB = run.lastBattle, want = cfg.rounds ? cfg.rounds[q.round || 0] : cfg.boss.variant;
-      if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0) && (LB.variant === want)) {
+      // gates（魔王城）：好幾座門，順序自由（q.cleared）；全部打完才能挑戰 final
+      q.cleared = q.cleared || {};
+      const allGates = () => !cfg.gates || cfg.gates.every((g) => q.cleared[g.variant]);
+      const LB = run.lastBattle, wants = cfg.gates ? [...cfg.gates.filter((g) => !q.cleared[g.variant]).map((g) => g.variant), ...(allGates() ? [cfg.final.variant] : [])] : [cfg.rounds ? cfg.rounds[q.round || 0] : cfg.boss.variant];
+      if (LB && LB.room === "isField" && LB.at > (q.lastAt || 0) && wants.includes(LB.variant)) {
         q.lastAt = LB.at;
-        if (LB.result === "win") {
+        if (LB.result === "win" && cfg.gates && LB.variant !== cfg.final.variant) {
+          q.cleared[LB.variant] = true; save();
+          const g = cfg.gates.find((x) => x.variant === LB.variant), msg = g?.win;
+          if (msg) setTimeout(() => api.dlg(g.name, { name: g.name, face: g.face || "!", color: g.color }, esc(msg) + (allGates() ? "<br><br>" + esc(cfg.allText || "") : ""), "", "", true), 700);
+        } else if (LB.result === "win") {
           if (cfg.rounds) { q.round = (q.round || 0) + 1; if (q.round >= cfg.rounds.length) q.won = true; }
           else q.won = true;
           let loot = "";
@@ -245,8 +369,18 @@
       }
       let warned = false;
       const fight = (variant) => { api.closePanel(); setTimeout(() => api.ambushBattle(variant), 150); };
-      function challenge() {
+      function challenge(gate) {
         if (q.won) { toast(cfg.doneText); return; }
+        if (gate) {
+          if (q.cleared[gate.variant]) { toast(cfg.gateDone || "已經打倒了"); return; }
+          api.dlg(gate.name, { name: gate.name, face: gate.face || "!", color: gate.color }, esc(gate.warn), `<button type="button" class="primary" data-act="lairFight" data-v="${gate.variant}">開戰</button><button type="button" class="ghost" data-close>先不要</button>`, "", true);
+          return;
+        }
+        if (cfg.gates) {
+          if (!allGates()) { toast(cfg.finalLocked || "還不能進去"); return; }
+          if (cfg.finalIntro) { cfg.finalIntro(api, q, () => fight(cfg.final.variant)); return; }
+          return fight(cfg.final.variant);
+        }
         if (cfg.rounds) {
           const k = q.round || 0, g = D.groups[cfg.rounds[k]];
           api.dlg(cfg.gateName || "競技場", cfg.speaker, esc(cfg.roundIntro?.[k] || g?.name || "下一場"), `<button type="button" class="primary" data-act="lairFight">上場</button><button type="button" class="ghost" data-close>還沒準備好</button>`, "", true);
@@ -257,7 +391,7 @@
       function drawFloor(now, x0, y0) {
         groundOf(cfg.ground, ctx, x0 - 100, y0 - 100, 1480, 920, now);
         // 路
-        ctx.fillStyle = { frost: "rgba(150,180,200,.25)", arena: "rgba(140,110,70,.25)", bloom: "rgba(120,100,150,.3)", swamp: "rgba(120,100,60,.45)", abyss: "rgba(80,80,110,.4)", waste: "rgba(120,80,40,.25)" }[cfg.ground] || "rgba(160,130,90,.35)"; ctx.fillRect(MAP.path.x, MAP.path.y, MAP.path.w, MAP.path.h);
+        ctx.fillStyle = { frost: "rgba(150,180,200,.25)", arena: "rgba(140,110,70,.25)", bloom: "rgba(120,100,150,.3)", swamp: "rgba(120,100,60,.45)", abyss: "rgba(80,80,110,.4)", waste: "rgba(120,80,40,.25)", castle: "rgba(120,30,40,.45)" }[cfg.ground] || "rgba(160,130,90,.35)"; ctx.fillRect(MAP.path.x, MAP.path.y, MAP.path.w, MAP.path.h);
         // 北邊：Boss 的巢／競技場的大門
         cfg.drawNest?.(ctx, now, MAP, q, api);
         for (const d of MAP.deco) {
@@ -267,10 +401,12 @@
           else if (cfg.ground === "bloom") { if (d.k < 0.5) IS.tree(ctx, d.x, d.y, d.s, "pine", now); else { ctx.fillStyle = "#3a5a2a"; ctx.fillRect(d.x - 2, d.y - 30 * d.s, 4, 30 * d.s); ctx.fillStyle = d.k < 0.75 ? "#c86ae8" : "#e86aa8"; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + now / 2000; ctx.beginPath(); ctx.ellipse(d.x + Math.cos(a) * 9 * d.s, d.y - 32 * d.s + Math.sin(a) * 9 * d.s, 8 * d.s, 5 * d.s, a, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = "#f4e04a"; ctx.beginPath(); ctx.arc(d.x, d.y - 32 * d.s, 4 * d.s, 0, Math.PI * 2); ctx.fill(); } }      // 暗色的樹、大花
           else if (cfg.ground === "swamp") { if (d.k < 0.5) IS.tree(ctx, d.x, d.y, d.s, "round", now); else { ctx.strokeStyle = "#5a7a3a"; ctx.lineWidth = 3; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(d.x + k * 6, d.y); ctx.lineTo(d.x + k * 9, d.y - (24 + Math.abs(k * 5)) * d.s); ctx.stroke(); } ctx.fillStyle = "#7a4a2a"; ctx.fillRect(d.x - 3, d.y - 34 * d.s, 6, 14); } }      // 樹、香蒲
           else if (cfg.ground === "abyss") IS.rock(ctx, d.x, d.y, d.s, d.k < 0.5 ? "#3a3a52" : "#4a3a5a");
+          else if (/^castle/.test(cfg.ground)) { ctx.fillStyle = "#3a3444"; ctx.fillRect(d.x - 20 * d.s, d.y - 70 * d.s, 40 * d.s, 70 * d.s); ctx.fillStyle = "#4a4456"; ctx.fillRect(d.x - 26 * d.s, d.y - 78 * d.s, 52 * d.s, 10 * d.s); ctx.fillRect(d.x - 26 * d.s, d.y - 6, 52 * d.s, 8); if (d.k < 0.4) { ctx.fillStyle = `rgba(168,74,240,${0.6 + 0.3 * Math.sin(now / 200 + d.x)})`; ctx.beginPath(); ctx.arc(d.x, d.y - 86 * d.s, 6, 0, Math.PI * 2); ctx.fill(); } }      // 石柱、紫色的火
           else if (d.k < 0.5) IS.tree(ctx, d.x, d.y, d.s, "round", now); else IS.rock(ctx, d.x, d.y, d.s);
         }
       }
       function draw(now) {
+        cfg.drawOver?.(ctx, now, MAP, q, api);
         if (cfg.boss && !q.won) {      // 睡在巢裡的 Boss（照戰鬥的畫法，放大）
           const k = cfg.boss.kind, r = R.CONFIG.enemies[k]?.r || 44;
           R.EnemyArt[k]?.(ctx, { r: r * 1.2, alive: true, state: {}, def: R.CONFIG.enemies[k] || {} }, { x: cfg.boss.x, y: cfg.boss.y }, now);
@@ -284,16 +420,17 @@
         if (red) { ctx.strokeStyle = "#e53935"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, 32, 0, Math.PI * 2); ctx.stroke(); }
         return true;
       }
-      function mini(dot) { if (nest) dot(nest.x, nest.y, 6, q.won ? "#8a8a8a" : "#e8402a"); }
+      function mini(dot) { if (nest) dot(nest.x, nest.y, 6, q.won ? "#8a8a8a" : "#e8402a"); for (const g of cfg.gates || []) dot(g.x, g.y, 5, q.cleared[g.variant] ? "#6a6a6a" : g.color); }
       return {
         drawFloor, draw, drawEnemy, mini,
         update() { if (cfg.boss && !q.won && dist(me.x, me.y, cfg.boss.x, cfg.boss.y) < 90 && !api.isBusy() && !warned) { warned = true; challenge(); } },
         click(p) {
+          for (const g of cfg.gates || []) if (dist(p.x, p.y, g.x, g.y - 60) < 110) { api.goTo({ x: g.x, y: g.y + 40 }, { type: "hook", reach: 80, fn: () => challenge(g) }); return true; }
           if (nest && dist(p.x, p.y, nest.x, nest.y) < 110) { api.goTo({ x: nest.x, y: nest.y + 120 }, { type: "hook", reach: 80, fn: challenge }); return true; }
           return false;
         },
         talk(n) { if (cfg.talk?.(api, n, q)) return true; return false; },
-        act(a) { if (a === "lairFight") { fight(cfg.rounds ? cfg.rounds[q.round || 0] : cfg.boss.variant); return true; } return false; },
+        act(a, b) { if (a === "lairFight") { fight(b?.dataset?.v || (cfg.rounds ? cfg.rounds[q.round || 0] : cfg.boss.variant)); return true; } return cfg.act?.(api, a, b, q) || false; },
       };
     };
     return MAP;
@@ -367,5 +504,67 @@
     goalText: T("AB09090").goal, doneText: T("AB09090").done, winText: T("AB09090").win,
     drawNest(c, now, M) { c.fillStyle = "#0a0a18"; c.fillRect(0, 0, M.w, 330); c.strokeStyle = "rgba(140,100,200,.5)"; c.lineWidth = 4; c.beginPath(); for (let x = 0; x <= M.w; x += 20) c.lineTo(x, 330 + Math.sin(x / 60 + now / 500) * 10); c.stroke(); },
   });
+
+  // ===== #DL00666 魔王城（SS；使用者 12/28）=====
+  //   大廳中央是傳奇燭台（紅、黃、水藍、紫四根蠟燭）；四座塔各住一位天王（順序自由），打倒一位，燭台熄一根
+  //   四根都熄了 → 北邊的王座廳打開 → 魔王：永夜（財團永的對話框特效）介入，燭台重新點燃 → 魔王和燭台的力量融合（第二階段）
+  {
+    const DL = T("DL00666"), K = DL.kings || {}, TW = DL.towerWarn || {}, TN = DL.towerWin || {};
+    const gate = (variant, x, y, color, key, face) => ({ variant, x, y, color, key, face, name: K[variant], warn: TW[variant], win: TN[variant] });
+    const GATES = [gate("dlLava", 380, 1250, CANDLE.red, "red", "炎"), gate("dlThunder", 2020, 1250, CANDLE.yellow, "yellow", "雷"), gate("dlIce", 380, 620, CANDLE.cyan, "cyan", "冰"), gate("dlDark", 2020, 620, CANDLE.purple, "purple", "闇")];
+    const CX = 1200, CY = 950;
+    const litOf = (q) => Object.fromEntries(GATES.map((g) => [g.key, q.relit || !q.cleared?.[g.variant]]));
+    function tower(c, g, now, done) {
+      c.fillStyle = "#2a2432"; c.fillRect(g.x - 110, g.y - 230, 220, 230); c.fillStyle = "#3a3444"; for (let k = 0; k < 5; k++) c.fillRect(g.x - 110 + k * 48, g.y - 254, 30, 26);      // 塔身、城垛
+      c.fillStyle = done ? "#1a1a1e" : "#0a0610"; c.beginPath(); c.moveTo(g.x - 44, g.y); c.lineTo(g.x - 44, g.y - 90); c.arc(g.x, g.y - 90, 44, Math.PI, 0); c.lineTo(g.x + 44, g.y); c.closePath(); c.fill();
+      if (!done) { const a = 0.35 + 0.25 * Math.sin(now / 300); c.fillStyle = g.color; c.globalAlpha = a; c.beginPath(); c.moveTo(g.x - 40, g.y); c.lineTo(g.x - 40, g.y - 90); c.arc(g.x, g.y - 90, 40, Math.PI, 0); c.lineTo(g.x + 40, g.y); c.closePath(); c.fill(); c.globalAlpha = 1; }
+      c.fillStyle = done ? "#5a5a5a" : g.color; c.shadowColor = g.color; c.shadowBlur = done ? 0 : 14; c.beginPath(); c.arc(g.x, g.y - 190, 18, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0;
+      c.fillStyle = "#1a1a1e"; c.font = "900 18px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(g.face, g.x, g.y - 189);
+      c.textBaseline = "alphabetic";
+    }
+    make("DL00666", {
+      name: DL.name, ground: "castle", seed: 666, w: 2400, h: 1800, arrive: { x: 1200, y: 1660 }, decorN: 26, loot: "bossCandelabra",
+      bgm: "sounds/boss-bgm.mp3",
+      avoid: [{ x: CX, y: CY, r: 300 }],
+      solids: [...GATES.map((g) => ({ x: g.x - 110, y: g.y - 230, w: 220, h: 190 })), { x: CX - 70, y: CY - 40, w: 140, h: 80 }],
+      minions: [{ kind: "dlGuards", x: 800, y: 1400 }, { kind: "dlGuards", x: 1600, y: 1400 }, { kind: "dlUndead", x: 800, y: 800 }, { kind: "dlUndead", x: 1600, y: 800 }],
+      gates: GATES, final: { variant: "dlMaou", x: 1200, y: 330 },
+      goalText: DL.goal, doneText: DL.done, winText: DL.win, gateDone: DL.towerDone, finalLocked: DL.throneLocked,
+      allText: "大廳傳來沉重的聲音——王座廳的封印解開了。",
+      drawNest(c, now, M, q) {
+        // 北邊：王座廳（四色封印）
+        c.fillStyle = "#14101a"; c.fillRect(0, 0, M.w, 200); c.fillStyle = "#2a2432"; c.fillRect(900, 120, 600, 280);
+        c.fillStyle = "#6a1a2a"; c.fillRect(1160, 240, 80, 200);      // 紅地毯
+        const open = GATES.every((g) => q.cleared?.[g.variant]);
+        c.fillStyle = open ? "#0a0610" : "#1a1420"; c.beginPath(); c.moveTo(1120, 400); c.lineTo(1120, 250); c.arc(1200, 250, 80, Math.PI, 0); c.lineTo(1280, 400); c.closePath(); c.fill();
+        if (!open) GATES.forEach((g, i) => { if (q.cleared?.[g.variant]) return; c.strokeStyle = g.color; c.globalAlpha = 0.5 + 0.3 * Math.sin(now / 250 + i); c.lineWidth = 6; c.beginPath(); c.arc(1200, 300, 50 + i * 12, Math.PI * (0.1 + i * 0.05), Math.PI * (0.9 - i * 0.05)); c.stroke(); c.globalAlpha = 1; });
+        for (const g of GATES) tower(c, g, now, !!q.cleared?.[g.variant]);
+        // 紅地毯從入口一路鋪到燭台、王座
+        c.fillStyle = "rgba(120,20,40,.5)"; c.fillRect(1150, 400, 100, M.h - 440);
+      },
+      drawOver(c, now, M, q, api) {
+        // 大廳中央的傳奇燭台（照使用者的草圖）
+        c.fillStyle = "#3a3444"; c.fillRect(CX - 60, CY + 120, 120, 30); c.fillStyle = "#8a8a92"; c.fillRect(CX - 8, CY + 20, 16, 110);
+        candelabra(c, CX, CY - 40, 120, now, litOf(q), !!q.relit);
+        api.text("傳奇燭台", CX, CY + 175, "#e8dcf8", 15, 900);
+        const open = GATES.every((g) => q.cleared?.[g.variant]);
+        if (!q.won) { api.text(open ? "王座廳 ▲ 點這裡" : "王座廳（封印中）", 1200, 110, open ? "#ff8a8a" : "#a89ab8", 15, 900); if (open) EA.isMaou(c, { r: 40, alive: true, state: {} }, { x: 1200, y: 300 }, now); }
+        for (const g of GATES) api.text(g.name, g.x, g.y - 270, q.cleared?.[g.variant] ? "#8a8a8a" : g.color, 14, 900);
+      },
+      finalIntro(api, q, go) {
+        if (q.relit) return go();      // 輸過一次：燭台已經點燃了，直接開打
+        const lines = DL.maouTalk || [];
+        api.dlg("魔王", { name: "魔王", face: "魔", color: "#3a1a4a" }, lines.map((l) => api.esc(l)).join("<br>"), `<button type="button" class="primary" data-act="dlYongye">……</button>`, "", true);
+        q._go = go;
+      },
+      act(api, a, b, q) {
+        if (a !== "dlYongye") return false;
+        api.closePanel(); api.pauseBgm?.(); api.sfx?.("sounds/rex-roar.mp3");
+        const say = R.EiCaption ? R.EiCaption.show({ name: "永夜", fx: "moon" }, DL.yongye) : Promise.resolve();
+        say.then(() => { q.relit = true; api.save(); api.toast("燭台的四根蠟燭重新燃起來了——四色的火焰朝王座飛去"); api.resumeBgm?.(); setTimeout(() => { const go = q._go; delete q._go; go?.(); }, 1400); });
+        return true;
+      },
+    });
+  }
   function api0text(c, s, x, y) { c.font = "900 18px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillStyle = "#fff8e8"; c.fillText(s, x, y); }
 })();
