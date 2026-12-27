@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/el07070.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/el07070.js": "20261228020913" });
 // #EL07070 精靈的迷霧森林（B 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   空地的四個出口：走出去就換下一塊空地（霧的轉場）。對的方向＝發光的藍色蝴蝶飛去的那條路
 //   第 3 步起多了一團假的紫色鬼火（飛向錯的路）；第 5 步起蝴蝶不見了，只剩對的那條路傳來的鈴聲（畫面邊緣的「♪」）

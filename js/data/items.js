@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261228020913" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -15,6 +15,10 @@ RPG.Data.add("bag.items", {
   "agHolyWater": {"name": "聖水", "desc": "教會祝福過的水。戰鬥中使用：最近的敵人虛弱（傷害降低）2 回合", "color": "#a8d8f0", "icon": "drop", "stack": 5, "use": {"weak": 2}, "battle": true, "price": 60, "sell": 20},
   "agScroll": {"name": "守護卷軸", "desc": "念出上面的咒文，身邊浮現光之盾。戰鬥中使用：得到最大生命 25% 的護盾", "color": "#d8b84a", "icon": "paper", "stack": 5, "use": {"shield": 0.25}, "battle": true, "price": 75, "sell": 25},
   "agHaste": {"name": "疾風藥", "desc": "喝了腳步會變輕。戰鬥中使用：回復 2 點行動點", "color": "#58b368", "icon": "potion", "stack": 3, "use": {"ap": 2}, "battle": true, "price": 110, "sell": 35},
+  "// 歡樂大王的樂透店": "#HL07777 歡樂大王的樂透店抽到的道具（使用者 12/28）",
+  "lotSurprise": {"name": "驚喜箱", "desc": "樂透的安慰獎。下次戰鬥開始時會自動打開——可能是全場攻擊、負面狀態、噴出小怪，也可能是增益", "color": "#e8402a", "icon": "cube", "stack": 3, "price": 0, "sell": 5},
+  "lotTicket": {"name": "命運的出口券", "desc": "樂透的小獎。上面印著一個時空的代號——在可以離開的地方使用，就從那裡出發", "color": "#d8a838", "icon": "ticket", "stack": 1, "use": {"goto": "ticket"}, "field": true, "price": 0, "sell": 20},
+  "lotToken": {"name": "通往高級時空的信物", "desc": "樂透的大獎。一枚刻著高級時空代號的金色信物——在可以離開的地方使用，就前往那個時空", "color": "#f2c040", "icon": "nameplate", "stack": 1, "use": {"goto": "token"}, "field": true, "price": 0, "sell": 60},
   "herb": {
     "name": "回復藥草",
     "desc": "回復 25% 生命",
@@ -1038,6 +1042,10 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "// 歡樂大王的樂透店": "#HL07777 樂透小獎的獨有寶物（使用者 12/28；數值暫定）",
+  "lotClover": {"id": "lotClover", "name": "四葉草彩券", "rarity": "rare", "price": 0, "desc": "一張印著四葉草、沒刮開的彩券。生命 +15、速度 +2", "stats": {"hp": 15, "spd": 2}, "source": "歡樂大王的樂透店（小獎）", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"5\" y=\"8\" width=\"22\" height=\"16\" rx=\"2\" fill=\"#fff8e0\" stroke=\"#c8a040\" stroke-width=\"2\"/><g fill=\"#3aa84a\"><circle cx=\"14\" cy=\"14\" r=\"3\"/><circle cx=\"18\" cy=\"14\" r=\"3\"/><circle cx=\"14\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"18\" r=\"3\"/></g></svg>", "shop": "lotto"},
+  "lotCrown": {"id": "lotCrown", "name": "歡樂大王的小王冠", "rarity": "rare", "price": 0, "desc": "歡樂大王頭上那頂的縮小版。完美閃避時，有 30% 的機率回復 1 點行動點", "stats": {}, "source": "歡樂大王的樂透店（小獎）", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M5 23 L7 10 L12 16 L16 7 L20 16 L25 10 L27 23 Z\" fill=\"#f2c040\" stroke=\"#a87a1a\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"19\" r=\"2.5\" fill=\"#e8402a\"/></svg>", "shop": "lotto", "chance": 0.3},
+  "lotBall": {"id": "lotBall", "name": "金色的樂透球", "rarity": "epic", "price": 0, "desc": "從樂透機裡滾出來的金色球。每次技能的傷害隨機變成 0.8～1.5 倍", "stats": {}, "source": "歡樂大王的樂透店（小獎）", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"11\" fill=\"#f2c040\" stroke=\"#a87a1a\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"16\" r=\"5\" fill=\"#fff8e0\"/><text x=\"16\" y=\"19\" font-size=\"7\" text-anchor=\"middle\" fill=\"#a8401a\" font-weight=\"900\">7</text></svg>", "shop": "lotto", "lo": 0.8, "hi": 1.5},
   "// 冒險者協會": "#AG00001 冒險者協會的道具屋賣的專屬寶物（使用者 12/27；數值暫定）",
   "agBadge": {"id": "agBadge", "name": "冒險者協會的銅徽章", "rarity": "common", "price": 160, "shop": "agShop", "desc": "登記成為冒險者時發的徽章。生命 +20、防禦 +2", "stats": {"hp": 20, "df": 2}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"11\" fill=\"#c8823a\" stroke=\"#7a4a1a\" stroke-width=\"2\"/><path d=\"M16 9 L18 14 L23 14 L19 17.5 L20.5 23 L16 19.8 L11.5 23 L13 17.5 L9 14 L14 14 Z\" fill=\"#f4d890\"/></svg>"},
   "agSword": {"id": "agSword", "name": "新手勇者的劍", "rarity": "rare", "price": 340, "shop": "agShop", "desc": "協會借給新手的制式長劍，磨得很利。攻擊 +8", "stats": {"atk": 8}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M22 4 L27 4 L27 9 L13 23 L9 19 Z\" fill=\"#d8e0ec\" stroke=\"#5a6070\" stroke-width=\"1.5\"/><path d=\"M7 17 L15 25\" stroke=\"#8a5a2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M9 23 L5 27\" stroke=\"#5a3a1a\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},

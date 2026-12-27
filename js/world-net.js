@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/world-net.js": "20261228020913" });
 // 時空網（使用者 12/4：依照簡單到困難、由內向外的網狀時空結構；遊戲流程改版的地圖資料）
 //   還沒接進遊戲流程：這份資料只決定「哪些時空之間可能有通道」。實際每次進入時空，開哪幾個通道、通往哪裡，之後照每一輪的種子隨機決定
 //   （使用者：不線性、帶隨機性，不會有永遠固定的出口到固定地點）
@@ -40,7 +40,8 @@
     // ---- 驛站（使用者 12/26：意義上更適合當過渡時空的地方；能不能遇到看運氣＝chance）----
     window.RPG.Data.merge("transit.ST00001", {}),
     window.RPG.Data.merge("transit.YR00001", {}),
-    window.RPG.Data.merge("transit.AG00001", {}),        // 冒險者協會（使用者 12/27：RPG 主題）
+    window.RPG.Data.merge("transit.AG00001", {}),
+    window.RPG.Data.merge("transit.HL07777", {}),        // 歡樂大王的樂透店（使用者 12/28）        // 冒險者協會（使用者 12/27：RPG 主題）
     window.RPG.Data.merge("transit.LF00000", {}),
     window.RPG.Data.merge("transit.SK00000", {}),
     window.RPG.Data.merge("transit.GA00000", {}),

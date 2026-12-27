@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228020913" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -431,6 +431,7 @@
     if (ROOMDEF.script === "tutorial") R.Tutorial.attach(B, { dialog, bubble, error: showError });
     else if (ROOMDEF.preStart) { const b0 = B; Promise.resolve(ROOMDEF.preStart(b0)).catch((e) => console.error(e)).then(() => { if (B === b0 && !b0.dead) { b0.start(); renderUI(); } }); }   // 開戰前（例如致命賭局：賭上生命）
     else B.start();
+    if (FROM_WORLD && R.Lotto) R.Lotto.surprise(B);      // 樂透的驚喜箱：開戰自動打開
     renderUI();
   }
 

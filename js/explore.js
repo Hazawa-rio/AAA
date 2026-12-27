@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228020913" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -119,6 +119,12 @@
       R.Progress.save(CH.id, b); BAG.remove(run.items, id, 1); save();
       toast(`吃掉了${it.name}：${Object.entries(it.use.perm).map(([k, v]) => `${({ hp: "生命上限", atk: "攻擊力", df: "防禦", spd: "速度", mp: "魔力" })[k] || k} +${v}`).join("、")}（這一輪冒險）`);
       renderHud(); return true;
+    }
+    // 樂透的出口券、信物：從這裡前往上面印的時空（js/lotto.js）
+    if (it.use?.goto && R.Lotto) {
+      const r = R.Lotto.gotoTarget(id, trip); if (r.err) { toast(r.err); return false; }
+      BAG.remove(run.items, id, 1); save(); toast(`${it.name}發出光芒——通往 ${R.Commissions.WORLDS[r.to]?.code || r.to} ${R.Commissions.WORLDS[r.to]?.name || ""}`);
+      setTimeout(() => R.Transit.go(trip, run, r.to), 900); return "close";
     }
     // 鋁罐可樂：一段時間內移動速度變快
     if (it.use?.rush) { run.rushUntil = Date.now() + it.use.rush * 1000; BAG.remove(run.items, id, 1); save(); toast(`喝了${it.name}——${it.use.rush} 秒內移動速度 ×1.5`); return true; }

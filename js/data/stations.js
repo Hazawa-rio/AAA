@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261227231048" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261228020913" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -77,6 +77,29 @@ RPG.Data.add("stations", {
     },
     "// goods": "道具屋賣的專屬道具（js/data/items.js 的 ag 開頭）＋一般藥水",
     "goods": ["agElixir", "agEther", "agBomb", "agHolyWater", "agScroll", "agHaste", "potionHp", "potionMp"]
+  },
+
+  "// lotto": "#HL07777 歡樂大王的樂透店（使用者 12/28：歡樂大王＝一隻手偶開的樂透店；一人（每個角色、每輪冒險）買一次；門可以直接隨機離開）。歡樂大王的台詞是 Claude 寫的（NPC）；永逸的八卦等使用者補（gossip）",
+  "lotto": {
+    "king": { "name": "歡樂大王", "face": "歡", "color": "#e8402a",
+      "greet": "歡迎歡迎——！這裡是歡樂大王的樂透店！一人一張，童叟無欺，中了什麼都是你的命！",
+      "lines": ["本大王是手偶？胡說！本大王只是剛好有一隻手住在裡面！", "抽不中？那是你的手氣，不是本大王的球。", "超級大獎比大獎好中？當然！本大王喜歡聽八卦！", "門？那扇門通到哪裡本大王也不知道，所以才好玩啊！", "再買一張？不行不行，一人一張是本大王的規矩！"],
+      "bought": "你已經買過了！一人一張是本大王的規矩——想再抽，換個人來吧！",
+      "poor": "錢不夠？歡樂是要付費的喔！" },
+    "price": 120,
+    "// odds": "機率：安慰獎、小獎、大獎、超級大獎（使用者：超級大獎比大獎高一點）；小獎一半是獨有寶物、一半是出口券（寶物都有了就給出口券）",
+    "odds": { "consolation": 0.56, "small": 0.30, "big": 0.06, "super": 0.08 },
+    "prizes": {
+      "consolation": { "name": "安慰獎", "desc": "驚喜箱：下次戰鬥自動打開——可能是全場攻擊、負面狀態、噴出小怪，也可能是增益" },
+      "small": { "name": "小獎", "desc": "獨有寶物，或是「命運的出口券」（印著某個時空，用了就從那裡出發）" },
+      "big": { "name": "大獎", "desc": "通往高級時空的信物（印著某個 S 級以上的時空）" },
+      "super": { "name": "超級大獎", "desc": "桌上的對講機會響起——永逸本人親自說一個關於財團永的八卦" }
+    },
+    "surprise": { "blast": 0.22, "selfHurt": 0.08, "minions": 2, "minionKind": "slime", "weak": 0.75, "slow": 2, "shield": 0.3, "ap": 2 },
+    "intercom": "對講機沙沙作響……",
+    "gossip": [],
+    "gossipMissing": "（永逸的八卦還沒寫好——等使用者補上）",
+    "door": "一扇畫滿問號的門。歡樂大王說：通到哪裡，連本大王都不知道！"
   },
 
   "// rest": "#YR00001 永® 休息站（永駐投資建立）",
