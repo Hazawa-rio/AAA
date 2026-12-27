@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261227231048" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1031,7 +1031,7 @@
   let shopTab = "buy";
   function openShop(s) {
     if (dist(me.x, me.y, s.x, s.y) > 80) { goTo({ x: s.x, y: s.y + 50 }, { type: "shop", shop: s, reach: 12 }); return; }
-    const unlocked = shopUnlocked();
+    const unlocked = s.open || shopUnlocked();          // open：不用先做委託（例如冒險者協會的道具屋）
     const build = R.Progress.load(CH.id);
     const treasures = Object.values(R.Items.LIST).filter((t) => t.shop === s.id);
     let body = `<div class="tv-npc"><span class="face" style="border-color:${s.color};color:${s.color}">店</span><p>${esc(s.greet)}</p></div>

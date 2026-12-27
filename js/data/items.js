@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261227231048" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -8,6 +8,13 @@ RPG.Data.add("bag.items", {
   "swLetter": {"name": "索德綜合學院推薦信", "desc": "蓋好學院鋼印、內容還空著的推薦信。時空驛站的票務窗口有賣。在時空驛站的委託欄出示：寫好信、遞交，就能直接從驛站出發去索德綜合學院（S 級）", "color": "#e8dcc0", "icon": "letter", "stack": 1, "price": 150, "sell": 25, "entry": "SW00003"},
   "wwDraft": {"name": "緊急徵集令", "desc": "一張蓋著紅色印章的徵兵令。在時空驛站的委託欄出示，就能直接出發去壕溝和血（S 級，時空做好之後才買得到）", "color": "#8a6a4a", "icon": "form", "stack": 1, "price": 140, "sell": 20, "entry": "WW00001"},
   "pdForm": {"name": "學派入會申請書", "desc": "悖論的學派入會申請書。在時空驛站的委託欄出示，就能直接出發去悖論（S 級，時空做好之後才買得到）", "color": "#c8c0e8", "icon": "form", "stack": 1, "price": 140, "sell": 20, "entry": "PD11111"},
+  "// 冒險者協會": "#AG00001 冒險者協會的道具屋才買得到的專屬道具（使用者 12/27；數值是 Claude 定的、暫定）",
+  "agElixir": {"name": "冒險者的萬能藥", "desc": "協會的道具屋特製。回復 45% 生命，並解除負面狀態", "color": "#e8506a", "icon": "potion", "stack": 5, "use": {"hp": 0.45, "cleanse": true}, "field": true, "battle": true, "price": 90, "sell": 30},
+  "agEther": {"name": "魔力結晶水", "desc": "泡著魔力結晶的清水。回復 60% 魔力", "color": "#4a8ae0", "icon": "vial", "stack": 5, "use": {"mp": 0.6}, "battle": true, "price": 70, "sell": 25},
+  "agBomb": {"name": "爆裂魔石", "desc": "注入了火之魔力的石頭。戰鬥中使用：身邊 170 內的敵人受到 30 點傷害", "color": "#e8662c", "icon": "crystal", "stack": 5, "use": {"blast": 30, "radius": 170}, "battle": true, "price": 80, "sell": 25},
+  "agHolyWater": {"name": "聖水", "desc": "教會祝福過的水。戰鬥中使用：最近的敵人虛弱（傷害降低）2 回合", "color": "#a8d8f0", "icon": "drop", "stack": 5, "use": {"weak": 2}, "battle": true, "price": 60, "sell": 20},
+  "agScroll": {"name": "守護卷軸", "desc": "念出上面的咒文，身邊浮現光之盾。戰鬥中使用：得到最大生命 25% 的護盾", "color": "#d8b84a", "icon": "paper", "stack": 5, "use": {"shield": 0.25}, "battle": true, "price": 75, "sell": 25},
+  "agHaste": {"name": "疾風藥", "desc": "喝了腳步會變輕。戰鬥中使用：回復 2 點行動點", "color": "#58b368", "icon": "potion", "stack": 3, "use": {"ap": 2}, "battle": true, "price": 110, "sell": 35},
   "herb": {
     "name": "回復藥草",
     "desc": "回復 25% 生命",
@@ -1031,6 +1038,12 @@ RPG.Data.add("items.rarity", {
   }
 });
 RPG.Data.add("items.list", {
+  "// 冒險者協會": "#AG00001 冒險者協會的道具屋賣的專屬寶物（使用者 12/27；數值暫定）",
+  "agBadge": {"id": "agBadge", "name": "冒險者協會的銅徽章", "rarity": "common", "price": 160, "shop": "agShop", "desc": "登記成為冒險者時發的徽章。生命 +20、防禦 +2", "stats": {"hp": 20, "df": 2}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"16\" r=\"11\" fill=\"#c8823a\" stroke=\"#7a4a1a\" stroke-width=\"2\"/><path d=\"M16 9 L18 14 L23 14 L19 17.5 L20.5 23 L16 19.8 L11.5 23 L13 17.5 L9 14 L14 14 Z\" fill=\"#f4d890\"/></svg>"},
+  "agSword": {"id": "agSword", "name": "新手勇者的劍", "rarity": "rare", "price": 340, "shop": "agShop", "desc": "協會借給新手的制式長劍，磨得很利。攻擊 +8", "stats": {"atk": 8}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M22 4 L27 4 L27 9 L13 23 L9 19 Z\" fill=\"#d8e0ec\" stroke=\"#5a6070\" stroke-width=\"1.5\"/><path d=\"M7 17 L15 25\" stroke=\"#8a5a2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M9 23 L5 27\" stroke=\"#5a3a1a\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},
+  "agCloak": {"id": "agCloak", "name": "旅人的斗篷", "rarity": "rare", "price": 300, "shop": "agShop", "desc": "擋風擋雨也擋箭。防禦 +4、速度 +2", "stats": {"df": 4, "spd": 2}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 4 C11 4 9 7 9 10 L5 28 L27 28 L23 10 C23 7 21 4 16 4 Z\" fill=\"#3a6a4a\" stroke=\"#1e3a28\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"10\" r=\"2.5\" fill=\"#d8b84a\"/></svg>"},
+  "agCharm": {"id": "agCharm", "name": "勇者的護符", "rarity": "epic", "price": 620, "shop": "agShop", "desc": "據說是某位真正的勇者留下的護符。自己的回合開始時回復 4% 生命", "stats": {}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M8 5 Q16 13 24 5\" fill=\"none\" stroke=\"#c8a02a\" stroke-width=\"2\"/><path d=\"M16 11 L23 17 L16 28 L9 17 Z\" fill=\"#f2d048\" stroke=\"#a87a1a\" stroke-width=\"2\"/><circle cx=\"16\" cy=\"18\" r=\"3\" fill=\"#e8506a\"/></svg>", "regen": 0.04},
+  "agDice": {"id": "agDice", "name": "冒險者的骰子", "rarity": "epic", "price": 560, "shop": "agShop", "desc": "老冒險者的幸運骰子。打倒敵人時，有 35% 的機率回復 1 點行動點", "stats": {}, "source": "冒險者協會・道具屋", "icon": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#fffdf6\" stroke=\"#3a2a1a\" stroke-width=\"2\"/><circle cx=\"11\" cy=\"11\" r=\"2\" fill=\"#c8323a\"/><circle cx=\"16\" cy=\"16\" r=\"2\" fill=\"#3a2a1a\"/><circle cx=\"21\" cy=\"21\" r=\"2\" fill=\"#3a2a1a\"/><circle cx=\"21\" cy=\"11\" r=\"2\" fill=\"#3a2a1a\"/><circle cx=\"11\" cy=\"21\" r=\"2\" fill=\"#3a2a1a\"/></svg>", "chance": 0.35},
   "iiWatch": {
     "id": "iiWatch", "name": "停在九點十二分的手錶", "rarity": "legendary",
     "desc": "錶面裂了，指針停在九點十二分。上緊發條也不會走——可是偶爾，秒針會自己往回跳一格。攻擊 +8、速度 +2",

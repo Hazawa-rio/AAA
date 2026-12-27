@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261227231048" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -725,6 +725,22 @@ RPG.Data.add("worlds", {
     "color": "#8a6a3a",
     "ready": true
   }
+});
+RPG.Data.add("transit.AG00001", {
+  "id": "AG00001",
+  "playable": true,
+  "obj": "station",
+  "chance": 0.35,
+  "guaranteeOnce": true,
+  "// guaranteeOnce": "使用者 12/27：在劍與魔法的國度（RPG 主題）完成正規化，這一輪冒險一定會有一次通往冒險者協會的出口",
+  "hint": "一扇釘著鐵框的厚木門，上面掛著交叉的劍和盾",
+  "name": "冒險者協會",
+  "kind": "hub",
+  "ring": 1.5,
+  "ang": 290,
+  "enterFrom": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666"],
+  "links": ["HM00321", "MF06666", "EL07070", "FY00721", "DN10010", "AH00999", "SK07777", "SC00999", "UP00404", "DR66666"],
+  "desc": "劍與魔法的國度之間的冒險者協會：委託告示板、討伐懸賞、協會任務、酒場，還有只在這裡賣的道具和寶物。只通往劍與魔法的國度。"
 });
 RPG.Data.add("transit.ST00001", {
   "id": "ST00001",

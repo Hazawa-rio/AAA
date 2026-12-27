@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261227231048" });
 // 懸賞與任務（使用者 12/26：時空驛站、永® 休息站）
 //   這一輪冒險共用：存在 R.Adventure 的 bounty（換時空、回酒館都還在；冒險結束就清掉）
 //   懸賞（時空驛站貼出）：boss＝打倒某個時空的 Boss（接下之後打倒才算）、item＝帶來某個時空的物品（行囊裡有就能交）
@@ -19,18 +19,21 @@
   function edit(fn) { const a = adv(); if (!a) return null; const s = state(a); const r = fn(s, a); R.Adventure.save(a); return r; }
 
   // ===== 懸賞的來源：做好了的時空裡的 Boss、敵人掉的東西（圖鑑的 BY_WORLD）=====
-  function worldsOf() {
+  // only：只要這幾個時空（例如冒險者協會只貼 RPG 主題的）
+  function worldsOf(only) {
     const B = R.Bestiary?.BY_WORLD || {}, T = R.Transit;
-    return Object.entries(B).filter(([w]) => w !== "TRIAL" && (!T || T.playable(w)));
+    return Object.entries(B).filter(([w]) => w !== "TRIAL" && (!T || T.playable(w)) && (!only || only.includes(w)));
   }
-  function bossPool() {
+  // RPG 主題（劍與魔法的異世界）的時空（使用者 12/27：冒險者協會只連這些）
+  const isRpg = (w) => R.Commissions?.WORLDS?.[w]?.style === "isekai";
+  function bossPool(only) {
     const E = R.CONFIG?.enemies || {}, out = [];
-    for (const [w, l] of worldsOf()) for (const k of l) if (E[k]?.bigBar && !out.some((x) => x.kind === k)) out.push({ kind: k, world: w });
+    for (const [w, l] of worldsOf(only)) for (const k of l) if (E[k]?.bigBar && !out.some((x) => x.kind === k)) out.push({ kind: k, world: w });
     return out;
   }
-  function itemPool() {
+  function itemPool(only) {
     const E = R.CONFIG?.enemies || {}, out = [], skip = D().potions || [];
-    for (const [w, l] of worldsOf()) for (const k of l) for (const d of E[k]?.drops || []) if (!skip.includes(d.item) && R.Bag?.get(d.item) && !out.some((x) => x.item === d.item)) out.push({ item: d.item, world: w, from: k });
+    for (const [w, l] of worldsOf(only)) for (const k of l) for (const d of E[k]?.drops || []) if (!skip.includes(d.item) && R.Bag?.get(d.item) && !out.some((x) => x.item === d.item)) out.push({ item: d.item, world: w, from: k });
     return out;
   }
   const rankOf = (w) => R.LevelSync?.rankOf?.(w) || R.Commissions?.WORLDS?.[w]?.rank || "C";
@@ -52,9 +55,9 @@
     if (r.treasure) bits.push("一件寶物");
     return bits.join("＋");
   }
-  function genBounties(n) {
+  function genBounties(n, only) {
     const B = D().bounty || {}, out = [], taken = new Set((adv() ? state(adv()).active : []).map((b) => b.kind || b.item));
-    const bosses = shuffle(bossPool()).filter((b) => !taken.has(b.kind)), items = shuffle(itemPool()).filter((b) => !taken.has(b.item));
+    const bosses = shuffle(bossPool(only)).filter((b) => !taken.has(b.kind)), items = shuffle(itemPool(only)).filter((b) => !taken.has(b.item));
     for (let i = 0; i < n; i++) {
       const useBoss = bosses.length && (!items.length || Math.random() < 0.55);
       if (useBoss) { const b = bosses.shift(); out.push({ id: `b${nextId++}`, type: "boss", kind: b.kind, world: b.world, reward: reward(B.bossGold || [60, 100], B.extra, rankOf(b.world)) }); }
@@ -62,16 +65,18 @@
     }
     return out;
   }
-  function genQuests(n) {
-    const Q = D().quests || {}, L = shuffle(Q.list || []), out = [];
-    for (let i = 0; i < n && L.length; i++) { const t = L[i % L.length], need = rnd(t.need[0], t.need[1]); out.push({ id: `q${nextId++}`, type: t.type, need, text: t.text.replace("{n}", need), reward: reward([t.gold * need, t.gold * need], Q.extra, "C") }); }
+  // Q：任務的設定（預設是驛站的；冒險者協會傳自己的，任務會標 guild：只能回協會交）
+  function genQuests(n, Q0) {
+    const Q = Q0 || D().quests || {}, L = shuffle(Q.list || []), out = [];
+    for (let i = 0; i < n && L.length; i++) { const t = L[i % L.length], need = rnd(t.need[0], t.need[1]); out.push({ id: `q${nextId++}`, type: t.type, need, text: t.text.replace("{n}", need), reward: reward([t.gold * need, t.gold * need], Q.extra, "C"), guild: Q.guild || undefined }); }
     return out;
   }
   const bountyText = (b) => (b.type === "boss" ? `打倒「${eName(b.kind)}」（${wName(b.world)}）` : `帶來「${iName(b.item)}」×${b.need}（${wName(b.world)}）`);
 
   // ===== 狀態 =====
   const B0 = (R.Bounty = {
-    D, bossPool, itemPool, genBounties, genQuests, bountyText, rewardText, wName, eName, iName, rankOf,
+    D, bossPool, itemPool, genBounties, genQuests, bountyText, rewardText, wName, eName, iName, rankOf, isRpg,
+    rpgWorlds() { return Object.keys(R.Commissions?.WORLDS || {}).filter(isRpg); },
     get() { const a = adv(); return a ? state(a) : null; },
     accept(b) {
       return edit((s) => {
@@ -120,26 +125,29 @@
       return { ok: true, text: `任務完成：${q.text}——得到 ${got}` };
     },
     // ===== 計數的掛鉤 =====
+    // 冒險者協會的專屬任務：rpgWins 在 RPG 主題時空打贏、rpgBoss 打倒 RPG 主題時空的 Boss、rpgWorlds 完成 RPG 主題時空的正規化後離開
     onWin(kinds) {
+      const w = R.Profile?.trip?.()?.world, rpg = w && isRpg(w), boss = kinds.some((k) => R.CONFIG?.enemies?.[k]?.bigBar);
+      edit((s) => { if (rpg) { s.c.rpgWins = (s.c.rpgWins || 0) + 1; if (boss) s.c.rpgBoss = (s.c.rpgBoss || 0) + 1; } });
       edit((s) => { s.c.wins++; for (const b of s.active) if (b.type === "boss" && !b.done && kinds.includes(b.kind)) b.done = true; });
     },
     onPerfect() { edit((s) => { s.c.perfect++; }); },
     onLeave(trip) {
       if (R.Transit?.isTransit?.(trip.world)) return;
       if (!R.Transit?.explored?.(trip)) return;
-      edit((s) => { s.c.worlds++; });
+      edit((s) => { s.c.worlds++; if (isRpg(trip.world)) s.c.rpgWorlds = (s.c.rpgWorlds || 0) + 1; });
     },
     // 地圖右上角的目標欄
     goals(run) {
       const s = this.get(); if (!s) return [];
       const out = [];
       for (const b of s.active) out.push(["懸賞", `${bountyText(b)}${this.ready(b, run) ? "——可以交付了（時空驛站，或永® 休息站代收）" : ""}`]);
-      for (const q of s.quests) { const l = this.questLeft(q, s); out.push(["任務", `${q.text}${l ? `（還差 ${l}）` : "——完成了，回驛站或休息站領取"}`]); }
+      for (const q of s.quests) { const l = this.questLeft(q, s); out.push([q.guild ? "協會任務" : "任務", `${q.text}${l ? `（還差 ${l}）` : q.guild ? "——完成了，回冒險者協會領取" : "——完成了，回驛站或休息站領取"}`]); }
       return out;
     },
     // ===== 面板：懸賞、任務的卡片（驛站和休息站共用）=====
     // mode：post＝可以接（posted＝這次貼出來的）；active＝接下的（可以交付）
-    cardsHtml({ posted = [], quests = [], run, esc, canTurnIn = true, fee = 0, showPost = true, bounties = true }) {
+    cardsHtml({ posted = [], quests = [], run, esc, canTurnIn = true, fee = 0, showPost = true, bounties = true, guild = false }) {
       const s = this.get() || { active: [], quests: [], c: {} };
       const card = (title, body, foot, cls = "") => `<span class="st-card ${cls}"><b>${esc(title)}</b><span class="st-body">${body}</span>${foot}</span>`;
       let h = "";
@@ -155,10 +163,10 @@
       }
       if (quests) {
         h += `<span class="st-h">接下的任務（${s.quests.length} / ${D().quests?.max || 3}）</span><span class="st-cards">`;
-        h += s.quests.length ? s.quests.map((q) => { const l = this.questLeft(q, s); return card("任務", `${esc(q.text)}<br><small>報酬：${esc(rewardText(q.reward))}</small>`, l ? `<small>還差 ${l}</small>` : `<button type="button" class="primary" data-act="stQTurn" data-id="${q.id}">領取報酬</button>`, l ? "" : "ready"); }).join("") : `<span class="tv-note">還沒有接任務。</span>`;
+        h += s.quests.length ? s.quests.map((q) => { const l = this.questLeft(q, s); return card(q.guild ? "協會任務" : "任務", `${esc(q.text)}<br><small>報酬：${esc(rewardText(q.reward))}</small>`, l ? `<small>還差 ${l}</small>` : q.guild && !guild ? `<small>完成了——回冒險者協會領取</small>` : `<button type="button" class="primary" data-act="stQTurn" data-id="${q.id}">領取報酬</button>`, (l ? "" : "ready") + (q.guild ? " guild" : "")); }).join("") : `<span class="tv-note">還沒有接任務。</span>`;
         h += `</span>`;
         const openQ = quests.filter((q) => !s.quests.some((x) => x.id === q.id));
-        if (openQ.length) h += `<span class="st-h">可以接的任務</span><span class="st-cards">` + openQ.map((q) => card("任務", `${esc(q.text)}<br><small>報酬：${esc(rewardText(q.reward))}</small>`, `<button type="button" data-act="stQTake" data-id="${q.id}">接下</button>`, "post")).join("") + `</span>`;
+        if (openQ.length) h += `<span class="st-h">可以接的任務</span><span class="st-cards">` + openQ.map((q) => card(q.guild ? "協會任務" : "任務", `${esc(q.text)}<br><small>報酬：${esc(rewardText(q.reward))}</small>`, `<button type="button" data-act="stQTake" data-id="${q.id}">接下</button>`, "post")).join("") + `</span>`;
       }
       return h;
     },

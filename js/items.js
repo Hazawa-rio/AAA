@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261227231048" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -30,6 +30,9 @@
       },
     },
     gfRibbon: { stats: {} },
+    // #AG00001 冒險者協會的道具屋（使用者 12/27）
+    agCharm: { stats: {}, onTurnStart(b, u) { if (u === b.player && u.alive && b.current === u && u.hp < u.maxHp) b.heal(u, Math.max(1, Math.round(u.maxHp * this.regen)), "（勇者的護符）"); } },
+    agDice: { stats: {}, onKill(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("冒險者的骰子擲出了好點數——行動點 +1"); } } },
     // #NO09080 無人響應：打倒罹難者
     noRadio: { stats: {}, onPerfect(b, u) { b.heal(u, Math.max(1, Math.round(u.maxHp * this.heal)), "（收音機：收到。）"); } },
     gfSurprise: {

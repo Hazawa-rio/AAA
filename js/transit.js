@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261227231048" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -147,6 +147,7 @@
     },
     // 新的一頁：如果是從隧道過來的，播隧道的另一頭和字幕
     arrive(id) {
+      { const n = this.node(id), adv = R.Adventure?.get(); if (n?.guaranteeOnce && adv && !(adv.guaranteed || []).includes(id)) { adv.guaranteed = [...(adv.guaranteed || []), id]; R.Adventure.save(adv); } }      // 去過了：之後照機率
       let via = null; try { via = sessionStorage.getItem("rpg.tunnel"); sessionStorage.removeItem("rpg.tunnel"); } catch (e) { /* 忽略 */ }
       if (via !== id) return;
       if (R.Trans) R.Trans.play(id, "out", () => this.caption(id)); else this.caption(id);
@@ -272,7 +273,9 @@
         if (tx.rolled) return;
         const cands = T.worldCandidates(here);
         if (!cands.length) { tx.rolled = true; tx.exits = []; api.save(); return; }
-        let pick = cands.filter((t) => Math.random() < (t.chance ?? RULE.worldChance));         // chance：這個過渡時空出現的機率（例如時空驛站、永® 休息站比較難遇到）
+        let pick = cands.filter((t) => Math.random() < (t.chance ?? RULE.worldChance));
+        // guaranteeOnce（例如冒險者協會）：這一輪冒險還沒去過的話，一定會出現（出口照舊要正規化之後才看得到）
+        const adv0 = R.Adventure?.get(); for (const t of cands) if (t.guaranteeOnce && !(adv0?.guaranteed || []).includes(t.id) && !pick.includes(t)) pick.push(t);         // chance：這個過渡時空出現的機率（例如時空驛站、永® 休息站比較難遇到）
         if (!pick.length) { const c2 = cands.filter((t) => !t.chance); pick = [(c2.length ? c2 : cands)[Math.floor(Math.random() * (c2.length ? c2 : cands).length)]]; }        // 至少一個（優先挑一般的過渡時空）
         const fixedAt = spreadSpots(cands);
         tx.exits = pick.map((t, i) => {

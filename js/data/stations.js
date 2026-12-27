@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261227231048" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -42,6 +42,41 @@ RPG.Data.add("stations", {
       { "id": "green", "name": "驛站特調・歸途", "base": "清酒", "adds": ["fig", "fig", "ice"], "price": 35 }
     ],
     "travelers": ["……下一站去哪裡？我也不知道。", "我在這裡等了三個時空了。", "懸賞板上那隻 Boss，我差一點就打贏了。", "這裡的咖啡很淡，但很熱。"]
+  },
+
+  "// guild": "#AG00001 冒險者協會（使用者 12/27：RPG 主題的過渡時空，只連 RPG 主題的時空；功能和驛站一樣，加上專屬任務、專屬的寶物和道具）。台詞是 Claude 寫的（NPC）",
+  "guild": {
+    "board": { "name": "委託告示板", "face": "委", "color": "#8a5a2a", "greet": "從各個劍與魔法的國度送來的委託書。選一國，對面的傳送陣就會通往那裡。" },
+    "bounty": { "name": "討伐懸賞", "face": "討", "color": "#a82a1a", "greet": "協會發出的討伐令和收集令——只收劍與魔法的國度的魔物。完成之後回到協會領賞。" },
+    "quest": { "name": "協會任務", "face": "任", "color": "#2a6a8a", "greet": "冒險者協會的專屬任務。只有協會能交付，報酬也比較好。" },
+    "bartender": { "name": "酒場的老闆・巴茲", "face": "巴", "color": "#8a4a1a",
+      "greet": "喔！新面孔？在冒險者協會的酒場，第一杯照規矩要自己付錢。",
+      "lines": ["打倒魔王的勇者？這張桌子坐過五個自稱的。", "傳送陣那邊每天亮的三個國度都不一樣，別問我為什麼。", "喝完再去，死在外面的人可沒辦法回來結帳。", "協會的任務比外面的懸賞划算——前提是你回得來交。", "櫃台的莉莉安？她記得每一個冒險者的名字，包括回不來的那些。"] },
+    "drinks": [
+      { "id": "ale", "name": "冒險者的麥酒", "base": "麥酒", "adds": ["cherry", "cherry", "chili"], "price": 30 },
+      { "id": "mead", "name": "精靈的蜂蜜酒", "base": "蜂蜜酒", "adds": ["ice", "ice", "herb"], "price": 35 },
+      { "id": "fire", "name": "矮人的火酒", "base": "火酒", "adds": ["chili", "chili", "fig"], "price": 45 }
+    ],
+    "receptionist": { "name": "櫃台小姐・莉莉安", "face": "莉", "color": "#c8506a",
+      "greet": "歡迎來到冒險者協會！您是從劍與魔法的國度回來的吧？委託在左邊的告示板，討伐懸賞和協會任務在右邊，道具屋在最裡面。",
+      "lines": ["協會只連著劍與魔法的國度——其他時空的人，偶爾也會迷路走進來就是了。", "在劍與魔法的國度完成正規化的冒險者，協會的門一定會為他開一次。", "協會任務只能在這裡交付喔。外面的驛站不收的。", "道具屋的婆婆賣的東西，只有協會買得到。", "受傷了就去酒場坐坐吧，巴茲先生嘴巴壞，人不壞。"] },
+    "shop": { "name": "協會的道具屋", "keeper": "道具屋的婆婆", "color": "#6a4a8a", "greet": "嘿嘿……這些可是只有協會才買得到的好東西。冒險者，看看吧。" },
+    "travelers": ["我在找組隊的人。補師、補師，有沒有補師？", "上次那條龍……不，我不想再說了。", "劍士的等級又被那個新來的超過了。", "聽說天空神殿的鐘被人敲響了。", "地下城第十層以下，沒有人回來過。"],
+    "// bounty": "討伐懸賞只貼劍與魔法的國度（RPG 主題）的 Boss、掉落物；post＝每次貼出幾張",
+    "bountyPost": 3,
+    "// quests": "協會任務（guild：只能在協會交）：rpgWins 在劍與魔法的國度打贏、rpgBoss 打倒那裡的 Boss、rpgWorlds 完成那裡的正規化後離開、perfect 完美閃避",
+    "quests": {
+      "guild": true, "post": 3,
+      "list": [
+        { "type": "rpgWins", "need": [3, 5], "gold": 18, "text": "在劍與魔法的國度打贏 {n} 場戰鬥" },
+        { "type": "rpgBoss", "need": [1, 1], "gold": 130, "text": "打倒劍與魔法的國度的 Boss {n} 隻" },
+        { "type": "rpgWorlds", "need": [1, 2], "gold": 70, "text": "完成 {n} 個劍與魔法的國度的正規化後離開" },
+        { "type": "perfect", "need": [4, 7], "gold": 16, "text": "完美閃避 {n} 次" }
+      ],
+      "extra": { "potion": 0.3, "treasure": 0.4 }
+    },
+    "// goods": "道具屋賣的專屬道具（js/data/items.js 的 ag 開頭）＋一般藥水",
+    "goods": ["agElixir", "agEther", "agBomb", "agHolyWater", "agScroll", "agHaste", "potionHp", "potionMp"]
   },
 
   "// rest": "#YR00001 永® 休息站（永駐投資建立）",

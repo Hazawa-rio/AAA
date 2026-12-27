@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261227231048" });
 // #ST00001 時空驛站（過渡時空；使用者 12/26）：地圖在 js/maps/st00001.js，懸賞、任務在 js/bounty.js，台詞在 js/data/stations.js
 //   委託欄：每次來隨機挑三個有委託的時空，分別掛在北牆的三扇出發門上——選一扇門出發＝出口（沒有別的出口）
 //   懸賞板：隨機懸賞特定時空的 Boss、特定時空的物品；接下之後完成，回到驛站（或永® 休息站代收）領賞
@@ -6,28 +6,31 @@
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.WorldHooks = R.WorldHooks || {};
-  const MAP = R.MAPS.ST00001;
-  if (!MAP) return;
-  MAP.normalized = () => true;                       // 出口由委託欄決定，不用累積正規化進度
-  MAP.normalizeText = () => "委託欄和酒館的一樣：接下委託，從那個時空的門出發。懸賞板、任務欄、吧檯也可以看看";
   const D = () => R.Data.get("stations");
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  R.WorldHooks.ST00001 = function (api) {
+  // 使用者 12/27：驛站的玩法做成共用的（冒險者協會 js/worlds/ag00001.js 也用）——O：
+  //   key（存在 run 的哪裡）、S()（台詞資料）、place（名字）、worlds()（委託欄挑哪些時空）、bounties(n)／quests(n)（貼出來的懸賞、任務）
+  //   tickets（票務窗口：S 級的入場道具）、drawFloor／drawNpc（地圖的畫法，沒給就用驛站的）、talk／act（多的 NPC、按鈕）、guild（專屬任務可以在這裡交）
+  const SPECIAL0 = ["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"];
+  function makeStation(MAP, O) {
+  MAP.normalized = () => true;                       // 出口由委託欄決定，不用累積正規化進度
+  MAP.normalizeText = O.normalizeText || (() => "委託欄和酒館的一樣：接下委託，從那個時空的門出發。懸賞板、任務欄、吧檯也可以看看");
+  return function (api) {
     const { me, run, trip, toast, save, esc } = api;
-    const ctx = api.ctx(), S = D().station, BO = R.Bounty, CM = R.Commissions;
+    const ctx = api.ctx(), S = O.S(), BO = R.Bounty, CM = R.Commissions;
     // 這一次來的委託欄、懸賞單、任務（重新整理不變）
-    if (!run.st) {
-      const ws = Object.keys(CM?.WORLDS || {}).filter((w) => R.Transit?.playable(w) && !["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"].includes(w) && CM.ofWorld(w).some((c) => !c.campaign && !c.retired));
-      run.st = { worlds: shuffle(ws).slice(0, 3), posted: BO?.genBounties(D().bounty.post) || [], quests: BO?.genQuests(D().quests.post) || [] };
+    if (!run[O.key]) {
+      const ws = O.worlds();
+      run[O.key] = { worlds: shuffle(ws).slice(0, 3), posted: O.bounties() || [], quests: O.quests() || [] };
       save();
     }
-    const st = run.st;
+    const st = run[O.key];
     // 票務窗口：做好了的 S 級時空的入場道具＋藥水
     const enterable = (w) => !!CM.WORLDS[w] && CM.WORLDS[w].ready !== false && !!R.MAPS?.[w];
     const ENTRY = Object.entries(R.Bag?.ITEMS || {}).filter(([, it]) => it.entry).map(([id, it]) => ({ id, w: it.entry }));
-    const shop = MAP.shops.find((x) => x.id === "stTicket"); if (shop) shop.potions = [...ENTRY.filter((e) => enterable(e.w)).map((e) => e.id), "potionHp", "potionMp"];
+    const shop = O.tickets && MAP.shops.find((x) => x.id === "stTicket"); if (shop) shop.potions = [...ENTRY.filter((e) => enterable(e.w)).map((e) => e.id), "potionHp", "potionMp"];
     const NPC = (k) => ({ name: S[k].name, face: S[k].face, color: S[k].color });
     const btn = (act, label, extra = "", cls = "primary") => `<button type="button" class="${cls}" data-act="${act}"${extra}>${label}</button>`;
     const close = `<button type="button" class="ghost" data-close>離開</button>`;
@@ -36,11 +39,11 @@
     function go(i) {
       const w = st.worlds[i]; if (!w || leaving) return;
       const acc = W(w).rank === "S" && !W(w).campaign ? CM.ofWorld(w).filter((c) => !c.retired && !c.campaign && !c.extra && CM.rankOk(w, R.Adventure?.license?.().rank || "C", c) && CM.canAccept(c.id, [], R.Adventure?.get()).ok).map((c) => c.id) : (st.acc || []).filter((x) => CM.get(x)?.world === w);
-      leaving = true; api.closePanel?.(); toast(`推開第 ${i + 1} 號門——通往 ${W(w).code || ""} ${W(w).name || w}${acc.length ? `（帶著 ${acc.length} 張委託）` : ""}`);
+      leaving = true; api.closePanel?.(); toast(`${O.goWord ? O.goWord(i) : `推開第 ${i + 1} 號門`}——通往 ${W(w).code || ""} ${W(w).name || w}${acc.length ? `（帶著 ${acc.length} 張委託）` : ""}`);
       setTimeout(() => R.Transit.go(trip, run, w, { accepted: acc }), 900);
     }
     // 委託欄（使用者 12/26：照搬酒館的時空委託欄，用一樣的方式出發）：三個時空的直幅 → 點進去看委託單、接下 → 從那扇門出發（帶著接下的委託）
-    const SPECIAL = ["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"];      // 出發前有特別步驟的時空（門票、陣營、推薦信、警告）：不貼在驛站
+    const SPECIAL = SPECIAL0;      // 出發前有特別步驟的時空（門票、陣營、推薦信、警告）：不貼在驛站
     st.acc = st.acc || [];
     let boardWorld = null, slipMsg = "";
     const isS = (w) => W(w).rank === "S" && !W(w).campaign;
@@ -76,14 +79,14 @@
           }
         }
         const mine = st.acc.filter((x) => CM.get(x)?.world === wid).length;
-        html += `<div class="tv-row" style="margin-top:12px">${btn("stGo", isS(wid) ? `從第 ${gi + 1} 號門出發（自動接下委託）` : mine ? `從第 ${gi + 1} 號門出發（帶著 ${mine} 張委託）` : `從第 ${gi + 1} 號門出發（不接委託）`, ` data-id="${gi}"`)}</div>`;
+        html += `<div class="tv-row" style="margin-top:12px">${btn("stGo", isS(wid) ? `從${O.door ? O.door(gi) : `第 ${gi + 1} 號門`}出發（自動接下委託）` : mine ? `從${O.door ? O.door(gi) : `第 ${gi + 1} 號門`}出發（帶著 ${mine} 張委託）` : `從${O.door ? O.door(gi) : `第 ${gi + 1} 號門`}出發（不接委託）`, ` data-id="${gi}"`)}</div>`;
       }
       // 入場道具：行囊裡有的話，可以直接從驛站出發去那個 S 級時空
-      if (!boardWorld) {
+      if (!boardWorld && O.tickets) {
         const have = ENTRY.filter((e) => enterable(e.w) && (R.Bag.count(run.items, e.id) || 0) > 0);
         html += `<h4 class="st-h" style="margin-top:14px">入場道具</h4>` + (have.length ? `<div class="tv-row">${have.map((e) => btn("stEntry", `出示「${esc(R.Bag.get(e.id).name)}」→ ${esc(W(e.w).name)}`, ` data-id="${e.id}"`)).join("")}</div>` : `<p class="tv-note">S 級時空的參加券、推薦信可以在旁邊的票務窗口買到；帶在行囊裡，就能從這裡直接出發。</p>`);
       }
-      api.openPanel("時空委託欄", html);
+      api.openPanel(O.boardTitle || "時空委託欄", html);
     }
     // 出示入場道具出發：洛比遊戲秀＝自動接委託；索德綜合學院＝先寫推薦信（分校決定出生點、可接的委託）；有陣營的時空＝先表態
     function entryGo(itemId) {
@@ -95,10 +98,10 @@
       depart(sList(w));
     }
     function bounty(text) {
-      R.BoardUI.open(api, { title: "時空驛站・懸賞欄", theme: "cork", who: NPC("bounty"), text: esc(text || S.bounty.greet), body: BO ? BO.cardsHtml({ posted: st.posted, quests: [], run, esc, quests: false }) : "" });
+      R.BoardUI.open(api, { title: `${O.place}・懸賞欄`, theme: O.theme || "cork", who: NPC("bounty"), text: esc(text || S.bounty.greet), body: BO ? BO.cardsHtml({ posted: st.posted, quests: [], run, esc, quests: false, guild: O.guild }) : "" });
     }
     function quests(text) {
-      R.BoardUI.open(api, { title: "時空驛站・任務欄", theme: "cork", who: NPC("quest"), text: esc(text || S.quest.greet), body: BO ? BO.cardsHtml({ posted: [], quests: st.quests, run, esc, bounties: false }) : "" });
+      R.BoardUI.open(api, { title: `${O.place}・任務欄`, theme: O.theme || "cork", who: NPC("quest"), text: esc(text || S.quest.greet), body: BO ? BO.cardsHtml({ posted: [], quests: st.quests, run, esc, bounties: false, guild: O.guild }) : "" });
     }
     let lastPanel = "bounty";
     function bar(text) {
@@ -109,7 +112,9 @@
     function gateAt(p) { return MAP.gates.find((g) => p.x > g.x - g.w / 2 && p.x < g.x + g.w / 2 && p.y > g.y - g.h && p.y < g.y + 70); }
 
     // ===== 畫圖 =====
+    const H = { api, ctx, st, MAP, W, CM, BO, me };
     function drawFloor(now, x0, y0) {
+      if (O.drawFloor) return O.drawFloor(H, now, x0, y0);
       ctx.fillStyle = "#1a120c"; ctx.fillRect(x0 - 200, y0 - 200, 1800, 1200);
       // 木地板
       for (let y = 230; y < MAP.h; y += 40) { ctx.fillStyle = (y / 40) % 2 ? "#8a6240" : "#7e5838"; ctx.fillRect(0, y, MAP.w, 40); ctx.strokeStyle = "rgba(40,24,12,.35)"; ctx.lineWidth = 1; for (let x = ((y / 40) % 2) * 90; x < MAP.w; x += 180) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 40); ctx.stroke(); } }
@@ -149,12 +154,14 @@
       for (const x of [400, 1000, 1600]) { const k = 0.6 + 0.1 * Math.sin(now / 700 + x); const g = ctx.createRadialGradient(x, 640, 10, x, 640, 420); g.addColorStop(0, `rgba(255,210,140,${0.18 * k})`); g.addColorStop(1, "rgba(255,210,140,0)"); ctx.fillStyle = g; ctx.fillRect(x - 420, 220, 840, 840); }
     }
     function drawNpc(n) {
+      if (O.drawNpc) { const r = O.drawNpc(H, n); if (r != null) return r; }
       if (n.id === "board" || n.id === "bounty" || n.id === "quest") { ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(n.x, n.y + 14, 22, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f4ecd8"; ctx.fillRect(n.x - 14, n.y - 18, 28, 32); ctx.strokeStyle = n.color; ctx.lineWidth = 3; ctx.strokeRect(n.x - 14, n.y - 18, 28, 32); api.text(n.face, n.x, n.y - 1, n.color, 14, 900); return true; }
       return false;
     }
     return {
       drawFloor, drawNpc,
       talk(n) {
+        if (O.talk?.(H, n)) return true;
         if (n.id === "bartender") { bar(); return true; }
         if (n.id === "board") { boardWorld = null; slipMsg = ""; board(); return true; }
         if (n.id === "bounty") { lastPanel = "bounty"; bounty(); return true; }
@@ -169,6 +176,7 @@
       },
       act(a, b) {
         const id = b?.dataset?.id;
+        if (O.act?.(H, a, b)) return true;
         if (a === "stGo") { go(Number(id)); return true; }
         if (a === "stEntry") { entryGo(id); return true; }
         if (a === "stWtab") { boardWorld = b.dataset.w || null; slipMsg = ""; board(); return true; }
@@ -193,4 +201,11 @@
       _st: () => st,
     };
   };
+  }
+  R.makeStation = makeStation;
+  if (R.MAPS.ST00001) R.WorldHooks.ST00001 = makeStation(R.MAPS.ST00001, {
+    key: "st", place: "時空驛站", tickets: true, S: () => D().station,
+    worlds: () => { const CM = R.Commissions; return Object.keys(CM?.WORLDS || {}).filter((w) => R.Transit?.playable(w) && !SPECIAL0.includes(w) && CM.ofWorld(w).some((c) => !c.campaign && !c.retired)); },
+    bounties: () => R.Bounty?.genBounties(D().bounty.post), quests: () => R.Bounty?.genQuests(D().quests.post),
+  });
 })();

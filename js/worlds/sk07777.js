@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227222012" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sk07777.js": "20261227231048" });
 // #SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   風之橋：一陣一陣地吹，亮著＝可以走，快停之前會閃；走到沒有島也沒有風的地方＝掉下去 → 落在下面的雲之島（扣血），點上升氣流回起點
 //   三座島上的風之水晶（點一下）→ 中央的島到神殿的風之橋出現 → 點天空之鐘＝正規化
