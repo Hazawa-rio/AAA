@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sc00999.js": "20261228080506" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sc00999.js": "20261228080856" });
 // #SC00999 被詛咒的沉沒王城（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   潮汐（畫面下方的量表）：退潮 → 漲潮 → 滿潮 → 退潮，一輪 40 秒
 //   退潮：四個角落的廣場、王塔外的護城河露出來，可以走進去撿王家的印璽

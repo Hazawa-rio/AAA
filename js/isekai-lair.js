@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228080506" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228080856" });
 // 劍與魔法的國度：「打 Boss 正規化」的獨立時空共用的做法（使用者 12/28：這個主題多一些打 Boss、打怪的時空，協會的懸賞選項就越多）
 //   R.Isekai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）
 //     設定：name、ground（frost 雪原／cliff 斷崖／arena 競技場）、w／h、arrive、minions（地圖上遊蕩的魔物群）、
@@ -247,11 +247,26 @@
       //   頭頂兩隻灰色的手臂舉著紅、黃兩根蠟燭，左右兩側是水藍、紫；底下攤開一大片暗紅色的披風
       const fl = (fx, fy, col, k) => { const f = Math.sin(t / 110 + k) * s * 0.05; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 16; c.beginPath(); c.moveTo(fx - s * 0.09, fy); c.quadraticCurveTo(fx - s * 0.12 + f, fy - s * 0.3, fx + f, fy - s * 0.5); c.quadraticCurveTo(fx + s * 0.12 + f, fy - s * 0.3, fx + s * 0.09, fy); c.closePath(); c.fill(); c.shadowBlur = 0; };
       const g = c.createRadialGradient(x, y, 0, x, y, s * 2.8); g.addColorStop(0, "rgba(120,40,160,.32)"); g.addColorStop(1, "rgba(120,40,160,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 2.8, 0, Math.PI * 2); c.fill();
-      // 披風：往兩邊攤開、下襬尖尖的暗紅色，上面有一道道的褶痕
-      const cy = y + s * 0.55, wv = Math.sin(t / 500) * s * 0.05;
-      c.fillStyle = "#6a0a1a"; c.beginPath(); c.moveTo(x - s * 2.3, cy - s * 0.05 + wv); c.quadraticCurveTo(x - s * 1.2, cy - s * 0.35, x - s * 0.5, cy - s * 0.15); c.lineTo(x + s * 0.5, cy - s * 0.15); c.quadraticCurveTo(x + s * 1.3, cy - s * 0.35, x + s * 2.4, cy + wv);
-      c.quadraticCurveTo(x + s * 1.6, cy + s * 0.55, x + s * 0.2, cy + s * 0.75); c.lineTo(x, cy + s * 0.95); c.lineTo(x - s * 0.25, cy + s * 0.75); c.quadraticCurveTo(x - s * 1.6, cy + s * 0.6, x - s * 2.3, cy - s * 0.05 + wv); c.closePath(); c.fill();
-      c.strokeStyle = "#3a0410"; c.lineWidth = 2; for (let k = -9; k <= 9; k++) { if (Math.abs(k) < 2) continue; const bx = x + k * s * 0.22; c.beginPath(); c.moveTo(bx, cy - s * 0.02 - Math.abs(k) * 0.005 * s); c.lineTo(bx + k * s * 0.015, cy + s * (0.45 - Math.abs(k) * 0.03)); c.stroke(); }
+      // 披風（使用者 12/28：分層畫）：後、中、前三層，越後面越寬、越暗，各自用不同的節奏飄動；每層下襬都是尖的，上面有褶痕
+      const cy = y + s * 0.5;
+      const cape = (wid, drop, col, dark, ph, tip) => {
+        const wv = Math.sin(t / 520 + ph) * s * 0.07, wv2 = Math.sin(t / 430 + ph * 1.7) * s * 0.05;
+        c.fillStyle = col; c.beginPath();
+        c.moveTo(x - s * 0.5, cy - s * 0.12);
+        c.quadraticCurveTo(x - s * wid * 0.5, cy - s * 0.3 + wv, x - s * wid, cy - s * 0.02 + wv);                       // 左邊往外攤
+        c.quadraticCurveTo(x - s * wid * 0.75, cy + s * drop * 0.55 + wv2, x - s * wid * 0.35, cy + s * drop * 0.8);       // 左下襬
+        c.lineTo(x - s * wid * 0.18, cy + s * drop * 0.65); c.lineTo(x, cy + s * drop * tip);                                 // 中間的尖角
+        c.lineTo(x + s * wid * 0.18, cy + s * drop * 0.65); c.lineTo(x + s * wid * 0.35, cy + s * drop * 0.8);
+        c.quadraticCurveTo(x + s * wid * 0.75, cy + s * drop * 0.55 - wv2, x + s * wid, cy - s * 0.02 - wv);
+        c.quadraticCurveTo(x + s * wid * 0.5, cy - s * 0.3 - wv, x + s * 0.5, cy - s * 0.12); c.closePath(); c.fill();
+        c.strokeStyle = dark; c.lineWidth = 1.8; c.lineCap = "round";
+        const n = Math.round(wid * 4);
+        for (let k = -n; k <= n; k++) { if (Math.abs(k) < 2) continue; const f = k / n, bx = x + f * s * wid * 0.92; c.beginPath(); c.moveTo(bx, cy - s * 0.05 + Math.abs(f) * s * 0.02); c.lineTo(bx + f * s * 0.08, cy + s * drop * (0.62 - Math.abs(f) * 0.42)); c.stroke(); }
+        c.strokeStyle = "rgba(255,120,140,.18)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - s * wid, cy - s * 0.02 + wv); c.quadraticCurveTo(x - s * wid * 0.5, cy - s * 0.3 + wv, x - s * 0.5, cy - s * 0.12); c.moveTo(x + s * 0.5, cy - s * 0.12); c.quadraticCurveTo(x + s * wid * 0.5, cy - s * 0.3 - wv, x + s * wid, cy - s * 0.02 - wv); c.stroke();      // 上緣的反光
+      };
+      cape(2.7, 1.6, "#2a0208", "#140004", 0, 1.15);      // 後層：最寬、最長、最暗
+      cape(2.15, 1.2, "#560818", "#2a030a", 1.3, 1.1);     // 中層
+      cape(1.6, 0.8, "#8a1428", "#4a0812", 2.6, 1.05);     // 前層：最短、最亮
       // 手臂：頭頂兩隻（紅、黃），左右兩隻短的（水藍、紫）
       c.strokeStyle = "#8a8a92"; c.lineWidth = s * 0.1; c.lineCap = "round";
       const arm = (pts) => { c.beginPath(); pts.forEach(([a2, b2], i) => (i ? c.lineTo(x + a2 * s, y + b2 * s) : c.moveTo(x + a2 * s, y + b2 * s))); c.stroke(); };
