@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/settle.js": "20261229031517" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/settle.js": "20261229032219" });
 // 戰鬥的結算動畫（使用者 12/28）：
 //   打贏（從地圖來的戰鬥）：把這場拿到的經驗（經驗條、升級）、金幣、掉落物、寶物、執照經驗、委託進度「看得到」；
 //     按「繼續」之後，這一整個畫面就是換頁的遮罩（js/transitions.js 的 rpg.cover），回到地圖才淡出
@@ -45,9 +45,13 @@
   // 一連串的步驟：每一步 [延遲ms, 動作]；點畫面＝跳到最後
   function timeline(steps, root) {
     let i = 0, timer = null, done = false;
-    const next = () => { if (i >= steps.length) { done = true; return; } const [d, f] = steps[i++]; timer = setTimeout(() => { f(false); next(); }, d); };
-    root.addEventListener("click", (e) => { if (done || e.target.closest(".st-go")) return; clearTimeout(timer); while (i < steps.length) steps[i++][1](true); done = true; });
+    // 使用者 12/29（轉場失誤＝跳轉的按鈕沒有出來）：某一步出錯（例如某個道具畫不出來）也要繼續往下跑，按鈕一定會出來
+    const run1 = (f, skip) => { try { f(skip); } catch (e) { console.error(e); } };
+    const next = () => { if (i >= steps.length) { done = true; return; } const [d, f] = steps[i++]; timer = setTimeout(() => { run1(f, false); next(); }, d); };
+    root.addEventListener("click", (e) => { if (done || e.target.closest(".st-go")) return; clearTimeout(timer); while (i < steps.length) run1(steps[i++][1], true); done = true; });
     next();
+    const total = steps.reduce((a, [d]) => a + d, 0);
+    setTimeout(() => root.querySelector(".st-go")?.classList.add("in"), total + 1500);      // 保險：時間到了按鈕一定出現
   }
   function mount(cls) {
     css(); document.getElementById("settle")?.remove();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261229031517" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261229032219" });
 // 劍與魔法的國度：「打 Boss 正規化」的獨立時空共用的做法（使用者 12/28：這個主題多一些打 Boss、打怪的時空，協會的懸賞選項就越多）
 //   R.Isekai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）
 //     設定：name、ground（frost 雪原／cliff 斷崖／arena 競技場）、w／h、arrive、minions（地圖上遊蕩的魔物群）、
@@ -564,7 +564,7 @@
     }
     make("DL00666", {
       name: DL.name, ground: "castle", seed: 666, w: 2400, h: 1800, arrive: { x: 1200, y: 1660 }, decorN: 26, loot: "bossCandelabra",
-      bgm: "sounds/boss-bgm.mp3",
+      bgm: "sounds/bgm-isekai-boss.mp3",      // 使用者 12/29：魔王城原本放的是一般的戰鬥音樂，換成 Boss 戰的特殊音樂
       avoid: [{ x: CX, y: CY, r: 300 }],
       solids: [...GATES.map((g) => ({ x: g.x - 110, y: g.y - 230, w: 220, h: 190 })), { x: CX - 70, y: CY - 40, w: 140, h: 80 }],
       minions: [{ kind: "dlGuards", x: 800, y: 1400 }, { kind: "dlGuards", x: 1600, y: 1400 }, { kind: "dlUndead", x: 800, y: 800 }, { kind: "dlUndead", x: 1600, y: 800 }],
