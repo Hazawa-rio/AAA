@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228081548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228083706" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -206,6 +206,10 @@
           c.strokeStyle = "#3a3a42"; c.lineWidth = 3; c.strokeRect(x - 52, y - 96, 104, 96); c.fillStyle = "#3a3a42"; for (const yy of [y - 70, y - 30]) c.fillRect(x - 52, yy, 104, 4);
           c.strokeStyle = "#d8dce4"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 14, y - 64); c.lineTo(x + 14, y - 36); c.moveTo(x + 14, y - 64); c.lineTo(x - 14, y - 36); c.stroke();
           c.fillStyle = ok ? "#c8a050" : "#6a5a3a"; c.beginPath(); c.moveTo(x - 9, y - 58); c.lineTo(x + 9, y - 58); c.lineTo(x + 9, y - 46); c.lineTo(x, y - 38); c.lineTo(x - 9, y - 46); c.closePath(); c.fill(); break;
+        case "torii":      // 浮世瀧月坂（使用者 12/28）：朱紅色的鳥居，掛著寫了名字的提燈
+          if (R.Yokai) { R.Yokai.torii(c, x, y + 4, 110, 120, ok ? "#c8302a" : "#5a3a3a", ok ? 0.8 : 0); R.Yokai.lantern(c, x, y - 70, ok, t, 0.9, "坂"); }
+          else door(52, 88, "#8a2a1a", "#c8302a");
+          c.fillStyle = "#1a1210"; c.fillRect(x - 48, y - 140, 96, 20); c.fillStyle = "#ffd890"; c.font = "900 12px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("浮世瀧月坂", x, y - 130); break;
         case "yong":       // 永® 休息站：白色的自動門＋青色的光條，門上是 永® 的標誌
           c.fillStyle = "#e8eef2"; c.fillRect(x - 40, y - 104, 80, 104); c.fillStyle = ok ? `rgba(80,230,240,${0.5 + 0.3 * Math.sin(t / 300)})` : "#3a4a52"; c.fillRect(x - 32, y - 96, 30, 96); c.fillRect(x + 2, y - 96, 30, 96);
           c.fillStyle = "#1a2a32"; c.fillRect(x - 26, y - 128, 52, 22); c.fillStyle = "#5ae8f0"; c.font = "900 14px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("永®", x, y - 117); break;

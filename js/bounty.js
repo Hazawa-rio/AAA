@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261228081548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bounty.js": "20261228083706" });
 // 懸賞與任務（使用者 12/26：時空驛站、永® 休息站）
 //   這一輪冒險共用：存在 R.Adventure 的 bounty（換時空、回酒館都還在；冒險結束就清掉）
 //   懸賞（時空驛站貼出）：boss＝打倒某個時空的 Boss（接下之後打倒才算）、item＝帶來某個時空的物品（行囊裡有就能交）
@@ -26,6 +26,8 @@
   }
   // RPG 主題（劍與魔法的異世界）的時空（使用者 12/27：冒險者協會只連這些）
   const isRpg = (w) => R.Commissions?.WORLDS?.[w]?.style === "isekai";
+  // 日式妖怪主題（使用者 12/28：浮世瀧月坂只連這些）
+  const isYk = (w) => R.Commissions?.WORLDS?.[w]?.style === "yokai";
   function bossPool(only) {
     const E = R.CONFIG?.enemies || {}, out = [];
     for (const [w, l] of worldsOf(only)) for (const k of l) if (E[k]?.bigBar && !out.some((x) => x.kind === k)) out.push({ kind: k, world: w });
@@ -77,6 +79,9 @@
   const B0 = (R.Bounty = {
     D, bossPool, itemPool, genBounties, genQuests, bountyText, rewardText, wName, eName, iName, rankOf, isRpg,
     rpgWorlds() { return Object.keys(R.Commissions?.WORLDS || {}).filter(isRpg); },
+    isYokai: isYk,
+    ykWorlds() { return Object.keys(R.Commissions?.WORLDS || {}).filter(isYk); },
+    ykBosses() { return bossPool(this.ykWorlds()); },
     get() { const a = adv(); return a ? state(a) : null; },
     accept(b) {
       return edit((s) => {
@@ -131,13 +136,15 @@
     onWin(kinds) {
       const w = R.Profile?.trip?.()?.world, rpg = w && isRpg(w), boss = kinds.some((k) => R.CONFIG?.enemies?.[k]?.bigBar);
       edit((s) => { if (rpg) { s.c.rpgWins = (s.c.rpgWins || 0) + 1; if (boss) s.c.rpgBoss = (s.c.rpgBoss || 0) + 1; } });
+      // 浮世瀧月坂（使用者 12/28）：妖怪時空的計數、打倒過的 Boss（茶屋客人的請託看這個）
+      edit((s) => { if (w && isYk(w)) { s.c.ykWins = (s.c.ykWins || 0) + 1; if (boss) s.c.ykBoss = (s.c.ykBoss || 0) + 1; } s.killed = [...(s.killed || []), ...kinds.filter((k) => R.CONFIG?.enemies?.[k]?.bigBar)].slice(-60); });
       edit((s) => { s.c.wins++; for (const b of s.active) if (b.type === "boss" && !b.done && kinds.includes(b.kind)) b.done = true; });
     },
     onPerfect() { edit((s) => { s.c.perfect++; }); },
     onLeave(trip) {
       if (R.Transit?.isTransit?.(trip.world)) return;
       if (!R.Transit?.explored?.(trip)) return;
-      edit((s) => { s.c.worlds++; if (isRpg(trip.world)) s.c.rpgWorlds = (s.c.rpgWorlds || 0) + 1; });
+      edit((s) => { s.c.worlds++; if (isRpg(trip.world)) s.c.rpgWorlds = (s.c.rpgWorlds || 0) + 1; if (isYk(trip.world)) s.c.ykWorlds = (s.c.ykWorlds || 0) + 1; s.normed = [...(s.normed || []), trip.world].slice(-60); });
     },
     // 地圖右上角的目標欄
     goals(run) {

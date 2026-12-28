@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228081548" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261228083706" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -841,6 +841,23 @@ RPG.Data.add("transit.HL07777", {
   "// enterFrom": "使用者 12/28：哪個時空都可能冒出入口（機率低）",
   "links": [],
   "desc": "一隻叫歡樂大王的手偶開的樂透店。一人可以買一張樂透；畫滿問號的門可以直接隨機離開。"
+});
+RPG.Data.add("transit.UY04150", {
+  "id": "UY04150",
+  "playable": true,
+  "obj": "torii",
+  "chance": 0.35,
+  "guaranteeOnce": true,
+  "// guaranteeOnce": "使用者 12/28：主題過渡時空（和冒險者協會一樣）——在妖怪的時空完成正規化，這一輪冒險一定會有一次通往浮世瀧月坂的出口",
+  "hint": "一座朱紅色的鳥居，鳥居後面是一條點滿赤提燈的石階坂道",
+  "name": "浮世瀧月坂",
+  "kind": "hub",
+  "ring": 1.6,
+  "ang": 120,
+  "style": "yokai",
+  "enterFrom": [],
+  "links": [],
+  "desc": "只在夜裡出現的妖怪花街。瀧前的繪馬掛是委託欄，三座鳥居通往妖怪的時空；月見茶屋的妖怪客人有請託，高札場貼著討伐的懸賞。街上的提燈全熄，天就亮了。"
 });
 RPG.Data.add("transit.AG00001", {
   "id": "AG00001",
