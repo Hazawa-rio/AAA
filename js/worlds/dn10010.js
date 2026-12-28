@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dn10010.js": "20261228194349" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dn10010.js": "20261228211230" });
 // #DN10010 無盡的地下城（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   每趟重新產生（seed 存在 trip.qdata.dn）：四層；寶箱（有些是寶箱怪）、陷阱、古代遺跡的機關、骷髏兵／石魔像
 //   第四層：地下城之主・巫妖。打倒牠＝正規化；大廳出現「回到地面」的魔法陣（出口在第一層）

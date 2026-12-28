@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228194349" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228211230" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -492,8 +492,8 @@
   }
   const stText = (id, st) => HOOK.stageText?.(id, st) || st?.text || "";
   // 判定框：以委託人為圓心的圓圈（站進委託人身邊的圈子就能對話；不再固定在委託人前方，免得圓圈跑到牆裡或地圖外）
-  //   半徑＝MAP.zone.r＋34（預設 80）；n.zr 可以個別指定
-  const zoneOf = (n) => ({ x: n.x, y: n.y, r: n.zr ?? Math.max(80, (MAP.zone.r || 46) + 34) });
+  //   半徑＝MAP.zone.r＋14（預設 60；使用者 12/28：要靠得更近才能互動，原本是＋34、至少 80）；n.zr 可以個別指定
+  const zoneOf = (n) => ({ x: n.x, y: n.y, r: n.zr ?? Math.max(60, (MAP.zone.r || 46) + 14) });
   const inZone = (n) => { const z = zoneOf(n); return dist(me.x, me.y, z.x, z.y) <= z.r; };
   // 走去圓圈裡的哪一點：從委託人往玩家的方向、圓圈內側；擋住的話繞著圓找一個走得到的點
   function zoneSpot(n) {
@@ -856,10 +856,11 @@
       openPanel(n.name, `<p class="wx-p">你抖得連話都說不清楚……這一趟的委託都失敗了，先從酒館的門回去吧。</p>`);
       return;
     }
+    if (!inZone(n)) { goTo(zoneSpot(n), { type: "npc", npc: n, reach: 8 }); return; }      // 使用者 12/28：走到身邊才能對話（時空自己的對話也一樣）
     if (HOOK.talk?.(n)) return;
     // 判定框：所有玩家都要站進委託人面前的圓圈（目前單人）
     if (npcActive(n) && !inZone(n)) { goTo(zoneSpot(n), { type: "npc", npc: n, reach: 10 }); return; }
-    if (!npcActive(n) && dist(me.x, me.y, n.x, n.y) > 90) { goTo(zoneSpot(n), { type: "npc", npc: n, reach: 30 }); return; }
+    if (!npcActive(n) && !inZone(n)) { goTo(zoneSpot(n), { type: "npc", npc: n, reach: 8 }); return; }
     const line = n.lines[Math.floor(Math.random() * n.lines.length)];
     // 像新手引導一樣的對話框：下面是台詞，委託選項和個性化選項放在對話框右側上方
     let html = "";
@@ -1039,7 +1040,7 @@
   }
   let shopTab = "buy";
   function openShop(s) {
-    if (dist(me.x, me.y, s.x, s.y) > 80) { goTo({ x: s.x, y: s.y + 50 }, { type: "shop", shop: s, reach: 12 }); return; }
+    if (dist(me.x, me.y, s.x, s.y) > 62) { goTo({ x: s.x, y: s.y + 46 }, { type: "shop", shop: s, reach: 8 }); return; }
     const unlocked = s.open || shopUnlocked();          // open：不用先做委託（例如冒險者協會的道具屋）
     const build = R.Progress.load(CH.id);
     const treasures = Object.values(R.Items.LIST).filter((t) => t.shop === s.id);
@@ -1743,7 +1744,8 @@
   }
   // 使用者 12/26：潛行＝點比較近的距離（不用額外的按鍵）。me.stride＝這一次點下去時離目的地多遠；api.shortStep() 給時空判斷「現在是不是小步走」
   const SNEAK_STEP = 170;
-  function goTo(p, then) { me.stride = dist(me.x, me.y, p.x, p.y); me.target = { x: p.x, y: p.y }; me.then = then || null; me.stuck = 0; me.path = MAP.indoor && !HOOK.fly?.(p.x, p.y, me.half) ? findPath(me, me.target) : null; }
+  // 使用者 12/28：要靠得更近才能互動——時空玩法（hook）走過去的停下距離最多 36
+  function goTo(p, then) { if (then?.type === "hook" && (then.reach || 0) > 36) then = { ...then, reach: Math.max(30, Math.round(then.reach * 0.45)) }; me.stride = dist(me.x, me.y, p.x, p.y); me.target = { x: p.x, y: p.y }; me.then = then || null; me.stuck = 0; me.path = MAP.indoor && !HOOK.fly?.(p.x, p.y, me.half) ? findPath(me, me.target) : null; }
   // 室內地圖：牆很多，用格子 A* 找路，再把路徑拉直
   const PG = 20;
   let freeGrid = null;
@@ -1818,13 +1820,13 @@
     // 向鎮民打聽
     if (stageOf("clues").length) {
       const f = folk.find((x) => dist(x.x, x.y, p.x, p.y) < 22);
-      if (f) return dist(me.x, me.y, f.x, f.y) < 90 ? askFolk(f) : goTo(f, { type: "folk", folk: f, follow: f, reach: 60 });
+      if (f) return dist(me.x, me.y, f.x, f.y) < 64 ? askFolk(f) : goTo(f, { type: "folk", folk: f, follow: f, reach: 44 });
     }
     const shop = MAP.shops.find((s) => dist(s.x, s.y, p.x, p.y) < 24);
     if (shop) return openShop(shop);
     const spot = questSpots().find((s) => dist(s.x, s.y, p.x, p.y) < 70);
-    if (spot) return dist(me.x, me.y, spot.x, spot.y) < 110 ? openSpot(spot) : goTo(spot, { type: "spot", spot, reach: 90 });
-    if (MAP.portal && dist(p.x, p.y, MAP.portal.x, MAP.portal.y) < 44) return dist(me.x, me.y, MAP.portal.x, MAP.portal.y) < 80 ? openPortal() : goTo(MAP.portal, { type: "portal", reach: 60 });
+    if (spot) return dist(me.x, me.y, spot.x, spot.y) < 75 ? openSpot(spot) : goTo(spot, { type: "spot", spot, reach: 55 });
+    if (MAP.portal && dist(p.x, p.y, MAP.portal.x, MAP.portal.y) < 44) return dist(me.x, me.y, MAP.portal.x, MAP.portal.y) < 60 ? openPortal() : goTo(MAP.portal, { type: "portal", reach: 40 });
     goTo(p);
   });
   window.addEventListener("keydown", (e) => {

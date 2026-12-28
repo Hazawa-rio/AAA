@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228194349" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261228211230" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js

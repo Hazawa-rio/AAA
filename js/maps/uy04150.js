@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/uy04150.js": "20261228194349" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/uy04150.js": "20261228211230" });
 // 地圖：#UY04150 浮世瀧月坂（主題過渡時空・日式妖怪；使用者 12/28：花街的形式，功能和驛站相似但有差異化；比較大、會待比較久）
 //   南邊的大門進來，一條石階坂道往北爬，兩旁是點著赤提燈的町家；坂道中間有一條小河和朱紅色的太鼓橋
 //     西：月見茶屋（女將月乃賣茶、妖怪客人的請託、花札換寶物）　東：高札場（討伐的高札、妖怪的手習帖）、小間物屋（專屬道具、寶物）
@@ -38,7 +38,7 @@
   const kosatsu = [{ x: 1600, y: 1600 }, { x: 1840, y: 1600 }];
   R.MAPS.UY04150 = {
     indoor: true, transit: true,
-    bgm: "sounds/bgm-nightmarket.mp3",
+    bgm: "sounds/bgm-uy-takitsuki.mp3",      // 使用者 12/28 給的音樂
     w: W, h: H, STREET, STREAM, BRIDGE, houses, shopHouse, teahouse, lanterns, benches, kosatsu,
     walk: [{ x: 360, y: 700, w: 1680, h: 1850 }],
     gates,
