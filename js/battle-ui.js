@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229044501" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229052120" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -2702,6 +2702,7 @@
     if (u.state.burn > 0) marks.push([`燒傷${u.state.burn}`, "#d84a1a"]);       // 紅蓮流・村正的鬼火
     if (u.team === "enemy" && u.def.trait && R.EnemyKit?.TRAITS[u.def.trait]) marks.push([R.EnemyKit.TRAITS[u.def.trait].name, "#6a6a72"]);   // 一般敵人的特有被動            // 彌華姬的中毒（層數）
     if (u.state.defDownUntil >= B.round) marks.push(["破防", "#b05a1e"]);
+    if ((u.state.charmUntil ?? -1) >= B.round) marks.push(["魅惑（反方向）", "#d84a8a"]);
     if (u.team !== "enemy" && u.state.weakUntil >= B.round) marks.push(["虛弱", "#7a5aa0"]);
     marks.forEach(([t, c], i) => label(t, p.x - (marks.length - 1) * 16 + i * 32, p.y + u.r + 44, c, 10));
   }

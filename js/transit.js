@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229044501" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229052120" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -52,6 +52,7 @@
       if (this.isTransit(id)) return !!R.MAPS?.[id];
       if (this.sealed(id)) return false;
       const w = R.Commissions?.WORLDS[id];
+      if (w?.needNormed && !(R.Bounty?.get?.()?.normed || []).includes(w.needNormed) && !R.Adventure?.get?.()?.sealed?.includes?.(w.needNormed)) return false;      // 使用者 12/29：例如豪飲後的妖王＝這一輪要先在大江山贏過酒吞童子
       return !!(w && w.ready !== false && !w.campaign && R.MAPS?.[id] && !NO_ENTER.includes(id));
     },
     name(id) { const n = this.node(id); if (n) return n.name; return R.Commissions?.WORLDS[id]?.name || id; },

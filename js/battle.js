@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229044501" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229052120" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -699,6 +699,8 @@
     move(x, y) {
       this.requireCanAct("move");
       if (this.room.grid) ({ x, y } = this.gridSnap(this.player, x, y));
+      // 魅惑（使用者 12/29：玉藻前）：移動的方向反過來（往點的反方向走同樣的距離）
+      if ((this.player.state.charmUntil ?? -1) >= this.round) { const A = this.cfg.arena, B = this.cfg.body; x = Math.min(Math.max(2 * this.player.x - x, B), A.w - B); y = Math.min(Math.max(2 * this.player.y - y, B), A.h - B); }
       // 新規則：移動不花行動點、扣移動條（走多遠扣多少，敵人回合也是 1 倍）；legacyMove 的房間照舊
       const cost = this.freeAP || this.barOn ? 0 : this.cfg.moveCost * this.costMult();   // freeAP：教學中不消耗行動點
       if (this.barOn && this.mvLeft(this.player) < 6) throw new ActionError("移動條用完了");
