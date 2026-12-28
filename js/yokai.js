@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229024151" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229024712" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -297,7 +297,7 @@
     const E = R.CONFIG.enemies, KA = R.EnemyKit?.ASSIGN || {};
     for (const [k, f] of Object.entries(D.enemies)) {
       const base = f.ai === "slime" && E.slime ? { ram: { ...E.slime.ram }, slam: { ...E.slime.slam }, sounds: { ...E.slime.sounds } } : {};      // 跳的妖怪：撞擊、踏地照史萊姆
-      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, base, f, KA[k] || {}); if (D.kits?.[k]) E[k].kit = D.kits[k]; if (D.drops?.[k]) E[k].drops = D.drops[k];
+      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, base, f, D.melee?.[k] || {}, KA[k] || {}); if (E[k].ai === "wolf" && !E[k].bite && E.wolf) { E[k].bite = { ...E.wolf.bite }; E[k].pounce = { ...E.wolf.pounce }; } if (D.kits?.[k]) E[k].kit = D.kits[k]; if (D.drops?.[k]) E[k].drops = D.drops[k];
     }
     const variants = {};
     const helpOf = (e) => (D.kits?.[e] ? D.kits[e].help : E[e].ai === "slime" ? "撞擊（正前方的紅框）、踏地（遠處的大圓，下次輪到牠才落下）" : "近戰：撲咬（正前方的紅框）");

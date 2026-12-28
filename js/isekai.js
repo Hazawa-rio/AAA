@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261229024151" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261229024712" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -459,7 +459,8 @@
   if (R.CONFIG) {
     const E = R.CONFIG.enemies, F = D.enemies, KA = R.EnemyKit?.ASSIGN || {};
     for (const [k, f] of Object.entries(F)) {
-      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, f, KA[k] || {});
+      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, f, D.melee?.[k] || {}, KA[k] || {});
+      if (E[k].ai === "wolf" && !E[k].bite && E.wolf) { E[k].bite = { ...E.wolf.bite }; E[k].pounce = { ...E.wolf.pounce }; }
       if (D.kits[k]) E[k].kit = D.kits[k];
       if (D.drops?.[k] && !E[k].drops) E[k].drops = D.drops[k];      // 使用者 12/29：一般魔物的掉落物
     }

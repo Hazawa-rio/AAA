@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229024151" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229024712" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -118,6 +118,16 @@ RPG.Data.add("yokai", {
     "win": "第三次被抓到，小天狗終於坐倒在地上：「……不玩了不玩了，你好快。」僧正坊從樹上跳下來，哈哈大笑：「好！這雙下駄送你。穿上它，你也能像天狗一樣在山裡跑。」",
     "winFight": "僧正坊收起羽團扇，拍了拍身上的灰：「好身手！好久沒遇到能讓我認真的人類了。這雙下駄送你。」",
     "done": "小天狗在杉樹之間跳來跳去，僧正坊在樹上打瞌睡。"
+  },
+  "// melee": "近戰（ai: wolf）妖怪的攻擊：撕咬（bite）、飛撲（pounce）、攻擊方式（style）、特有被動（trait）——使用者 12/29 回報赤鬼的回合被跳過（之前沒有這些）",
+  "melee": {
+    "ykKasa": {"bite": {"name": "舌頭舔", "ap": 1, "length": 90, "width": 64, "base": 13, "reaction": 0.85, "sound": "sounds/slime-move.mp3"}, "pounce": {"name": "傘跳過來", "ap": 2, "length": 280, "width": 64, "base": 16, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"},
+    "ykHitotsume": {"bite": {"name": "念珠揮打", "ap": 1, "length": 90, "width": 64, "base": 14, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "撲過來", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "sweep"},
+    "ykOni": {"bite": {"name": "鐵棒", "ap": 1, "length": 90, "width": 64, "base": 19, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "鐵棒砸下", "ap": 2, "length": 280, "width": 64, "base": 22, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "sweep", "trait": "thickHide"},
+    "ykAoOni": {"bite": {"name": "鐵棒", "ap": 1, "length": 90, "width": 64, "base": 17, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "衝撞", "ap": 2, "length": 280, "width": 64, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "charge", "trait": "armor"},
+    "ykKappa": {"bite": {"name": "張手", "ap": 1, "length": 90, "width": 64, "base": 11, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "撲過來", "ap": 2, "length": 280, "width": 64, "base": 14, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "charge"},
+    "ykFox": {"bite": {"name": "咬", "ap": 1, "length": 90, "width": 64, "base": 14, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "飛撲", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"},
+    "ykKarasu": {"bite": {"name": "錫杖", "ap": 1, "length": 90, "width": 64, "base": 17, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "從空中撲下", "ap": 2, "length": 280, "width": 64, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy"}
   },
   "// drops": "一般妖怪的掉落物（使用者 12/29：據點可以賣、之後拿來合成）",
   "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}]},

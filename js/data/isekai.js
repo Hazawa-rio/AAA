@@ -1,10 +1,18 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261229024151" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/isekai.js": "20261229024712" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用數值、敵人、文字
 //   一個風格多張地圖；每張地圖各自獨立（不串成線性的流程、劇情不互相引用），正規化的方式都不同
 //   程式：js/isekai.js（共用的畫法、敵人的樣子、戰鬥場地）；各地圖：js/maps/<代號>.js、js/worlds/<代號>.js
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明
 RPG.Data.add("isekai", {
   "// enemies": "敵人：數值照所在時空的等級（B＝妖精之泉、A＝地下城、S＝龍的巢穴）；ai：wolf 近戰、gunner 遠程、slime 史萊姆、bossKit 有招式表",
+  "// melee": "Boss 叫出來的近戰小怪的攻擊（之前沒寫，回合會被跳過；使用者 12/29 回報赤鬼時一起修）",
+  "melee": {
+    "isMandrakeling": {"bite": {"name": "藤蔓抽打", "ap": 1, "length": 90, "width": 64, "base": 11, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "根鬚纏過來", "ap": 2, "length": 280, "width": 64, "base": 14, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy"},
+    "isTentacle": {"bite": {"name": "觸手拍打", "ap": 1, "length": 90, "width": 64, "base": 14, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "觸手橫掃", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "sweep", "trait": "thickHide"},
+    "isMageShadow": {"bite": {"name": "暗影爪", "ap": 1, "length": 90, "width": 64, "base": 15, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "暗影突進", "ap": 2, "length": 280, "width": 64, "base": 18, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"},
+    "isIceShard": {"bite": {"name": "冰刺", "ap": 1, "length": 90, "width": 64, "base": 14, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "冰塊滾過來", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "charge", "trait": "armor"},
+    "isSpark": {"bite": {"name": "電擊", "ap": 1, "length": 90, "width": 64, "base": 15, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "放電衝撞", "ap": 2, "length": 280, "width": 64, "base": 18, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"}
+  },
   "// drops": "一般魔物的掉落物（使用者 12/29：據點可以賣、之後拿來合成）",
   "drops": {"isGoblin": [{"item": "igGoblinTooth", "chance": 0.45}], "isGoblinArcher": [{"item": "igGoblinTooth", "chance": 0.45}], "isOrc": [{"item": "igOrcTusk", "chance": 0.45}], "isDarkArcher": [{"item": "igGoblinTooth", "chance": 0.45}], "isSkeleton": [{"item": "igBone", "chance": 0.45}], "isSkelArcher": [{"item": "igBone", "chance": 0.45}], "isBoneS": [{"item": "igBone", "chance": 0.45}], "isDeathKnight": [{"item": "igBone", "chance": 0.45}], "isGolem": [{"item": "igGolemCore", "chance": 0.45}], "isMimicA": [{"item": "igMimicCoin", "chance": 0.9}], "isMimicB": [{"item": "igMimicCoin", "chance": 0.9}], "isMimicS": [{"item": "igMimicCoin", "chance": 0.9}], "isWraith": [{"item": "igSpiritDust", "chance": 0.45}], "isGhoul": [{"item": "igSpiritDust", "chance": 0.45}], "isNecro": [{"item": "igSpiritDust", "chance": 0.45}], "isLich": [{"item": "igSpiritDust", "chance": 0.45}], "isWyrm": [{"item": "igScale", "chance": 0.45}], "isSalamander": [{"item": "igScale", "chance": 0.45}], "isSerpent": [{"item": "igScale", "chance": 0.45}], "isDrowned": [{"item": "igScale", "chance": 0.45}], "isHarpy": [{"item": "igFeather", "chance": 0.45}], "isSkyGuard": [{"item": "igFeather", "chance": 0.45}], "isTrainee": [{"item": "igHolyBadge", "chance": 0.45}], "isIceWolf": [{"item": "wolfFang", "chance": 0.45}], "isMandrakeling": [{"item": "herb", "chance": 0.45}], "isTentacle": [{"item": "igScale", "chance": 0.45}]},
   "enemies": {
