@@ -40,6 +40,8 @@
 - 敵人的招式名 → 顯示在頭頂（`b.skillTag(u, 名字)`；`telegraph` 有 `label` 會自動顯示），不要只寫進戰鬥紀錄
 - 清單、布告欄、終端機、牌桌這類玩法 → `js/board-ui.js` 的 `R.BoardUI.open`，不要塞進對話框
 - 只能站在某些地方的戰鬥場地 → 房間的 `walkFn`／`rescue`（範本 `js/phoenix.js`）
+- **文字彈幕（字當子彈、噴出文字）不要普及**（使用者 12/29）：只給午夜郵局的情緒、事務所的怨恨、囍・骨、致命賭局；名單在 `js/data/enemies.js` 的 `wordFx`。新敵人招式的 `words` 只會寫進戰鬥紀錄
+- 一般近戰敵人（`ai: "wolf"`）一定要有 `bite`／`pounce`，不然牠的回合會被跳過（使用者 12/29 回報赤鬼）
 
 **新的頁面**
 1. 在根目錄建 `<名稱>.html`，照現有頁面的 `<head>`：`<meta name="build">`、`css/style.css`、需要的 js（`?v=` 版本號交給 `stamp_version.py` 蓋）。

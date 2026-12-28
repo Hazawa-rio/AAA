@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229024712" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229025219" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1546,7 +1546,8 @@
       this.say(`${u.name} 準備${label}！`);
       if (u.def.rex || u.def.paw) u.pose = { k: "lunge", t0: performance.now(), ang, hit: 0 };          // 霸王龍：整隻往後仰、再往前撲（畫圖用）
       const t = { shape: "rect", x: u.x + Math.cos(ang) * B * 0.6, y: u.y + Math.sin(ang) * B * 0.6, ang, length: spec.length, width: spec.width, reaction: spec.reaction, lunge: !spec.ranged, shot: !!spec.ranged, words: this.pickWords(u, spec), blood: !!spec.blood };
-      const res = await this.telegraph(u, t, { base: spec.base, sound: spec.sound || u.def.sounds?.ram, label: `${u.name} 的${label}`, quiet: target !== this.player, onHit: spec.onHit ? (p) => spec.onHit(this, u, p) : undefined });   // onHit：例如衝撞把人撞飛
+      const res = await this.telegraph(u, t, { base: spec.base, sound: spec.sound || u.def.sounds?.ram, label: `${u.name} 的${label}`, quiet: target !== this.player, onHit: spec.onHit ? (p) => spec.onHit(this, u, p) : undefined });
+      if (t.words && spec.ranged && u.alive && this.phase !== "over") this.wordBullets(u, t.words, ang);      // 午夜郵局的情緒：把那句話的字射出去（使用者 12/29）   // onHit：例如衝撞把人撞飛
       if (u.pose) u.pose.hit = performance.now();
       if (dash && res !== false && u.alive && !this.dead && this.phase !== "over") {
         const A = this.cfg.arena, from = { x: u.x, y: u.y };
@@ -1561,7 +1562,20 @@
       }
       return res;
     }
-    // 會噴出文字的攻擊（例如午夜郵局的情緒煙霧）：從 spec.words 隨機挑一句，說出來、打出去
+    // 文字彈幕只給少數敵人（使用者 12/29：適合午夜郵局的情緒、事務所的怨恨，不要普及）——名單在 js/data/enemies.js 的 wordFx
+    wordFx(u, key = "fx") { return !!u && (R.Data?.get?.("wordFx")?.[key] || []).includes(u.kind); }
+    // 把一句話的字一個一個當子彈射出去：ang＝方向（扇形散開）；null＝往四周
+    wordBullets(u, w, ang) {
+      if (!this.wordFx(u, "bullets")) return;
+      const C = Object.assign({ speed: 250, r: 13, dmg: 0.35, max: 6, spread: 0.16 }, R.Data?.get?.("wordFx")?.bullet || {});
+      const chars = [...String(w).replace(/[\s，。、！？「」…—,.!?]/g, "")].slice(0, C.max); if (!chars.length) return;
+      const base = Math.max(1, Math.round((u.def.shot?.base || u.def.sweep?.base || u.atk || 10) * C.dmg));
+      chars.forEach((ch, i) => {
+        const a = ang == null ? (i / chars.length) * Math.PI * 2 : ang + (i - (chars.length - 1) / 2) * C.spread;
+        setTimeout(() => { if (!u.alive || this.phase === "over") return; this.spawnBullet(u, u.x + Math.cos(a) * u.r, u.y + Math.sin(a) * u.r, a, { speed: C.speed, r: C.r, base, text: ch, color: u.def.color || "#5a3a8a" }); }, ang == null ? 0 : i * 70);
+      });
+    }
+    // 會噴出文字的攻擊（例如午夜郵局的情緒煙霧）：從 spec.words 隨機挑一句，說出來（只有 wordFx 名單裡的敵人才會把字噴出去）
     pickWords(u, spec) {
       if (!spec.words?.length) return null;
       const w = spec.words[Math.floor(Math.random() * spec.words.length)];
@@ -1573,7 +1587,9 @@
       this.enemySpend(u, spec.ap);
       this.say(`${u.name} 準備${label}！`);
       if (u.def.rex || u.def.paw) u.pose = { k: "spin", t0: performance.now(), hit: 0 };                   // 霸王龍：蹲低蓄力、再整隻轉一圈
-      const res = await this.telegraph(u, { shape: "circle", x: u.x, y: u.y, radius: spec.radius, reaction: spec.reaction, follow: u, words: this.pickWords(u, spec), blood: !!spec.blood }, { base: spec.base, sound: spec.sound || u.def.sounds?.slam, label: `${u.name} 的${label}`, onHit: spec.onHit ? (p) => spec.onHit(this, u, p) : undefined });
+      const w = this.pickWords(u, spec);
+      const res = await this.telegraph(u, { shape: "circle", x: u.x, y: u.y, radius: spec.radius, reaction: spec.reaction, follow: u, words: w, blood: !!spec.blood }, { base: spec.base, sound: spec.sound || u.def.sounds?.slam, label: `${u.name} 的${label}`, onHit: spec.onHit ? (p) => spec.onHit(this, u, p) : undefined });
+      if (w && u.alive && this.phase !== "over") this.wordBullets(u, w, null);
       if (u.pose) u.pose.hit = performance.now();
       return res;
     }

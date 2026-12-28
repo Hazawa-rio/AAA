@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/enemies.js": "20261229024712" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/enemies.js": "20261229025219" });
 // 敵人的數值與招式參數（生命 hp、攻擊 atk、防禦 df、速度 spd、各種攻擊的 base／範圍／反應時間…）。
 // 用 Object.assign 從別的敵人改出來的（例如過渡時空的敵人）還寫在 js/config.js 的最後面。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -1333,4 +1333,13 @@ RPG.Data.add("enemies", {
     "spd": 0,
     "ap": 0
   }
+});
+
+// 文字彈幕（使用者 12/29）：「噴出來的文字」和「字當子彈」比較適合午夜郵局的情緒、事務所的怨恨（還有囍・骨、致命賭局），不要普及到別的敵人
+//   fx＝攻擊時把台詞化成文字噴出去（其他敵人的台詞只寫進戰鬥紀錄）；bullets＝攻擊結束後，把那句話的字一個一個當子彈射出去
+RPG.Data.add("wordFx", {
+  "fx": ["selfBlame", "regret", "longing", "joy", "regretBig", "longingBig", "anxiety", "finalNotice", "grudgeSpirit", "xiBone"],
+  "bullets": ["selfBlame", "regret", "longing", "joy", "regretBig", "longingBig", "anxiety", "finalNotice"],
+  "// bullet": "字彈的速度、大小、傷害（＝那一招 base 的幾成）、最多幾個字",
+  "bullet": { "speed": 250, "r": 13, "dmg": 0.35, "max": 6, "spread": 0.16 }
 });

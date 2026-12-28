@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229024712" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229025219" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -656,7 +656,7 @@
         if (ev.burst) { fx.push({ k: "splash", x: ev.x, y: ev.y, r: ev.radius, t, dur: 800 }); shakeUntil = t + 300; }
         // 噴血的攻擊（例如囍的皮肉）：血沿著攻擊範圍噴出去
         if (ev.blood) fx.push({ k: "blood", shape: ev.shape, x: ev.shape === "circle" ? ev.x : ev.owner.x, y: ev.shape === "circle" ? ev.y : ev.owner.y, ang: ev.ang, length: ev.length, width: ev.width, r: ev.radius, seed: Math.random() * 100, t, dur: 900 });
-        if (ev.words) fx.push(ev.shape === "circle" ? { k: "wordRing", x: ev.x, y: ev.y, r: ev.radius, text: ev.words, color: ev.owner.def.color || "#5a3a8a", t, dur: 700 }
+        if (ev.words && B.wordFx?.(ev.owner)) fx.push(ev.shape === "circle" ? { k: "wordRing", x: ev.x, y: ev.y, r: ev.radius, text: ev.words, color: ev.owner.def.color || "#5a3a8a", t, dur: 700 }
           : { k: "words", x: ev.owner.x, y: ev.owner.y, ang: ev.ang, length: ev.length, text: ev.words, color: ev.owner.def.color || "#5a3a8a", t, dur: 650 });
         break;
       case "blocked":
@@ -1923,6 +1923,13 @@
     for (const b of B.projectiles) {
       if (b.kind && R.ProjArt?.[b.kind]) { R.ProjArt[b.kind](ctx, b, performance.now()); continue; }     // 自己畫的投射物（例如厄羅德的火球、石塊）
       // 文字彈（例如百年的怨念的「怨恨的文字」）：字本身就是投射物
+      if (b.text === "★") {      // 銀河大元帥的星之彈幕：畫成星星（不是文字）
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(performance.now() / 300);
+        ctx.fillStyle = "rgba(255,230,120,.3)"; ctx.beginPath(); ctx.arc(0, 0, b.r * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b.color || "#ffe070"; ctx.strokeStyle = "#5a3a00"; ctx.lineWidth = 2; ctx.beginPath();
+        for (let k = 0; k < 10; k++) { const rr = k % 2 ? b.r * 0.45 : b.r * 1.1, a = (k / 10) * Math.PI * 2 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); continue;
+      }
       if (b.text) {
         ctx.save(); ctx.translate(b.x, b.y);
         ctx.fillStyle = "rgba(90,0,20,.35)"; ctx.beginPath(); ctx.arc(0, 0, b.r * 1.6, 0, Math.PI * 2); ctx.fill();

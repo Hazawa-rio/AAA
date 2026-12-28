@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261229024712" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai.js": "20261229025219" });
 // 敵人 AI。每種敵人一個 takeTurn(battle, unit)。
 (function () {
   const R = window.RPG;
@@ -1240,6 +1240,17 @@
   const shotRange = (D) => Math.round(D.shot.length * (D.style === "snipe" ? 1.35 : D.style === "lob" ? 0.8 : 1));
   async function gunnerShot(b, u, t) {
     const D = u.def, S = D.shot, st = D.style;
+    // 午夜郵局的情緒（使用者 12/29）：射擊＝把說出口的那句話一個字一個字射出去（文字彈；名單在 js/data/enemies.js 的 wordFx）
+    if (S.words?.length && b.wordFx?.(u, "bullets")) {
+      b.enemySpend(u, S.ap);
+      const a0 = Math.atan2(t.y - u.y, t.x - u.x); u.facing = a0;
+      b.skillTag(u, S.name || "射擊");
+      const w = b.pickWords(u, S);
+      if (S.sound) b.emit({ type: "sfx", sound: S.sound });
+      b.wordBullets(u, w, a0);
+      await b.wait(0.5);
+      return b.waitProjectiles();
+    }
     if (st === "snipe") return b.enemyLunge(u, t, { ...S, name: "狙擊", length: shotRange(D), width: Math.round(S.width * 0.6), base: Math.round(S.base * 1.35), reaction: +(S.reaction + 0.45).toFixed(2) }, "狙擊", false);
     if (st === "burst") {
       b.enemySpend(u, S.ap);
