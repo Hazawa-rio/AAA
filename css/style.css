@@ -376,4 +376,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tr-swap button { display: flex; align-items: center; gap: 10px; text-align: left; }
 .item-slot-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px; }
 .item-slot-btn:hover .item-slot, .item-slot-btn:focus-visible .item-slot { transform: translateY(-2px); }
-/* build */ :root { --build-css-style-css: "20261229013318"; }
+/* build */ :root { --build-css-style-css: "20261229024151"; }

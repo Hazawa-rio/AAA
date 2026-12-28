@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229013318" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229024151" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -341,7 +341,8 @@
       const c = S.cups.slice().sort((a, z) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(z.x - u.x, z.y - u.y))[0];
       b.skillTag?.(u, M.name || "乾杯");
       for (let k = 0; k < 4 && u.ap > 0 && Math.hypot(c.x - u.x, c.y - u.y) > SAKE.r + u.r; k++) { if (!b.enemyMoveToward(u, c, 4)) break; b.emit(); await b.wait(b.cfg.aiDelay); }
-      if (Math.hypot(c.x - u.x, c.y - u.y) <= SAKE.r + u.r + 6 && S.cups.includes(c)) { b.enemySpend(u, Math.min(u.ap, M.ap || 1)); drinkCup(b, u, c, false); await b.wait(350); }
+      if (Math.hypot(c.x - u.x, c.y - u.y) <= SAKE.r + u.r + 6 && S.cups.includes(c)) { b.enemySpend(u, Math.min(u.ap, M.ap || 1)); drinkCup(b, u, c, false); await b.wait(0.35); }
+      else b.enemySpend(u, Math.min(u.ap, 1));      // 沒走到酒盅也要花掉行動點，免得一直選這招
     }, { usable: (b) => !!b.sake && !b.sake.over && b.sake.cups.length > 0 });
     const sakeRoom = {
       onStart(b) { b.sake = { mine: 0, his: 0, cups: [], over: false, need: SAKE.need }; for (let i = 0; i < SAKE.cups; i++) pour(b); b.say(`酒吞童子舉起大酒杯：「來比酒量！先喝滿 ${SAKE.need} 杯的人贏——要是你輸了，就陪我打一場！」`); },
