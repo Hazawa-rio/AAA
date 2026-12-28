@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/lines.js": "20261229042055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/lines.js": "20261229044501" });
 // 適格者的台詞資料（使用者 12/6：把內容抽成資料檔）。
 // 下面是一整個 JSON：改字只要改引號裡面的內容；要加一句就在 lines 的 [ ] 裡加一個 "..."，用逗號隔開。
 // 程式在 js/lines.js（把這些台詞放回角色、時空上）
@@ -1015,6 +1015,10 @@ RPG.Lines.load({
     "KM03003": {
       "_時空": "KM03003",
       "_時機": "抵達過境的旋風；適格者的台詞等使用者填"
+    },
+    "RS01100": {
+      "_時空": "RS01100",
+      "_時機": "抵達羅生門之鬼；適格者的台詞等使用者填"
     },
     "ET11789": {
       "_時空": "ET11789",

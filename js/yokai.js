@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229042055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229044501" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -225,6 +225,51 @@
     c.fillStyle = "rgba(255,120,120,.5)"; c.beginPath(); c.arc(x - s * 0.45, y + 0.02 * s, s * 0.1, 0, Math.PI * 2); c.arc(x + s * 0.45, y + 0.02 * s, s * 0.1, 0, Math.PI * 2); c.fill();      // 喝醉的紅臉頰
     c.restore(); };
   EA.ykShuten.top = 70;
+  // ===== 羅生門之鬼（使用者 12/29：茨木童子用女性形象）=====
+  // 茨木童子（人形＝方塊＋長黑髮、兩支紅角、紅色的和服、斷掉的右臂；接回手臂時兩邊都有袖子）
+  EA.ykIbaraki = function (c, u, p, t) { const s = u.r || 40, x = p.x, y = p.y + Math.sin(t / 420) * 2, armed = !!u.state?.armed; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s);
+    c.fillStyle = "#1a1014"; c.beginPath(); c.moveTo(x - s * 0.95, y + s * 0.9); c.quadraticCurveTo(x - s * 1.1, y - s * 0.6, x, y - s * 1.0); c.quadraticCurveTo(x + s * 1.1, y - s * 0.6, x + s * 0.95, y + s * 0.9); c.closePath(); c.fill();      // 長髮
+    c.fillStyle = "#a8201e"; c.fillRect(x - s * 1.0, y + s * 0.1, s * 0.3, s * 0.7); if (armed) c.fillRect(x + s * 0.7, y + s * 0.1, s * 0.3, s * 0.7);      // 袖子（右邊斷了）
+    if (!armed) { c.strokeStyle = "#e8dcd0"; c.lineWidth = 3; c.beginPath(); c.moveTo(x + s * 0.8, y + s * 0.15); c.lineTo(x + s * 0.95, y + s * 0.3); c.stroke(); }
+    rr(c, x - s * 0.7, y - s * 0.7, s * 1.4, s * 1.4, s * 0.25); c.fillStyle = "#f4ece4"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#8a1a18"; c.stroke();
+    c.fillStyle = "#c8302a"; c.fillRect(x - s * 0.7, y + s * 0.2, s * 1.4, s * 0.5); c.fillStyle = "#e8c040"; c.fillRect(x - s * 0.7, y + s * 0.32, s * 1.4, s * 0.08);      // 紅和服、金帶
+    c.fillStyle = "#c8302a"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.3, y - s * 0.68); c.quadraticCurveTo(x + k * s * 0.5, y - s * 1.2, x + k * s * 0.42, y - s * 1.35); c.lineTo(x + k * s * 0.18, y - s * 0.7); c.fill(); }      // 紅角
+    c.fillStyle = "#1a1014"; c.fillRect(x - s * 0.7, y - s * 0.7, s * 1.4, s * 0.25);      // 瀏海
+    c.fillStyle = "#c8302a"; c.beginPath(); c.ellipse(x - s * 0.26, y - s * 0.2, s * 0.1, s * 0.05, -0.2, 0, Math.PI * 2); c.ellipse(x + s * 0.26, y - s * 0.2, s * 0.1, s * 0.05, 0.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#8a1a18"; c.fillRect(x - s * 0.08, y + s * 0.02, s * 0.16, s * 0.04);
+    c.restore(); };
+  EA.ykIbaraki.top = 40;
+  // 茨木的斷臂：蒼白的手臂，用指尖在地上爬
+  EA.ykIbarakiArm = function (c, u, p, t) { const s = u.r || 18, x = p.x, y = p.y; c.save(); dead(c, u); shadow(c, x, y + s * 0.5, s * 1.1);
+    const wig = Math.sin(t / 120) * 0.25; c.strokeStyle = "#e8dcd0"; c.lineWidth = s * 0.55; c.lineCap = "round"; c.beginPath(); c.moveTo(x - s * 1.2, y); c.lineTo(x + s * 0.5, y - s * 0.1); c.stroke();
+    c.fillStyle = "#a8201e"; c.fillRect(x - s * 1.5, y - s * 0.4, s * 0.5, s * 0.8);      // 斷口的紅袖
+    c.strokeStyle = "#e8dcd0"; c.lineWidth = s * 0.16; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(x + s * 0.5, y - s * 0.1 + k * s * 0.08); c.lineTo(x + s * 0.95 + Math.cos(wig + k) * s * 0.15, y + k * s * 0.22 + Math.sin(t / 100 + k) * s * 0.12); c.stroke(); }
+    c.fillStyle = "#c8302a"; for (let k = -2; k <= 2; k++) { c.beginPath(); c.arc(x + s * 1.0 + Math.cos(wig + k) * s * 0.15, y + k * s * 0.22 + Math.sin(t / 100 + k) * s * 0.12, s * 0.07, 0, Math.PI * 2); c.fill(); }
+    c.restore(); };
+  // 雨夜的小鬼（人形＝方塊＋一支角、濕透的蓑衣）
+  EA.ykRainOni = function (c, u, p, t) { const s = u.r || 24, x = p.x, y = p.y + Math.sin(t / 300) * 2; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s * 0.8);
+    c.fillStyle = "#6a5a3a"; c.beginPath(); c.moveTo(x - s * 1.0, y + s * 0.9); c.lineTo(x, y - s * 0.5); c.lineTo(x + s * 1.0, y + s * 0.9); c.fill();      // 蓑衣
+    rr(c, x - s * 0.7, y - s * 0.7, s * 1.4, s * 1.4, s * 0.25); c.fillStyle = u.def?.color || "#5a6a8a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#2a3448"; c.stroke();
+    c.fillStyle = "#e8e0c8"; c.beginPath(); c.moveTo(x - s * 0.12, y - s * 0.68); c.lineTo(x, y - s * 1.1); c.lineTo(x + s * 0.12, y - s * 0.68); c.fill();
+    c.fillStyle = "#ffe060"; c.beginPath(); c.arc(x - s * 0.25, y - s * 0.15, s * 0.1, 0, Math.PI * 2); c.arc(x + s * 0.25, y - s * 0.15, s * 0.1, 0, Math.PI * 2); c.fill();
+    c.restore(); };
+  // 羅生門（地圖、戰場共用）：二層的城門，(x, y)＝門的底部中央
+  function rashomonGate(c, x, y, s = 1, open = false, now = 0) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.fillStyle = "#3a2a22"; c.fillRect(-200, -190, 400, 190); c.fillStyle = "#2a1e18"; for (const k of [-180, -60, 60, 180]) c.fillRect(k - 12, -190, 24, 190);      // 柱
+    c.fillStyle = open ? "rgba(255,200,170,.18)" : "#120c0a"; c.fillRect(-48, -170, 96, 170);      // 門洞
+    if (!open) { c.fillStyle = "#4a3426"; c.fillRect(-48, -170, 46, 170); c.fillRect(2, -170, 46, 170); }
+    c.fillStyle = "#1a1210"; c.beginPath(); c.moveTo(-240, -190); c.lineTo(-180, -230); c.lineTo(180, -230); c.lineTo(240, -190); c.closePath(); c.fill();      // 一層的屋頂
+    c.fillStyle = "#3a2a22"; c.fillRect(-150, -300, 300, 70); c.fillStyle = "#1a1210"; c.beginPath(); c.moveTo(-200, -300); c.lineTo(-130, -350); c.lineTo(130, -350); c.lineTo(200, -300); c.closePath(); c.fill();      // 二層
+    c.fillStyle = "#e8d8b0"; c.fillRect(-36, -290, 72, 26); c.fillStyle = "#1a1210"; c.font = "900 16px 'Noto Serif TC', serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("羅城門", 0, -277);
+    c.restore();
+  }
+  // 雨（地圖、戰場共用）
+  function rain(c, x0, y0, w, h, now, n = 120, a = 0.4) {
+    c.strokeStyle = `rgba(180,200,230,${a})`; c.lineWidth = 1.2;
+    for (let k = 0; k < n; k++) { const hh = hash(k, 101), xx = x0 + ((hh % 4000) + now / 3) % w, yy = y0 + (((hh >> 8) % 3000) + now * 1.4) % h; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx - 4, yy + 16); c.stroke(); }
+  }
+
   // ===== 使用者 12/29：太多的面具（能面）、以津真天、煙煙羅、鐮鼬 =====
   // 能面：type＝okina 翁／koomote 小面／hannya 般若／beshimi 癋見／yase 痩男／tobide 大飛出（臉朝前，(x, y)＝臉的中心，s＝臉的半高）
   function nohMask(c, x, y, s, type, alpha = 1) {
@@ -527,6 +572,42 @@
         H.label?.(`相撲：把川太郎推出土俵！（站在他身邊用技能＝推一把）　你踏出土俵 ${S.outs} 次`, A.w / 2, A.h - 22, "#ffe8b0", 15);
       },
     });
+    // ===== 茨木童子的斷臂（使用者 12/29：羅生門之鬼）=====
+    //   斷臂（ykIbarakiArm）每回合往茨木童子爬；碰到她＝接回去：她回 20% 生命、攻擊 ×1.2（state.armed），手臂消失
+    //   第二階段的「斷臂再擲」（throwArm）：沒有手臂在場上時，把手臂扯下來丢到場邊，又開始爬
+    const ARM = Object.assign({ heal: 0.2, atk: 1.2, crawl: 110 }, D.ibarakiArm || {});      // 數值：js/data/yokai.js 的 ibarakiArm
+    const ibaraki = (b) => b.units.find((x) => x.kind === "ykIbaraki" && x.alive);
+    R.AI = R.AI || {};
+    R.AI.ykArm = {
+      init(b, u) { u.state.crawl = true; },
+      async takeTurn(b, u) {
+        const boss = ibaraki(b); if (!boss) { u.ap = 0; u.hp = 0; b.say("主人倒下了——手臂也不再動了。"); b.onDeath(u); return; }
+        b.skillTag?.(u, "往主人爬");
+        {      // 一回合只爬 ARM.crawl 這麼遠（慢慢爬，給玩家時間打碎它）
+          const d = Math.hypot(boss.x - u.x, boss.y - u.y), step = Math.min(ARM.crawl, Math.max(0, d - boss.r - u.r - 6));
+          if (step > 4) {
+            const a = Math.atan2(boss.y - u.y, boss.x - u.x);
+            for (const off of [0, 0.4, -0.4, 0.8, -0.8]) { const nx = u.x + Math.cos(a + off) * step, ny = u.y + Math.sin(a + off) * step; if (!b.blocked(u, nx, ny)) { const from = { x: u.x, y: u.y }; u.x = nx; u.y = ny; b.emit({ type: "leap", unit: u, from, to: { x: nx, y: ny }, duration: 0.5 }); break; } }
+            await b.wait(0.55);
+          }
+        }
+        if (u.alive && Math.hypot(boss.x - u.x, boss.y - u.y) <= boss.r + u.r + 18) {
+          u.alive = false; u.hp = 0; u.state.reattached = true; u.state.dived = true;      // dived＝不畫（手臂接回去了）
+          const n = Math.round(boss.maxHp * ARM.heal); boss.hp = Math.min(boss.maxHp, boss.hp + n); b.emit({ type: "heal", unit: boss, amount: n });
+          if (!boss.state.armed) { boss.state.armed = true; boss.atk = Math.round(boss.atk * ARM.atk); }
+          b.skillTag?.(boss, "接回手臂"); b.say("茨木童子把爬回來的手臂按回肩上——傷口一下子合起來了。（生命回復、攻擊上升）"); b.emit();
+        }
+        u.ap = 0;
+      },
+    };
+    if (R.AI?.bossKit?.MOVES) R.AI.bossKit.MOVES.throwArm = Object.assign(async function (b, u, M) {
+      b.enemySpend(u, M.ap || 2); b.skillTag?.(u, M.name || "斷臂再擲");
+      if (u.state.armed) { u.state.armed = false; u.atk = Math.round(u.atk / ARM.atk); }
+      const A = b.cfg.arena, far = { x: u.x < A.w / 2 ? A.w - 120 : 120, y: 140 + Math.random() * (A.h - 280) };
+      await R.AI.bossKit.MOVES.line?.(b, u, { name: M.name, ap: 0, range: 900, length: Math.hypot(far.x - u.x, far.y - u.y), width: 70, base: 16, reaction: 0.9 }).catch?.(() => {});
+      const arm = b.summonEnemy("ykIbarakiArm", far.x, far.y); arm.state.thrown = true;
+      b.say("茨木童子把手臂扯下來丢了出去——手臂落地之後，又開始往她爬。");
+    }, { usable: (b) => !b.units.some((x) => x.kind === "ykIbarakiArm" && x.alive) });
     if (variants.kpSumo) Object.assign(variants.kpSumo, sumoRoom(false));
     if (variants.kpSumoBow) Object.assign(variants.kpSumoBow, sumoRoom(true));
     if (variants.oeShuten) Object.assign(variants.oeShuten, sakeRoom, { desc: "和酒吞童子比酒量（先喝滿的人贏）" });
@@ -564,10 +645,15 @@
         } else if (g === "paddy") {      // 鐮鼬的田埂：金黃的稻田
           ctx.fillStyle = "#c8a848"; ctx.fillRect(0, 0, A.w, A.h); ctx.strokeStyle = "rgba(140,110,40,.6)"; ctx.lineWidth = 2; for (let k = 0; k < 160; k++) { const hh = hash(k, 91), x = hh % A.w, y = (hh >> 8) % A.h, sw = Math.sin(now / 300 + x / 80) * 6; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sw, y - 10, x + sw * 1.5, y - 18); ctx.stroke(); }
           ground(ctx, "dirt", 0, A.h / 2 - 50, A.w, 100, now);
+        } else if (g === "rashomon") {      // 羅生門之鬼：雨夜的石疊、門的影子
+          ground(ctx, "stone", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,30,60,.35)"; ctx.fillRect(0, 0, A.w, A.h);
+          ctx.globalAlpha = 0.5; rashomonGate(ctx, A.w / 2, 90, 0.55, true, now); ctx.globalAlpha = 1;
+          ctx.fillStyle = "rgba(120,150,200,.18)"; for (let k = 0; k < 9; k++) { const hh = hash(k, 111); ctx.beginPath(); ctx.ellipse(hh % A.w, 200 + (hh >> 8) % (A.h - 260), 60, 18, 0, 0, Math.PI * 2); ctx.fill(); }      // 積水
+          rain(ctx, 0, 0, A.w, A.h, now, 140, 0.35);
         } else ground(ctx, "stone", 0, 0, A.w, A.h, now);
       },
     };
   }
 
-  R.Yokai = { D, nohMask, MASKS, itsumade, enenra, thing, weasel, bamboo, cedar, dohyo, fox, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash, shadow, gasLamp, brick };
+  R.Yokai = { D, rashomonGate, rain, nohMask, MASKS, itsumade, enenra, thing, weasel, bamboo, cedar, dohyo, fox, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash, shadow, gasLamp, brick };
 })();

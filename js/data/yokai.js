@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229042055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229044501" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -134,7 +134,8 @@ RPG.Data.add("yokai", {
     "ykHannya": {"bite": {"name": "般若的爪", "ap": 1, "length": 90, "width": 64, "base": 12, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "撲咬", "ap": 2, "length": 280, "width": 64, "base": 15, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy", "trait": "enrage"},
     "ykBoneWarrior": {"bite": {"name": "斷刀", "ap": 1, "length": 90, "width": 64, "base": 12, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "跌撞過來", "ap": 2, "length": 260, "width": 64, "base": 14, "reaction": 1.1, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "sweep", "trait": "armor"},
     "ykAkaname": {"bite": {"name": "長舌頭", "ap": 1, "length": 110, "width": 56, "base": 14, "reaction": 0.85, "sound": "sounds/slime-move.mp3"}, "pounce": {"name": "黏過來", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "lifesteal"},
-    "ykKamaitachi": {"bite": {"name": "鐮刀", "ap": 1, "length": 90, "width": 56, "base": 7, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "旋風", "ap": 2, "length": 320, "width": 60, "base": 9, "reaction": 1.1, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"}
+    "ykKamaitachi": {"bite": {"name": "鐮刀", "ap": 1, "length": 90, "width": 56, "base": 7, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "旋風", "ap": 2, "length": 320, "width": 60, "base": 9, "reaction": 1.1, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"},
+    "ykRainOni": {"bite": {"name": "鬼爪", "ap": 1, "length": 90, "width": 64, "base": 15, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "踏著水撲過來", "ap": 2, "length": 290, "width": 64, "base": 18, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun"}
   },
   "// noumen": "#MN06606 太多的面具（面靈氣；使用者 12/29：用能面，但先讓玩家知道每張代表什麼；面靈氣情緒失控一點）。數值暫定、台詞 Claude 寫的",
   "noumen": {
@@ -223,8 +224,25 @@ RPG.Data.add("yokai", {
     "lose": "三兄弟圍著你轉：「哈哈，輸了輸了！」「再來再來！」「別擔心，有擦藥！」",
     "done": "田埂上的風變得溫柔了。三兄弟在稻草堆上打滾。"
   },
+  "// rashomon": "#RS01100 羅生門之鬼（使用者 12/29：Boss 時空＝啟動幾個簡單的裝置、走到 Boss 面前開戰；茨木童子用女性形象）",
+  "// ibarakiArm": "茨木的斷臂：heal＝接回去時茨木回多少生命、atk＝接回去後攻擊倍率、crawl＝一回合爬多遠",
+  "ibarakiArm": { "heal": 0.2, "atk": 1.2, "crawl": 110 },
+  "rashomon": {
+    "intro": "雨一直下。羅生門的方向傳來女人的笑聲。渡邊綱的老家丁說：「大人砍下的那隻鬼的手臂，封在後院的箱子裡。每到下雨的夜裡，她就在門那邊等……三道封印的札，撕一道，她就近一步。」",
+    "devices": {
+      "s1": { "name": "第一道札", "act": "撕下封印", "text": "札一撕下，雨聲變大了。遠遠地，羅生門上好像有個影子站了起來。", "face": "封" },
+      "s2": { "name": "第二道札", "act": "撕下封印", "text": "箱子裡傳來指甲刮木頭的聲音。羅生門那邊的笑聲近了一點。", "face": "封" },
+      "s3": { "name": "第三道札", "act": "撕下封印", "text": "最後一道札落下，箱蓋自己彈開——一隻蒼白的手臂爬了出來，往羅生門的方向爬走了。", "face": "封" }
+    },
+    "allText": "羅生門的門扉嘎吱地打開了。雨幕裡，一個紅衣的女人站在門下，用僅剩的一隻手撫著斷臂的地方。",
+    "lockedText": "羅生門關得緊緊的。後院的箱子上還貼著封印的札。",
+    "warn": "茨木童子：「……是你放出了我的手臂？呵呵——那就陪我玩到天亮吧。這隻手，我自己拿回來。」",
+    "win": "茨木童子跪在積水裡，把好不容易接回去的手臂按在胸前：「……下次下雨，我還會來。」她的身影融進了雨裡。地上留下一片紅色的指甲，像是鬼爪。",
+    "done": "雨停了。羅生門下只剩一灘積水。",
+    "goal": "撕下渡邊綱家封著鬼手臂的三道札，到羅生門打倒茨木童子"
+  },
   "// drops": "一般妖怪的掉落物（使用者 12/29：據點可以賣、之後拿來合成）",
-  "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}], "ykMaskFly": [{"item": "ykMaskShard", "chance": 0.5}], "ykHannya": [{"item": "ykMaskShard", "chance": 0.5}], "ykBoneWarrior": [{"item": "ykOldArrow", "chance": 0.5}], "ykAkaname": [{"item": "ykSoap", "chance": 0.5}], "ykSmokeImp": [{"item": "ykSoot", "chance": 0.5}]},
+  "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}], "ykMaskFly": [{"item": "ykMaskShard", "chance": 0.5}], "ykHannya": [{"item": "ykMaskShard", "chance": 0.5}], "ykBoneWarrior": [{"item": "ykOldArrow", "chance": 0.5}], "ykAkaname": [{"item": "ykSoap", "chance": 0.5}], "ykSmokeImp": [{"item": "ykSoot", "chance": 0.5}], "ykRainOni": [{"item": "ykOniHorn", "chance": 0.4}]},
   "enemies": {
     "ykChochin": {
       "name": "提燈小鬼",
@@ -332,7 +350,10 @@ RPG.Data.add("yokai", {
     "ykBoneWarrior": {"name": "骸骨武者", "ai": "wolf", "color": "#e8e0d0", "hp": 100, "atk": 17, "df": 6, "spd": 10, "ap": 3, "r": 26},
     "ykAkaname": {"name": "垢嘗", "ai": "wolf", "color": "#c86a8a", "hp": 150, "atk": 20, "df": 5, "spd": 13, "ap": 3, "r": 24},
     "ykSmokeImp": {"name": "煙小鬼", "ai": "slime", "color": "#9a9aa8", "hp": 110, "atk": 19, "df": 3, "spd": 12, "ap": 3, "r": 20, "fly": true},
-    "ykKamaitachi": {"name": "鐮鼬", "ai": "wolf", "color": "#c8a060", "hp": 240, "atk": 14, "df": 4, "spd": 17, "ap": 3, "r": 20}
+    "ykKamaitachi": {"name": "鐮鼬", "ai": "wolf", "color": "#c8a060", "hp": 240, "atk": 14, "df": 4, "spd": 17, "ap": 3, "r": 20},
+    "ykIbaraki": {"name": "茨木童子", "ai": "bossKit", "color": "#c8302a", "hp": 2200, "atk": 30, "df": 9, "spd": 15, "ap": 5, "r": 40, "bigBar": true},
+    "ykIbarakiArm": {"name": "茨木的斷臂", "ai": "ykArm", "color": "#e8dcd0", "hp": 240, "atk": 10, "df": 6, "spd": 9, "ap": 3, "r": 18},
+    "ykRainOni": {"name": "雨夜的小鬼", "ai": "wolf", "color": "#5a6a8a", "hp": 180, "atk": 24, "df": 7, "spd": 13, "ap": 3, "r": 24}
   },
   "kits": {
     "ykMikoshi": {
@@ -486,7 +507,8 @@ RPG.Data.add("yokai", {
     "ykKappaBoss": {"help": "相撲：場中央的土俵（白色的圓）。<b>站在川太郎身邊用技能</b>＝順勢推他一把；把他推出土俵＝勝利。你被推出土俵＝他回一點生命（不算輸）。突張：身邊一圈（被打中會被推開）；撞擊：直線衝過來；水砲：幾團水落在你身邊；四股：生命剩一半，跺腳震一大圈", "keep": 160, "moves": [{"use": "shove", "name": "突張", "radius": 170, "push": 170, "ap": 2, "cd": 0, "base": 14, "reaction": 0.9, "w": 3}, {"use": "line", "name": "撞擊", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 100, "base": 18, "reaction": 0.95}, {"use": "rain", "name": "水砲", "pattern": "around", "n": 4, "radius": 70, "spread": 200, "stagger": 0.12, "ap": 2, "cd": 1, "base": 11, "reaction": 1}, {"use": "spin", "name": "四股", "p2": true, "radius": 260, "ap": 2, "cd": 2, "base": 20, "reaction": 1.2}, {"use": "call", "kind": "ykKappa", "ap": 2, "max": 2, "n": 1, "p2": true, "line": "「小的們！來幫我加油！」"}], "phase2": {"line": "「嘿咻——！認真起來了！」", "ap": 1}},
     "ykKyubi": {"help": "狐火扇：扇形的幾道火（站在縫隙）；狐火：一團一團跟著你落下；化術：瞬間出現在你背後咬一口；狐之嫁入：太陽雨（一圈雨點落在你周圍）；叫化狐；生命剩一半「殺生石」清掉半個場地", "keep": 240, "moves": [{"use": "fan", "name": "狐火扇", "n": 5, "spread": 70, "length": 560, "width": 46, "ap": 2, "cd": 0, "base": 15, "reaction": 0.9}, {"use": "follow", "name": "狐火", "n": 5, "gap": 0.42, "radius": 70, "ap": 2, "cd": 1, "base": 12, "reaction": 0.8}, {"use": "blink", "name": "化術", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 18, "reaction": 0.85}, {"use": "rain", "name": "狐之嫁入", "pattern": "around", "n": 7, "radius": 64, "spread": 240, "stagger": 0.1, "ap": 2, "cd": 1, "base": 12, "reaction": 1}, {"use": "half", "name": "殺生石", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3}, {"use": "call", "kind": "ykFox", "ap": 2, "max": 2, "n": 2, "line": "「孩子們，來陪客人玩玩。」"}], "phase2": {"line": "「……九條尾巴，你只看過一條呢。」", "ap": 1}},
     "ykDaitengu": {"help": "天狗風：橫跨全場的平行長條（站縫隙）；羽團扇：一道很長的直線風；天狗礫：小石頭一顆一顆跟著你落下；神隱：瞬間出現在你背後；叫烏天狗；生命剩一半「鞍馬的大風」清掉半個場地", "keep": 260, "moves": [{"use": "lanes", "name": "天狗風", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 18, "reaction": 1.1}, {"use": "line", "name": "羽團扇", "ap": 2, "cd": 0, "range": 700, "length": 700, "width": 90, "base": 24, "reaction": 0.9}, {"use": "follow", "name": "天狗礫", "n": 6, "gap": 0.38, "radius": 60, "ap": 2, "cd": 1, "base": 12, "reaction": 0.75}, {"use": "blink", "name": "神隱", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 20, "reaction": 0.85}, {"use": "half", "name": "鞍馬的大風", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 30, "reaction": 1.3}, {"use": "call", "kind": "ykKarasu", "ap": 2, "max": 2, "n": 1, "line": "「烏天狗們，下來！」"}], "phase2": {"line": "「哈哈哈！好，拿出真本事吧！」", "ap": 1}},
-    "ykMenreiki": {"help": "面靈氣：情緒一直在換——笑（一圈一圈往外擴的圓）、怒（般若的直線衝撞）、哀（眼淚一滴一滴落在你身邊）、驚（瞬間出現在你背後）；生命剩一半時把全部的臉一起戴上（清掉半個場地）", "keep": 200, "moves": [{"use": "spin", "name": "翁之笑", "radius": 200, "ap": 2, "cd": 0, "base": 12, "reaction": 1.0}, {"use": "line", "name": "般若之怒", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 96, "base": 15, "reaction": 0.95}, {"use": "follow", "name": "痩男之淚", "n": 5, "gap": 0.42, "radius": 64, "ap": 2, "cd": 1, "base": 10, "reaction": 0.85}, {"use": "blink", "name": "大飛出", "behind": 90, "radius": 140, "half": 60, "ap": 2, "cd": 1, "base": 13, "reaction": 0.85}, {"use": "half", "name": "百面", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 18, "reaction": 1.3}, {"use": "call", "kind": "ykMaskFly", "ap": 2, "max": 3, "n": 2, "line": "「面具們！來陪我！！」"}], "phase2": {"line": "「全部的臉……全部一起戴上！！」", "ap": 1}}
+    "ykMenreiki": {"help": "面靈氣：情緒一直在換——笑（一圈一圈往外擴的圓）、怒（般若的直線衝撞）、哀（眼淚一滴一滴落在你身邊）、驚（瞬間出現在你背後）；生命剩一半時把全部的臉一起戴上（清掉半個場地）", "keep": 200, "moves": [{"use": "spin", "name": "翁之笑", "radius": 200, "ap": 2, "cd": 0, "base": 12, "reaction": 1.0}, {"use": "line", "name": "般若之怒", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 96, "base": 15, "reaction": 0.95}, {"use": "follow", "name": "痩男之淚", "n": 5, "gap": 0.42, "radius": 64, "ap": 2, "cd": 1, "base": 10, "reaction": 0.85}, {"use": "blink", "name": "大飛出", "behind": 90, "radius": 140, "half": 60, "ap": 2, "cd": 1, "base": 13, "reaction": 0.85}, {"use": "half", "name": "百面", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 18, "reaction": 1.3}, {"use": "call", "kind": "ykMaskFly", "ap": 2, "max": 3, "n": 2, "line": "「面具們！來陪我！！」"}], "phase2": {"line": "「全部的臉……全部一起戴上！！」", "ap": 1}},
+    "ykIbaraki": {"help": "茨木童子：被砍下的手臂（茨木的斷臂）是另一個單位，會慢慢爬回她身邊——爬回去接上＝她回 20% 生命、攻擊上升；先把手臂打碎！鬼爪：前方扇形三道；雨夜突進：直線衝過來；羅生門的雨：一圈雨點落在你身邊；鬼火：一團一團跟著你落下；生命剩一半「斷臂再擲」：把手臂扯下來丢到場邊，再爬回去", "keep": 220, "moves": [{"use": "fan", "name": "鬼爪", "n": 3, "spread": 40, "length": 420, "width": 56, "ap": 2, "cd": 0, "base": 18, "reaction": 0.9}, {"use": "line", "name": "雨夜突進", "dash": true, "ap": 2, "cd": 1, "range": 560, "length": 500, "width": 96, "base": 22, "reaction": 0.95}, {"use": "rain", "name": "羅生門的雨", "pattern": "around", "n": 6, "radius": 66, "spread": 230, "stagger": 0.1, "ap": 2, "cd": 1, "base": 14, "reaction": 1.0}, {"use": "follow", "name": "鬼火", "n": 5, "gap": 0.42, "radius": 64, "ap": 2, "cd": 1, "base": 12, "reaction": 0.8}, {"use": "throwArm", "name": "斷臂再擲", "p2": true, "ap": 2, "cd": 3}], "phase2": {"line": "「這隻手……我不要了！去吧！」", "ap": 1}}
   },
   "groups": {
     "dtChochin": {
@@ -625,6 +647,9 @@ RPG.Data.add("yokai", {
     "itWisps": {"name": "荒原的鬼火", "ground": "waste", "xp": 110, "list": [["ykOnibi", 460, 150], ["ykOnibi", 820, 150], ["ykBoneWarrior", 640, 140]]},
     "enAkaname": {"name": "澡堂的垢嘗", "ground": "bath", "xp": 260, "list": [["ykAkaname", 480, 170], ["ykAkaname", 800, 170]]},
     "enImps": {"name": "煙小鬼", "ground": "bath", "xp": 250, "list": [["ykSmokeImp", 440, 150], ["ykSmokeImp", 840, 150], ["ykAkaname", 640, 130]]},
-    "kmTrio": {"name": "鐮鼬三兄弟（陪玩）", "ground": "paddy", "xp": 300, "spar": true, "list": [["ykKamaitachi", 460, 170], ["ykKamaitachi", 640, 130], ["ykKamaitachi", 820, 170]]}
+    "kmTrio": {"name": "鐮鼬三兄弟（陪玩）", "ground": "paddy", "xp": 300, "spar": true, "list": [["ykKamaitachi", 460, 170], ["ykKamaitachi", 640, 130], ["ykKamaitachi", 820, 170]]},
+    "rsRainOni": {"name": "雨夜的小鬼", "ground": "rashomon", "xp": 420, "list": [["ykRainOni", 480, 170], ["ykRainOni", 800, 170]]},
+    "rsWisps": {"name": "羅生門的鬼火", "ground": "rashomon", "xp": 400, "list": [["ykOnibi", 440, 150], ["ykRainOni", 640, 130], ["ykOnibi", 840, 150]]},
+    "rsIbaraki": {"name": "羅生門之鬼——茨木童子", "ground": "rashomon", "xp": 2200, "boss": true, "list": [["ykIbaraki", 640, 170], ["ykIbarakiArm", 160, 600]]}
   }
 });

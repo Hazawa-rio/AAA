@@ -409,4 +409,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .mn-btn img, .mn-card img { width: 54px; height: 63px; }
 .mn-btn small, .mn-card span { font-size: 12px; color: #e8c880; } .mn-card small { font-size: 11px; opacity: .7; text-align: center; }
 .mn-card.got { border-color: #8ac86a; } .mn-miss { color: #ff9a8a; }
-/* build */ :root { --build-css-style-css: "20261229042055"; }
+/* build */ :root { --build-css-style-css: "20261229044501"; }
