@@ -395,4 +395,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .shop-row.craft.off { opacity: .55; }
 /* build */ :root { --build-css-style-css: "20261229031329"; }
 .shop-row.craft button:disabled { background: #d8d2c6; color: #8a8478; border-color: #d8d2c6; cursor: not-allowed; }
-/* build */ :root { --build-css-style-css: "20261229033209"; }
+/* build */ :root { --build-css-style-css: "20261229033744"; }

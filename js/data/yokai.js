@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229033209" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229033744" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -73,6 +73,9 @@ RPG.Data.add("yokai", {
     "caughtMove": "見越入道回頭的時候，你動了。",
     "caughtStray": "你離開了自己的位置，隊伍裡空了一格。",
     "afterCaught": "見越入道慢慢縮回了脖子：「……身手不錯。下次，就讓你走到最後吧。」隊伍已經回到神社前重新集合了。",
+    "// winFight": "使用者 12/29：打敗見越入道也算正規化，但獎勵比走完全程少（沒有提燈，只有 fightGold 金幣和 fightItems）",
+    "winFight": "見越入道的脖子咚地一聲垂到地上，好一會兒才慢慢縮回去：「……打不過，就只好認了。今晚的夜行，你算是走過了。」妖怪們面面相覷，提燈卻沒有塞到你手裡。",
+    "fightGold": 60, "fightItems": [["ykLanternPaper", 2]],
     "win": "隊伍回到了神社前。見越入道低頭看著你，伸長的脖子慢慢縮了回去：「走完全程了啊……好吧，今晚就當你是我們的一員。」妖怪們把一盞提燈塞到你手裡。"
   },
   "// oeyama": "#OE09900 酒吞童子的大江山：比酒量在戰鬥裡（使用者 12/28；數值在 sake）",

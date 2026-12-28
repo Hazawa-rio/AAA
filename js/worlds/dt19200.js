@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dt19200.js": "20261229033209" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dt19200.js": "20261229033744" });
 // #DT19200 百鬼夜行的帝都（日式妖怪・B；使用者 12/28）：地圖在 js/maps/dt19200.js
 //   正規化＝陪妖怪玩（使用者選的）：在稻荷神社前的狐面屋拿到狐面 → 混進百鬼夜行的隊伍，跟著走完一整圈，不被見越入道識破
 //     ・跟緊自己的位置（隊伍裡空著的那一格）：離開太遠超過幾秒＝落隊 → 識破
@@ -29,7 +29,16 @@
     const SPEED = () => D.speed || 62;      // 隊伍前進的速度（每秒）
     // 識破後打完回來
     const LB = run.lastBattle;
-    if (LB && LB.room === "ykField" && LB.variant === "dtCaught" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; save(); if (LB.result === "win") setTimeout(() => api.dlg("百鬼夜行", { name: "見越入道", face: "入", color: "#5a4a3a" }, esc(D.afterCaught || "")), 700); }
+    if (LB && LB.room === "ykField" && LB.variant === "dtCaught" && LB.at > (q.lastAt || 0)) {
+      q.lastAt = LB.at;
+      // 使用者 12/29：打敗見越入道也算正規化，但獎勵變少（沒有提燈寶物，只有一點金幣和素材）
+      if (LB.result === "win" && !q.won) {
+        q.won = true; q.byFight = true;
+        const gold = D.fightGold ?? 60; run.gold += gold;
+        const got = (D.fightItems || []).filter(([id, n]) => R.Bag?.add?.(run.items, id, n) > 0).map(([id, n]) => `${R.Bag.get(id)?.name || id} ×${n}`);
+        save(); setTimeout(() => api.dlg("百鬼夜行", { name: "見越入道", face: "入", color: "#5a4a3a" }, esc(D.winFight || "") + "<br><br>" + esc(`得到 ${gold} 金幣${got.length ? "、" + got.join("、") : ""}（走完全程的話，還會拿到寶物「百鬼夜行的提燈」）`), "", "", true), 700);
+      } else save();
+    }
 
     function start() {
       if (q.won) { toast("百鬼夜行已經走完了"); return; }
@@ -145,5 +154,5 @@
   // 正規化：走完百鬼夜行
   MAP.normalizeProgress = (trip) => (trip?.qdata?.DT19200?.won ? 1 : 0);
   MAP.normalized = (trip) => !!trip?.qdata?.DT19200?.won;
-  MAP.normalizeText = (trip) => (trip?.qdata?.DT19200?.won ? "百鬼夜行走完了" : "戴上狐面，混進百鬼夜行走完全程（不被見越入道識破）");
+  MAP.normalizeText = (trip) => (trip?.qdata?.DT19200?.won ? (trip.qdata.DT19200.byFight ? "打敗了見越入道" : "百鬼夜行走完了") : "戴上狐面，混進百鬼夜行走完全程（不被見越入道識破）；被識破時打敗見越入道也算（獎勵比較少）");
 })();
