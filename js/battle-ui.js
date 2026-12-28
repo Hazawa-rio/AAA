@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229025219" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229030231" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -337,8 +337,12 @@
         onGo: () => { R.Trans?.cover?.(R.Settle.BG, "fade"); location.href = chainNext ? chainNext.url : "world.html"; },
       }), 700);
     } else if (SUMF) {
-      settling = true; renderUI();
-      setTimeout(() => R.Settle.fail(SUMF, { onGo: () => { if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; } }), 900);
+      settling = true;
+      setTimeout(() => {
+        try { R.Settle.fail(SUMF, { onGo: () => { if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; } }); }
+        catch (e) { console.error(e); settling = false; try { renderUI(); } catch (e2) { /* 忽略 */ } }      // 結算畫面出錯：至少留下「回到酒館」的按鈕
+      }, 900);
+      try { renderUI(); } catch (e) { console.error(e); }
     }
   }
 

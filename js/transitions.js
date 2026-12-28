@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261229025219" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transitions.js": "20261229030231" });
 // 轉場動畫（使用者 12/26）
 //   ・每個時空都有一個自己的進場動畫：走進出口（in：畫面被蓋住）→ 換頁 → 新的時空（out：畫面打開）＋字幕
 //     每個時空用哪一種、什麼顏色寫在 js/data/transitions.js；沒寫的照等級和代號自動挑
@@ -364,7 +364,9 @@
   function washBack(href = "tavern.html") {
     if (washBack.going) return; washBack.going = true;
     try { sessionStorage.setItem("rpg.washed", "1"); } catch (e) { /* 忽略 */ }
-    tunnel("in", () => { location.href = href; });
+    let gone = false; const go = () => { if (gone) return; gone = true; location.href = href; };
+    setTimeout(go, 2600);      // 保險（使用者 12/29：戰敗回不去）：動畫沒跑完（分頁在背景、畫面出錯）也一定換頁
+    try { tunnel("in", go); } catch (e) { console.error(e); go(); }
   }
   function washOut() {
     let w = null; try { w = sessionStorage.getItem("rpg.washed"); sessionStorage.removeItem("rpg.washed"); } catch (e) { /* 忽略 */ }

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261229025219" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261229030231" });
 // 成長系統：經驗值 → 等級 → 數值、強化點、行動值、技能強化
 // 目前沒有完整遊戲流程，所以等級可以在「角色成長」介面直接調整；戰鬥勝利也會給一點經驗
 // 每個角色的成長存在瀏覽器（localStorage），換頁、重新整理都會保留
@@ -39,9 +39,9 @@
     // 選角頁、戰鬥測試用原本的測試存檔
     useAdventure: false,
     key(charId) {
-      let adv = false;
-      try { adv = this.useAdventure && !!localStorage.getItem("rpg.adventure"); } catch (e) { /* 忽略 */ }
-      return (adv ? "rpg.adv.build." : "rpg.build.") + charId;
+      // 使用者 12/29（戰敗後畫面變成 54 等、一組固定的寶物、回不去酒館）：冒險結束（rpg.adventure 被清掉）之後，
+      //   這一頁還在用冒險的成長（useAdventure）時，不要退回舊的永久存檔 rpg.build.*（那是冒險制度以前留下來的，等級、寶物都是舊的）
+      return (this.useAdventure ? "rpg.adv.build." : "rpg.build.") + charId;
     },
     clearAdventure() {
       try { for (const k of Object.keys(localStorage)) if (k.startsWith("rpg.adv.build.")) localStorage.removeItem(k); } catch (e) { /* 忽略 */ }
