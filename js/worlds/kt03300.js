@@ -1,9 +1,9 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kt03300.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kt03300.js": "20261229035722" });
 // #KT03300 狐之嫁入的鄉里（日式妖怪・B；使用者 12/29）：地圖在 js/maps/kt03300.js
-//   正規化＝陪妖怪玩：九尾的狐要辦狐之嫁入，可是五隻小狐狸變成村民混在村子裡——把牠們找出來
+//   正規化＝陪妖怪玩：九尾狐要辦狐之嫁入，可是五隻小狐狸變成村民混在村子裡——把牠們找出來
 //     ・狐狸變的村民，尾巴偶爾會露出來一下（kitsune.tailEvery／tailShow）
 //     ・點村民 →「你是狐狸吧！」：猜對＝小狐狸回神社；猜錯三次（kitsune.miss）＝九尾生氣 → 和九尾打一場（ktKyubi；打贏也算）
-//   找齊 → 狐之嫁入的隊伍出現，正規化＋寶物「九尾的狐珠」
+//   找齊 → 狐之嫁入的隊伍出現，正規化＋寶物「九尾狐的寶珠」
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.WorldHooks = R.WorldHooks || {};
@@ -15,7 +15,7 @@
     const K = Y.D.kitsune || {}, NEED = K.foxes || 5, MISS = K.miss || 3;
     const q = (trip.qdata.KT03300 = trip.qdata.KT03300 || { won: false, foxes: null, found: [], miss: 0, lastAt: 0 });
     if (!q.foxes) { const idx = MAP.folk.map((_, i) => i).sort(() => Math.random() - 0.5); q.foxes = idx.slice(0, NEED); save(); }
-    const kyu = { name: "九尾的狐", face: "狐", color: "#e8a030" };
+    const kyu = { name: "九尾狐", face: "狐", color: "#e8a030" };
     const LB = run.lastBattle;
     if (LB && LB.room === "ykField" && LB.variant === "ktKyubi" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at; q.miss = 0;
@@ -70,7 +70,7 @@
       });
       // 九尾、找到的小狐狸
       const Q = MAP.kyubi; R.EnemyArt.ykKyubi(ctx, { r: 30, alive: true, state: {}, def: { color: "#f4c860" } }, Q, now);
-      api.text(q.won ? "九尾的狐（婚禮中）" : `九尾的狐　找到 ${q.found.length} / ${NEED}`, Q.x, Q.y - 70, "#ffe8b0", 15, 900);
+      api.text(q.won ? "九尾狐（婚禮中）" : `九尾狐　找到 ${q.found.length} / ${NEED}`, Q.x, Q.y - 70, "#ffe8b0", 15, 900);
       q.found.forEach((_, k) => R.EnemyArt.ykFox(ctx, { r: 14, alive: true, state: {}, def: {} }, { x: Q.x - 120 + k * 60, y: Q.y + 110 }, now + k * 200));
       if (q.won) for (let k = 0; k < 6; k++) { const x = 1200 + (k - 2.5) * 70, y = 470; R.EnemyArt.ykFox(ctx, { r: 16, alive: true, state: {}, def: { color: k === 2 ? "#fbf8f2" : "#e8902a" } }, { x, y }, now + k * 150); Y.lantern(ctx, x + 18, y - 24, true, now, 0.5, ""); }
       if (!q.won && q.miss) api.text(`認錯 ${q.miss} / ${MISS} 次`, Q.x, Q.y - 90, "#ff8a7a", 12, 900);
@@ -101,7 +101,7 @@
       drawFloor, draw, drawEnemy,
       click(p) {
         const Q = MAP.kyubi;
-        if (Math.hypot(p.x - Q.x, p.y - Q.y) < 60) { api.goTo({ x: Q.x, y: Q.y + 90 }, { type: "hook", reach: 24, fn: () => api.dlg("九尾的狐", kyu, esc(q.won ? K.done || "" : q.found.length ? (K.again || "").replace("{n}", NEED - q.found.length) : K.intro || "")) }); return true; }
+        if (Math.hypot(p.x - Q.x, p.y - Q.y) < 60) { api.goTo({ x: Q.x, y: Q.y + 90 }, { type: "hook", reach: 24, fn: () => api.dlg("九尾狐", kyu, esc(q.won ? K.done || "" : q.found.length ? (K.again || "").replace("{n}", NEED - q.found.length) : K.intro || "")) }); return true; }
         for (let i = 0; i < MAP.folk.length; i++) {
           const f = MAP.folk[i]; if (gone(i)) continue;
           if (Math.hypot(p.x - f.x, p.y - f.y) < 30) { api.goTo({ x: f.x, y: f.y + 50 }, { type: "hook", reach: 24, fn: () => talkFolk(i) }); return true; }

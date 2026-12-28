@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229035722" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -89,7 +89,7 @@ RPG.Data.add("yokai", {
   "// kappa": "#KP07070 河童的相撲沼（使用者 12/29：多做妖怪主題的地圖）：陪河童相撲（數值暫定；台詞 Claude 寫的）。sumo＝土俵的半徑、推一下推多遠、出界時河童回多少生命",
   "sumo": { "ring": 250, "shove": 80, "reach": 70, "outHeal": 0.12, "bowAtk": 0.75, "bowDf": 0.7 },
   "kappa": {
-    "invite": "河童的橫綱・川太郎：「喔？人類！敢不敢跟我比一場相撲？把我推出土俵，就算你贏！」",
+    "invite": "河童橫綱・川太郎：「喔？人類！敢不敢跟我比一場相撲？把我推出土俵，就算你贏！」",
     "bowAsk": "（川太郎挺著胸，頭頂的盤子裝滿了水，閃閃發亮）",
     "bow": "你恭恭敬敬地行了一個禮。川太郎愣了一下，也趕緊彎下腰回禮——嘩啦。頭頂盤子裡的水灑了一地。「啊、啊啊！我的水……！」",
     "noBow": "川太郎拍了拍肚子：「好，上土俵吧！」",
@@ -228,10 +228,10 @@ RPG.Data.add("yokai", {
     },
     "ykKappa": {"name": "小河童", "ai": "wolf", "color": "#3a8a5a", "hp": 90, "atk": 16, "df": 4, "spd": 13, "ap": 3, "r": 22},
     "ykKawauso": {"name": "川獺", "ai": "slime", "color": "#8a6a4a", "hp": 80, "atk": 15, "df": 3, "spd": 14, "ap": 3, "r": 20},
-    "ykKappaBoss": {"name": "河童的橫綱・川太郎", "ai": "bossKit", "color": "#2a7a4a", "hp": 1400, "atk": 24, "df": 8, "spd": 11, "ap": 4, "r": 40, "bigBar": true},
+    "ykKappaBoss": {"name": "河童橫綱・川太郎", "ai": "bossKit", "color": "#2a7a4a", "hp": 1400, "atk": 24, "df": 8, "spd": 11, "ap": 4, "r": 40, "bigBar": true},
     "ykFox": {"name": "化狐", "ai": "wolf", "color": "#e8902a", "hp": 120, "atk": 21, "df": 5, "spd": 16, "ap": 3, "r": 24},
     "ykKuda": {"name": "管狐", "ai": "slime", "color": "#f4d070", "hp": 80, "atk": 22, "df": 2, "spd": 15, "ap": 3, "r": 18, "fly": true},
-    "ykKyubi": {"name": "九尾的狐", "ai": "bossKit", "color": "#f4c860", "hp": 2400, "atk": 30, "df": 10, "spd": 14, "ap": 5, "r": 42, "bigBar": true},
+    "ykKyubi": {"name": "九尾狐", "ai": "bossKit", "color": "#f4c860", "hp": 2400, "atk": 30, "df": 10, "spd": 14, "ap": 5, "r": 42, "bigBar": true},
     "ykKarasu": {"name": "烏天狗", "ai": "wolf", "color": "#2a2a3a", "hp": 200, "atk": 27, "df": 9, "spd": 15, "ap": 3, "r": 26, "fly": true},
     "ykKodama": {"name": "木靈", "ai": "slime", "color": "#c8e0b0", "hp": 160, "atk": 24, "df": 8, "spd": 12, "ap": 3, "r": 22},
     "ykDaitengu": {"name": "大天狗・僧正坊", "ai": "bossKit", "color": "#c83a2a", "hp": 3000, "atk": 34, "df": 12, "spd": 13, "ap": 5, "r": 42, "bigBar": true}
@@ -511,11 +511,11 @@ RPG.Data.add("yokai", {
     },
     "kpKappa": {"name": "河邊的小河童", "ground": "river", "xp": 120, "list": [["ykKappa", 470, 170], ["ykKappa", 810, 170]]},
     "kpOtter": {"name": "川獺與河童", "ground": "river", "xp": 130, "list": [["ykKawauso", 440, 170], ["ykKappa", 640, 130], ["ykKawauso", 840, 170]]},
-    "kpSumo": {"name": "相撲——河童的橫綱", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
-    "kpSumoBow": {"name": "相撲——河童的橫綱（盤子的水灑了）", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
+    "kpSumo": {"name": "相撲——河童橫綱", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
+    "kpSumoBow": {"name": "相撲——河童橫綱（盤子的水灑了）", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
     "ktFox": {"name": "竹林的化狐", "ground": "bamboo", "xp": 260, "list": [["ykFox", 470, 170], ["ykFox", 810, 170], ["ykKuda", 640, 120]]},
     "ktKuda": {"name": "管狐群", "ground": "bamboo", "xp": 250, "list": [["ykKuda", 440, 150], ["ykKuda", 640, 110], ["ykKuda", 840, 150]]},
-    "ktKyubi": {"name": "九尾的狐", "ground": "shrine", "xp": 1800, "boss": true, "list": [["ykKyubi", 640, 170]]},
+    "ktKyubi": {"name": "九尾狐", "ground": "shrine", "xp": 1800, "boss": true, "list": [["ykKyubi", 640, 170]]},
     "krKarasu": {"name": "鞍馬山的烏天狗", "ground": "cedar", "xp": 620, "list": [["ykKarasu", 420, 170], ["ykKarasu", 860, 170], ["ykKodama", 640, 130]]},
     "krKodama": {"name": "杉林的木靈", "ground": "cedar", "xp": 580, "list": [["ykKodama", 440, 170], ["ykKodama", 840, 170], ["ykKarasu", 640, 120]]},
     "krTengu": {"name": "大天狗・僧正坊", "ground": "cedar", "xp": 3000, "boss": true, "list": [["ykDaitengu", 640, 170]]}

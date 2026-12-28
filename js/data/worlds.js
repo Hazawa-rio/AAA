@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229035722" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -234,7 +234,7 @@ RPG.Data.add("worlds", {
     "code": "#KT03300",
     "name": "狐之嫁入的鄉里",
     "summary": "太陽還亮著，天上卻下著細雨——今天是狐狸的嫁入之日。神社的九尾說，有五隻調皮的小狐狸變成人混進了村子，不肯回來參加婚禮。狐狸的尾巴，是藏不住的。",
-    "geography": ["北：稻荷神社（九尾的狐）", "中間：村子、十二個村民（五個是狐狸變的）", "西：水田；東：竹林（化狐、管狐）", "西南：村口的地藏（隨機出口）"],
+    "geography": ["北：稻荷神社（九尾狐）", "中間：村子、十二個村民（五個是狐狸變的）", "西：水田；東：竹林（化狐、管狐）", "西南：村口的地藏（隨機出口）"],
     "rank": "B", "level": "建議 Lv 15～25", "color": "#e8a030", "ready": true, "style": "yokai"
   },
   "KR05500": {

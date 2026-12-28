@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dt19200.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dt19200.js": "20261229035722" });
 // 地圖：#DT19200 百鬼夜行的帝都（日式妖怪・B；使用者 12/28 選的第一批）
 //   大正的帝都，入夜後街上只剩瓦斯燈和妖怪。一條繞著兩個街區的大路＝百鬼夜行的路線（route）；
 //   西南角的稻荷神社前有狐面屋：拿到狐面，就能混進隊伍（正規化＝跟著隊伍走完全程，不被見越入道識破；玩法在 js/worlds/dt19200.js）
@@ -45,7 +45,7 @@
     npcs: [
       { id: "fox", name: "狐面屋的老闆", x: 330, y: 1250, color: "#c8302a", face: "狐", kind: "mask", lines: [] },
       { id: "boy", name: "迷路的書生", x: 1600, y: 1720, color: "#3a3a4a", face: "書", kind: "kimono", lines: ["這、這條街上走的……全都是妖怪嗎？", "我只是看完活動寫真，想搭最後一班電車回家而已啊。", "聽說戴上狐面的人，妖怪就看不出來。"] },
-      { id: "nekoya", name: "貓又的車夫", x: 2440, y: 1580, color: "#5a5a5a", face: "貓", kind: "neko", lines: ["喵。今晚的電車不開了，百鬼夜行要經過。", "要搭車的話，等隊伍走完再說吧。"] },
+      { id: "nekoya", name: "貓又車夫", x: 2440, y: 1580, color: "#5a5a5a", face: "貓", kind: "neko", lines: ["喵。今晚的電車不開了，百鬼夜行要經過。", "要搭車的話，等隊伍走完再說吧。"] },
     ],
   };
 })();

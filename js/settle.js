@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/settle.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/settle.js": "20261229035722" });
 // 戰鬥的結算動畫（使用者 12/28）：
 //   打贏（從地圖來的戰鬥）：把這場拿到的經驗（經驗條、升級）、金幣、掉落物、寶物、執照經驗、委託進度「看得到」；
 //     按「繼續」之後，這一整個畫面就是換頁的遮罩（js/transitions.js 的 rpg.cover），回到地圖才淡出

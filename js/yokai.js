@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229035722" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -226,7 +226,7 @@
     c.restore(); };
   EA.ykShuten.top = 70;
   // ===== 使用者 12/29：更多妖怪的時空（河童的相撲沼、狐之嫁入的鄉里、鞍馬山的天狗）=====
-  // 小河童、河童的橫綱（人形＝方塊＋頭頂的盤子、黃色的嘴、背上的龜殼）
+  // 小河童、河童橫綱（人形＝方塊＋頭頂的盤子、黃色的嘴、背上的龜殼）
   function kappaBody(c, u, p, t, s, boss) { const x = p.x, y = p.y + Math.sin(t / 420) * 1.5; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s * 0.85);
     c.fillStyle = "#5a6a3a"; c.beginPath(); c.ellipse(x - s * 0.15, y + s * 0.1, s * 0.95, s * 0.9, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#3a4a24"; c.lineWidth = 2; for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(x - s * 0.9, y + k * s * 0.35); c.lineTo(x + s * 0.6, y + k * s * 0.35); c.stroke(); }      // 龜殼
     rr(c, x - s * 0.8, y - s * 0.8, s * 1.6, s * 1.6, s * 0.25); c.fillStyle = u.def?.color || "#3a8a5a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1e4a2e"; c.stroke();

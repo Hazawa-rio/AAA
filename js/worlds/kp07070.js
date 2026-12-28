@@ -1,6 +1,6 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kp07070.js": "20261229033744" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kp07070.js": "20261229035722" });
 // #KP07070 河童的相撲沼（日式妖怪・C；使用者 12/29）：地圖在 js/maps/kp07070.js
-//   正規化＝陪妖怪玩：點河童的橫綱・川太郎 → 先選要不要「行禮」（河童一定會回禮，頭頂盤子的水就灑了＝他變弱）→ 上土俵比相撲（kpSumo／kpSumoBow）
+//   正規化＝陪妖怪玩：點河童橫綱・川太郎 → 先選要不要「行禮」（河童一定會回禮，頭頂盤子的水就灑了＝他變弱）→ 上土俵比相撲（kpSumo／kpSumoBow）
 //     把他推出土俵＝贏；打倒他也算。兩種都拿到寶物「河童的皿」
 (function () {
   const R = (window.RPG = window.RPG || {});
@@ -48,7 +48,7 @@
     function draw(now) {
       const K = MAP.kappa;
       R.EnemyArt.ykKappaBoss(ctx, { r: 34, alive: true, state: {}, def: { color: "#2a7a4a" } }, K, now);
-      api.text(q.won ? "川太郎（在做四股）" : "河童的橫綱・川太郎", K.x, K.y - 66, "#ffe8b0", 15, 900);
+      api.text(q.won ? "川太郎（在做四股）" : "河童橫綱・川太郎", K.x, K.y - 66, "#ffe8b0", 15, 900);
       if (!q.won && Math.hypot(me.x - K.x, me.y - K.y) < 240) api.text("點他比相撲 ▲", K.x, K.y + 50, "#ffe8b0", 13, 900);
     }
     function drawEnemy(e, now, red) {
@@ -81,5 +81,5 @@
   };
   MAP.normalizeProgress = (trip) => (trip?.qdata?.KP07070?.won ? 1 : 0);
   MAP.normalized = (trip) => !!trip?.qdata?.KP07070?.won;
-  MAP.normalizeText = (trip) => (trip?.qdata?.KP07070?.won ? "川太郎認輸了" : "和河童的橫綱・川太郎比相撲（把他推出土俵）");
+  MAP.normalizeText = (trip) => (trip?.qdata?.KP07070?.won ? "川太郎認輸了" : "和河童橫綱・川太郎比相撲（把他推出土俵）");
 })();
