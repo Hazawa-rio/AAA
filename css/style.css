@@ -367,3 +367,13 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .star-zoom button:hover { background: rgba(60,56,120,.85); }
 .star-zoom span { margin-left: 4px; font-size: 11px; color: rgba(200,206,240,.6); }
 /* build */ :root { --build-css-style-css: "20261228234242"; }
+/* 行囊裡的寶物（使用者 12/29）：稀有度顏色的框 */
+.bag-ic.tr { display: grid; place-items: center; width: 26px; height: 26px; background: #fff; border: 2px solid var(--rc); border-radius: 6px; box-shadow: 0 0 6px color-mix(in srgb, var(--rc) 55%, transparent); font-style: normal; font-size: 16px; }
+.bag-ic.tr svg { width: 20px; height: 20px; }
+.bag-slot.tr { outline: 2px solid color-mix(in srgb, var(--rc, #c8a040) 60%, transparent); }
+.items .item-slot.btn { cursor: pointer; }
+.tr-swap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.tr-swap button { display: flex; align-items: center; gap: 10px; text-align: left; }
+.item-slot-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px; }
+.item-slot-btn:hover .item-slot, .item-slot-btn:focus-visible .item-slot { transform: translateY(-2px); }
+/* build */ :root { --build-css-style-css: "20261229013318"; }

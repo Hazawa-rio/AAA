@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229013318" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -135,6 +135,24 @@
     if (sign) { c.fillStyle = "#1a1a1e"; c.fillRect(x + w / 2 - 50, y - 6, 100, 22); c.fillStyle = "#ffd890"; c.font = "900 12px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(sign, x + w / 2, y + 5); }
   }
 
+  // 竹子（竹林）、杉樹（鞍馬山）
+  function bamboo(c, x, y, s = 1, now = 0) {
+    shadow(c, x, y + 2, 14 * s, 0.15);
+    for (let k = -1; k <= 1; k++) { const bx = x + k * 12 * s, sw = Math.sin(now / 1200 + x / 50 + k) * 4 * s, h = (150 + (hash(Math.round(x), k + 5) % 50)) * s;
+      c.strokeStyle = "#5a8a4a"; c.lineWidth = 7 * s; c.beginPath(); c.moveTo(bx, y); c.quadraticCurveTo(bx, y - h / 2, bx + sw, y - h); c.stroke();
+      c.strokeStyle = "#3a6a2e"; c.lineWidth = 2; for (let j = 1; j < 5; j++) { const yy = y - (h * j) / 5; c.beginPath(); c.moveTo(bx - 4 * s + (sw * j) / 5, yy); c.lineTo(bx + 4 * s + (sw * j) / 5, yy); c.stroke(); }
+      c.fillStyle = "rgba(110,160,80,.85)"; for (let j = 0; j < 3; j++) { c.beginPath(); c.ellipse(bx + sw + (j - 1) * 14 * s, y - h + j * 10 * s, 16 * s, 4 * s, (j - 1) * 0.6, 0, Math.PI * 2); c.fill(); } }
+  }
+  function cedar(c, x, y, s = 1) { shadow(c, x, y + 4, 24 * s); c.fillStyle = "#3a2a1a"; c.fillRect(x - 5 * s, y - 20 * s, 10 * s, 24 * s); c.fillStyle = "#1e3a2a"; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - (34 - k * 7) * s, y - (14 + k * 26) * s); c.lineTo(x, y - (60 + k * 26) * s); c.lineTo(x + (34 - k * 7) * s, y - (14 + k * 26) * s); c.closePath(); c.fill(); } }
+  // 土俵（相撲的圓圈）：(x, y)＝中心
+  function dohyo(c, x, y, r, now = 0) {
+    c.fillStyle = "#c8a878"; rr(c, x - r - 60, y - r - 60, (r + 60) * 2, (r + 60) * 2, 10); c.fill();
+    c.fillStyle = "#d8bc8c"; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#8a7a4a"; c.lineWidth = 14; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();      // 俵
+    c.strokeStyle = "rgba(0,0,0,.18)"; c.lineWidth = 2; for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2; c.beginPath(); c.moveTo(x + Math.cos(a) * (r - 7), y + Math.sin(a) * (r - 7)); c.lineTo(x + Math.cos(a) * (r + 7), y + Math.sin(a) * (r + 7)); c.stroke(); }
+    c.fillStyle = "#f4ecd8"; c.fillRect(x - 40, y - 24, 6, 18); c.fillRect(x + 34, y + 6, 6, 18);      // 仕切り線
+  }
+
   // ===== 人（方塊＋和服的特徵）=====
   //   kind：kimono（和服的領口）、oiran（花魁：髮簪、華麗的衣領）、mask（狐面）、tengu（天狗：紅臉長鼻）、neko（貓又：耳朵、兩條尾巴）、
   //         rokuro（轆轤首：伸長的脖子）、kasa（唐傘：頭上一把傘、一隻眼）、chochin（提燈小僧：提著燈籠）、hitotsume（一目小僧：一隻大眼）、kappa（河童：頭上的盤子）
@@ -207,13 +225,79 @@
     c.fillStyle = "rgba(255,120,120,.5)"; c.beginPath(); c.arc(x - s * 0.45, y + 0.02 * s, s * 0.1, 0, Math.PI * 2); c.arc(x + s * 0.45, y + 0.02 * s, s * 0.1, 0, Math.PI * 2); c.fill();      // 喝醉的紅臉頰
     c.restore(); };
   EA.ykShuten.top = 70;
+  // ===== 使用者 12/29：更多妖怪的時空（河童的相撲沼、狐之嫁入的鄉里、鞍馬山的天狗）=====
+  // 小河童、河童的橫綱（人形＝方塊＋頭頂的盤子、黃色的嘴、背上的龜殼）
+  function kappaBody(c, u, p, t, s, boss) { const x = p.x, y = p.y + Math.sin(t / 420) * 1.5; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s * 0.85);
+    c.fillStyle = "#5a6a3a"; c.beginPath(); c.ellipse(x - s * 0.15, y + s * 0.1, s * 0.95, s * 0.9, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#3a4a24"; c.lineWidth = 2; for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(x - s * 0.9, y + k * s * 0.35); c.lineTo(x + s * 0.6, y + k * s * 0.35); c.stroke(); }      // 龜殼
+    rr(c, x - s * 0.8, y - s * 0.8, s * 1.6, s * 1.6, s * 0.25); c.fillStyle = u.def?.color || "#3a8a5a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1e4a2e"; c.stroke();
+    if (boss) { c.fillStyle = "#f4ecd8"; c.fillRect(x - s * 0.8, y + s * 0.3, s * 1.6, s * 0.28); c.strokeStyle = "#c8302a"; c.lineWidth = 2; c.strokeRect(x - s * 0.8, y + s * 0.3, s * 1.6, s * 0.28); for (let k = -2; k <= 2; k++) { c.fillStyle = "#f4ecd8"; c.fillRect(x + k * s * 0.3 - s * 0.05, y + s * 0.58, s * 0.1, s * 0.22); } }      // 橫綱的注連繩
+    const wet = !u.state?.dry; c.fillStyle = wet ? "#bfe8f8" : "#e8f0e0"; c.beginPath(); c.ellipse(x, y - s * 0.86, s * 0.5, s * 0.16, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#e8f0e0"; c.lineWidth = 3; c.stroke();      // 頭頂的盤子（有水＝淡藍）
+    c.fillStyle = "#1e4a2e"; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(x + k * s * 0.18, y - s * 0.8); c.lineTo(x + k * s * 0.22, y - s * 0.62); c.lineTo(x + k * s * 0.14, y - s * 0.66); c.fill(); }      // 頭髮
+    c.fillStyle = "#1a1a1a"; c.beginPath(); c.arc(x - s * 0.28, y - s * 0.22, s * 0.09, 0, Math.PI * 2); c.arc(x + s * 0.28, y - s * 0.22, s * 0.09, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#e8c040"; c.beginPath(); c.moveTo(x - s * 0.22, y - s * 0.02); c.lineTo(x + s * 0.22, y - s * 0.02); c.lineTo(x, y + s * 0.2); c.closePath(); c.fill();      // 嘴
+    c.restore(); }
+  EA.ykKappa = (c, u, p, t) => kappaBody(c, u, p, t, u.r || 22, false);
+  EA.ykKappaBoss = (c, u, p, t) => kappaBody(c, u, p, t, u.r || 40, true);
+  EA.ykKappaBoss.top = 30;
+  // 川獺：圓滾滾的咖啡色獺，抱著一顆石頭
+  EA.ykKawauso = function (c, u, p, t) { const s = (u.r || 20) / 20, y = p.y - Math.abs(Math.sin(t / 240)) * 5; c.save(); dead(c, u); shadow(c, p.x, p.y + 18 * s, 18 * s);
+    c.fillStyle = u.def?.color || "#8a6a4a"; c.beginPath(); c.ellipse(p.x, y, 20 * s, 16 * s, 0, 0, Math.PI * 2); c.fill(); c.beginPath(); c.ellipse(p.x + 18 * s, y + 8 * s, 12 * s, 4 * s, 0.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#e8d8c0"; c.beginPath(); c.ellipse(p.x - 4 * s, y + 3 * s, 10 * s, 8 * s, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#1a1a1a"; c.beginPath(); c.arc(p.x - 9 * s, y - 6 * s, 2.2 * s, 0, Math.PI * 2); c.arc(p.x + 1 * s, y - 6 * s, 2.2 * s, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(p.x - 4 * s, y - 1 * s, 2 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#8a8a92"; c.beginPath(); c.arc(p.x - 4 * s, y + 10 * s, 6 * s, 0, Math.PI * 2); c.fill(); c.restore(); };
+  // 狐狸（化狐／九尾）：tails＝幾條尾巴
+  function fox(c, x, y, s, t, col, tails = 1, glow = false) {
+    for (let k = 0; k < tails; k++) { const a = Math.PI * 0.75 + (tails > 1 ? (k - (tails - 1) / 2) * 0.22 : 0) + Math.sin(t / 500 + k) * 0.08, L = s * (tails > 1 ? 1.5 : 1.2);
+      c.fillStyle = col; c.beginPath(); c.moveTo(x + s * 0.3, y + s * 0.2); c.quadraticCurveTo(x + Math.cos(a) * L * 0.6 - s * 0.2, y + Math.sin(a) * L * 0.6 - s * 0.6, x + Math.cos(a) * L * -1 + s * 0.6, y - Math.abs(Math.sin(a)) * L); c.quadraticCurveTo(x + s * 0.2, y - s * 0.4, x + s * 0.3, y + s * 0.2); c.fill();
+      c.fillStyle = "#fbf8f2"; c.beginPath(); c.arc(x + Math.cos(a) * L * -1 + s * 0.6, y - Math.abs(Math.sin(a)) * L, s * 0.14, 0, Math.PI * 2); c.fill(); }
+    if (glow) { c.fillStyle = "rgba(255,200,90,.25)"; c.beginPath(); c.arc(x, y, s * 1.6, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = col; c.beginPath(); c.ellipse(x, y + s * 0.25, s * 0.6, s * 0.5, 0, 0, Math.PI * 2); c.fill();      // 身體
+    c.beginPath(); c.moveTo(x - s * 0.55, y - s * 0.2); c.lineTo(x - s * 0.5, y - s * 0.95); c.lineTo(x - s * 0.15, y - s * 0.45); c.lineTo(x + s * 0.15, y - s * 0.45); c.lineTo(x + s * 0.5, y - s * 0.95); c.lineTo(x + s * 0.55, y - s * 0.2); c.quadraticCurveTo(x, y + s * 0.35, x - s * 0.55, y - s * 0.2); c.fill();      // 頭、耳朵
+    c.fillStyle = "#fbf8f2"; c.beginPath(); c.moveTo(x - s * 0.4, y - s * 0.05); c.quadraticCurveTo(x, y + s * 0.3, x + s * 0.4, y - s * 0.05); c.quadraticCurveTo(x, y + s * 0.05, x - s * 0.4, y - s * 0.05); c.fill();
+    c.fillStyle = "#c8302a"; c.fillRect(x - s * 0.32, y - s * 0.3, s * 0.18, s * 0.05); c.fillRect(x + s * 0.14, y - s * 0.3, s * 0.18, s * 0.05);      // 隈取
+    c.fillStyle = "#1a1a1a"; c.beginPath(); c.moveTo(x - s * 0.3, y - s * 0.2); c.lineTo(x - s * 0.1, y - s * 0.16); c.lineTo(x - s * 0.3, y - s * 0.12); c.fill(); c.beginPath(); c.moveTo(x + s * 0.3, y - s * 0.2); c.lineTo(x + s * 0.1, y - s * 0.16); c.lineTo(x + s * 0.3, y - s * 0.12); c.fill();
+    c.beginPath(); c.arc(x, y + s * 0.1, s * 0.06, 0, Math.PI * 2); c.fill(); }
+  EA.ykFox = function (c, u, p, t) { const s = u.r || 24; c.save(); dead(c, u); shadow(c, p.x, p.y + s * 0.8, s * 0.8); fox(c, p.x, p.y + Math.sin(t / 300) * 2, s, t, u.def?.color || "#e8902a", 1); c.restore(); };
+  EA.ykKyubi = function (c, u, p, t) { const s = u.r || 42; c.save(); dead(c, u); shadow(c, p.x, p.y + s * 0.8, s); fox(c, p.x, p.y + Math.sin(t / 500) * 2, s, t, u.state?.p2 ? "#fff0c0" : u.def?.color || "#f4c860", 9, true); c.restore(); };
+  EA.ykKyubi.top = 60;
+  // 管狐：裝在竹管裡的小狐狸（細長、會飛）
+  EA.ykKuda = function (c, u, p, t) { const s = (u.r || 18) / 18, y = p.y - 12 + Math.sin(t / 260) * 5; c.save(); dead(c, u); shadow(c, p.x, p.y + 14 * s, 12 * s);
+    c.fillStyle = "rgba(255,210,110,.25)"; c.beginPath(); c.arc(p.x, y, 26 * s, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = u.def?.color || "#f4d070"; c.lineWidth = 9 * s; c.lineCap = "round"; c.beginPath(); c.moveTo(p.x - 18 * s, y + 10 * s); c.quadraticCurveTo(p.x - 4 * s, y - 14 * s + Math.sin(t / 180) * 4, p.x + 14 * s, y - 4 * s); c.stroke();
+    fox(c, p.x + 14 * s, y - 6 * s, 9 * s, t, u.def?.color || "#f4d070", 0); c.restore(); };
+  // 烏天狗（人形＝方塊＋黑色的翅膀、烏鴉的嘴、頭巾）
+  EA.ykKarasu = function (c, u, p, t) { const s = u.r || 26, x = p.x, y = p.y - 6 + Math.sin(t / 300) * 3; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s * 0.8);
+    c.fillStyle = "#1a1a24"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.6, y - s * 0.3); c.quadraticCurveTo(x + k * s * 1.8, y - s * 1.1 + Math.sin(t / 140) * 6, x + k * s * 1.7, y + s * 0.4); c.lineTo(x + k * s * 0.7, y + s * 0.3); c.fill(); }
+    rr(c, x - s * 0.8, y - s * 0.8, s * 1.6, s * 1.6, s * 0.25); c.fillStyle = "#fbf8f2"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#2a2a3a"; c.stroke();
+    c.fillStyle = "#2a2a3a"; c.fillRect(x - s * 0.8, y + s * 0.3, s * 1.6, s * 0.5); c.fillStyle = "#f4ecd8"; for (let k = -1; k <= 1; k++) { c.beginPath(); c.arc(x + k * s * 0.4, y + s * 0.42, s * 0.08, 0, Math.PI * 2); c.fill(); }      // 山伏的衣服、梵天
+    c.fillStyle = "#1a1a1a"; c.fillRect(x - s * 0.18, y - s * 1.02, s * 0.36, s * 0.24);      // 頭巾
+    c.fillStyle = "#e8a020"; c.beginPath(); c.moveTo(x - s * 0.2, y - s * 0.1); c.lineTo(x + s * 0.2, y - s * 0.1); c.lineTo(x, y + s * 0.3); c.closePath(); c.fill();      // 嘴
+    c.fillStyle = "#c8302a"; c.beginPath(); c.arc(x - s * 0.3, y - s * 0.32, s * 0.08, 0, Math.PI * 2); c.arc(x + s * 0.3, y - s * 0.32, s * 0.08, 0, Math.PI * 2); c.fill(); c.restore(); };
+  // 木靈：白色的小精靈，頭是圓的、有三個洞（眼睛和嘴）
+  EA.ykKodama = function (c, u, p, t) { const s = (u.r || 22) / 22, tilt = Math.sin(t / 600) * 0.4, y = p.y - Math.abs(Math.sin(t / 300)) * 4; c.save(); dead(c, u); shadow(c, p.x, p.y + 20 * s, 14 * s);
+    c.fillStyle = "rgba(200,240,180,.25)"; c.beginPath(); c.arc(p.x, y - 6 * s, 30 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#eef4e4"; c.beginPath(); c.ellipse(p.x, y + 8 * s, 10 * s, 12 * s, 0, 0, Math.PI * 2); c.fill();
+    c.save(); c.translate(p.x, y - 10 * s); c.rotate(tilt); c.beginPath(); c.arc(0, 0, 14 * s, 0, Math.PI * 2); c.fill(); c.fillStyle = "#1a1a1a"; for (const [dx, dy, r] of [[-5, -3, 2.5], [5, -3, 2.5], [0, 5, 2]]) { c.beginPath(); c.arc(dx * s, dy * s, r * s, 0, Math.PI * 2); c.fill(); } c.restore(); c.restore(); };
+  // 大天狗（人形＝方塊＋紅臉長鼻、白色的長髮、羽團扇、大翅膀）
+  EA.ykDaitengu = function (c, u, p, t) { const s = u.r || 42, x = p.x, y = p.y + Math.sin(t / 500) * 2; c.save(); dead(c, u); shadow(c, x, p.y + s * 0.95, s);
+    c.fillStyle = "#2a2a34"; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.6, y - s * 0.4); c.quadraticCurveTo(x + k * s * 2.0, y - s * 1.4 + Math.sin(t / 300) * 6, x + k * s * 1.9, y + s * 0.6); c.lineTo(x + k * s * 0.7, y + s * 0.3); c.fill(); }
+    c.fillStyle = "#f4ecd8"; c.beginPath(); c.moveTo(x - s * 1.0, y - s * 0.6); c.quadraticCurveTo(x, y - s * 1.4, x + s * 1.0, y - s * 0.6); c.lineTo(x + s * 1.0, y + s * 0.4); c.lineTo(x - s * 1.0, y + s * 0.4); c.closePath(); c.fill();      // 白色的長髮
+    rr(c, x - s * 0.8, y - s * 0.8, s * 1.6, s * 1.6, s * 0.25); c.fillStyle = "#c83a2a"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#5a1a14"; c.stroke();
+    c.fillStyle = "#c83a2a"; c.strokeStyle = "#5a1a14"; c.beginPath(); c.moveTo(x - s * 0.08, y - s * 0.2); c.lineTo(x + s * 1.0, y - s * 0.06); c.lineTo(x - s * 0.08, y + s * 0.12); c.closePath(); c.fill(); c.stroke();      // 長鼻子
+    c.fillStyle = "#1a1a1a"; c.fillRect(x - s * 0.5, y - s * 0.45, s * 0.3, s * 0.08); c.fillRect(x + s * 0.2, y - s * 0.45, s * 0.3, s * 0.08);
+    c.fillStyle = "#1a1a1a"; c.fillRect(x - s * 0.18, y - s * 1.05, s * 0.36, s * 0.26);
+    c.fillStyle = "#2a2a3a"; c.fillRect(x - s * 0.8, y + s * 0.4, s * 1.6, s * 0.4); c.fillStyle = "#f4ecd8"; for (let k = -1; k <= 1; k++) { c.beginPath(); c.arc(x + k * s * 0.45, y + s * 0.5, s * 0.1, 0, Math.PI * 2); c.fill(); }
+    const fx = x - s * 1.25, fy = y + s * 0.1; c.fillStyle = "#3a6a3a"; c.beginPath(); c.moveTo(fx, fy + s * 0.5); for (let k = 0; k <= 8; k++) { const a = -Math.PI * 0.95 + (k / 8) * Math.PI * 0.9; c.lineTo(fx + Math.cos(a) * s * 0.65, fy + Math.sin(a) * s * 0.65); } c.closePath(); c.fill();      // 羽團扇
+    c.restore(); };
+  EA.ykDaitengu.top = 60;
+
 
   // ===== 敵人、戰鬥場地（ykField；變體＝ js/data/yokai.js 的 groups）=====
   if (R.CONFIG && D.enemies) {
     const E = R.CONFIG.enemies, KA = R.EnemyKit?.ASSIGN || {};
     for (const [k, f] of Object.entries(D.enemies)) {
       const base = f.ai === "slime" && E.slime ? { ram: { ...E.slime.ram }, slam: { ...E.slime.slam }, sounds: { ...E.slime.sounds } } : {};      // 跳的妖怪：撞擊、踏地照史萊姆
-      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, base, f, KA[k] || {}); if (D.kits?.[k]) E[k].kit = D.kits[k];
+      E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, base, f, KA[k] || {}); if (D.kits?.[k]) E[k].kit = D.kits[k]; if (D.drops?.[k]) E[k].drops = D.drops[k];
     }
     const variants = {};
     const helpOf = (e) => (D.kits?.[e] ? D.kits[e].help : E[e].ai === "slime" ? "撞擊（正前方的紅框）、踏地（遠處的大圓，下次輪到牠才落下）" : "近戰：撲咬（正前方的紅框）");
@@ -225,6 +309,7 @@
     // ===== 酒吞童子的酒宴（使用者 12/28：比酒量弄得像酒神的戰鬥，雙方都能和場上的酒盅互動）=====
     //   場上一直有 SAKE.cups 個酒盅；玩家走到酒盅上就喝掉（回一點生命、醉了腳步會晃），酒吞童子也會走去喝（MOVES.drink；回生命）
     //   先喝滿 SAKE.need 杯的人贏：玩家先＝直接勝利；酒吞先＝「喝開了」（攻擊上升、酒盅收掉），只能把他打倒
+    const SUMO = Object.assign({ ring: 250, shove: 80, reach: 70, outHeal: 0.12, bowAtk: 0.75, bowDf: 0.7 }, D.sumo || {}, { cx: 640, cy: 360 });
     const SAKE = Object.assign({ need: 8, cups: 4, r: 26, heal: 0.06, bossHeal: 0.04, rage: 1.3 }, D.sake || {});
     const pour = (b) => {
       let s0 = null;
@@ -286,6 +371,53 @@
         H.label?.(S.over ? `比酒量：酒吞童子喝滿了 ${SAKE.need} 杯——打倒他！` : `比酒量　你 ${S.mine} / ${SAKE.need} 杯　・　酒吞童子 ${S.his} / ${SAKE.need} 杯`, A.w / 2, A.h - 22, S.over ? "#ff8a7a" : "#ffd890", 15);
       },
     };
+    // ===== 河童的相撲（使用者 12/29）=====
+    //   土俵＝場中央的圓。站在川太郎身邊用技能＝順勢推他一把（sumo.shove）；把他推出土俵＝勝利
+    //   被他的「突張」推出土俵＝他回一點生命（不算輸），你被送回土俵上；行過禮（kpSumoBow）＝他盤子的水灑了，攻擊、防禦下降
+    const inRing = (b, u, pad = 0) => Math.hypot(u.x - SUMO.cx, u.y - SUMO.cy) <= SUMO.ring + pad;
+    const kappaOf = (b) => b.units.find((x) => x.kind === "ykKappaBoss" && x.alive);
+    function playerOut(b) {
+      const u = b.player, S = b.sumoState; if (!S || b.phase === "over" || !u.alive || inRing(b, u, 4)) return;
+      S.outs++;
+      const from = { x: u.x, y: u.y }, to = { x: SUMO.cx, y: SUMO.cy + SUMO.ring * 0.55 };
+      u.x = to.x; u.y = to.y; b.emit({ type: "leap", unit: u, from, to, duration: 0.3 });
+      const k = kappaOf(b); if (k) { const n = Math.round(k.maxHp * SUMO.outHeal); k.hp = Math.min(k.maxHp, k.hp + n); b.emit({ type: "heal", unit: k, amount: n }); b.skillTag?.(k, "勝負あり！"); }
+      b.say(`你踏出了土俵！川太郎：「嘿嘿，這一回合是我的！」（川太郎回復了生命，你被送回土俵上）`);
+    }
+    function kappaOut(b) {
+      const k = kappaOf(b); if (!k || b.phase === "over" || inRing(b, k, 4)) return;
+      b.say("押し出し！川太郎一屁股坐在土俵外面——「……被推出去了！」");
+      b.sumoState.pushWin = true; b.onDeath(k); b.finish("win", "把川太郎推出了土俵！");
+    }
+    if (R.AI?.bossKit?.MOVES) R.AI.bossKit.MOVES.shove = async function (b, u, M) {
+      const res = await R.AI.bossKit.MOVES.spin(b, u, M);
+      if (res === "hit" && b.player.alive && b.phase !== "over") { b.knockback(b.player, u.x, u.y, M.push || 170); b.emit({ type: "buff", unit: b.player, text: "被推開了", color: "#3a8a5a" }); await b.wait(0.3); playerOut(b); }
+      return res;
+    };
+    const sumoRoom = (bow) => ({
+      playerStart: { x: 640, y: SUMO.cy + SUMO.ring * 0.55 },
+      onStart(b) {
+        b.sumoState = { outs: 0, pushes: 0, pushWin: false, bow };
+        const k = kappaOf(b);
+        if (k && bow) { k.atk = Math.round(k.atk * SUMO.bowAtk); k.df = Math.round(k.df * SUMO.bowDf); k.state.dry = true; b.say("川太郎頭頂盤子裡的水灑光了——他的力氣小了很多。"); }
+        b.say("相撲開始！站在川太郎身邊用技能，就能順勢推他一把；把他推出土俵就贏了。");
+      },
+      onCast(b, u) {
+        const k = kappaOf(b); if (!k || u !== b.player) return;
+        if (Math.hypot(k.x - u.x, k.y - u.y) > u.r + k.r + SUMO.reach) return;
+        if (b.knockback(k, u.x, u.y, SUMO.shove)) { b.sumoState.pushes++; b.emit({ type: "buff", unit: k, text: "推！", color: "#c8302a" }); }
+        setTimeout(() => kappaOut(b), 250);
+      },
+      onPlayerMove(b) { playerOut(b); },
+      drawRoom(ctx, now, b, H) {
+        const S = b.sumoState; if (!S) return;
+        const k = kappaOf(b), A = b.cfg.arena;
+        if (k) { const d = Math.hypot(k.x - SUMO.cx, k.y - SUMO.cy), edge = d / SUMO.ring; if (edge > 0.7) { ctx.strokeStyle = `rgba(200,48,42,${0.4 + 0.4 * Math.sin(now / 150)})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(SUMO.cx, SUMO.cy, SUMO.ring, Math.atan2(k.y - SUMO.cy, k.x - SUMO.cx) - 0.4, Math.atan2(k.y - SUMO.cy, k.x - SUMO.cx) + 0.4); ctx.stroke(); } }
+        H.label?.(`相撲：把川太郎推出土俵！（站在他身邊用技能＝推一把）　你踏出土俵 ${S.outs} 次`, A.w / 2, A.h - 22, "#ffe8b0", 15);
+      },
+    });
+    if (variants.kpSumo) Object.assign(variants.kpSumo, sumoRoom(false));
+    if (variants.kpSumoBow) Object.assign(variants.kpSumoBow, sumoRoom(true));
     if (variants.oeShuten) Object.assign(variants.oeShuten, sakeRoom, { desc: "和酒吞童子比酒量（先喝滿的人贏）" });
     R.CONFIG.rooms.ykField = {
       name: "妖怪的時空", desc: "妖怪的戰鬥", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
@@ -298,10 +430,21 @@
         } else if (g === "oeyama" || g === "oeyamaHall") {      // 大江山：山路／鬼的宴會廳
           if (g === "oeyama") { ground(ctx, "dirt", 0, 0, A.w, A.h, now); for (const [x, y] of [[70, 120], [A.w - 70, 130], [60, A.h - 40], [A.w - 70, A.h - 40]]) sakura(ctx, x, y, 0.8, now); }
           else { ground(ctx, "wood", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(120,20,20,.25)"; ctx.fillRect(0, 0, A.w, A.h); for (const [x, y] of [[90, 90], [A.w - 90, 90], [90, A.h - 70], [A.w - 90, A.h - 70]]) lantern(ctx, x, y, true, now, 1.4, "酒"); }
+        } else if (g === "river" || g === "dohyo") {      // 河童的沼：河邊的草地、小河／河邊的土俵
+          ctx.fillStyle = "#3a5a3a"; ctx.fillRect(0, 0, A.w, A.h); ground(ctx, "water", 0, A.h - 90, A.w, 90, now);
+          if (g === "dohyo") dohyo(ctx, A.w / 2, SUMO.cy, SUMO.ring, now);
+          else for (const [x, y] of [[80, 110], [A.w - 80, 120]]) willow(ctx, x, y, 0.9, now);
+        } else if (g === "bamboo" || g === "shrine") {      // 狐之嫁入：竹林／稻荷神社（太陽雨）
+          ground(ctx, g === "shrine" ? "stone" : "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(255,230,160,.12)"; ctx.fillRect(0, 0, A.w, A.h);
+          if (g === "shrine") { torii(ctx, A.w / 2, 70, 220, 120, "#c8302a", 0.3); } else for (const x of [60, 150, A.w - 150, A.w - 60]) bamboo(ctx, x, A.h - 30, 0.8, now);
+          ctx.strokeStyle = "rgba(220,235,255,.35)"; ctx.lineWidth = 1.5; for (let k = 0; k < 40; k++) { const hh = hash(k, 31), xx = hh % A.w, yy = ((hh >> 8) + now / 2) % A.h; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - 3, yy + 14); ctx.stroke(); }      // 太陽雨
+        } else if (g === "cedar") {      // 鞍馬山：杉林
+          ground(ctx, "dirt", 0, 0, A.w, A.h, now); ctx.fillStyle = "rgba(20,50,30,.35)"; ctx.fillRect(0, 0, A.w, A.h);
+          for (const [x, y] of [[70, 130], [A.w - 70, 140], [60, A.h - 30], [A.w - 70, A.h - 30]]) cedar(ctx, x, y, 1.1);
         } else ground(ctx, "stone", 0, 0, A.w, A.h, now);
       },
     };
   }
 
-  R.Yokai = { D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash, shadow, gasLamp, brick };
+  R.Yokai = { D, bamboo, cedar, dohyo, fox, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash, shadow, gasLamp, brick };
 })();

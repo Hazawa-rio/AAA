@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/st00001.js": "20261229013318" });
 // #ST00001 時空驛站（過渡時空；使用者 12/26）：地圖在 js/maps/st00001.js，懸賞、任務在 js/bounty.js，台詞在 js/data/stations.js
 //   委託欄：每次來隨機挑三個有委託的時空，分別掛在北牆的三扇出發門上——選一扇門出發＝出口（沒有別的出口）
 //   懸賞板：隨機懸賞特定時空的 Boss、特定時空的物品；接下之後完成，回到驛站（或永® 休息站代收）領賞
@@ -15,6 +15,7 @@
   //   tickets（票務窗口：S 級的入場道具）、drawFloor／drawNpc（地圖的畫法，沒給就用驛站的）、talk／act（多的 NPC、按鈕）、guild（專屬任務可以在這裡交）
   const SPECIAL0 = ["LB51726", "WW00001", "NP12091", "PD11111", "SW00003", "AM06661"];
   function makeStation(MAP, O) {
+  MAP.hub = true;                                     // 據點：商店收寶物（使用者 12/29）
   MAP.normalized = () => true;                       // 出口由委託欄決定，不用累積正規化進度
   MAP.normalizeText = O.normalizeText || (() => "委託欄和酒館的一樣：接下委託，從那個時空的門出發。懸賞板、任務欄、吧檯也可以看看");
   return function (api) {
@@ -27,6 +28,9 @@
       save();
     }
     const st = run[O.key];
+    // 使用者 12/29（瀧月坂的繪馬沒更新）：存下來的委託欄是之前挑的；之後才做好的時空、已經不能去的時空要補上／拿掉（已接委託的時空保留）
+    { const ws = O.worlds(), keep = st.worlds.filter((w) => ws.includes(w) || (st.acc || []).some((x) => CM.get(x)?.world === w)), add = shuffle(ws.filter((w) => !keep.includes(w))).slice(0, Math.max(0, 3 - keep.length));
+      if (keep.length !== st.worlds.length || add.length) { st.worlds = [...keep, ...add]; save(); } }
     // 票務窗口：做好了的 S 級時空的入場道具＋藥水
     const enterable = (w) => !!CM.WORLDS[w] && CM.WORLDS[w].ready !== false && !!R.MAPS?.[w];
     const ENTRY = Object.entries(R.Bag?.ITEMS || {}).filter(([, it]) => it.entry).map(([id, it]) => ({ id, w: it.entry }));
@@ -55,8 +59,8 @@
       let html = `<p class="tv-note" style="margin:0 0 10px">${esc(S.board.greet)}接下委託後從那個時空的門出發，就會帶著委託抵達；也可以不接委託直接出發。</p>`;
       if (slipMsg) html += `<p class="tv-err" role="alert">${esc(slipMsg)}</p>`;
       if (!boardWorld) {
-        html += `<div class="banners">${st.worlds.map((wid, i) => { const Wd = W(wid), n = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign).length, mine = st.acc.filter((x) => CM.get(x)?.world === wid).length;
-          return `<button type="button" class="banner" style="--wc:${Wd.color};--tilt:${tilt[i % 3]}deg" data-act="stWtab" data-w="${wid}"><span class="pin" aria-hidden="true"></span><b class="code">${Wd.code}</b><strong>${esc(Wd.name)}</strong><span class="meta"><i class="rk">${Wd.rank || "C"}</i>${esc(Wd.level || "")}</span><span class="intro">${esc(Wd.summary || "")}</span><span class="foot">第 ${i + 1} 號門・${n} 張委託${mine ? `・已接 ${mine} 張` : ""}</span></button>`; }).join("")}</div>`;
+        html += `<div class="banners${O.wish ? " emas" : ""}">${st.worlds.map((wid, i) => { const Wd = W(wid), n = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign).length, mine = st.acc.filter((x) => CM.get(x)?.world === wid).length, wish = O.wish?.(wid);
+          return `<button type="button" class="banner${O.wish ? " ema" : ""}" style="--wc:${Wd.color};--tilt:${tilt[i % 3]}deg" data-act="stWtab" data-w="${wid}"><span class="pin" aria-hidden="true"></span><b class="code">${Wd.code}</b><strong>${esc(Wd.name)}</strong><span class="meta"><i class="rk">${Wd.rank || "C"}</i>${esc(Wd.level || "")}</span>${wish ? `<span class="wish">${esc(wish)}</span>` : ""}<span class="intro">${esc(Wd.summary || "")}</span><span class="foot">${O.door ? O.door(i) : `第 ${i + 1} 號門`}・${n ? `${n} 張委託` : O.wish ? "心願" : "沒有委託"}${mine ? `・已接 ${mine} 張` : ""}</span></button>`; }).join("")}</div>`;
       } else {
         const wid = boardWorld, Wd = W(wid), gi = st.worlds.indexOf(wid), gap = CM.rankGap?.(wid, rankNow()) || 0;
         html += `<div class="tv-row" style="margin:0 0 10px"><button type="button" class="ghost" data-act="stWtab" data-w="">← 回到委託欄</button></div>`;
@@ -65,6 +69,7 @@
           const L = sList(wid);
           html += `<p class="tv-note">S 級時空不貼委託單：從門出發時，這個時空裡你能接的委託會自動接下（目前 ${L.length} 張）。</p>`;
         } else {
+          if (!CM.ofWorld(wid).some((x) => !x.retired && !x.campaign)) html += `<p class="tv-note">${O.wish?.(wid) ? `這塊繪馬上沒有委託單，寫的是妖怪的心願：<b>${esc(O.wish(wid))}</b>。到了那邊完成正規化，就算實現了心願。` : "這個時空沒有委託單：直接出發，完成正規化就好。"}</p>`;
           for (const c of CM.ofWorld(wid).filter((x) => !x.retired && !x.campaign)) {
             const on = st.acc.includes(c.id), cleared = adv?.done?.includes(c.id), chk = on ? { ok: true } : CM.canAccept(c.id, st.acc, adv), conf = (c.conflicts || []).map((x) => CM.get(x)?.title).filter(Boolean);
             html += `<article class="slip${on ? " taken" : ""}${c.shady ? " shady" : ""}${cleared ? " cleared" : ""}" style="--wc:${Wd.color}">

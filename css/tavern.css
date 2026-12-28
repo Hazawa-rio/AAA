@@ -324,3 +324,14 @@ button.small { padding: 4px 10px; font-size: 12px; }
 .lb-t-no { font-size: 11px; font-weight: 800; color: #8a7a6a; } .lb-t-no b { font-size: 18px; color: #c8424a; letter-spacing: .06em; }
 @media (max-width: 560px) { .lb-ticket { flex-direction: column; } .lb-t-main::after { display: none; } .lb-t-stub { flex-basis: auto; flex-direction: row; } .lb-t-title { font-size: 24px; } }
 /* build */ :root { --build-css-tavern-css: "20261228234242"; }
+
+/* 瀧月坂的繪馬（使用者 12/29）：木頭的五角形繪馬，上面掛紅繩 */
+.banners.emas { gap: 30px 26px; }
+.banner.ema { background: linear-gradient(175deg, #f0dcb0, #d9bc86); border: 3px solid #8a5a2a; border-radius: 6px; clip-path: polygon(50% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); padding-top: 58px; min-height: 360px; box-shadow: none; }
+.banner.ema .pin { top: 10px; width: 22px; height: 22px; margin-left: -11px; background: radial-gradient(circle, #f4e0b0 30%, #c8302a 34%); border-radius: 50%; }
+.banner.ema .code { color: #a8302a; font-family: "Noto Serif TC", serif; }
+.banner.ema strong { font-family: "Noto Serif TC", serif; }
+.banner.ema .wish { font-size: 13px; font-weight: 800; line-height: 1.55; color: #6a1a14; padding: 6px 8px; background: rgba(255,255,255,.35); border-left: 3px solid #a8302a; }
+.banner.ema .intro { color: #4a2a14; }
+.banner.ema::after { display: none; }
+/* build */ :root { --build-css-tavern-css: "20261229013318"; }

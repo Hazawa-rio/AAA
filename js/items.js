@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261229013318" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -32,7 +32,7 @@
     gfRibbon: { stats: {} },
     // #HL07777 歡樂大王的樂透店（使用者 12/28）
     lotClover: { stats: {} },
-    bossGriffin: { stats: {} }, bossFrostFang: { stats: {} }, bossPaladinCrest: { stats: {} }, bossPhoenix: { stats: {} }, bossChimera: { stats: {} }, bossMandrake: { stats: {} }, bossSlimeCrown: { stats: {} }, bossKraken: { stats: {} }, bossCandelabra: { stats: {} }, ukMask: { stats: {} }, ukBell: { stats: {} }, ukUmbrella: { stats: {} }, ukFan: { stats: {} }, ykParadeLantern: { stats: {} }, ykGourd: { stats: {} },
+    bossGriffin: { stats: {} }, bossFrostFang: { stats: {} }, bossPaladinCrest: { stats: {} }, bossPhoenix: { stats: {} }, bossChimera: { stats: {} }, bossMandrake: { stats: {} }, bossSlimeCrown: { stats: {} }, bossKraken: { stats: {} }, bossCandelabra: { stats: {} }, ukMask: { stats: {} }, ukBell: { stats: {} }, ukUmbrella: { stats: {} }, ukFan: { stats: {} }, ykParadeLantern: { stats: {} }, ykGourd: { stats: {} }, ykKappaPlate: { stats: {} }, ykFoxPearl: { stats: {} }, ykTenguGeta: { stats: {} },
     lotCrown: { stats: {}, onPerfect(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("歡樂大王的小王冠閃了一下——行動點 +1"); } } },
     lotBall: { stats: {}, dmgMult() { return this.lo + Math.random() * (this.hi - this.lo); } },
     // #AG00001 冒險者協會的道具屋（使用者 12/27）
@@ -546,8 +546,15 @@
       build.sig = id; P.save(charId, build);
       return { ok: true, text: `取得專武【${it.name}】` };
     },
-    // 獲得寶物：放進第一個空格。回傳 { ok, text }
-    give(charId, id) {
+    // 賣價（使用者 12/29：據點的商店可以賣寶物）：有標價的＝標價的 4 成，沒標價的看稀有度；專武不能賣
+    SELL: { common: 40, rare: 80, epic: 150, legendary: 260 },
+    sellPrice(id) { const t = LIST[id]; if (!t || t.sig || t.rarity === "signature") return 0; return t.price ? Math.max(10, Math.round(t.price * 0.4)) : this.SELL[t.rarity] || 50; },
+    // 寶物欄滿了的時候放進行囊（地圖、戰鬥頁面各自設定 overflow(id) → true＝放進去了）
+    overflow: null,
+    // 從寶物欄拿下來（放進行囊交給呼叫的人）
+    unequip(charId, id) { const P = R.Progress, build = P.load(charId); const i = (build.items || []).indexOf(id); if (i < 0) return false; build.items.splice(i, 1); P.save(charId, build); return true; },
+    // 獲得寶物：放進第一個空格；滿了就放進行囊（overflow）。回傳 { ok, text, stashed }
+    give(charId, id, opt = {}) {
       const P = R.Progress, it = LIST[id];
       if (!P || !it) return { ok: false, text: "" };
       const build = P.load(charId);
@@ -555,7 +562,10 @@
       if (build.items.includes(id)) return { ok: false, text: `已經擁有【${it.name}】` };
       if (it.handCannon && build.items.some((x) => LIST[x]?.handCannon)) return { ok: false, text: `手炮只能裝一個，無法放入【${it.name}】` };
       if (it.plush && build.items.some((x) => LIST[x]?.plush)) return { ok: false, text: `洛比遊戲秀的紀念品只能拿一個，無法放入【${it.name}】` };
-      if (build.items.length >= this.SLOTS) return { ok: false, text: `寶物欄已滿，無法放入【${it.name}】` };
+      if (build.items.length >= this.SLOTS) {
+        if (!opt.noStash && this.overflow?.(id)) return { ok: true, stashed: true, text: `寶物欄已滿，【${it.name}】放進了行囊（在行囊裡點它可以換上）` };
+        return { ok: false, text: `寶物欄已滿，無法放入【${it.name}】` };
+      }
       build.items.push(id);
       P.save(charId, build);
       return { ok: true, text: `獲得${RARITY[it.rarity].name}寶物【${it.name}】` };

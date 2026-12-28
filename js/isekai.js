@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261229013318" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -461,6 +461,7 @@
     for (const [k, f] of Object.entries(F)) {
       E[k] = Object.assign({ moveCost: 1, sounds: { move: "sounds/slime-move.mp3" } }, f, KA[k] || {});
       if (D.kits[k]) E[k].kit = D.kits[k];
+      if (D.drops?.[k] && !E[k].drops) E[k].drops = D.drops[k];      // 使用者 12/29：一般魔物的掉落物
     }
     const variants = {};
     const helpOf = (e) => (D.kits[e] ? D.kits[e].help : E[e].ai === "gunner" ? "遠程：射擊（很長的紅框）" : E[e].ai === "slime" ? "撞擊（正前方的紅框）、踏地（遠處的大圓，下次輪到牠才落下）" : "近戰：揮砍（正前方）、飛撲（很長的紅框）");

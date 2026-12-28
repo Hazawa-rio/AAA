@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261229013318" });
 // 冒險的行囊（道具欄 20 格）：任務道具、消耗品、素材
 // 地圖探索、地圖上的戰鬥、酒館（酒保烤肉）都會用到
 // use：{ hp: 回復最大生命的比例, mp: 回復最大魔力的比例 }；field = 地圖上可以用、battle = 戰鬥中可以用（花 1 行動點）
@@ -112,14 +112,22 @@
     weirdBerry: {},
   });
   const SIZE = 20;
+  const trCache = {};
+  function treasureEntry(tid) {
+    const t = R.Items?.get(tid); if (!t) return null;
+    if (!trCache[tid]) trCache[tid] = { name: t.name, desc: `【${R.Items.RARITY[t.rarity]?.name || ""}寶物】${t.desc}`, treasure: tid, stack: 1, field: true, sell: R.Items.sellPrice(tid) };
+    return trCache[tid];
+  }
 
   R.Bag = {
     ITEMS, SIZE,
-    get(id) { return ITEMS[id]; },
+    // 使用者 12/29：不要的寶物可以放在行囊——行囊裡的寶物記成 "@寶物id"（一格一個），名字、說明、賣價從寶物表來
+    get(id) { if (typeof id === "string" && id[0] === "@") return treasureEntry(id.slice(1)); return ITEMS[id]; },
+    isTreasure: (id) => typeof id === "string" && id[0] === "@",
     count(items, id) { return items.filter((s) => s.id === id).reduce((a, s) => a + s.n, 0); },
     // 放得下幾個就放幾個，回傳實際放進去的數量
     add(items, id, n = 1) {
-      const it = ITEMS[id];
+      const it = this.get(id);
       if (!it) return 0;
       let left = n;
       for (const s of items) {
@@ -149,6 +157,7 @@
     },
     // 畫一個小圖示（HTML）
     icon(id) {
+      if (this.isTreasure(id)) { const t = R.Items?.get(id.slice(1)); return `<i class="bag-ic tr" style="--rc:${R.Items?.RARITY?.[t?.rarity]?.color || "#999"}">${t?.icon || "?"}</i>`; }
       const it = ITEMS[id];
       const sv = R.ItemIcons?.svg(it?.icon, it?.color);      // 每種道具自己的形狀（js/item-icons.js）
       if (sv) return `<i class="bag-ic svg">${sv}</i>`;

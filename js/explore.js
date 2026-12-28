@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229013318" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -56,6 +56,8 @@
   trip.qcount = trip.qcount || {};
   if (!trip.run) trip.run = { hp: null, gold: 0, items: [], defeated: [], picked: [], traps: [], pos: null, cd: {} };
   const run = trip.run;
+  // 使用者 12/29：寶物欄滿了，新的寶物放進行囊（"@寶物id"）
+  if (R.Items) R.Items.overflow = (tid) => { if (BAG.count(run.items, "@" + tid)) return false; const ok = BAG.add(run.items, "@" + tid, 1) > 0; if (ok) save(); return ok; };
   // 使用者 12/24：戰鬥還沒打完就回到地圖（上一頁、關掉分頁再打開）→ 送回那場戰鬥，不能用跳頁逃掉
   if (run.pendingBattle) { location.replace(run.pendingBattle); return; }
   const save = () => { if (R.Transit?.leaving) return; trip.run = run; P.setTrip(trip); };      // 走進通道之後（已經寫好下一趟）不要再用舊的這一趟蓋掉
@@ -108,6 +110,7 @@
     return true;
   }
   function useItem(id) {
+    if (BAG.isTreasure(id)) { openTreasure(id.slice(1)); return "panel"; }
     const it = BAG.get(id);
     const hooked = it && HOOK.useItem?.(id, it);          // 時空自己的用法（例如生態盒丟誘餌）；回傳 "close" 會關掉行囊
     if (hooked) return hooked;
@@ -1054,13 +1057,20 @@
           <button type="button" class="primary" data-act="buy" data-id="${id}" data-shop="${s.id}" ${run.gold < it.price ? "disabled" : ""}>買</button></div>`;
       }
       for (const t of treasures) {
-        const own = (build.items || []).includes(t.id), full = (build.items || []).length >= R.Items.SLOTS;
+        const own = (build.items || []).includes(t.id) || BAG.count(run.items, "@" + t.id) > 0, full = (build.items || []).length >= R.Items.SLOTS && run.items.length >= BAG.SIZE;      // 寶物欄滿了就放進行囊
         body += `<div class="shop-row treasure${unlocked ? "" : " locked"}">${R.Items.slotHtml(t.id)}<span><b>${esc(t.name)}</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small></span><em>${t.price} 金幣</em>
           ${!unlocked ? `<span class="lock">完成委託後開放</span>` : own ? `<span class="lock">已擁有</span>` : `<button type="button" class="primary" data-act="buyT" data-id="${t.id}" data-shop="${s.id}" ${run.gold < t.price || full ? "disabled" : ""}>買</button>`}</div>`;
       }
     } else {
-      const sellable = [...new Set(run.items.map((x) => x.id))].filter((id) => BAG.get(id)?.sell && !BAG.get(id).quest);
-      if (!sellable.length) body += `<p class="wx-p">沒有可以賣的東西。打倒魔物會掉落素材（黏液、魔狼的牙、魔狼的肉）。</p>`;
+      // 使用者 12/29：據點（驛站、冒險者協會、浮世瀧月坂）的商店也收寶物——行囊裡的、寶物欄裡的都可以賣
+      const sellable = [...new Set(run.items.map((x) => x.id))].filter((id) => BAG.get(id)?.sell && !BAG.get(id).quest && (MAP.hub || !BAG.isTreasure(id)));
+      const eqSell = MAP.hub ? (build.items || []).filter((x) => R.Items.sellPrice(x) > 0) : [];
+      if (!sellable.length && !eqSell.length) body += `<p class="wx-p">沒有可以賣的東西。打倒魔物會掉落素材（黏液、魔狼的牙、魔狼的肉）。${MAP.hub ? "" : "寶物只有據點的商店收。"}</p>`;
+      for (const x of eqSell) {
+        const t = R.Items.get(x), p = R.Items.sellPrice(x);
+        body += `<div class="shop-row treasure">${R.Items.slotHtml(x)}<span><b>${esc(t.name)}（寶物欄）</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small></span><em>${p} 金幣</em>
+          <button type="button" class="ghost" data-act="sellEq" data-id="${x}" data-shop="${s.id}">賣掉</button></div>`;
+      }
       for (const id of sellable) {
         const it = BAG.get(id), n = BAG.count(run.items, id);
         body += `<div class="shop-row">${BAG.icon(id)}<span><b>${esc(it.name)} ×${n}</b><small>${esc(it.desc)}</small></span><em>${it.sell} 金幣</em>
@@ -1259,7 +1269,32 @@
       return toast(`摘下了${BAG.get(st.item).name}。${CM.stage(trip, id)?.text || ""}`);
     }
     if (a === "return") return returnHome();
-    if (a === "use") { if (useItem(run.items[Number(b.dataset.i)]?.id) === "close") return closePanel(); return openBag(); }
+    if (a === "use") { const r = useItem(run.items[Number(b.dataset.i)]?.id); if (r === "close") return closePanel(); if (r === "panel") return; return openBag(); }
+    // 寶物：換上（有空格）／和寶物欄裡的某一個交換／拿下來放進行囊／在據點賣掉裝備中的
+    if (a === "trEquip" || a === "trSwap") {
+      const tid = id, out = b.dataset.out;
+      if (!BAG.count(run.items, "@" + tid)) return openBag();
+      if (out && !R.Items.unequip(CH.id, out)) return toast("換不下來");
+      const g = R.Items.give(CH.id, tid, { noStash: true });
+      if (!g.ok) { if (out) R.Items.give(CH.id, out, { noStash: true }); return toast(g.text); }
+      BAG.remove(run.items, "@" + tid, 1); if (out) BAG.add(run.items, "@" + out, 1);
+      save(); renderHud(); toast(out ? `換上了【${R.Items.get(tid).name}】，【${R.Items.get(out).name}】放進了行囊` : `換上了【${R.Items.get(tid).name}】`);
+      return openBag();
+    }
+    if (a === "bagBack") return openBag();
+    if (a === "unequip") {
+      if (run.items.length >= BAG.SIZE) return toast("行囊滿了，放不下");
+      if (BAG.count(run.items, "@" + id)) return toast("行囊裡已經有一個一樣的了");
+      if (!R.Items.unequip(CH.id, id)) return;
+      BAG.add(run.items, "@" + id, 1); save(); renderHud(); toast(`把【${R.Items.get(id).name}】收進了行囊`);
+      return openBag();
+    }
+    if (a === "sellEq") {
+      const p = R.Items.sellPrice(id); if (!p || !MAP.hub) return;
+      if (!R.Items.unequip(CH.id, id)) return;
+      run.gold += p; save(); renderHud(); toast(`賣掉了【${R.Items.get(id).name}】，得到 ${p} 金幣`);
+      return openShop(shopById(b.dataset.shop));
+    }
     if (a === "shopTab") { shopTab = b.dataset.t; return openShop(shopById(b.dataset.shop)); }
     if (a === "buy") {
       const it = BAG.get(id);
@@ -1312,18 +1347,28 @@
         <footer><span class="rw">報酬：${esc(CM.rewardText(c.reward))}${npc ? `・委託人：${esc(npc.name || c.client || "")}` : ""}</span><button type="button" class="primary" data-act="logTake" data-id="${c.id}"${full ? " disabled" : ""}>接下</button></footer></article>`;
     }).join("")}</div>`;
   }
+  // 行囊裡的寶物：換上／和寶物欄裡的交換
+  function openTreasure(tid) {
+    const t = R.Items.get(tid); if (!t) return;
+    const items = R.Progress.load(CH.id).items || [], free = items.length < R.Items.SLOTS;
+    let html = `<div class="shop-row treasure">${R.Items.slotHtml(tid)}<span><b>${esc(t.name)}</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small></span></div>`;
+    if (free) html += `<div class="tv-row" style="margin-top:10px"><button type="button" class="primary" data-act="trEquip" data-id="${tid}">換上（寶物欄還有空格）</button><button type="button" class="ghost" data-act="bagBack">回到行囊</button></div>`;
+    else html += `<p class="tv-note" style="margin:10px 0 0">寶物欄滿了：選一個換下來（換下來的放進行囊）</p><div class="tr-swap">${items.map((x) => { const o = R.Items.get(x); return o ? `<button type="button" class="ghost" data-act="trSwap" data-id="${tid}" data-out="${x}">${R.Items.slotHtml(x)}<span>換下【${esc(o.name)}】<small style="display:block;opacity:.7">${esc(o.desc)}</small></span></button>` : ""; }).join("")}</div><div class="tv-row" style="margin-top:10px"><button type="button" class="ghost" data-act="bagBack">回到行囊</button></div>`;
+    openPanel("寶物", html);
+  }
   function openBag() {
     const slots = Array.from({ length: BAG.SIZE }, (_, i) => {
       const s = run.items[i];
       if (!s) return `<div class="bag-slot empty"></div>`;
       const it = BAG.get(s.id);
       const tip = `${it.name}：${it.desc}${it.field ? "（點一下使用）" : it.battle ? "（戰鬥中使用）" : ""}`;
-      return `<button type="button" class="bag-slot${it.quest ? " quest" : ""}" data-act="use" data-i="${i}" title="${esc(tip)}">
+      return `<button type="button" class="bag-slot${it.quest ? " quest" : ""}${it.treasure ? " tr" : ""}" data-act="use" data-i="${i}" title="${esc(it.treasure ? `${it.name}：${it.desc}（點一下換上）` : tip)}">
         ${BAG.icon(s.id)}<span>${esc(it.name)}</span>${s.n > 1 ? `<b>×${s.n}</b>` : ""}</button>`;
     }).join("");
-    const items = R.Progress.forBattle(CH).items || [];
-    openPanel("行囊", `<p class="tv-note" style="margin:0 0 10px">任務道具、消耗品和素材放在這裡（${run.items.length} / ${BAG.SIZE} 格）。金幣：<b>${run.gold}</b>（這輪冒險都能用）</p><div class="bag">${slots}</div>
-      <p class="tv-note" style="margin:12px 0 6px">寶物欄（這輪冒險）</p><div class="items">${Array.from({ length: R.Items.SLOTS }, (_, i) => R.Items.slotHtml(items[i])).join("")}</div>`);
+    const items = R.Progress.load(CH.id).items || [];
+    const eq = Array.from({ length: R.Items.SLOTS }, (_, i) => items[i] ? `<button type="button" class="item-slot-btn" data-act="unequip" data-id="${items[i]}" title="收進行囊">${R.Items.slotHtml(items[i])}</button>` : R.Items.slotHtml(null)).join("");
+    openPanel("行囊", `<p class="tv-note" style="margin:0 0 10px">任務道具、消耗品、素材和換下來的寶物放在這裡（${run.items.length} / ${BAG.SIZE} 格）。金幣：<b>${run.gold}</b>（這輪冒險都能用）</p><div class="bag">${slots}</div>
+      <p class="tv-note" style="margin:12px 0 6px">寶物欄（這輪冒險）：點寶物可以收進行囊；行囊裡的寶物點一下可以換上</p><div class="items">${eq}</div>`);
   }
 
   // ===== 繪圖 =====

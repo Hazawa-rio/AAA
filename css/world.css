@@ -422,4 +422,4 @@ body.world-page #fit { margin: 0 auto; }
 @keyframes ltDrop { from { transform: translateY(-120px) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .lt-res { text-align: center; font-size: 15px; line-height: 1.6; }
 #wxPanel.bd-lotto .bd-foot { justify-content: center; }
-/* build */ :root { --build-css-world-css: "20261228234242"; }
+/* build */ :root { --build-css-world-css: "20261229013318"; }

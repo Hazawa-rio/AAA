@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229013318" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -122,6 +122,13 @@
   // 結算動畫（使用者 12/28；js/settle.js）：打贏＝這場拿到的東西，戰敗＝這輪冒險的結算
   let SUM = null, SUMF = null, settling = false;
   const plain = (h) => String(h || "").replace(/<[^>]+>/g, "").trim();
+  // 使用者 12/29：寶物欄滿了，新的寶物放進這一趟的行囊（worldResult 期間用它手上的 run，免得被它存檔蓋掉）
+  let OV_RUN = null;
+  if (R.Items && R.Bag) R.Items.overflow = (tid) => {
+    const t = OV_RUN ? null : R.Profile.trip(), run = OV_RUN || t?.run; if (!run) return false;
+    if (R.Bag.count(run.items, "@" + tid)) return false;
+    const ok = R.Bag.add(run.items, "@" + tid, 1) > 0; if (ok && t) R.Profile.setTrip(t); return ok;
+  };
   function grantXp() {
     xpNote = ""; SUM = { items: [], treasures: [], notes: [] };
     if (B.result !== "win" || CH.frozen || !R.Progress) return;
@@ -203,6 +210,7 @@
     const t = R.Profile.trip();
     if (!t.run) return;
     const u = B.player, run = t.run;
+    OV_RUN = run;
     delete run.pendingBattle;          // 這場打完了（地圖不會再把你送回來）
     let msg;
     if (B.result === "fled") {
@@ -312,7 +320,7 @@
       document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; el.addEventListener("click", (e) => { if (R.Trans) { e.preventDefault(); R.Trans.washBack(); } }); });
       return;
     }
-    run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now(), sakeWin: !!(B.sake && B.sake.mine >= (B.sake.need || 8) && !B.sake.over) };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）
+    run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now(), sakeWin: !!(B.sake && B.sake.mine >= (B.sake.need || 8) && !B.sake.over), sumoPush: !!B.sumoState?.pushWin };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）
     t.lastResult = msg;
     if (chainNext) run.pendingBattle = chainNext.url;        // 連續戰鬥：下一場也要打完
     R.Profile.setTrip(t);

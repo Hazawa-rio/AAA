@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261228234242" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229013318" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -83,6 +83,44 @@ RPG.Data.add("yokai", {
     "winFight": "呼……哈哈哈！好久沒打得這麼痛快了！酒也醒了，架也打夠了——今晚算你贏。這個葫蘆給你，下次再來陪我喝！",
     "done": "嗝……再、再來一杯……（酒吞童子已經醉得站不起來了）"
   },
+  "// kappa": "#KP07070 河童的相撲沼（使用者 12/29：多做妖怪主題的地圖）：陪河童相撲（數值暫定；台詞 Claude 寫的）。sumo＝土俵的半徑、推一下推多遠、出界時河童回多少生命",
+  "sumo": { "ring": 250, "shove": 80, "reach": 70, "outHeal": 0.12, "bowAtk": 0.75, "bowDf": 0.7 },
+  "kappa": {
+    "invite": "河童的橫綱・川太郎：「喔？人類！敢不敢跟我比一場相撲？把我推出土俵，就算你贏！」",
+    "bowAsk": "（川太郎挺著胸，頭頂的盤子裝滿了水，閃閃發亮）",
+    "bow": "你恭恭敬敬地行了一個禮。川太郎愣了一下，也趕緊彎下腰回禮——嘩啦。頭頂盤子裡的水灑了一地。「啊、啊啊！我的水……！」",
+    "noBow": "川太郎拍了拍肚子：「好，上土俵吧！」",
+    "winPush": "川太郎一屁股坐在土俵外面，眨了眨眼睛：「……被推出去了。哈哈，你這傢伙力氣真大！這個盤子給你——是我年輕時候用的，裝的水可不會灑喔。」",
+    "winFight": "川太郎躺在土俵上喘氣：「呼、呼……相撲的規矩都忘光了，打成這樣……算你贏啦。這個盤子給你。」",
+    "done": "川太郎在河邊一邊吃小黃瓜一邊做四股。「下次再來比！」"
+  },
+  "// kitsune": "#KT03300 狐之嫁入的鄉里：找出混在村民裡的狐狸（數值暫定；台詞 Claude 寫的）。foxes＝要找幾隻、miss＝認錯幾次九尾會生氣、tail＝露出尾巴的間隔（毫秒）",
+  "kitsune": {
+    "foxes": 5, "miss": 3, "tailEvery": [4500, 8500], "tailShow": 900,
+    "intro": "神社的九尾大人靠在鳥居上，瞇著眼睛看著你：「今天是我們狐狸的嫁入之日。可是有五個調皮的孩子變成人混進村子裡，不肯回來參加婚禮。你能把他們找出來嗎？——提醒你，認錯人可是很失禮的喔。」",
+    "again": "「還有 {n} 個孩子沒找到。仔細看，狐狸的尾巴是藏不住的。」",
+    "accuse": "你是狐狸吧！",
+    "right": ["「……嘿嘿，被發現了！」砰的一聲，村民變回了一隻小狐狸，蹦蹦跳跳地往神社跑去。", "「哎呀呀，尾巴露出來了嗎？」小狐狸吐了吐舌頭，往神社跑去了。", "「好啦好啦，我去參加婚禮就是了。」"],
+    "wrong": ["「啊？我是人啊……你在說什麼？」村民一臉莫名其妙。", "「狐、狐狸？你是不是被狐狸騙了？」", "「……我只是在晒太陽而已。」"],
+    "angry": "神社那邊颳來一陣冷風。九尾大人的聲音從四面八方傳來：「認錯人認了三次……你是故意來搗亂的吧？」",
+    "win": "五隻小狐狸都回到了神社。太陽還亮著，天上卻下起了細細的雨——狐之嫁入的隊伍從鳥居後面走了出來，提燈一盞接一盞。九尾大人笑著把一顆珠子放在你手裡：「謝謝你，客人。這是給婚禮的客人的回禮。」",
+    "winFight": "九尾大人收起了尾巴，輕輕嘆了口氣：「……好吧，是我太急了。看在你這麼有精神的份上，婚禮也請你來吧。」",
+    "done": "細細的太陽雨還在下。九尾大人和新娘坐在神社前，對你點了點頭。",
+    "lines": ["今天的太陽雨下得真好啊。", "田裡的稻子快要收了。", "神社那邊好像很熱鬧，是不是有人要辦婚禮？", "你是從外地來的嗎？這個村子很小，一下就逛完了。", "雨停之前，最好不要一個人走進竹林。", "我家的油豆腐，昨天又少了一塊。"]
+  },
+  "// tengu": "#KR05500 鞍馬山的天狗：和小天狗玩捉鬼（數值暫定；台詞 Claude 寫的）。need＝要抓到幾次、seconds＝時間、run＝小天狗跑多快（玩家速度的倍數）、gustEvery＝多久颳一次風（瞬間移動）",
+  "tengu": {
+    "need": 3, "seconds": 120, "run": 0.86, "catchR": 48, "gustEvery": [6, 10],
+    "intro": "大天狗・僧正坊盤腿坐在杉樹上：「人類，想在鞍馬山修行？那就先陪我的徒弟玩一場捉鬼吧。兩分鐘內抓到他三次，我就承認你。——當然，你也可以直接跟我過兩招。」",
+    "start": "小天狗：「嘿嘿，來抓我呀！」",
+    "caught": "抓到了！小天狗「哇」地一聲，一陣風把他吹到了別的地方。",
+    "fail": "時間到了。小天狗坐在樹枝上晃著腳：「太慢啦太慢啦！再來一次？」",
+    "win": "第三次被抓到，小天狗終於坐倒在地上：「……不玩了不玩了，你好快。」僧正坊從樹上跳下來，哈哈大笑：「好！這雙下駄送你。穿上它，你也能像天狗一樣在山裡跑。」",
+    "winFight": "僧正坊收起羽團扇，拍了拍身上的灰：「好身手！好久沒遇到能讓我認真的人類了。這雙下駄送你。」",
+    "done": "小天狗在杉樹之間跳來跳去，僧正坊在樹上打瞌睡。"
+  },
+  "// drops": "一般妖怪的掉落物（使用者 12/29：據點可以賣、之後拿來合成）",
+  "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}]},
   "enemies": {
     "ykChochin": {
       "name": "提燈小鬼",
@@ -174,7 +212,16 @@ RPG.Data.add("yokai", {
       "ap": 5,
       "r": 40,
       "bigBar": true
-    }
+    },
+    "ykKappa": {"name": "小河童", "ai": "wolf", "color": "#3a8a5a", "hp": 90, "atk": 16, "df": 4, "spd": 13, "ap": 3, "r": 22},
+    "ykKawauso": {"name": "川獺", "ai": "slime", "color": "#8a6a4a", "hp": 80, "atk": 15, "df": 3, "spd": 14, "ap": 3, "r": 20},
+    "ykKappaBoss": {"name": "河童的橫綱・川太郎", "ai": "bossKit", "color": "#2a7a4a", "hp": 1400, "atk": 24, "df": 8, "spd": 11, "ap": 4, "r": 40, "bigBar": true},
+    "ykFox": {"name": "化狐", "ai": "wolf", "color": "#e8902a", "hp": 120, "atk": 21, "df": 5, "spd": 16, "ap": 3, "r": 24},
+    "ykKuda": {"name": "管狐", "ai": "slime", "color": "#f4d070", "hp": 80, "atk": 22, "df": 2, "spd": 15, "ap": 3, "r": 18, "fly": true},
+    "ykKyubi": {"name": "九尾的狐", "ai": "bossKit", "color": "#f4c860", "hp": 2400, "atk": 30, "df": 10, "spd": 14, "ap": 5, "r": 42, "bigBar": true},
+    "ykKarasu": {"name": "烏天狗", "ai": "wolf", "color": "#2a2a3a", "hp": 200, "atk": 27, "df": 9, "spd": 15, "ap": 3, "r": 26, "fly": true},
+    "ykKodama": {"name": "木靈", "ai": "slime", "color": "#c8e0b0", "hp": 160, "atk": 24, "df": 8, "spd": 12, "ap": 3, "r": 22},
+    "ykDaitengu": {"name": "大天狗・僧正坊", "ai": "bossKit", "color": "#c83a2a", "hp": 3000, "atk": 34, "df": 12, "spd": 13, "ap": 5, "r": 42, "bigBar": true}
   },
   "kits": {
     "ykMikoshi": {
@@ -327,7 +374,10 @@ RPG.Data.add("yokai", {
         "line": "哈哈哈！好久沒有這麼痛快了——酒醒了，認真打吧！",
         "ap": 1
       }
-    }
+    },
+    "ykKappaBoss": {"help": "相撲：場中央的土俵（白色的圓）。<b>站在川太郎身邊用技能</b>＝順勢推他一把；把他推出土俵＝勝利。你被推出土俵＝他回一點生命（不算輸）。突張：身邊一圈（被打中會被推開）；撞擊：直線衝過來；水砲：幾團水落在你身邊；四股：生命剩一半，跺腳震一大圈", "keep": 160, "moves": [{"use": "shove", "name": "突張", "radius": 170, "push": 170, "ap": 2, "cd": 0, "base": 14, "reaction": 0.9, "w": 3}, {"use": "line", "name": "撞擊", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 100, "base": 18, "reaction": 0.95}, {"use": "rain", "name": "水砲", "pattern": "around", "n": 4, "radius": 70, "spread": 200, "stagger": 0.12, "ap": 2, "cd": 1, "base": 11, "reaction": 1}, {"use": "spin", "name": "四股", "p2": true, "radius": 260, "ap": 2, "cd": 2, "base": 20, "reaction": 1.2}, {"use": "call", "kind": "ykKappa", "ap": 2, "max": 2, "n": 1, "p2": true, "line": "「小的們！來幫我加油！」"}], "phase2": {"line": "「嘿咻——！認真起來了！」", "ap": 1}},
+    "ykKyubi": {"help": "狐火扇：扇形的幾道火（站在縫隙）；狐火：一團一團跟著你落下；化術：瞬間出現在你背後咬一口；狐之嫁入：太陽雨（一圈雨點落在你周圍）；叫化狐；生命剩一半「殺生石」清掉半個場地", "keep": 240, "moves": [{"use": "fan", "name": "狐火扇", "n": 5, "spread": 70, "length": 560, "width": 46, "ap": 2, "cd": 0, "base": 15, "reaction": 0.9}, {"use": "follow", "name": "狐火", "n": 5, "gap": 0.42, "radius": 70, "ap": 2, "cd": 1, "base": 12, "reaction": 0.8}, {"use": "blink", "name": "化術", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 18, "reaction": 0.85}, {"use": "rain", "name": "狐之嫁入", "pattern": "around", "n": 7, "radius": 64, "spread": 240, "stagger": 0.1, "ap": 2, "cd": 1, "base": 12, "reaction": 1}, {"use": "half", "name": "殺生石", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3}, {"use": "call", "kind": "ykFox", "ap": 2, "max": 2, "n": 2, "line": "「孩子們，來陪客人玩玩。」"}], "phase2": {"line": "「……九條尾巴，你只看過一條呢。」", "ap": 1}},
+    "ykDaitengu": {"help": "天狗風：橫跨全場的平行長條（站縫隙）；羽團扇：一道很長的直線風；天狗礫：小石頭一顆一顆跟著你落下；神隱：瞬間出現在你背後；叫烏天狗；生命剩一半「鞍馬的大風」清掉半個場地", "keep": 260, "moves": [{"use": "lanes", "name": "天狗風", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 18, "reaction": 1.1}, {"use": "line", "name": "羽團扇", "ap": 2, "cd": 0, "range": 700, "length": 700, "width": 90, "base": 24, "reaction": 0.9}, {"use": "follow", "name": "天狗礫", "n": 6, "gap": 0.38, "radius": 60, "ap": 2, "cd": 1, "base": 12, "reaction": 0.75}, {"use": "blink", "name": "神隱", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 20, "reaction": 0.85}, {"use": "half", "name": "鞍馬的大風", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 30, "reaction": 1.3}, {"use": "call", "kind": "ykKarasu", "ap": 2, "max": 2, "n": 1, "line": "「烏天狗們，下來！」"}], "phase2": {"line": "「哈哈哈！好，拿出真本事吧！」", "ap": 1}}
   },
   "groups": {
     "dtChochin": {
@@ -448,6 +498,16 @@ RPG.Data.add("yokai", {
           170
         ]
       ]
-    }
+    },
+    "kpKappa": {"name": "河邊的小河童", "ground": "river", "xp": 120, "list": [["ykKappa", 470, 170], ["ykKappa", 810, 170]]},
+    "kpOtter": {"name": "川獺與河童", "ground": "river", "xp": 130, "list": [["ykKawauso", 440, 170], ["ykKappa", 640, 130], ["ykKawauso", 840, 170]]},
+    "kpSumo": {"name": "相撲——河童的橫綱", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
+    "kpSumoBow": {"name": "相撲——河童的橫綱（盤子的水灑了）", "ground": "dohyo", "xp": 900, "boss": true, "list": [["ykKappaBoss", 640, 230]]},
+    "ktFox": {"name": "竹林的化狐", "ground": "bamboo", "xp": 260, "list": [["ykFox", 470, 170], ["ykFox", 810, 170], ["ykKuda", 640, 120]]},
+    "ktKuda": {"name": "管狐群", "ground": "bamboo", "xp": 250, "list": [["ykKuda", 440, 150], ["ykKuda", 640, 110], ["ykKuda", 840, 150]]},
+    "ktKyubi": {"name": "九尾的狐", "ground": "shrine", "xp": 1800, "boss": true, "list": [["ykKyubi", 640, 170]]},
+    "krKarasu": {"name": "鞍馬山的烏天狗", "ground": "cedar", "xp": 620, "list": [["ykKarasu", 420, 170], ["ykKarasu", 860, 170], ["ykKodama", 640, 130]]},
+    "krKodama": {"name": "杉林的木靈", "ground": "cedar", "xp": 580, "list": [["ykKodama", 440, 170], ["ykKodama", 840, 170], ["ykKarasu", 640, 120]]},
+    "krTengu": {"name": "大天狗・僧正坊", "ground": "cedar", "xp": 3000, "boss": true, "list": [["ykDaitengu", 640, 170]]}
   }
 });
