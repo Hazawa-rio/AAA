@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/transitions.js": "20261229035722" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/transitions.js": "20261229042055" });
 // 轉場動畫（使用者 12/26）：每個時空都有一個自己的進場動畫；原本的時空隧道改成「失敗、被沖回酒館」的動畫
 //   程式：js/transitions.js（R.Trans）。這裡是每個時空用哪一種動畫、什麼顏色
 //   s＝樣式（見 js/transitions.js 的 STYLES）；c＝三個顏色［底色、主色、亮色］；choice＝轉場途中要玩家選的東西（目前只有 #いI31252 的和諧模式）
@@ -27,6 +27,10 @@ RPG.Data.add("transitions", {
   "KP07070": { "s": "leaves", "c": ["#2a3a2a", "#3a8a5a", "#bfe8f8"] },
   "KT03300": { "s": "leaves", "c": ["#2a3a24", "#e8a030", "#f4ecd8"] },
   "KR05500": { "s": "leaves", "c": ["#14201a", "#c83a2a", "#e8e0d0"] },
+  "MN06606": { "s": "leaves", "c": ["#14121c", "#8a5ab8", "#fbf6ea"] },
+  "IT05050": { "s": "leaves", "c": ["#0c0c14", "#4a4458", "#d8d4e0"] },
+  "EN08080": { "s": "leaves", "c": ["#1a1820", "#c4c4d0", "#f4f4fc"] },
+  "KM03003": { "s": "leaves", "c": ["#2a3a22", "#c8a848", "#e8f4ff"] },
   "ET11789": { "s": "ripple", "c": ["#0a141a", "#3ab8c8", "#e8fff8"] },
   "CI00001": { "s": "leaves", "c": ["#2a4a22", "#6aa84a", "#e8d870"] },
   "HW01031": { "s": "fog", "c": ["#1a1028", "#6a3a8a", "#f2a03a"] },

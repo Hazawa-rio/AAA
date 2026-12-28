@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lotto.js": "20261229035722" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/lotto.js": "20261229042055" });
 // 歡樂大王的樂透店（#HL07777，使用者 12/28）的共用部分：抽獎、獎品、驚喜箱（戰鬥）、出口券／信物（地圖上使用）
 //   world.html 和 battle.html 都載入；資料在 js/data/stations.js 的 lotto
 //   一人一張：每個角色、每輪冒險一次（adv.lotto[角色] = 抽到的獎）

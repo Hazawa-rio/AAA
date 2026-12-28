@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229035722" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261229042055" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -130,10 +130,101 @@ RPG.Data.add("yokai", {
     "ykAoOni": {"bite": {"name": "鐵棒", "ap": 1, "length": 90, "width": 64, "base": 17, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "衝撞", "ap": 2, "length": 280, "width": 64, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "charge", "trait": "armor"},
     "ykKappa": {"bite": {"name": "張手", "ap": 1, "length": 90, "width": 64, "base": 11, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "撲過來", "ap": 2, "length": 280, "width": 64, "base": 14, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "charge"},
     "ykFox": {"bite": {"name": "咬", "ap": 1, "length": 90, "width": 64, "base": 14, "reaction": 0.85, "sound": "sounds/wolf-bite.mp3"}, "pounce": {"name": "飛撲", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"},
-    "ykKarasu": {"bite": {"name": "錫杖", "ap": 1, "length": 90, "width": 64, "base": 17, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "從空中撲下", "ap": 2, "length": 280, "width": 64, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy"}
+    "ykKarasu": {"bite": {"name": "錫杖", "ap": 1, "length": 90, "width": 64, "base": 17, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "從空中撲下", "ap": 2, "length": 280, "width": 64, "base": 21, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy"},
+    "ykHannya": {"bite": {"name": "般若的爪", "ap": 1, "length": 90, "width": 64, "base": 12, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "撲咬", "ap": 2, "length": 280, "width": 64, "base": 15, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "frenzy", "trait": "enrage"},
+    "ykBoneWarrior": {"bite": {"name": "斷刀", "ap": 1, "length": 90, "width": 64, "base": 12, "reaction": 0.85, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "跌撞過來", "ap": 2, "length": 260, "width": 64, "base": 14, "reaction": 1.1, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "sweep", "trait": "armor"},
+    "ykAkaname": {"bite": {"name": "長舌頭", "ap": 1, "length": 110, "width": 56, "base": 14, "reaction": 0.85, "sound": "sounds/slime-move.mp3"}, "pounce": {"name": "黏過來", "ap": 2, "length": 280, "width": 64, "base": 17, "reaction": 1.0, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "lifesteal"},
+    "ykKamaitachi": {"bite": {"name": "鐮刀", "ap": 1, "length": 90, "width": 56, "base": 7, "reaction": 0.9, "sound": "sounds/ilshu-slash.mp3"}, "pounce": {"name": "旋風", "ap": 2, "length": 320, "width": 60, "base": 9, "reaction": 1.1, "cooldown": 2, "sound": "sounds/wolf-pounce.mp3"}, "style": "hitRun", "trait": "evasive"}
+  },
+  "// noumen": "#MN06606 太多的面具（面靈氣；使用者 12/29：用能面，但先讓玩家知道每張代表什麼；面靈氣情緒失控一點）。數值暫定、台詞 Claude 寫的",
+  "noumen": {
+    "masks": {
+      "okina": { "name": "翁", "mean": "喜悅、祝福", "tell": "眼睛笑成兩條線的老爺爺，下巴掛著白鬍子" },
+      "koomote": { "name": "小面", "mean": "害羞、溫柔", "tell": "白白的少女臉，嘴角微微地笑" },
+      "hannya": { "name": "般若", "mean": "嫉妒、憤怒", "tell": "頭上長角、嘴巴裂到耳邊的女鬼" },
+      "beshimi": { "name": "癋見", "mean": "硬撐、忍著不說", "tell": "緊緊咬著牙、眼睛瞪得圓圓的鬼" },
+      "yase": { "name": "痩男", "mean": "悲傷、後悔", "tell": "臉頰凹下去、眼神空空的亡者" },
+      "tobide": { "name": "大飛出", "mean": "驚訝、嚇一跳", "tell": "眼睛和嘴巴都張得大大的神" }
+    },
+    "rounds": 5, "miss": 3, "runners": 2,
+    "scenes": [
+      ["okina", "今天、今天大家都來看我的舞了！好多好多人在拍手！我、我要怎麼表達這個——快給我面具！"],
+      ["okina", "新年了！祝大家長命百歲、五穀豐收……哈哈哈哈！給我那張笑著的！"],
+      ["koomote", "剛剛……有個客人說我的舞很美。……不、不要看我！臉好燙……"],
+      ["koomote", "我想對那孩子溫柔一點……可是我不知道該用什麼臉……"],
+      ["hannya", "為什麼大家都去看隔壁的戲班！明明我比較——我比較——啊啊啊啊！！"],
+      ["hannya", "那張面具是我的！是誰把它戴走了！不可原諒、不可原諒！"],
+      ["beshimi", "……沒事。我沒事。被踩到了也沒事。我、才、沒、有、生、氣。"],
+      ["beshimi", "不能哭……主人說過，能面師的面具不能在人前哭……我忍、我忍……"],
+      ["yase", "主人走了以後，就再也沒有人來這個舞台了……再也沒有了……"],
+      ["yase", "那時候如果我好好道別就好了……現在說什麼都來不及了……"],
+      ["tobide", "哇！？你、你什麼時候站在那裡的！？嚇死我了！"],
+      ["tobide", "天、天上掉下來一顆星星！就掉在舞台上！快、快給我那張——"]
+    ],
+    "intro": "（舞台上，一團由面具拼成的影子正在打轉。它一下大笑、一下尖叫、一下又嗚嗚地哭起來）面靈氣：「沒有了！我的臉全部掉光了！笑不出來、哭不出來、生氣也生不起來！人類！去幫我把面具撿回來——快一點！！」",
+    "board": "能面的札：面靈氣的面具，每一張代表一種心情——翁＝喜悅、祝福；小面＝害羞、溫柔；般若＝嫉妒、憤怒；癋見＝硬撐、忍著不說；痩男＝悲傷、後悔；大飛出＝驚訝、嚇一跳。",
+    "need": "面靈氣：「還不夠！還差 {n} 張！我現在、現在連自己是什麼心情都不知道了！！」",
+    "ready": "面靈氣：「都、都撿回來了！？那、那來演戲吧——我說，你幫我戴上對的臉！」",
+    "right": ["面靈氣：「對、對、就是這個！！」（它戴著面具轉了一圈，終於安靜了一下）", "面靈氣：「……嗯。就是這種心情。」", "面靈氣：「哈！就是這樣！你懂我！」"],
+    "wrong": ["面靈氣：「不是這張！！不是這種心情！！你根本不懂我！！」", "面靈氣：「錯、錯了錯了錯了——！臉在打架了！！」", "面靈氣：「……這不是我。這不是我的臉。」"],
+    "riot": "掉在迴廊上的面具全部飛了起來——面靈氣尖叫著：「都不懂！都不懂！那我就自己戴全部的臉！！」",
+    "win": "第五張面具戴上之後，面靈氣慢慢停止了打轉。它把面具一張一張排在舞台上：「……謝謝你。原來我還記得怎麼笑、怎麼哭。這張翁的面具送你——它會替你笑的。」",
+    "winFight": "面具一張一張掉回舞台上。面靈氣縮成一小團，抽抽噎噎地說：「……打夠了。哭夠了。……你走吧，面具我自己撿。」",
+    "done": "面靈氣在舞台上安安靜靜地練習換臉：笑、哭、生氣、嚇一跳……",
+    "fightGold": 50, "fightItems": [["ykMaskShard", 2]],
+    "pick": "撿回了【{m}】——{mean}"
+  },
+  "// itsumade": "#IT05050 夜裡的「要到何時」（以津真天；使用者 12/29：聲音和畫面兩種提示都做；哀傷安靜一點）",
+  "itsumade": {
+    "spots": 5, "light": 270, "cryEvery": 6.5,
+    "cries": ["要到何時……", "要到何時……要到何時……", "還要……多久……", "要到何時……"],
+    "kinds": {
+      "grave": { "name": "沒有名字的墳", "act": "點一炷香", "text": "小小的土堆上插著一根樹枝。沒有名字。你點了一炷香，煙直直地往上飄。" },
+      "jizo": { "name": "倒下的地藏", "act": "把地藏扶起來，擺一朵花", "text": "地藏倒在草叢裡，臉上長了青苔。你把它扶起來，擦乾淨，在它腳邊擺了一朵野花。" },
+      "banner": { "name": "斷掉的旗", "act": "把旗子折好", "text": "一面燒焦的旗子，上面的家紋已經認不出來了。你把它折好，壓在石頭底下。" },
+      "armor": { "name": "生鏽的鎧甲", "act": "蓋上一塊布", "text": "鎧甲裡已經什麼都沒有了，只剩一把生鏽的刀還握在手甲裡。你替它蓋上一塊布。" },
+      "letter": { "name": "沒寄出去的信", "act": "念出信上的名字", "text": "一封被雨淋濕的信，收件人的名字還看得清楚。你小聲地念了一遍那個名字。" },
+      "umbrella": { "name": "破傘下的骨頭", "act": "雙手合十", "text": "一把破傘底下，有一小堆白骨。你蹲下來，雙手合十，閉上眼睛。" }
+    },
+    "after": ["以津真天的叫聲停了一下，又響起來，好像遠了一點。", "天上的叫聲變得很輕。", "風停了。叫聲在很遠的地方。", "以津真天在你頭上繞了一圈。"],
+    "intro": "這片荒原沒有月亮。天上有什麼東西在盤旋，一聲一聲地叫著「要到何時……」。路邊的老人說：那是以津真天，牠在替沒有人弔祭的人問——還要被丟在這裡多久。",
+    "win": "最後一炷香點完，天上的叫聲停了。以津真天第一次降落下來——人的臉、蛇的身體、刀一樣的爪子。牠看了你很久，輕輕地說：「……謝謝。終於，有人來了。」牠留下一根長長的尾羽，飛進了雲裡。",
+    "done": "荒原很安靜。偶爾有一根羽毛，從很高的地方飄下來。"
+  },
+  "// enenra": "#EN08080 煙煙羅的惡作劇（使用者 12/29：照輪廓在濃煙裡找東西，視野有限，會碰到陷阱和假的東西）",
+  "enenra": {
+    "rounds": 4, "view": 190, "fakes": [2, 3], "traps": [3, 4], "others": 3,
+    "things": {
+      "oke": "木桶", "neko": "招財貓", "geta": "木屐", "fan": "扇子", "lamp": "提燈", "tanuki": "狸貓擺飾", "furin": "風鈴", "duck": "洗澡鴨鴨"
+    },
+    "intro": "錢湯的大煙囪上坐著一團煙——煙煙羅。牠一看到你，就噗地吐出一個圈：「嘿嘿，來玩嘛！我把東西藏進煙裡了。我畫給你看是什麼形狀，你去找出來。……不過煙裡面，什麼都有可能喔？」",
+    "show": "煙煙羅在天上畫出一個形狀：「找這個！」",
+    "fake": ["噗——！那是煙做的啦！嘿嘿嘿！", "抓到了——是空氣！", "騙到你了！再找找！"],
+    "found": ["哎呀，被你找到了。下一個！", "嘖，眼睛真尖。", "好吧好吧，算你厲害。"],
+    "trapSoap": "腳下一滑——是一塊肥皂！你滑到了別的地方。",
+    "trapHot": "嘩啦！一桶熱水從煙裡潑過來。",
+    "trapRing": "一個煙圈套住了你，轉得你頭昏眼花。",
+    "win": "煙煙羅嘟著嘴，從煙囪上飄下來：「不好玩，你全部都找到了！……好啦，這支煙管給你。拿著它，煙就不會擋住你的眼睛。」整條街的煙慢慢散開，露出滿天的星星。",
+    "done": "煙散開了。煙煙羅在煙囪上吐著小小的煙圈，鬧脾氣。"
+  },
+  "// kamaitachi": "#KM03003 過境的旋風（鐮鼬；使用者 12/29：分段的難度，最後有一場輕鬆的戰鬥）",
+  "kamaitachi": {
+    "stages": [
+      { "until": 1500, "speed": 520, "gap": [5.5, 7], "warn": 2.2 },
+      { "until": 2900, "speed": 700, "gap": [4.2, 5.5], "warn": 1.8 },
+      { "until": 99999, "speed": 880, "gap": [3.2, 4.4], "warn": 1.5, "double": 0.35 }
+    ],
+    "safeR": 64,
+    "intro": "山間的田埂上，風一陣一陣地從山的那頭吹過來，稻子全部倒向同一邊。路口的老農夫說：「風來之前，草會先倒、葉子會先飛——看到了就趕快躲到稻草堆、地藏後面。被旋風捲到的話……嗯，你自己試試就知道了。」",
+    "gag": ["咻——！第一隻鐮鼬把你撞倒在地上。", "嗖——！第二隻鐮鼬在你手臂上劃了一刀。……一點都不痛？", "啪嗒。第三隻鐮鼬幫你擦了藥，傷口一下子就好了。三隻一起鞠了個躬，咻地跑回風裡。"],
+    "back": "回到了上一個躲風的地方。",
+    "end": "風突然停了。三隻鼬從稻草堆裡探出頭來：「欸——你居然走到底了！」「我們是鐮鼬三兄弟！」「陪我們玩一下嘛，不會真的砍你啦！」",
+    "win": "三兄弟累得躺在田埂上：「……好玩！」「好久沒人陪我們玩了！」「這把小鐮刀送你，還有這罐藥——擦了就不痛喔！」",
+    "lose": "三兄弟圍著你轉：「哈哈，輸了輸了！」「再來再來！」「別擔心，有擦藥！」",
+    "done": "田埂上的風變得溫柔了。三兄弟在稻草堆上打滾。"
   },
   "// drops": "一般妖怪的掉落物（使用者 12/29：據點可以賣、之後拿來合成）",
-  "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}]},
+  "drops": {"ykChochin": [{"item": "ykLanternPaper", "chance": 0.5}], "ykKasa": [{"item": "ykUmbrellaRib", "chance": 0.5}], "ykHitotsume": [{"item": "ykBeads", "chance": 0.4}], "ykOnibi": [{"item": "ykEmber", "chance": 0.5}], "ykOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykAoOni": [{"item": "ykOniHorn", "chance": 0.45}], "ykKappa": [{"item": "ykCucumber", "chance": 0.5}], "ykKawauso": [{"item": "ykRiverStone", "chance": 0.5}], "ykFox": [{"item": "ykFoxFur", "chance": 0.5}], "ykKuda": [{"item": "ykEmber", "chance": 0.45}], "ykKarasu": [{"item": "ykCrowFeather", "chance": 0.5}], "ykKodama": [{"item": "ykCedarBark", "chance": 0.5}], "ykMaskFly": [{"item": "ykMaskShard", "chance": 0.5}], "ykHannya": [{"item": "ykMaskShard", "chance": 0.5}], "ykBoneWarrior": [{"item": "ykOldArrow", "chance": 0.5}], "ykAkaname": [{"item": "ykSoap", "chance": 0.5}], "ykSmokeImp": [{"item": "ykSoot", "chance": 0.5}]},
   "enemies": {
     "ykChochin": {
       "name": "提燈小鬼",
@@ -234,7 +325,14 @@ RPG.Data.add("yokai", {
     "ykKyubi": {"name": "九尾狐", "ai": "bossKit", "color": "#f4c860", "hp": 2400, "atk": 30, "df": 10, "spd": 14, "ap": 5, "r": 42, "bigBar": true},
     "ykKarasu": {"name": "烏天狗", "ai": "wolf", "color": "#2a2a3a", "hp": 200, "atk": 27, "df": 9, "spd": 15, "ap": 3, "r": 26, "fly": true},
     "ykKodama": {"name": "木靈", "ai": "slime", "color": "#c8e0b0", "hp": 160, "atk": 24, "df": 8, "spd": 12, "ap": 3, "r": 22},
-    "ykDaitengu": {"name": "大天狗・僧正坊", "ai": "bossKit", "color": "#c83a2a", "hp": 3000, "atk": 34, "df": 12, "spd": 13, "ap": 5, "r": 42, "bigBar": true}
+    "ykDaitengu": {"name": "大天狗・僧正坊", "ai": "bossKit", "color": "#c83a2a", "hp": 3000, "atk": 34, "df": 12, "spd": 13, "ap": 5, "r": 42, "bigBar": true},
+    "ykMaskFly": {"name": "飛舞的能面", "ai": "slime", "color": "#f4ecd8", "hp": 70, "atk": 15, "df": 3, "spd": 13, "ap": 3, "r": 20, "fly": true},
+    "ykHannya": {"name": "般若", "ai": "wolf", "color": "#c8302a", "hp": 110, "atk": 18, "df": 5, "spd": 12, "ap": 3, "r": 26},
+    "ykMenreiki": {"name": "面靈氣", "ai": "bossKit", "color": "#8a5ab8", "hp": 1300, "atk": 22, "df": 6, "spd": 13, "ap": 4, "r": 38, "bigBar": true},
+    "ykBoneWarrior": {"name": "骸骨武者", "ai": "wolf", "color": "#e8e0d0", "hp": 100, "atk": 17, "df": 6, "spd": 10, "ap": 3, "r": 26},
+    "ykAkaname": {"name": "垢嘗", "ai": "wolf", "color": "#c86a8a", "hp": 150, "atk": 20, "df": 5, "spd": 13, "ap": 3, "r": 24},
+    "ykSmokeImp": {"name": "煙小鬼", "ai": "slime", "color": "#9a9aa8", "hp": 110, "atk": 19, "df": 3, "spd": 12, "ap": 3, "r": 20, "fly": true},
+    "ykKamaitachi": {"name": "鐮鼬", "ai": "wolf", "color": "#c8a060", "hp": 240, "atk": 14, "df": 4, "spd": 17, "ap": 3, "r": 20}
   },
   "kits": {
     "ykMikoshi": {
@@ -387,7 +485,8 @@ RPG.Data.add("yokai", {
     },
     "ykKappaBoss": {"help": "相撲：場中央的土俵（白色的圓）。<b>站在川太郎身邊用技能</b>＝順勢推他一把；把他推出土俵＝勝利。你被推出土俵＝他回一點生命（不算輸）。突張：身邊一圈（被打中會被推開）；撞擊：直線衝過來；水砲：幾團水落在你身邊；四股：生命剩一半，跺腳震一大圈", "keep": 160, "moves": [{"use": "shove", "name": "突張", "radius": 170, "push": 170, "ap": 2, "cd": 0, "base": 14, "reaction": 0.9, "w": 3}, {"use": "line", "name": "撞擊", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 100, "base": 18, "reaction": 0.95}, {"use": "rain", "name": "水砲", "pattern": "around", "n": 4, "radius": 70, "spread": 200, "stagger": 0.12, "ap": 2, "cd": 1, "base": 11, "reaction": 1}, {"use": "spin", "name": "四股", "p2": true, "radius": 260, "ap": 2, "cd": 2, "base": 20, "reaction": 1.2}, {"use": "call", "kind": "ykKappa", "ap": 2, "max": 2, "n": 1, "p2": true, "line": "「小的們！來幫我加油！」"}], "phase2": {"line": "「嘿咻——！認真起來了！」", "ap": 1}},
     "ykKyubi": {"help": "狐火扇：扇形的幾道火（站在縫隙）；狐火：一團一團跟著你落下；化術：瞬間出現在你背後咬一口；狐之嫁入：太陽雨（一圈雨點落在你周圍）；叫化狐；生命剩一半「殺生石」清掉半個場地", "keep": 240, "moves": [{"use": "fan", "name": "狐火扇", "n": 5, "spread": 70, "length": 560, "width": 46, "ap": 2, "cd": 0, "base": 15, "reaction": 0.9}, {"use": "follow", "name": "狐火", "n": 5, "gap": 0.42, "radius": 70, "ap": 2, "cd": 1, "base": 12, "reaction": 0.8}, {"use": "blink", "name": "化術", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 18, "reaction": 0.85}, {"use": "rain", "name": "狐之嫁入", "pattern": "around", "n": 7, "radius": 64, "spread": 240, "stagger": 0.1, "ap": 2, "cd": 1, "base": 12, "reaction": 1}, {"use": "half", "name": "殺生石", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 26, "reaction": 1.3}, {"use": "call", "kind": "ykFox", "ap": 2, "max": 2, "n": 2, "line": "「孩子們，來陪客人玩玩。」"}], "phase2": {"line": "「……九條尾巴，你只看過一條呢。」", "ap": 1}},
-    "ykDaitengu": {"help": "天狗風：橫跨全場的平行長條（站縫隙）；羽團扇：一道很長的直線風；天狗礫：小石頭一顆一顆跟著你落下；神隱：瞬間出現在你背後；叫烏天狗；生命剩一半「鞍馬的大風」清掉半個場地", "keep": 260, "moves": [{"use": "lanes", "name": "天狗風", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 18, "reaction": 1.1}, {"use": "line", "name": "羽團扇", "ap": 2, "cd": 0, "range": 700, "length": 700, "width": 90, "base": 24, "reaction": 0.9}, {"use": "follow", "name": "天狗礫", "n": 6, "gap": 0.38, "radius": 60, "ap": 2, "cd": 1, "base": 12, "reaction": 0.75}, {"use": "blink", "name": "神隱", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 20, "reaction": 0.85}, {"use": "half", "name": "鞍馬的大風", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 30, "reaction": 1.3}, {"use": "call", "kind": "ykKarasu", "ap": 2, "max": 2, "n": 1, "line": "「烏天狗們，下來！」"}], "phase2": {"line": "「哈哈哈！好，拿出真本事吧！」", "ap": 1}}
+    "ykDaitengu": {"help": "天狗風：橫跨全場的平行長條（站縫隙）；羽團扇：一道很長的直線風；天狗礫：小石頭一顆一顆跟著你落下；神隱：瞬間出現在你背後；叫烏天狗；生命剩一半「鞍馬的大風」清掉半個場地", "keep": 260, "moves": [{"use": "lanes", "name": "天狗風", "width": 46, "gap": 125, "ap": 2, "cd": 1, "base": 18, "reaction": 1.1}, {"use": "line", "name": "羽團扇", "ap": 2, "cd": 0, "range": 700, "length": 700, "width": 90, "base": 24, "reaction": 0.9}, {"use": "follow", "name": "天狗礫", "n": 6, "gap": 0.38, "radius": 60, "ap": 2, "cd": 1, "base": 12, "reaction": 0.75}, {"use": "blink", "name": "神隱", "behind": 90, "radius": 150, "half": 60, "ap": 2, "cd": 1, "base": 20, "reaction": 0.85}, {"use": "half", "name": "鞍馬的大風", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 30, "reaction": 1.3}, {"use": "call", "kind": "ykKarasu", "ap": 2, "max": 2, "n": 1, "line": "「烏天狗們，下來！」"}], "phase2": {"line": "「哈哈哈！好，拿出真本事吧！」", "ap": 1}},
+    "ykMenreiki": {"help": "面靈氣：情緒一直在換——笑（一圈一圈往外擴的圓）、怒（般若的直線衝撞）、哀（眼淚一滴一滴落在你身邊）、驚（瞬間出現在你背後）；生命剩一半時把全部的臉一起戴上（清掉半個場地）", "keep": 200, "moves": [{"use": "spin", "name": "翁之笑", "radius": 200, "ap": 2, "cd": 0, "base": 12, "reaction": 1.0}, {"use": "line", "name": "般若之怒", "dash": true, "ap": 2, "cd": 1, "range": 520, "length": 460, "width": 96, "base": 15, "reaction": 0.95}, {"use": "follow", "name": "痩男之淚", "n": 5, "gap": 0.42, "radius": 64, "ap": 2, "cd": 1, "base": 10, "reaction": 0.85}, {"use": "blink", "name": "大飛出", "behind": 90, "radius": 140, "half": 60, "ap": 2, "cd": 1, "base": 13, "reaction": 0.85}, {"use": "half", "name": "百面", "p2": true, "margin": 90, "ap": 2, "cd": 2, "base": 18, "reaction": 1.3}, {"use": "call", "kind": "ykMaskFly", "ap": 2, "max": 3, "n": 2, "line": "「面具們！來陪我！！」"}], "phase2": {"line": "「全部的臉……全部一起戴上！！」", "ap": 1}}
   },
   "groups": {
     "dtChochin": {
@@ -518,6 +617,14 @@ RPG.Data.add("yokai", {
     "ktKyubi": {"name": "九尾狐", "ground": "shrine", "xp": 1800, "boss": true, "list": [["ykKyubi", 640, 170]]},
     "krKarasu": {"name": "鞍馬山的烏天狗", "ground": "cedar", "xp": 620, "list": [["ykKarasu", 420, 170], ["ykKarasu", 860, 170], ["ykKodama", 640, 130]]},
     "krKodama": {"name": "杉林的木靈", "ground": "cedar", "xp": 580, "list": [["ykKodama", 440, 170], ["ykKodama", 840, 170], ["ykKarasu", 640, 120]]},
-    "krTengu": {"name": "大天狗・僧正坊", "ground": "cedar", "xp": 3000, "boss": true, "list": [["ykDaitengu", 640, 170]]}
+    "krTengu": {"name": "大天狗・僧正坊", "ground": "cedar", "xp": 3000, "boss": true, "list": [["ykDaitengu", 640, 170]]},
+    "mnMasks": {"name": "飛舞的能面", "ground": "noh", "xp": 110, "list": [["ykMaskFly", 460, 150], ["ykMaskFly", 820, 150], ["ykMaskFly", 640, 110]]},
+    "mnHannya": {"name": "迴廊的般若", "ground": "noh", "xp": 130, "list": [["ykHannya", 500, 170], ["ykMaskFly", 780, 140]]},
+    "mnRiot": {"name": "面具們鬧起來了——面靈氣", "ground": "nohStage", "xp": 800, "boss": true, "list": [["ykMenreiki", 640, 180], ["ykMaskFly", 440, 160], ["ykMaskFly", 840, 160]]},
+    "itBones": {"name": "古戰場的骸骨武者", "ground": "waste", "xp": 120, "list": [["ykBoneWarrior", 480, 170], ["ykBoneWarrior", 800, 170]]},
+    "itWisps": {"name": "荒原的鬼火", "ground": "waste", "xp": 110, "list": [["ykOnibi", 460, 150], ["ykOnibi", 820, 150], ["ykBoneWarrior", 640, 140]]},
+    "enAkaname": {"name": "澡堂的垢嘗", "ground": "bath", "xp": 260, "list": [["ykAkaname", 480, 170], ["ykAkaname", 800, 170]]},
+    "enImps": {"name": "煙小鬼", "ground": "bath", "xp": 250, "list": [["ykSmokeImp", 440, 150], ["ykSmokeImp", 840, 150], ["ykAkaname", 640, 130]]},
+    "kmTrio": {"name": "鐮鼬三兄弟（陪玩）", "ground": "paddy", "xp": 300, "spar": true, "list": [["ykKamaitachi", 460, 170], ["ykKamaitachi", 640, 130], ["ykKamaitachi", 820, 170]]}
   }
 });
