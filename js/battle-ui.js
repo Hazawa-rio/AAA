@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228083706" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228194349" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -119,15 +119,18 @@
 
   // ---------- 經驗值與角色成長 ----------
   let xpNote = "", lvHeal = false;
+  // 結算動畫（使用者 12/28；js/settle.js）：打贏＝這場拿到的東西，戰敗＝這輪冒險的結算
+  let SUM = null, SUMF = null, settling = false;
+  const plain = (h) => String(h || "").replace(/<[^>]+>/g, "").trim();
   function grantXp() {
-    xpNote = "";
+    xpNote = ""; SUM = { items: [], treasures: [], notes: [] };
     if (B.result !== "win" || CH.frozen || !R.Progress) return;
     // 擊敗試煉 Boss 的寶物
     let reward = "";
     if (ROOMDEF.reward && R.Items) {
       const g = R.Items.give(CH.id, ROOMDEF.reward);
       reward = `<span class="reward${g.ok ? "" : " dim"}">${R.Items.slotHtml(ROOMDEF.reward)}<span>${esc(g.text)}</span></span>`;
-      if (g.ok) { B.player.items = R.Progress.forBattle(CH).items; B.say(`${g.text}！`); }
+      if (g.ok) { B.player.items = R.Progress.forBattle(CH).items; B.say(`${g.text}！`); SUM.treasures.push(ROOMDEF.reward); }
     }
     // 時空幣（局外貨幣）
     if (ROOMDEF.coins && R.Profile) {
@@ -137,7 +140,10 @@
     if (!ROOMDEF.xp) { xpNote = reward; return; }
     // 地圖戰鬥：經驗跟著等級同步換算（越級的時空給更多）
     const gain = B.sync && R.LevelSync?.xpFor ? R.LevelSync.xpFor(ROOMDEF.xp, B.sync) : ROOMDEF.xp;
+    const d0 = R.Progress.derive(CH, R.Progress.load(CH.id));
     const r = R.Progress.addXp(CH.id, gain);
+    const d1 = R.Progress.derive(CH, R.Progress.load(CH.id)), frac = (d) => (d.xpNeed ? Math.min(1, d.xpInto / d.xpNeed) : 1);
+    SUM.xp = { gain, lvBefore: r.before, lvAfter: r.after, fromFrac: frac(d0), toFrac: frac(d1) };
     lvHeal = r.after > r.before;          // 使用者 12/26：升級（最大生命提高）時，生命同時補滿
     xpNote = `獲得 ${gain} 經驗值` + (r.after > r.before ? `，升到 <b>Lv ${r.after}</b>！生命全滿` : `（Lv ${r.after}）`) + reward;
   }
@@ -214,6 +220,7 @@
       const [g0, g1] = ROOMDEF.gold || [0, 0];
       const gold = Math.round((g0 + Math.floor(Math.random() * (g1 - g0 + 1))) * (1 + (R.Items?.goldBonus?.(u.items) || 0)));      // 投注代幣：金幣 +10%
       run.gold += gold;
+      if (SUM) { SUM.gold = g1 ? gold : null; SUM.goldHave = run.gold; }
       msg = `${ROOMDEF.escort ? ROOMDEF.words?.title || "護送成功" : `擊敗了${ROOMDEF.name}`}${g1 ? `，獲得 ${gold} 金幣` : ""}`;
       if (g1) xpNote += `<span class="reward coin">獲得 ${gold} 金幣（這次冒險持有 ${run.gold}）</span>`;      // 不給金幣的戰鬥（例如致命賭局給籌碼）不顯示
       // 掉落物：打倒的每一隻敵人各擲一次
@@ -223,28 +230,28 @@
         let full = false;
         for (const [id, n] of Object.entries(got)) {
           const k = R.Bag.add(run.items, id, n);
-          if (k) parts.push(`${R.Bag.get(id).name} ×${k}`);
+          if (k) { parts.push(`${R.Bag.get(id).name} ×${k}`); SUM?.items.push({ id, n: k }); }
           if (k < n) full = true;
         }
         if (parts.length) { xpNote += `<span class="reward">掉落：${esc(parts.join("、"))}${full ? "（行囊滿了，有些沒撿到）" : ""}</span>`; msg += `，撿到 ${parts.join("、")}`; }
       }
       // 房間自己的獎勵（例如致命賭局的籌碼）
-      if (ROOMDEF.onWin) { const note = ROOMDEF.onWin(B, t, run); if (note) xpNote += note; }
+      if (ROOMDEF.onWin) { const note = ROOMDEF.onWin(B, t, run); if (note) { xpNote += note; SUM?.notes.push(plain(note)); } }
       // 打倒後得到寶物（例如變異發泡水母的異變硬殼）
       if (ROOMDEF.treasure && R.Items) {
         const g = R.Items.give(t.char, ROOMDEF.treasure);
         xpNote += `<span class="reward quest">${esc(g.text || "")}</span>`;
-        if (g.ok) msg += `，得到寶物「${R.Items.get(ROOMDEF.treasure).name}」`;
+        if (g.ok) { msg += `，得到寶物「${R.Items.get(ROOMDEF.treasure).name}」`; SUM?.treasures.push(ROOMDEF.treasure); } else SUM?.notes.push(g.text || "");
       }
       t.tx = t.tx || {}; t.tx.wins = (t.tx.wins || 0) + 1;        // 正規化進度（js/transit.js 的 EXPLORE）：在這個時空打贏一場
       // 執照經驗（使用者 12/24：鋌而走險也能讓執照快速提升）
       if (B.sync && R.LevelSync?.licenseFor && R.Adventure?.addLicense) {
         const wr = R.LevelSync.rankOf(t.world), lic = R.LevelSync.licenseFor(wr, R.Adventure.rank());
-        if (lic > 0) { const rk = R.Adventure.addLicense(lic); xpNote += `<span class="reward">執照經驗 +${lic}${rk.after !== rk.before ? `，執照升到 <b>${rk.after}</b>！` : ""}</span>`; if (rk.after !== rk.before) msg += `，執照升到 ${rk.after}`; }
+        if (lic > 0) { const L0 = R.Adventure.license(), rk = R.Adventure.addLicense(lic), L1 = R.Adventure.license(), lf = (L) => (L.need ? Math.min(1, (L.lxp - L.from) / Math.max(1, L.need - L.from)) : 1); if (SUM) SUM.license = { gain: lic, before: rk.before, after: rk.after, fromFrac: rk.after !== rk.before ? 0 : lf(L0), toFrac: lf(L1) }; xpNote += `<span class="reward">執照經驗 +${lic}${rk.after !== rk.before ? `，執照升到 <b>${rk.after}</b>！` : ""}</span>`; if (rk.after !== rk.before) msg += `，執照升到 ${rk.after}`; }
       }
       // 委託進度（討伐、護送、果樹的魔狼…）
       const qm = R.Commissions.onBattle(t, { result: "win", variant: ROOMDEF.variant, outside: QS.get("out") === "1", quest: QS.get("quest"), items: run.items });
-      for (const m of qm) xpNote += `<span class="reward quest">${esc(m)}</span>`;
+      for (const m of qm) { xpNote += `<span class="reward quest">${esc(m)}</span>`; SUM?.notes.push(m); }
       if (qm.length) msg += "。" + qm.join("；");
       // 連續戰鬥（例如午夜嚇人比賽）：下一個階段也是連戰，就直接進入下一場，不回地圖
       const qid = QS.get("quest"), nst = qid && QS.get("chain") ? R.Commissions.stage(t, qid) : null;
@@ -297,6 +304,10 @@
       R.Profile.clearTrip();
       try { sessionStorage.setItem("rpg.lastReward", JSON.stringify({ failed: true, coins: st.coins, xp: st.xp, lines: st.lines, world: `${W.code} ${W.name}`, gold: run.gold, rank: adv?.rank || "C", cleared: adv?.cleared?.length || 0 })); } catch (e) { /* 忽略 */ }
       xpNote += `<span class="reward dim">委託失敗，這輪冒險結束。依委託進度獲得 ${st.coins} 時空幣</span>`;
+      // 結算動畫：這輪冒險正規化了幾個時空、到過幾個時空、拿到多少時空幣
+      { const vis = new Set([...(adv?.visited || []), ...(adv?.cleared || []), t.world].filter((w) => w && !R.Transit?.isTransit?.(w))), sealed = new Set(adv?.sealed || []);
+        if (R.Transit?.explored?.(t)) sealed.add(t.world);
+        SUMF = { title: "冒險結束", sub: `在 ${W.code} ${W.name} 全員倒下`, normalized: sealed.size, visited: vis.size, coins: st.coins, xp: st.xp, lines: st.lines, rank: adv?.rank || "C" }; }
       // 使用者 12/26：失敗＝被時空隧道沖回酒館（js/transitions.js）
       document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; el.addEventListener("click", (e) => { if (R.Trans) { e.preventDefault(); R.Trans.washBack(); } }); });
       return;
@@ -308,6 +319,20 @@
     if (chainNext) document.querySelectorAll("#result a.back").forEach((el) => { el.href = chainNext.url; el.textContent = `下一場：${chainNext.name}`; });
   }
   let chainNext = null;
+  // 結算動畫（使用者 12/28）：從地圖來的戰鬥，打贏 → 這場拿到的東西；全員倒下（這輪冒險結束）→ 這輪冒險的結算。按下去的畫面就是換頁的遮罩
+  function showSettle() {
+    if (!R.Settle || !FROM_WORLD) return;
+    if (B.result === "win" && SUM && !SCARE) {
+      settling = true; renderUI();
+      setTimeout(() => R.Settle.win({ ...SUM, title: ROOMDEF.escort ? `${ROOMDEF.words?.title || "護送成功"}！` : "勝利！", sub: ROOMDEF.name ? `擊敗了${ROOMDEF.name}` : "" }, {
+        label: chainNext ? `下一場：${chainNext.name}` : "回到地圖",
+        onGo: () => { R.Trans?.cover?.(R.Settle.BG, "fade"); location.href = chainNext ? chainNext.url : "world.html"; },
+      }), 700);
+    } else if (SUMF) {
+      settling = true; renderUI();
+      setTimeout(() => R.Settle.fail(SUMF, { onGo: () => { if (R.Trans) R.Trans.washBack(); else location.href = "tavern.html"; } }), 900);
+    }
+  }
 
   // ---------- 行囊：地圖戰鬥中可以用消耗品（花 1 行動點，非自己回合 ×2） ----------
   if (FROM_WORLD && R.Bag) {
@@ -654,7 +679,7 @@
       case "over":
         // 瑟拉的舞台保衛戰失敗（js/am06661-battle.js）：燈暗了的動畫，然後重來（理智 −8）
         if (ROOMDEF.failCut && B.result === "escortFail" && R.AmFailCut) { failCutting = true; amStageFail(); break; }
-        grantXp(); worldResult(); recordBestiary(); break;
+        grantXp(); worldResult(); recordBestiary(); showSettle(); break;
       case "bark": {
         // 個性台詞：依機率出現，同一個角色 2.5 秒內不重複跳（比較特別的台詞可以蓋掉）
         const set = ev.unit.def.barks?.[ev.key];
@@ -945,7 +970,7 @@
   function renderUI() {
     if (!B) return;
     const u = B.player;
-    $("#result").classList.toggle("hidden", B.phase !== "over" || failCutting);
+    $("#result").classList.toggle("hidden", B.phase !== "over" || failCutting || settling);
     $("#resultTitle").textContent = SCARE && B.result === "win" ? "把對手嚇跑了！" : SCARE && B.result === "lose" ? "嚇破膽了……" : B.result === "win" ? (ROOMDEF.escort ? `${ROOMDEF.words?.title || "護送成功"}！` : "勝利！") : B.result === "escortFail" ? ROOMDEF.words?.failTitle || "護送失敗" : B.result === "fled" ? "撤退成功" : FROM_WORLD && B.result === "lose" && ROOMDEF.spar ? ROOMDEF.words?.sparTitle || "比試輸了" : FROM_WORLD && B.result === "lose" ? "全員倒下……委託失敗" : "被打倒了…";
     $("#resultXp").innerHTML = xpNote;
     const prefight = B.scripted && !B.inFight;      // 教學的說明階段：沒有回合

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228083706" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261228194349" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -82,6 +82,7 @@
       if (this.leaving) return;          // 已經在走了（只走一次、只結算一次）
       try { R.Stars?.travel(trip.world, to); } catch (e) { console.error(e); }      // 星空圖：這條星線走過了
       try { R.Bounty?.onLeave?.(trip); } catch (e) { console.error(e); }          // 任務「完成幾個時空的正規化後離開」（js/bounty.js）
+      try { const adv = R.Adventure?.get(); if (adv) { adv.visited = [...new Set([...(adv.visited || []), trip.world, to])]; R.Adventure.save(adv); } } catch (e) { console.error(e); }      // 結算動畫：這輪冒險到過的時空（js/settle.js）
       const CM = R.Commissions, P = R.Profile, s = this.settleHere(trip, run);
       if (!this.isTransit(trip.world) && this.explored(trip)) { const adv = R.Adventure?.get(); if (adv) { adv.sealed = [...new Set([...(adv.sealed || []), trip.world])]; R.Adventure.save(adv); } }      // 正規化完畢並離開：封起來
       const carry = { hp: run.hp, gold: run.gold, items: run.items, defeated: [], picked: [], traps: [], pos: null, cd: {}, drink: run.drink || null, started: run.started || Date.now(), luckUntil: run.luckUntil, soup: run.soup, fullHeal: run.fullHeal || undefined };
