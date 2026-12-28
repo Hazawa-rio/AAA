@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261229032521" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261229033209" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -24,6 +24,8 @@ RPG.CONFIG = {
   //   ＝完美閃避，回賺 refund 點行動點；兩次自己的回合之間最多 max 次（js/battle.js 的 telegraph）
   perfectDodge: { window: 0.22, refund: 2, mvRefund: 150, max: 3 },          // 使用者 12/27：獎勵改成回復 mvRefund 移動條、一輪 3 次（沒有移動條的模式才回 refund 行動點）          // 使用者 12/25：難一點（0.35 → 0.22 秒；預告也不再顯示倒數秒數）
   initiativeDie: 20,    // 行動順序 = 1d20 + 速度，只在第一回合擲一次，之後沿用
+  skillLead: 0.8,       // 使用者 12/29：敵人的招式名比攻擊範圍早出來幾秒（秒）
+  startDelay: 0.7,      // 使用者 12/29：進場轉場結束後，再等幾秒才開始第一個敵人的回合
   aiDelay: 0.55,        // 敵人每個動作之間的停頓（秒），只影響觀感
   slamLeapTime: 0.45,   // 壓制時史萊姆跳到中心點的時間（秒）
   volume: 0.7,

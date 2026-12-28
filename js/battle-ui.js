@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229032521" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229033209" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -2717,8 +2717,7 @@
       ctx.font = "900 15px 'Noto Sans TC', sans-serif"; const w = ctx.measureText(g.text).width + 22;
       ctx.fillStyle = "rgba(255,253,246,.97)"; ctx.strokeStyle = col; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(-w / 2, -15, w, 30, 9); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-6, 15); ctx.lineTo(0, 23); ctx.lineTo(6, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(255,253,246,.97)"; ctx.fillRect(-7, 12, 14, 4);
+      ctx.fillStyle = col; ctx.fillRect(-w / 2 + 6, -9, 4, 18); ctx.fillRect(w / 2 - 10, -9, 4, 18);      // 使用者 12/29：不要對話框的尖角，改成兩側的色條（招式的名牌）
       ctx.fillStyle = "#3a1a10"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(g.text, 0, 1);
       ctx.restore();
     }

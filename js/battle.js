@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229032521" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229033209" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -569,8 +569,16 @@
       } else {
         this.phase = "enemy";
         this.emit({ type: "turn", unit: u });
+        // 使用者 12/29：進場的轉場動畫比較長，敵人先手時來不及反應——等轉場結束再停 cfg.startDelay 秒才開始第一個敵人的回合
+        if (!this._firstTurnDone && !this.realtime) { this._firstTurnDone = true; this.afterReveal().then(() => { if (this.phase !== "over" && !this.dead) this.runEnemyTurn(u); }); return; }
         this.runEnemyTurn(u);
       }
+      this._firstTurnDone = true;
+    }
+    async afterReveal() {
+      const t0 = performance.now();
+      while ((document.documentElement.classList.contains("rpg-cover") || R.Trans?.outing) && performance.now() - t0 < 4000) await this.wait(0.1);      // 轉場還在播
+      await this.wait(this.cfg.startDelay ?? 0.7);
     }
 
     // 區域效果以「放置者自己的回合」計算，放下的那一回合不算
@@ -1308,7 +1316,7 @@
       const s = String(text).replace(new RegExp("^" + String(u.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*的"), "").replace(/^「|」$/g, "").trim();
       const t = performance.now();
       if (u._tag && u._tag.text === s && t < u._tag.until) { u._tag.until = t + sec * 1000; return; }
-      u._tag = { text: s, t0: t, until: t + sec * 1000 };
+      u._tag = { text: s, t0: t, until: t + (sec + (this.cfg.skillLead ?? 0.8)) * 1000 };      // 多留 skillLead 秒（招式名先出來）
       this.emit();
     }
     // ---------- 預告攻擊 ----------
@@ -1319,7 +1327,12 @@
     // once：同一招好幾個範圍共用的物件（{ hit: false }）——其中一個打中玩家之後，其他的不再打玩家（例如一排落點、十字交叉點）
     async telegraph(owner, t, { base, sound, label, missText, hitText, mult = 1, onHit, onAny, noDamage, quiet, once } = {}) {
       t.owner = owner;
-      if (owner && owner.team !== "player" && label) this.skillTag(owner, label);      // 敵人的招式名顯示在頭上
+      if (owner && owner.team !== "player" && label) {
+        this.skillTag(owner, label);      // 敵人的招式名顯示在頭上
+        // 使用者 12/29：招式名要比攻擊早出來——新的招式名出現後，先等 cfg.skillLead 秒才出現攻擊範圍
+        const lead = (this.cfg.skillLead ?? 0.8) * 1000 - (performance.now() - (owner._tag?.t0 || 0));
+        if (lead > 30 && !this.realtime) { await this.wait(lead / 1000); if (this.dead || this.phase === "over" || !owner.alive) return false; }
+      }
       t.total = t.reaction;
       t.deadline = performance.now() + t.reaction * 1000;
       this.threats.push(t);
