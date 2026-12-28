@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261228211230" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261228214233" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）
@@ -59,7 +59,404 @@ RPG.Data.add("yokai", {
       "rokuro": { "name": "轆轤首", "face": "首", "color": "#7a4a8a", "lines": ["（脖子慢慢伸長，從屋簷上探下頭來）晚安呀。", "從這麼高的地方，看得到整條坂道的燈呢。"] }
     }
   },
-  "enemies": {},
-  "kits": {},
-  "groups": {}
+  "// teito": "#DT19200 百鬼夜行的帝都：百鬼夜行的遊戲（數值暫定；台詞 Claude 寫的）",
+  "teito": {
+    "speed": 62,
+    "warn": 1300,
+    "look": 2200,
+    "slotR": 110,
+    "strayMax": 2.5,
+    "foxGive": "喲，人類的孩子。想看百鬼夜行？那就戴上這個吧——只要不被見越入道大人發現，大家都會把你當成自己人。記住：跟緊你的位置，見越入道大人回頭的時候，一動也不要動。",
+    "foxAgain": "再試一次？狐面還戴著吧。記住，跟緊位置，回頭的時候不要動。",
+    "foxDone": "走完全程的人類，你是這一百年來的第一個呢。",
+    "caught": "「……那張狐面底下，是人類的味道。」",
+    "caughtMove": "見越入道回頭的時候，你動了。",
+    "caughtStray": "你離開了自己的位置，隊伍裡空了一格。",
+    "afterCaught": "見越入道慢慢縮回了脖子：「……身手不錯。下次，就讓你走到最後吧。」隊伍已經回到神社前重新集合了。",
+    "win": "隊伍回到了神社前。見越入道低頭看著你，伸長的脖子慢慢縮了回去：「走完全程了啊……好吧，今晚就當你是我們的一員。」妖怪們把一盞提燈塞到你手裡。"
+  },
+  "// oeyama": "#OE09900 酒吞童子的大江山：比酒量（數值暫定；台詞 Claude 寫的）",
+  "oeyama": {
+    "invite": "喔？人類的客人啊。來得正好，一個人喝酒正無聊呢。坐下來，跟我比酒量——你贏了，我就乖乖認輸；你輸了嘛……哈哈，就陪我打一場！",
+    "start": "好！第一杯！別灑出來啊！",
+    "good": [
+      "不錯嘛！再來！",
+      "喔喔，喝得挺爽快的！",
+      "哈哈，這一杯我也乾了！"
+    ],
+    "perfect": [
+      "漂亮！這才叫喝酒！",
+      "……你這傢伙，是不是偷偷練過？",
+      "好酒量！我的臉都熱起來了！"
+    ],
+    "miss": [
+      "哈哈哈！嗆到了吧！",
+      "喂喂，酒都灑到衣服上了！",
+      "這樣就不行了？人類真是弱啊！"
+    ],
+    "lose": "哈哈哈哈！倒了倒了！說好的——輸了就陪我打一場！拿起武器吧，讓我醒醒酒！",
+    "winDrink": "……嗝。不、不行了……天花板在轉……好吧，我認輸。人類，你是第一個在酒量上贏過我的傢伙。這個葫蘆給你，以後想喝酒就來大江山吧。",
+    "winFight": "呼……哈哈哈！好久沒打得這麼痛快了！酒也醒了，架也打夠了——今晚算你贏。這個葫蘆給你，下次再來陪我喝！",
+    "done": "嗝……再、再來一杯……（酒吞童子已經醉得站不起來了）"
+  },
+  "enemies": {
+    "ykChochin": {
+      "name": "提燈小鬼",
+      "ai": "slime",
+      "color": "#e8902a",
+      "hp": 120,
+      "atk": 20,
+      "df": 5,
+      "spd": 10,
+      "ap": 3,
+      "r": 26
+    },
+    "ykKasa": {
+      "name": "唐傘妖怪",
+      "ai": "wolf",
+      "color": "#c84a3a",
+      "hp": 100,
+      "atk": 21,
+      "df": 4,
+      "spd": 16,
+      "ap": 3,
+      "r": 24
+    },
+    "ykHitotsume": {
+      "name": "一目小僧",
+      "ai": "wolf",
+      "color": "#4a6aa8",
+      "hp": 130,
+      "atk": 22,
+      "df": 6,
+      "spd": 12,
+      "ap": 3,
+      "r": 26
+    },
+    "ykOnibi": {
+      "name": "鬼火",
+      "ai": "slime",
+      "color": "#7ad8f0",
+      "hp": 90,
+      "atk": 24,
+      "df": 2,
+      "spd": 14,
+      "ap": 3,
+      "r": 20,
+      "fly": true
+    },
+    "ykMikoshi": {
+      "name": "見越入道",
+      "ai": "bossKit",
+      "color": "#5a4a3a",
+      "hp": 1800,
+      "atk": 30,
+      "df": 10,
+      "spd": 10,
+      "ap": 4,
+      "r": 40,
+      "bigBar": true
+    },
+    "ykOni": {
+      "name": "大江山的赤鬼",
+      "ai": "wolf",
+      "color": "#c83a2a",
+      "hp": 220,
+      "atk": 28,
+      "df": 10,
+      "spd": 11,
+      "ap": 3,
+      "r": 30
+    },
+    "ykAoOni": {
+      "name": "大江山的青鬼",
+      "ai": "wolf",
+      "color": "#3a5ac8",
+      "hp": 200,
+      "atk": 26,
+      "df": 12,
+      "spd": 12,
+      "ap": 3,
+      "r": 30
+    },
+    "ykShuten": {
+      "name": "酒吞童子",
+      "ai": "bossKit",
+      "color": "#a8202a",
+      "hp": 3200,
+      "atk": 36,
+      "df": 12,
+      "spd": 12,
+      "ap": 5,
+      "r": 40,
+      "bigBar": true
+    }
+  },
+  "kits": {
+    "ykMikoshi": {
+      "help": "伸長的脖子：身邊一大圈（跑出去）；俯視：一根一根跟著你落下的影子；百鬼的隊伍：橫跨全場的平行長條（站縫隙）；叫提燈小鬼；生命剩一半「見越した！」清掉半個場地",
+      "keep": 260,
+      "moves": [
+        {
+          "use": "spin",
+          "name": "伸長的脖子",
+          "radius": 240,
+          "ap": 2,
+          "cd": 1,
+          "base": 20,
+          "reaction": 1.0
+        },
+        {
+          "use": "follow",
+          "name": "俯視",
+          "n": 5,
+          "gap": 0.42,
+          "radius": 70,
+          "ap": 2,
+          "cd": 0,
+          "base": 11,
+          "reaction": 0.8
+        },
+        {
+          "use": "lanes",
+          "name": "百鬼的隊伍",
+          "width": 46,
+          "gap": 125,
+          "ap": 2,
+          "cd": 1,
+          "base": 18,
+          "reaction": 1.1
+        },
+        {
+          "use": "half",
+          "name": "見越した！",
+          "p2": true,
+          "margin": 90,
+          "ap": 2,
+          "cd": 2,
+          "base": 24,
+          "reaction": 1.3
+        },
+        {
+          "use": "call",
+          "kind": "ykChochin",
+          "ap": 2,
+          "max": 3,
+          "n": 2,
+          "line": "（隊伍裡的提燈一個一個轉過頭來）"
+        }
+      ],
+      "phase2": {
+        "line": "……你不是我們的人。",
+        "ap": 1
+      }
+    },
+    "ykShuten": {
+      "help": "大太刀：直線砍過來（往旁邊躲）；鬼的酒宴：一圈酒瓶砸在你周圍；醉拳：身邊一大圈；鬼火：一根一根跟著你落下；叫赤鬼、青鬼；生命剩一半「大江山的鬼神」清掉半個場地",
+      "keep": 220,
+      "moves": [
+        {
+          "use": "line",
+          "name": "大太刀",
+          "dash": true,
+          "ap": 2,
+          "cd": 0,
+          "range": 620,
+          "length": 560,
+          "width": 110,
+          "base": 26,
+          "reaction": 0.95,
+          "sound": "sounds/ilshu-slash-strong.mp3",
+          "words": [
+            "（酒吞童子把酒葫蘆一甩，拔出了大太刀）"
+          ]
+        },
+        {
+          "use": "rain",
+          "name": "鬼的酒宴",
+          "pattern": "around",
+          "n": 7,
+          "radius": 70,
+          "spread": 230,
+          "stagger": 0.1,
+          "ap": 2,
+          "cd": 1,
+          "base": 14,
+          "reaction": 1.0
+        },
+        {
+          "use": "spin",
+          "name": "醉拳",
+          "radius": 230,
+          "ap": 2,
+          "cd": 1,
+          "base": 24,
+          "reaction": 1.0
+        },
+        {
+          "use": "follow",
+          "name": "鬼火",
+          "n": 5,
+          "gap": 0.42,
+          "radius": 70,
+          "ap": 2,
+          "cd": 1,
+          "base": 13,
+          "reaction": 0.8
+        },
+        {
+          "use": "half",
+          "name": "大江山的鬼神",
+          "p2": true,
+          "margin": 90,
+          "ap": 2,
+          "cd": 2,
+          "base": 30,
+          "reaction": 1.3
+        },
+        {
+          "use": "call",
+          "kind": "ykOni",
+          "ap": 2,
+          "max": 2,
+          "n": 1,
+          "line": "「喂——再拿酒來！順便來兩個陪他玩玩！」"
+        },
+        {
+          "use": "call",
+          "kind": "ykAoOni",
+          "ap": 2,
+          "max": 2,
+          "n": 1,
+          "p2": true,
+          "line": "（青鬼也提著狼牙棒走出來了）"
+        }
+      ],
+      "phase2": {
+        "line": "哈哈哈！好久沒有這麼痛快了——酒醒了，認真打吧！",
+        "ap": 1
+      }
+    }
+  },
+  "groups": {
+    "dtChochin": {
+      "name": "帝都的提燈小鬼",
+      "ground": "teito",
+      "xp": 260,
+      "list": [
+        [
+          "ykChochin",
+          470,
+          170
+        ],
+        [
+          "ykChochin",
+          810,
+          170
+        ],
+        [
+          "ykOnibi",
+          640,
+          120
+        ]
+      ]
+    },
+    "dtKasa": {
+      "name": "帝都的唐傘妖怪",
+      "ground": "teito",
+      "xp": 260,
+      "list": [
+        [
+          "ykKasa",
+          440,
+          170
+        ],
+        [
+          "ykKasa",
+          840,
+          170
+        ],
+        [
+          "ykHitotsume",
+          640,
+          140
+        ]
+      ]
+    },
+    "dtCaught": {
+      "name": "被識破了——見越入道",
+      "ground": "teito",
+      "xp": 1400,
+      "boss": true,
+      "list": [
+        [
+          "ykMikoshi",
+          640,
+          170
+        ],
+        [
+          "ykChochin",
+          440,
+          200
+        ],
+        [
+          "ykChochin",
+          840,
+          200
+        ]
+      ]
+    },
+    "oeOni": {
+      "name": "大江山的鬼",
+      "ground": "oeyama",
+      "xp": 460,
+      "list": [
+        [
+          "ykOni",
+          470,
+          170
+        ],
+        [
+          "ykAoOni",
+          810,
+          170
+        ]
+      ]
+    },
+    "oeOni3": {
+      "name": "大江山的鬼群",
+      "ground": "oeyama",
+      "xp": 620,
+      "list": [
+        [
+          "ykOni",
+          420,
+          170
+        ],
+        [
+          "ykAoOni",
+          640,
+          130
+        ],
+        [
+          "ykOni",
+          860,
+          170
+        ]
+      ]
+    },
+    "oeShuten": {
+      "name": "酒吞童子",
+      "ground": "oeyamaHall",
+      "xp": 3200,
+      "boss": true,
+      "list": [
+        [
+          "ykShuten",
+          640,
+          170
+        ]
+      ]
+    }
+  }
 });
