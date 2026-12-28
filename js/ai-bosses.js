@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261228214233" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/ai-bosses.js": "20261228234242" });
 // Boss 的差異化打法（使用者 12/25：遊戲流程裡遇得到、但攻擊模式單一、重複性高的 Boss，改變戰鬥方式，讓 Boss 之間有差異）
 //   原本二十幾隻 Boss 共用 R.AI.captain（橫掃＋直線射擊＋叫小弟）。現在每隻 Boss 有自己的一組招式（js/data/boss-kits.js），
 //   這裡是共用的招式積木＋出招的 AI（ai: "bossKit"，有招式表的 Boss 會自動換成這個 AI）
@@ -230,6 +230,7 @@
   // 招式能不能用
   function usable(b, u, M, d) {
     if (u.ap < (M.ap || 0)) return false;
+    if (MOVES[M.use]?.usable && !MOVES[M.use].usable(b, u, M, d)) return false;      // 外掛的招式自己判斷能不能用（例如酒吞童子的喝酒）
     if ((u.state.cd?.[M.id] || 0) > 0) return false;
     if (M.p2 && !u.state.p2) return false;
     if (M.p1 && u.state.p2) return false;          // p1：只有第一階段用（例如魔王和燭台融合之後換一套招式）

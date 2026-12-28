@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228214233" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261228234242" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -312,7 +312,7 @@
       document.querySelectorAll("#result a.back").forEach((el) => { el.href = "tavern.html"; el.textContent = "回到酒館"; el.addEventListener("click", (e) => { if (R.Trans) { e.preventDefault(); R.Trans.washBack(); } }); });
       return;
     }
-    run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now() };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）
+    run.lastBattle = { result: B.result, room: ROOM, variant: ROOMDEF.variant, quest: QS.get("quest"), at: Date.now(), sakeWin: !!(B.sake && B.sake.mine >= (B.sake.need || 8) && !B.sake.over) };     // 時空的玩法用得到（例如狼人排隊：嚇跑的是哪一隻）
     t.lastResult = msg;
     if (chainNext) run.pendingBattle = chainNext.url;        // 連續戰鬥：下一場也要打完
     R.Profile.setTrip(t);

@@ -1,10 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/oe09900.js": "20261228214233" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/oe09900.js": "20261228234242" });
 // #OE09900 酒吞童子的大江山（日式妖怪・A；使用者 12/28）：地圖在 js/maps/oe09900.js
-//   正規化＝陪妖怪玩（使用者選的）：坐到酒吞童子對面「比酒量」——
-//     每一杯：指針在酒量條上來回擺，按「喝！」的時候停在綠色的地方＝穩穩喝下（酒吞的醉意上升得比你多），停在外面＝嗆到（你的醉意大漲）
-//     越後面的杯子越大：綠色越窄、指針越快。你的醉意到 100＝比輸；喝完 5 杯還沒倒＝酒吞認輸（正規化）
-//     比輸了：「哈哈哈！輸了就陪我打一場！」→ 和酒吞童子打（oeShuten），打贏也算正規化
-//   兩種結局都拿到寶物「酒吞童子的酒葫蘆」
+//   正規化＝陪妖怪玩（使用者選的）：點酒吞童子直接開戰（使用者 12/28），戰鬥本身就是比酒量（像酒神的餐宴）——
+//     場上有酒盅，玩家走上去就喝，酒吞童子也會去喝（js/yokai.js 的 sakeRoom、MOVES.drink）；
+//     玩家先喝滿＝贏（他認輸）；酒吞先喝滿＝他喝開了，只能把他打倒。兩種打贏都算正規化，拿到寶物「酒吞童子的酒葫蘆」
 (function () {
   const R = (window.RPG = window.RPG || {});
   R.WorldHooks = R.WorldHooks || {};
@@ -19,7 +17,7 @@
     const LB = run.lastBattle;
     if (LB && LB.room === "ykField" && LB.variant === "oeShuten" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at;
-      if (LB.result === "win" && !q.won) win(D.winFight);
+      if (LB.result === "win" && !q.won) win(LB.sakeWin ? D.winDrink : D.winFight);
       save();
     }
     function win(text) {
@@ -28,55 +26,6 @@
       if (R.Items?.LIST?.ykGourd) { const g = R.Items.give(api.CH.id, "ykGourd"); loot = "<br><br>" + esc(g.ok ? `得到寶物：${R.Items.LIST.ykGourd.name}` : g.text); }
       save(); setTimeout(() => api.dlg("酒吞童子", who, esc(text || "") + loot, "", "", true), 500);
     }
-    // ===== 比酒量（R.BoardUI）=====
-    const CUPS = D.cups || [{ zone: 0.34, speed: 0.9 }, { zone: 0.28, speed: 1.1 }, { zone: 0.22, speed: 1.35 }, { zone: 0.17, speed: 1.6 }, { zone: 0.13, speed: 1.9 }];
-    let G = null;
-    function contest() {
-      if (q.won) { api.dlg("酒吞童子", who, esc(D.done || "")); return; }
-      q.tries = (q.tries || 0) + 1; save();
-      G = { cup: 0, mine: 0, his: 0, t0: performance.now(), raf: 0, busy: false };
-      render(D.start || "");
-    }
-    function render(msg) {
-      const c = CUPS[G.cup], z0 = 0.5 - c.zone / 2;
-      R.BoardUI.open(api, { title: "比酒量", theme: "felt", who, text: esc(msg),
-        body: `<div style="display:flex;flex-direction:column;gap:12px;padding:4px 2px">
-          <div style="display:flex;justify-content:space-between;font-weight:900"><span>第 ${G.cup + 1} / ${CUPS.length} 杯</span><span>${"●".repeat(G.cup)}${"○".repeat(CUPS.length - G.cup)}</span></div>
-          ${bar("你的醉意", G.mine, "#e8902a")}${bar("酒吞童子的醉意", G.his, "#c8302a")}
-          <div id="oeMeter" style="position:relative;height:38px;border-radius:19px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:6px">
-            <div style="position:absolute;top:0;bottom:0;left:${z0 * 100}%;width:${c.zone * 100}%;background:rgba(90,200,120,.75)"></div>
-            <div id="oeNeedle" style="position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;left:0%;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff"></div>
-          </div>
-          <button type="button" class="primary" id="oeDrink" style="align-self:center;padding:10px 44px;font-size:18px">喝！</button>
-        </div>`, foot: `<small>指針停在綠色的地方＝穩穩喝下。你的醉意到 100 就輸了；喝完 ${CUPS.length} 杯還沒倒，酒吞童子就認輸。</small>` });
-      const needle = document.getElementById("oeNeedle"), btn = document.getElementById("oeDrink");
-      if (!needle || !btn) return;
-      cancelAnimationFrame(G.raf);
-      const step = (now) => { if (!document.body.contains(needle)) return; const t = (now - G.t0) / 1000 * c.speed; G.pos = 0.5 + 0.5 * Math.sin(t * Math.PI); needle.style.left = (G.pos * 100) + "%"; G.raf = requestAnimationFrame(step); };
-      G.raf = requestAnimationFrame(step);
-      btn.addEventListener("click", () => drink(c));
-    }
-    const bar = (label, v, col) => `<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${label}</span><span>${Math.round(v)} / 100</span></div><div style="height:12px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden"><div style="height:100%;width:${Math.min(100, v)}%;background:${col}"></div></div></div>`;
-    function drink(c) {
-      if (G.busy) return; G.busy = true; cancelAnimationFrame(G.raf);
-      const off = Math.abs((G.pos ?? 0.5) - 0.5), good = off <= c.zone / 2, perfect = off <= c.zone / 6;
-      api.sfx?.("sounds/slime-move.mp3");
-      if (good) { G.his += perfect ? 26 : 20; G.mine += perfect ? 6 : 10; }
-      else { G.mine += 24 + Math.round(off * 30); G.his += 12; }
-      const line = good ? (perfect ? D.perfect : D.good) : D.miss;
-      G.cup++;
-      setTimeout(() => {
-        G.busy = false; G.t0 = performance.now();
-        if (G.mine >= 100) return lose();
-        if (G.cup >= CUPS.length || G.his >= 100) { api.closePanel?.(); return win(D.winDrink); }
-        render(pick(line));
-      }, 450);
-    }
-    function lose() {
-      api.closePanel?.();
-      api.dlg("酒吞童子", who, esc(D.lose || ""), `<button type="button" class="primary" data-act="oeFight">應戰</button>`, "", true);
-    }
-    const pick = (a) => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a || "");
 
     function drawFloor(now, x0, y0) {
       ctx.fillStyle = "#1a1620"; ctx.fillRect(x0 - 100, y0 - 100, 1480, 920);
@@ -120,12 +69,10 @@
       drawFloor, draw, drawEnemy,
       click(p) {
         const S = MAP.shuten;
-        if (Math.hypot(p.x - S.x, p.y - S.y) < 60) { api.goTo({ x: S.x, y: S.y + 60 }, { type: "hook", reach: 20, fn: () => { if (q.won) return api.dlg("酒吞童子", who, esc(D.done || "")); api.dlg("酒吞童子", who, esc(D.invite || ""), `<button type="button" class="primary" data-act="oeDrinkStart">坐下來比</button><button type="button" class="ghost" data-close>先不要</button>`, "", true); } }); return true; }
+        if (Math.hypot(p.x - S.x, p.y - S.y) < 60) { api.goTo({ x: S.x, y: S.y + 60 }, { type: "hook", reach: 20, fn: () => { if (q.won) return api.dlg("酒吞童子", who, esc(D.done || "")); api.toast(D.invite || ""); setTimeout(() => api.ambushBattle("oeShuten"), 400); } }); return true; }      // 使用者 12/28：直接進入戰鬥（比酒量在戰鬥裡）
         return false;
       },
       act(a) {
-        if (a === "oeDrinkStart") { api.closePanel?.(); setTimeout(contest, 120); return true; }
-        if (a === "oeFight") { api.closePanel?.(); setTimeout(() => api.ambushBattle("oeShuten"), 150); return true; }
         return false;
       },
       mini(dot) { dot(MAP.shuten.x, MAP.shuten.y, 6, q.won ? "#8a8a8a" : "#c8302a"); },

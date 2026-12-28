@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261228214233" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261228234242" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -222,6 +222,71 @@
       variants[k] = { name: G0.name, desc: G0.name, ground: G0.ground, xp: G0.xp, gold: G0.boss ? [120, 180] : [24, 44], playerStart: { x: 640, y: 600 }, wave: G0.list.map(([kind, x, y]) => ({ kind, x, y })), help: kinds.map((e) => `<b>${E[e].name}</b>：${helpOf(e)}`).join("<br>") };
       if (G0.boss) { variants[k].retreat = null; variants[k].bgm = "sounds/boss-bgm.mp3"; }
     }
+    // ===== 酒吞童子的酒宴（使用者 12/28：比酒量弄得像酒神的戰鬥，雙方都能和場上的酒盅互動）=====
+    //   場上一直有 SAKE.cups 個酒盅；玩家走到酒盅上就喝掉（回一點生命、醉了腳步會晃），酒吞童子也會走去喝（MOVES.drink；回生命）
+    //   先喝滿 SAKE.need 杯的人贏：玩家先＝直接勝利；酒吞先＝「喝開了」（攻擊上升、酒盅收掉），只能把他打倒
+    const SAKE = Object.assign({ need: 8, cups: 4, r: 26, heal: 0.06, bossHeal: 0.04, rage: 1.3 }, D.sake || {});
+    const pour = (b) => {
+      let s0 = null;
+      for (let i = 0; i < 14; i++) {
+        const c = b.randomFreeSpot?.(SAKE.r, 60) || { x: 200 + Math.random() * 880, y: 200 + Math.random() * 380 };
+        s0 = c;
+        if (b.sake.cups.every((q) => Math.hypot(q.x - c.x, q.y - c.y) > 140) && b.units.every((u) => !u.alive || Math.hypot(u.x - c.x, u.y - c.y) > 110)) break;
+      }
+      b.sake.cups.push({ x: s0.x, y: s0.y, t: performance.now() });
+    };
+    function drinkCup(b, u, c, mine) {
+      const S = b.sake; S.cups = S.cups.filter((q) => q !== c);
+      const n = mine ? ++S.mine : ++S.his;
+      b.emit({ type: "sfx", sound: "sounds/microwave-done.mp3" });
+      b.emit({ type: "buff", unit: u, text: `第 ${n} 杯！`, color: "#a8202a" });
+      const amt = Math.round(u.maxHp * (mine ? SAKE.heal : SAKE.bossHeal)); u.hp = Math.min(u.maxHp, u.hp + amt); if (amt) b.emit({ type: "heal", unit: u, amount: amt });
+      b.say(mine ? `${u.name} 一口喝乾——第 ${n} 杯！` : `酒吞童子：「好酒！」（第 ${n} 杯）`);
+      if (mine && n >= SAKE.need && !S.over) { const sh = b.units.find((x) => x.kind === "ykShuten"); b.say("酒吞童子打了個大嗝，咚地一聲坐倒在地：「……嗝。我、我認輸……」"); if (sh) b.onDeath(sh); b.finish("win", "喝贏了酒吞童子！"); return; }
+      if (!mine && n >= SAKE.need && !S.over) {
+        S.over = true; S.cups = []; u.state.sakeRage = true; u.atk = Math.round(u.atk * SAKE.rage);
+        b.skillTag?.(u, "喝開了！"); b.say("酒吞童子把酒盅一摔：「哈哈哈！你輸了！說好的——輸了就陪我打一場！」（酒盅收掉了，只能把他打倒）");
+        return;
+      }
+      if (!S.over) pour(b);
+    }
+    // 酒吞童子的招式「乾杯」：走去最近的酒盅喝掉
+    if (R.AI?.bossKit?.MOVES) R.AI.bossKit.MOVES.drink = Object.assign(async function (b, u, M) {
+      const S = b.sake; if (!S || S.over || !S.cups.length) { u.ap = Math.max(0, u.ap - 1); return; }
+      const c = S.cups.slice().sort((a, z) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(z.x - u.x, z.y - u.y))[0];
+      b.skillTag?.(u, M.name || "乾杯");
+      for (let k = 0; k < 4 && u.ap > 0 && Math.hypot(c.x - u.x, c.y - u.y) > SAKE.r + u.r; k++) { if (!b.enemyMoveToward(u, c, 4)) break; b.emit(); await b.wait(b.cfg.aiDelay); }
+      if (Math.hypot(c.x - u.x, c.y - u.y) <= SAKE.r + u.r + 6 && S.cups.includes(c)) { b.enemySpend(u, Math.min(u.ap, M.ap || 1)); drinkCup(b, u, c, false); await b.wait(350); }
+    }, { usable: (b) => !!b.sake && !b.sake.over && b.sake.cups.length > 0 });
+    const sakeRoom = {
+      onStart(b) { b.sake = { mine: 0, his: 0, cups: [], over: false, need: SAKE.need }; for (let i = 0; i < SAKE.cups; i++) pour(b); b.say(`酒吞童子舉起大酒杯：「來比酒量！先喝滿 ${SAKE.need} 杯的人贏——要是你輸了，就陪我打一場！」`); },
+      onPlayerMove(b, u) {
+        const S = b.sake; if (!S || S.over) return;
+        if (S.mine >= 3) {      // 醉了：落腳的位置晃開一點（和酒神的餐宴一樣）
+          const a = Math.random() * Math.PI * 2, d = Math.random() * (S.mine - 2) * 9, x = u.x + Math.cos(a) * d, y = u.y + Math.sin(a) * d;
+          if (!b.blocked(u, x, y) && !b.onObstacle?.(u, x, y) && !b.coverHit?.(u, { x, y }, "dash", u.r * 0.85) && x > 30 && y > 30 && x < b.cfg.arena.w - 30 && y < b.cfg.arena.h - 30) { const from = { x: u.x, y: u.y }; u.x = x; u.y = y; b.emit({ type: "leap", unit: u, from, to: { x, y }, duration: 0.25 }); if (d > 12) b.emit({ type: "buff", unit: u, text: "腳步一晃", color: "#a8202a" }); }
+        }
+        const c = S.cups.find((q) => Math.hypot(q.x - u.x, q.y - u.y) <= SAKE.r + 20);
+        if (c) drinkCup(b, u, c, true);
+      },
+      drawRoom(ctx, now, b, H) {
+        const S = b.sake; if (!S) return;
+        for (const c of S.cups) {
+          const k = Math.min(1, (now - c.t) / 400), y = c.y + Math.sin(now / 400 + c.x) * 2;
+          ctx.globalAlpha = k;
+          ctx.fillStyle = "rgba(168,32,42,.18)"; ctx.beginPath(); ctx.arc(c.x, y, SAKE.r + 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1a1210"; ctx.beginPath(); ctx.ellipse(c.x, y + 8, 12, 4, 0, 0, Math.PI * 2); ctx.fill();      // 台
+          ctx.fillStyle = "#a8202a"; ctx.beginPath(); ctx.ellipse(c.x, y, 22, 9, 0, 0, Math.PI); ctx.fill();      // 朱漆的酒盅
+          ctx.fillStyle = "#c8302a"; ctx.beginPath(); ctx.ellipse(c.x, y, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#f4ecd0"; ctx.beginPath(); ctx.ellipse(c.x, y, 17, 5, 0, 0, Math.PI * 2); ctx.fill();      // 清酒
+          ctx.fillStyle = "#e8b04a"; ctx.fillRect(c.x - 6, y - 1, 12, 2);
+          ctx.globalAlpha = 1;
+        }
+        const A = b.cfg.arena;
+        H.label?.(S.over ? `比酒量：酒吞童子喝滿了 ${SAKE.need} 杯——打倒他！` : `比酒量　你 ${S.mine} / ${SAKE.need} 杯　・　酒吞童子 ${S.his} / ${SAKE.need} 杯`, A.w / 2, A.h - 22, S.over ? "#ff8a7a" : "#ffd890", 15);
+      },
+    };
+    if (variants.oeShuten) Object.assign(variants.oeShuten, sakeRoom, { desc: "和酒吞童子比酒量（先喝滿的人贏）" });
     R.CONFIG.rooms.ykField = {
       name: "妖怪的時空", desc: "妖怪的戰鬥", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       drawUnder(ctx, now, B) {
