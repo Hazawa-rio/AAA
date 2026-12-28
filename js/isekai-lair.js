@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228075759" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261228080506" });
 // 劍與魔法的國度：「打 Boss 正規化」的獨立時空共用的做法（使用者 12/28：這個主題多一些打 Boss、打怪的時空，協會的懸賞選項就越多）
 //   R.Isekai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）
 //     設定：name、ground（frost 雪原／cliff 斷崖／arena 競技場）、w／h、arrive、minions（地圖上遊蕩的魔物群）、
@@ -238,13 +238,38 @@
     c.restore();
   }
   IS.candelabra = candelabra;
-  // 魔王：第一階段＝方塊（人形）＋雙角、黑色披風、紅眼；第二階段＝和燭台融合（使用者 12/28），變成草圖那個燭台的樣子
+  // 魔王：第一階段＝方塊（人形）＋雙角、黑色披風、紅眼；第二階段＝和燭台融合的「傳說魔王」（使用者 12/28 的草圖）
   EA.isMaou = function (c, u, p, t) {
     const s = u.r || 44, x = p.x, y = p.y + Math.sin(t / 500) * 2;
     c.save(); if (!u.alive) c.globalAlpha = 0.4;
     if (u.state?.p2) {
-      const g = c.createRadialGradient(x, y, 0, x, y, s * 2.6); g.addColorStop(0, "rgba(120,40,160,.35)"); g.addColorStop(1, "rgba(120,40,160,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 2.6, 0, Math.PI * 2); c.fill();
-      candelabra(c, x, y, s * 1.4, t, { red: true, yellow: true, cyan: true, purple: true }, true);
+      // 傳說魔王（使用者 12/28 的草圖 shots/ref-sj/maou-legend.png）：紫色方塊（金邊）、紅眼，臉上爬滿燭台的銀灰色枝條；
+      //   頭頂兩隻灰色的手臂舉著紅、黃兩根蠟燭，左右兩側是水藍、紫；底下攤開一大片暗紅色的披風
+      const fl = (fx, fy, col, k) => { const f = Math.sin(t / 110 + k) * s * 0.05; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 16; c.beginPath(); c.moveTo(fx - s * 0.09, fy); c.quadraticCurveTo(fx - s * 0.12 + f, fy - s * 0.3, fx + f, fy - s * 0.5); c.quadraticCurveTo(fx + s * 0.12 + f, fy - s * 0.3, fx + s * 0.09, fy); c.closePath(); c.fill(); c.shadowBlur = 0; };
+      const g = c.createRadialGradient(x, y, 0, x, y, s * 2.8); g.addColorStop(0, "rgba(120,40,160,.32)"); g.addColorStop(1, "rgba(120,40,160,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, s * 2.8, 0, Math.PI * 2); c.fill();
+      // 披風：往兩邊攤開、下襬尖尖的暗紅色，上面有一道道的褶痕
+      const cy = y + s * 0.55, wv = Math.sin(t / 500) * s * 0.05;
+      c.fillStyle = "#6a0a1a"; c.beginPath(); c.moveTo(x - s * 2.3, cy - s * 0.05 + wv); c.quadraticCurveTo(x - s * 1.2, cy - s * 0.35, x - s * 0.5, cy - s * 0.15); c.lineTo(x + s * 0.5, cy - s * 0.15); c.quadraticCurveTo(x + s * 1.3, cy - s * 0.35, x + s * 2.4, cy + wv);
+      c.quadraticCurveTo(x + s * 1.6, cy + s * 0.55, x + s * 0.2, cy + s * 0.75); c.lineTo(x, cy + s * 0.95); c.lineTo(x - s * 0.25, cy + s * 0.75); c.quadraticCurveTo(x - s * 1.6, cy + s * 0.6, x - s * 2.3, cy - s * 0.05 + wv); c.closePath(); c.fill();
+      c.strokeStyle = "#3a0410"; c.lineWidth = 2; for (let k = -9; k <= 9; k++) { if (Math.abs(k) < 2) continue; const bx = x + k * s * 0.22; c.beginPath(); c.moveTo(bx, cy - s * 0.02 - Math.abs(k) * 0.005 * s); c.lineTo(bx + k * s * 0.015, cy + s * (0.45 - Math.abs(k) * 0.03)); c.stroke(); }
+      // 手臂：頭頂兩隻（紅、黃），左右兩隻短的（水藍、紫）
+      c.strokeStyle = "#8a8a92"; c.lineWidth = s * 0.1; c.lineCap = "round";
+      const arm = (pts) => { c.beginPath(); pts.forEach(([a2, b2], i) => (i ? c.lineTo(x + a2 * s, y + b2 * s) : c.moveTo(x + a2 * s, y + b2 * s))); c.stroke(); };
+      arm([[-0.45, -0.75], [-0.8, -1.2], [-0.95, -1.95]]); arm([[0.45, -0.75], [0.8, -1.2], [0.92, -1.95]]);
+      arm([[-0.85, 0.35], [-1.05, 0.3], [-1.12, 0.05]]); arm([[0.85, 0.35], [1.05, 0.3], [1.12, 0.05]]);
+      c.fillStyle = "#c8c8cc"; for (const [cx2, cy2] of [[-0.95, -1.95], [0.92, -1.95], [-1.12, 0.05], [1.12, 0.05]]) c.fillRect(x + cx2 * s - s * 0.07, y + cy2 * s - s * 0.1, s * 0.14, s * 0.12);
+      fl(x - 0.95 * s, y - 2.05 * s, CANDLE.red, 0); fl(x + 0.92 * s, y - 2.05 * s, CANDLE.yellow, 1); fl(x - 1.12 * s, y - 0.05 * s, CANDLE.cyan, 2); fl(x + 1.12 * s, y - 0.05 * s, CANDLE.purple, 3);
+      // 身體：紫色方塊、金邊
+      IS.rr(c, x - s * 0.85, y - s * 0.85, s * 1.7, s * 1.7, s * 0.25); c.fillStyle = "#9a3aa8"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#f2b02a"; c.stroke();
+      // 臉上的銀灰色枝條（燭台長進了身體）
+      c.lineWidth = s * 0.06; c.strokeStyle = "rgba(200,200,210,.9)";
+      c.beginPath(); c.moveTo(x - s * 0.55, y - s * 0.85); c.quadraticCurveTo(x - s * 0.45, y + s * 0.1, x, y + s * 0.35); c.quadraticCurveTo(x + s * 0.45, y + s * 0.1, x + s * 0.55, y - s * 0.85); c.stroke();
+      c.beginPath(); c.moveTo(x - s * 0.15, y - s * 0.85); c.quadraticCurveTo(x - s * 0.1, y - s * 0.3, x + s * 0.5, y + s * 0.15); c.moveTo(x + s * 0.15, y - s * 0.85); c.quadraticCurveTo(x + s * 0.1, y - s * 0.3, x - s * 0.5, y + s * 0.15); c.stroke();
+      c.strokeStyle = "rgba(140,140,150,.9)"; c.beginPath(); c.moveTo(x - s * 0.7, y + s * 0.2); c.quadraticCurveTo(x, y - s * 0.2, x + s * 0.7, y + s * 0.2); c.moveTo(x, y + s * 0.35); c.lineTo(x, y + s * 1.25); c.stroke();      // 一路長到披風
+      // 紅眼
+      c.fillStyle = "#e8202a"; c.shadowColor = "#ff2a2a"; c.shadowBlur = 10;
+      for (const k of [-1, 1]) { c.beginPath(); c.moveTo(x + k * s * 0.15, y - s * 0.32); c.quadraticCurveTo(x + k * s * 0.3, y - s * 0.48, x + k * s * 0.5, y - s * 0.38); c.quadraticCurveTo(x + k * s * 0.35, y - s * 0.18, x + k * s * 0.15, y - s * 0.32); c.fill(); }
+      c.shadowBlur = 0;
       c.restore(); return;
     }
     c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x, p.y + s * 1.05, s, s * 0.24, 0, 0, Math.PI * 2); c.fill();
@@ -256,7 +281,7 @@
     c.fillStyle = "#c8a040"; c.font = `900 ${Math.round(s * 0.55)}px 'Noto Sans TC',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("魔", x, y + s * 0.3);
     c.restore();
   };
-  EA.isMaou.top = 50;
+  EA.isMaou.top = 100;
 
   // ===== 地面 =====
   function groundOf(kind, c, x0, y0, w, h, now) {
