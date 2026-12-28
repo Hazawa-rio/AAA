@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229032219" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229032521" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -820,7 +820,7 @@ RPG.Data.add("worlds", {
 RPG.Data.add("transit.WI00210", {
   "id": "WI00210",
   "playable": true,
-  "obj": "station",
+  "obj": "bench",
   "chance": 0.15,
   "hint": "一扇鐵捲門，門後傳來輸送帶轟隆隆的聲音",
   "name": "稍等一會",
@@ -835,7 +835,7 @@ RPG.Data.add("transit.WI00210", {
 RPG.Data.add("transit.RT40217", {
   "id": "RT40217",
   "playable": true,
-  "obj": "station",
+  "obj": "travel",
   "chance": 0.15,
   "hint": "一塊被夕陽照成紫紅色的加油站招牌",
   "name": "逸世奇旅",
@@ -850,7 +850,7 @@ RPG.Data.add("transit.RT40217", {
 RPG.Data.add("transit.LQ98741", {
   "id": "LQ98741",
   "playable": true,
-  "obj": "station",
+  "obj": "puddle",
   "chance": 0.12,
   "hint": "一扇磁磚門，門縫底下滲出一點水",
   "name": "碎水",
@@ -865,7 +865,7 @@ RPG.Data.add("transit.LQ98741", {
 RPG.Data.add("transit.HL07777", {
   "id": "HL07777",
   "playable": true,
-  "obj": "station",
+  "obj": "lotto",
   "chance": 0.15,
   "hint": "一扇貼滿彩色彩券的小門，門上的燈泡一閃一閃",
   "name": "歡樂大王的樂透店",
@@ -995,6 +995,7 @@ RPG.Data.add("transit.YR00001", {
 });
 RPG.Data.add("transit.CK00060", {
   "id": "CK00060",
+  "obj": "clock",
   "name": "鐘錶匠的閣樓",
   "kind": "theme",
   "ring": 1.5,
@@ -1090,6 +1091,7 @@ RPG.Data.add("transit.RT00318", {
 });
 RPG.Data.add("transit.LF00000", {
   "id": "LF00000",
+  "obj": "locker",
   "name": "失物招領處",
   "kind": "hub",
   "ring": 2.5,
@@ -1109,6 +1111,7 @@ RPG.Data.add("transit.LF00000", {
 });
 RPG.Data.add("transit.SK00000", {
   "id": "SK00000",
+  "obj": "gate",
   "name": "天際機場",
   "kind": "hub",
   "ring": 3.5,
@@ -1133,6 +1136,7 @@ RPG.Data.add("transit.SK00000", {
 });
 RPG.Data.add("transit.GA00000", {
   "id": "GA00000",
+  "obj": "fishing",
   "name": "夾縫的釣魚台",
   "kind": "rift",
   "ring": 4.5,
@@ -1148,6 +1152,7 @@ RPG.Data.add("transit.GA00000", {
 });
 RPG.Data.add("transit.BH03279", {
   "id": "BH03279",
+  "obj": "placard",
   "name": "沒有人抗議的廣場",
   "kind": "danger",
   "of": "BH03278",
@@ -1216,6 +1221,7 @@ RPG.Data.add("transit.KT33235", {
 });
 RPG.Data.add("transit.HY00002", {
   "id": "HY00002",
+  "obj": "roadsign",
   "name": "逆向車道",
   "kind": "danger",
   "of": "HY00001",
@@ -1232,6 +1238,7 @@ RPG.Data.add("transit.HY00002", {
 });
 RPG.Data.add("transit.WW00002", {
   "id": "WW00002",
+  "obj": "startline",
   "name": "無人區衝刺",
   "kind": "danger",
   "of": "WW00001",
@@ -1247,6 +1254,7 @@ RPG.Data.add("transit.WW00002", {
 });
 RPG.Data.add("transit.GA00001", {
   "id": "GA00001",
+  "obj": "crack",
   "name": "坍縮的夾縫",
   "kind": "danger",
   "of": "GA00000",
@@ -1263,6 +1271,7 @@ RPG.Data.add("transit.GA00001", {
 });
 RPG.Data.add("transit.NP12093", {
   "id": "NP12093",
+  "obj": "scales",
   "name": "審判之路",
   "kind": "danger",
   "of": "NP12091",
@@ -1371,6 +1380,7 @@ RPG.Data.add("transit.SN00513", {
 });
 RPG.Data.add("transit.CO00757", {
   "id": "CO00757",
+  "obj": "cloud",
   "name": "雲層底下",
   "kind": "danger",
   "of": "CO00756",
@@ -1386,6 +1396,7 @@ RPG.Data.add("transit.CO00757", {
 });
 RPG.Data.add("transit.CD02017", {
   "id": "CD02017",
+  "obj": "crate",
   "name": "黑市的倉庫",
   "kind": "gather",
   "of": "CD02016",
@@ -1401,6 +1412,7 @@ RPG.Data.add("transit.CD02017", {
 });
 RPG.Data.add("transit.MM22331", {
   "id": "MM22331",
+  "obj": "minecart",
   "name": "礦井的地下湖",
   "kind": "gather",
   "of": "MM22330",
@@ -1415,6 +1427,7 @@ RPG.Data.add("transit.MM22331", {
 });
 RPG.Data.add("transit.RU20315", {
   "id": "RU20315",
+  "obj": "stonegate",
   "name": "石門的後面",
   "kind": "story",
   "of": "RU20314",
@@ -1430,6 +1443,7 @@ RPG.Data.add("transit.RU20315", {
 });
 RPG.Data.add("transit.WP00717", {
   "id": "WP00717",
+  "obj": "turnstile",
   "name": "打烊後的遊樂園",
   "kind": "rest",
   "of": "WP00716",
@@ -1445,6 +1459,7 @@ RPG.Data.add("transit.WP00717", {
 });
 RPG.Data.add("transit.LG00413", {
   "id": "LG00413",
+  "obj": "furnace",
   "name": "熔爐冷卻之後",
   "kind": "gather",
   "of": "LG00412",
@@ -1460,6 +1475,7 @@ RPG.Data.add("transit.LG00413", {
 });
 RPG.Data.add("transit.LI44445", {
   "id": "LI44445",
+  "obj": "well",
   "name": "後院的古井",
   "kind": "danger",
   "of": "LI44444",
@@ -1475,6 +1491,7 @@ RPG.Data.add("transit.LI44445", {
 });
 RPG.Data.add("transit.LB51727", {
   "id": "LB51727",
+  "obj": "staff",
   "name": "洛比的休息室",
   "kind": "rest",
   "of": "LB51726",
@@ -1490,6 +1507,7 @@ RPG.Data.add("transit.LB51727", {
 });
 RPG.Data.add("transit.HY00001", {
   "id": "HY00001",
+  "obj": "vending",
   "name": "高速公路休息站",
   "kind": "theme",
   "ring": 2.5,
@@ -1507,6 +1525,7 @@ RPG.Data.add("transit.HY00001", {
 });
 RPG.Data.add("transit.AC00001", {
   "id": "AC00001",
+  "obj": "arcade",
   "name": "街機廳",
   "kind": "theme",
   "ring": 2.5,
@@ -1524,6 +1543,7 @@ RPG.Data.add("transit.AC00001", {
 });
 RPG.Data.add("transit.CH00001", {
   "id": "CH00001",
+  "obj": "tv",
   "name": "轉台室",
   "kind": "theme",
   "ring": 3.4,
@@ -1540,6 +1560,7 @@ RPG.Data.add("transit.CH00001", {
 });
 RPG.Data.add("transit.LT00001", {
   "id": "LT00001",
+  "obj": "shelf",
   "name": "文字的圖書館",
   "kind": "theme",
   "ring": 1.7,
@@ -1555,6 +1576,7 @@ RPG.Data.add("transit.LT00001", {
 });
 RPG.Data.add("transit.HP00001", {
   "id": "HP00001",
+  "obj": "autodoor",
   "name": "醫院大廳",
   "kind": "theme",
   "ring": 2.5,
@@ -1591,6 +1613,7 @@ RPG.Data.add("transit.NM00001", {
 });
 RPG.Data.add("transit.FR00001", {
   "id": "FR00001",
+  "obj": "ferry",
   "name": "渡輪碼頭",
   "kind": "theme",
   "ring": 1.5,
@@ -1608,6 +1631,7 @@ RPG.Data.add("transit.FR00001", {
 });
 RPG.Data.add("transit.MU00001", {
   "id": "MU00001",
+  "obj": "frame",
   "name": "博物館",
   "kind": "theme",
   "ring": 2.8,
@@ -1624,6 +1648,7 @@ RPG.Data.add("transit.MU00001", {
 });
 RPG.Data.add("transit.TA00000", {
   "id": "TA00000",
+  "obj": "mirror",
   "name": "酒館的倒影",
   "kind": "post",
   "ring": 2,
@@ -1638,6 +1663,7 @@ RPG.Data.add("transit.TA00000", {
 });
 RPG.Data.add("transit.CR00000", {
   "id": "CR00000",
+  "obj": "arch",
   "name": "時空的走廊",
   "kind": "hub",
   "ring": 4.6,
@@ -1655,6 +1681,7 @@ RPG.Data.add("transit.CR00000", {
 });
 RPG.Data.add("transit.XX00000", {
   "id": "XX00000",
+  "obj": "glitch",
   "name": "混沌時空",
   "kind": "chaos",
   "ring": 6,

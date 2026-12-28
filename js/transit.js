@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229032219" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229032521" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -214,6 +214,93 @@
         case "yong":       // 永® 休息站：白色的自動門＋青色的光條，門上是 永® 的標誌
           c.fillStyle = "#e8eef2"; c.fillRect(x - 40, y - 104, 80, 104); c.fillStyle = ok ? `rgba(80,230,240,${0.5 + 0.3 * Math.sin(t / 300)})` : "#3a4a52"; c.fillRect(x - 32, y - 96, 30, 96); c.fillRect(x + 2, y - 96, 30, 96);
           c.fillStyle = "#1a2a32"; c.fillRect(x - 26, y - 128, 52, 22); c.fillStyle = "#5ae8f0"; c.font = "900 14px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("永®", x, y - 117); break;
+        // ===== 使用者 12/29：每個過渡時空的出口長得不一樣 =====
+        case "bench":      // 稍等一會：公車站牌＋長椅
+          c.fillStyle = "#5a6a7a"; c.fillRect(x + 30, y - 110, 6, 110); c.fillStyle = ok ? "#ffe8a0" : "#3a4a5a"; c.beginPath(); c.arc(x + 33, y - 112, 16, 0, Math.PI * 2); c.fill(); c.fillStyle = "#1a2a3a"; c.font = "900 11px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("等", x + 33, y - 112);
+          c.fillStyle = "#8a6238"; c.fillRect(x - 46, y - 30, 64, 8); c.fillRect(x - 46, y - 50, 64, 6); c.fillStyle = "#3a3a42"; c.fillRect(x - 42, y - 22, 4, 22); c.fillRect(x + 10, y - 22, 4, 22); if (ok) { c.fillStyle = lit; c.globalAlpha *= 0.4; c.fillRect(x - 46, y - 60, 64, 60); c.globalAlpha /= 0.4; } break;
+        case "travel":     // 逸世奇旅：旅行社的門，貼滿了異世界的旅遊海報
+          door(56, 92, "#2a5a8a", "#3a7ab0"); for (const [px, py, pc] of [[x - 52, y - 84, "#e8802a"], [x - 52, y - 54, "#5ac88a"], [x + 40, y - 70, "#c84a8a"]]) { c.fillStyle = pc; c.fillRect(px, py, 12, 18); c.fillStyle = "#fff"; c.fillRect(px + 3, py + 3, 6, 4); }
+          c.fillStyle = "#f4f0e8"; c.fillRect(x - 36, y - 118, 72, 16); c.fillStyle = "#2a5a8a"; c.font = "900 11px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("✈ 逸世奇旅", x, y - 110); break;
+        case "puddle":     // 碎水：地上一灘碎成好幾片的水，倒映著別的天空
+          for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 16 + (i % 3) * 8; c.fillStyle = ok ? `rgba(120,200,255,${0.55 + 0.25 * Math.sin(t / 300 + i)})` : "rgba(60,80,100,.8)"; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y - 6 + Math.sin(a) * r * 0.4); c.lineTo(x + Math.cos(a + 0.7) * (r + 14), y - 6 + Math.sin(a + 0.7) * (r + 14) * 0.4); c.lineTo(x + Math.cos(a + 0.3) * 6, y - 6 + Math.sin(a + 0.3) * 3); c.closePath(); c.fill(); }
+          c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y - 6, 44, 16, 0, 0, Math.PI * 2); c.stroke(); break;
+        case "lotto":      // 樂透店：金色的門，門上一圈跑馬燈
+          door(60, 94, "#a87a1a", "#f2c040"); for (let i = 0; i < 12; i++) { const on = ok && (Math.floor(t / 150) + i) % 3 === 0; c.fillStyle = on ? "#fff4a0" : "#8a5a10"; c.beginPath(); c.arc(x - 36 + (i % 6) * 14.4, i < 6 ? y - 104 : y - 4, 3, 0, Math.PI * 2); c.fill(); }
+          c.fillStyle = "#e8402a"; c.font = "900 16px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("★", x, y - 60); break;
+        case "clock":      // 鐘錶匠的閣樓：一座落地鐘，鐘擺的小門開著
+          c.fillStyle = "#5a3a1e"; c.fillRect(x - 26, y - 130, 52, 130); c.fillStyle = "#f4ecd8"; c.beginPath(); c.arc(x, y - 104, 18, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#1a1a1a"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 104); c.lineTo(x + Math.cos(t / 900) * 12, y - 104 + Math.sin(t / 900) * 12); c.moveTo(x, y - 104); c.lineTo(x, y - 116); c.stroke();
+          c.fillStyle = lit; c.fillRect(x - 16, y - 78, 32, 70); c.strokeStyle = "#c8a24a"; c.lineWidth = 3; const sw = Math.sin(t / 400) * 10; c.beginPath(); c.moveTo(x, y - 78); c.lineTo(x + sw, y - 24); c.stroke(); c.fillStyle = "#c8a24a"; c.beginPath(); c.arc(x + sw, y - 22, 6, 0, Math.PI * 2); c.fill(); break;
+        case "locker":     // 失物招領處：一格開著的置物櫃，掛著招領的牌子
+          c.fillStyle = "#7a8a92"; c.fillRect(x - 40, y - 110, 80, 110); c.strokeStyle = "#5a6a72"; c.lineWidth = 2; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x - 40, y - 110 + i * 27.5); c.lineTo(x + 40, y - 110 + i * 27.5); c.stroke(); } c.beginPath(); c.moveTo(x, y - 110); c.lineTo(x, y); c.stroke();
+          c.fillStyle = lit; c.fillRect(x - 36, y - 52, 32, 24); c.fillStyle = "#f4ecd8"; c.fillRect(x + 6, y - 46, 26, 14); c.fillStyle = "#c8302a"; c.font = "700 9px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("招領", x + 19, y - 39); break;
+        case "gate":       // 天際機場：登機門，上面亮著航班的牌子
+          door(66, 96, "#c8ccd4", "#e8ecf2"); c.fillStyle = "#1a2a3a"; c.fillRect(x - 44, y - 126, 88, 20); c.fillStyle = ok ? "#ffb830" : "#5a6a7a"; c.font = "700 11px monospace"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(ok ? "BOARDING" : "CLOSED", x, y - 116); break;
+        case "fishing":    // 夾縫的釣魚台：一根木樁、一盞漁火、水面上一圈漣漪
+          c.strokeStyle = ok ? `rgba(160,220,255,${0.5 + 0.3 * Math.sin(t / 300)})` : "rgba(80,100,120,.7)"; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const k = ((t / 1800 + i / 3) % 1); c.save(); c.globalAlpha *= 1 - k; c.beginPath(); c.ellipse(x, y - 4, 14 + k * 40, 5 + k * 14, 0, 0, Math.PI * 2); c.stroke(); c.restore(); }
+          c.fillStyle = "#5a3a22"; c.fillRect(x - 40, y - 80, 8, 80); c.fillStyle = ok ? "#ffb048" : "#6a4a2a"; c.beginPath(); c.ellipse(x - 36, y - 88, 8, 10, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#2a1a10"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 32, y - 76); c.quadraticCurveTo(x - 10, y - 90, x, y - 6); c.stroke(); break;
+        case "placard":    // 沒有人抗議的廣場：插在地上的空白抗議牌
+          c.fillStyle = "#8a6238"; c.fillRect(x - 3, y - 70, 6, 70); c.fillStyle = ok ? "#fffbe8" : "#a8a49a"; c.fillRect(x - 36, y - 118, 72, 52); c.strokeStyle = "#5a5a5a"; c.lineWidth = 2; c.strokeRect(x - 36, y - 118, 72, 52); c.fillStyle = "rgba(0,0,0,.25)"; c.font = "700 12px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("（　　）", x, y - 92); break;
+        case "roadsign":   // 逆向車道：倒過來的單行道標誌
+          c.fillStyle = "#8a8a92"; c.fillRect(x - 3, y - 96, 6, 96); c.fillStyle = "#2a5ab0"; c.fillRect(x - 34, y - 124, 68, 30); c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x - 24, y - 109); c.lineTo(x - 8, y - 119); c.lineTo(x - 8, y - 113); c.lineTo(x + 24, y - 113); c.lineTo(x + 24, y - 105); c.lineTo(x - 8, y - 105); c.lineTo(x - 8, y - 99); c.closePath(); c.fill();
+          if (ok) { c.fillStyle = "rgba(255,226,150,.35)"; c.fillRect(x - 40, y - 12, 80, 12); } c.fillStyle = "#f4f4f4"; for (let i = 0; i < 3; i++) c.fillRect(x - 36 + i * 28, y - 6, 16, 4); break;
+        case "startline":  // 無人區衝刺：起跑線的拱門＋格子旗
+          c.fillStyle = "#3a3a42"; c.fillRect(x - 48, y - 110, 6, 110); c.fillRect(x + 42, y - 110, 6, 110); for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? "#1a1a1a" : "#f4f4f4"; c.fillRect(x - 42 + i * 7, y - 110 + j * 7, 7, 7); }
+          if (ok) { c.fillStyle = lit; c.globalAlpha *= 0.35; c.fillRect(x - 42, y - 96, 84, 96); c.globalAlpha /= 0.35; } c.fillStyle = "#f4f4f4"; c.fillRect(x - 42, y - 4, 84, 4); break;
+        case "crack":      // 坍縮的夾縫：空中一道發光的裂縫
+          c.strokeStyle = ok ? `rgba(220,180,255,${0.7 + 0.3 * Math.sin(t / 120)})` : "rgba(90,70,110,.8)"; c.lineWidth = 6; c.beginPath(); c.moveTo(x - 4, y - 124); c.lineTo(x + 8, y - 96); c.lineTo(x - 6, y - 70); c.lineTo(x + 10, y - 42); c.lineTo(x - 2, y - 10); c.stroke();
+          c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); break;
+        case "scales":     // 審判之路：石門上掛著天秤
+          c.fillStyle = "#6a6a72"; c.fillRect(x - 44, y - 110, 88, 110); c.fillStyle = lit; c.fillRect(x - 30, y - 92, 60, 92); c.strokeStyle = "#e8c84a"; c.lineWidth = 3; const tilt = Math.sin(t / 700) * 6; c.beginPath(); c.moveTo(x, y - 128); c.lineTo(x, y - 112); c.moveTo(x - 26, y - 120 + tilt); c.lineTo(x + 26, y - 120 - tilt); c.stroke();
+          c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x - 26, y - 114 + tilt, 7, 0, Math.PI); c.arc(x + 26, y - 114 - tilt, 7, 0, Math.PI); c.fill(); break;
+        case "cloud":      // 雲層底下：一朵雲垂下一道繩梯
+          c.fillStyle = ok ? "#ffffff" : "#b8c0c8"; for (const [dx, dy, r] of [[-26, -116, 20], [0, -124, 26], [26, -116, 20]]) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, Math.PI * 2); c.fill(); }
+          c.strokeStyle = "#8a6238"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 10, y - 100); c.lineTo(x - 10, y); c.moveTo(x + 10, y - 100); c.lineTo(x + 10, y); c.stroke(); c.lineWidth = 2; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(x - 10, y - 90 + i * 16); c.lineTo(x + 10, y - 90 + i * 16); c.stroke(); } break;
+        case "crate":      // 黑市的倉庫：疊起來的木箱，中間一個箱子的蓋子開著
+          c.fillStyle = "#8a6238"; c.fillRect(x - 54, y - 44, 40, 44); c.fillRect(x + 14, y - 44, 40, 44); c.fillRect(x - 20, y - 88, 40, 44); c.strokeStyle = "#5a3a1e"; c.lineWidth = 2; for (const [bx, by] of [[x - 54, y - 44], [x + 14, y - 44], [x - 20, y - 88]]) { c.strokeRect(bx, by, 40, 44); c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + 40, by + 44); c.stroke(); }
+          c.fillStyle = lit; c.fillRect(x - 14, y - 40, 28, 40); break;
+        case "minecart":   // 礦井的地下湖：坑道口的木框＋鐵軌
+          c.fillStyle = "#2a2a2e"; c.beginPath(); c.moveTo(x - 40, y); c.lineTo(x - 40, y - 70); c.arc(x, y - 70, 40, Math.PI, 0); c.lineTo(x + 40, y); c.fill(); c.fillStyle = lit; c.globalAlpha *= 0.5; c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x - 30, y - 66); c.arc(x, y - 66, 30, Math.PI, 0); c.lineTo(x + 30, y); c.fill(); c.globalAlpha /= 0.5;
+          c.fillStyle = "#6a4a2a"; c.fillRect(x - 46, y - 112, 92, 10); c.fillRect(x - 46, y - 104, 8, 104); c.fillRect(x + 38, y - 104, 8, 104); c.fillStyle = "#8a8a92"; c.fillRect(x - 20, y - 4, 4, 8); c.fillRect(x + 16, y - 4, 4, 8); break;
+        case "stonegate":  // 石門的後面：刻著紋路的石門
+          c.fillStyle = "#7a7468"; c.fillRect(x - 46, y - 116, 92, 116); c.fillStyle = ok ? lit : "#4a463e"; c.fillRect(x - 32, y - 100, 64, 100); c.strokeStyle = "#5a5448"; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 108, 6, 0, Math.PI * 2); c.moveTo(x - 40, y - 108); c.lineTo(x - 14, y - 108); c.moveTo(x + 14, y - 108); c.lineTo(x + 40, y - 108); c.stroke(); break;
+        case "turnstile":  // 打烊後的遊樂園：售票亭＋閘門，燈泡忽明忽暗
+          c.fillStyle = "#c84a6a"; c.fillRect(x - 50, y - 100, 36, 100); c.fillStyle = "#f4e8a0"; c.fillRect(x - 46, y - 80, 28, 20); c.beginPath(); c.moveTo(x - 54, y - 100); c.lineTo(x - 32, y - 124); c.lineTo(x - 10, y - 100); c.fillStyle = "#e8c040"; c.fill();
+          c.fillStyle = "#8a8a92"; c.fillRect(x + 4, y - 44, 8, 44); c.fillRect(x + 4, y - 40, 40, 5); if (ok) { c.fillStyle = `rgba(255,236,150,${Math.random() < 0.9 ? 0.4 : 0.1})`; c.fillRect(x - 10, y - 60, 60, 60); } break;
+        case "furnace":    // 熔爐冷卻之後：熔爐的爐口，裡面還有一點餘溫
+          c.fillStyle = "#3a3230"; c.fillRect(x - 46, y - 100, 92, 100); c.fillStyle = ok ? `rgba(255,${120 + 40 * Math.sin(t / 300)},40,.9)` : "#2a1a14"; c.beginPath(); c.moveTo(x - 28, y); c.lineTo(x - 28, y - 46); c.arc(x, y - 46, 28, Math.PI, 0); c.lineTo(x + 28, y); c.fill();
+          c.fillStyle = "#5a4a44"; c.fillRect(x - 12, y - 130, 24, 30); break;
+        case "well":       // 後院的古井：石頭砌的井，上面有轆轤
+          c.fillStyle = "#6a6a62"; c.beginPath(); c.ellipse(x, y - 20, 40, 14, 0, 0, Math.PI * 2); c.fill(); c.fillRect(x - 40, y - 20, 80, 20); c.fillStyle = ok ? lit : "#1a1a1a"; c.beginPath(); c.ellipse(x, y - 22, 30, 9, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#5a3a1e"; c.fillRect(x - 38, y - 90, 6, 70); c.fillRect(x + 32, y - 90, 6, 70); c.fillRect(x - 44, y - 96, 88, 8); c.strokeStyle = "#8a7a5a"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 88); c.lineTo(x, y - 40); c.stroke(); break;
+        case "staff":      // 洛比的休息室：「員工專用」的門
+          door(54, 92, "#4a5a6a", "#6a7a8a"); c.fillStyle = "#f4e040"; c.fillRect(x - 22, y - 76, 44, 14); c.fillStyle = "#1a1a1a"; c.font = "900 9px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("員工專用", x, y - 69); break;
+        case "vending":    // 高速公路休息站：一台發光的自動販賣機
+          c.fillStyle = "#c83a3a"; c.fillRect(x - 32, y - 112, 64, 112); c.fillStyle = ok ? "#e8f4ff" : "#4a5a6a"; c.fillRect(x - 26, y - 104, 40, 60); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { c.fillStyle = ["#e8a040", "#5ac88a", "#5a8ae8"][(i + j) % 3]; c.fillRect(x - 22 + i * 12, y - 98 + j * 18, 8, 12); }
+          c.fillStyle = "#1a1a1a"; c.fillRect(x - 26, y - 30, 40, 14); c.fillStyle = "#c8c8c8"; c.fillRect(x + 18, y - 90, 8, 14); break;
+        case "arcade":     // 街機廳：一台街機，螢幕在閃
+          c.fillStyle = "#2a2a6a"; c.fillRect(x - 30, y - 120, 60, 120); c.fillStyle = ok ? `hsl(${(t / 8) % 360},80%,60%)` : "#1a1a2a"; c.fillRect(x - 22, y - 108, 44, 36); c.fillStyle = "#3a3a8a"; c.fillRect(x - 32, y - 64, 64, 14); c.fillStyle = "#e8402a"; c.beginPath(); c.arc(x - 12, y - 58, 4, 0, Math.PI * 2); c.fill(); c.fillStyle = "#f4e040"; c.beginPath(); c.arc(x + 10, y - 58, 4, 0, Math.PI * 2); c.fill(); break;
+        case "tv":         // 轉台室：一台映著雪花的老電視
+          c.fillStyle = "#5a3a22"; c.fillRect(x - 40, y - 96, 80, 70); c.fillStyle = "#3a3a3a"; c.fillRect(x - 32, y - 88, 50, 54); if (ok) for (let i = 0; i < 60; i++) { c.fillStyle = Math.random() < 0.5 ? "#e8e8e8" : "#6a6a6a"; c.fillRect(x - 32 + Math.random() * 48, y - 88 + Math.random() * 52, 2, 2); }
+          c.fillStyle = "#c8a24a"; c.beginPath(); c.arc(x + 28, y - 76, 4, 0, Math.PI * 2); c.arc(x + 28, y - 60, 4, 0, Math.PI * 2); c.fill(); c.fillStyle = "#3a2214"; c.fillRect(x - 34, y - 26, 6, 26); c.fillRect(x + 28, y - 26, 6, 26); break;
+        case "shelf":      // 文字的圖書館：書架往旁邊推開，後面有光
+          c.fillStyle = lit; c.fillRect(x - 30, y - 110, 60, 110); c.fillStyle = "#5a3a1e"; c.fillRect(x - 10, y - 116, 52, 116); for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { c.fillStyle = ["#a83a2a", "#2a5a8a", "#5a8a3a", "#c8a040"][(i + j) % 4]; c.fillRect(x - 6 + j * 9, y - 108 + i * 28, 7, 22); } break;
+        case "autodoor":   // 醫院大廳：玻璃自動門，上面一個紅十字
+          c.fillStyle = "#e8eef2"; c.fillRect(x - 44, y - 104, 88, 104); c.fillStyle = ok ? "rgba(180,230,255,.8)" : "#8a9aa8"; c.fillRect(x - 38, y - 96, 36, 96); c.fillRect(x + 2, y - 96, 36, 96);
+          c.fillStyle = "#e83a3a"; c.fillRect(x - 4, y - 126, 8, 22); c.fillRect(x - 11, y - 119, 22, 8); break;
+        case "ferry":      // 渡輪碼頭：登船的跳板＋救生圈
+          c.fillStyle = "#6a4a2a"; c.fillRect(x - 40, y - 14, 80, 14); c.fillStyle = "#e8e8ec"; c.fillRect(x - 30, y - 100, 60, 86); c.fillStyle = lit; c.fillRect(x - 18, y - 84, 36, 70);
+          c.strokeStyle = "#e8402a"; c.lineWidth = 6; c.beginPath(); c.arc(x + 44, y - 70, 12, 0, Math.PI * 2); c.stroke(); c.strokeStyle = "#f4f4f4"; c.lineWidth = 6; c.setLineDash([6, 6]); c.beginPath(); c.arc(x + 44, y - 70, 12, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); break;
+        case "frame":      // 博物館：一幅畫框，畫裡是別的時空
+          c.fillStyle = "#c8a040"; c.fillRect(x - 44, y - 124, 88, 96); c.fillStyle = ok ? `hsl(${200 + 30 * Math.sin(t / 900)},60%,60%)` : "#3a3a3a"; c.fillRect(x - 34, y - 114, 68, 76); c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(x + 14, y - 96, 8, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#8a7a5a"; c.fillRect(x - 30, y - 14, 60, 14); c.fillStyle = "#f4ecd8"; c.fillRect(x - 16, y - 10, 32, 6); break;
+        case "mirror":     // 酒館的倒影：一面映出酒館的鏡子
+          c.fillStyle = "#6a3a1e"; c.beginPath(); c.ellipse(x, y - 64, 32, 60, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = ok ? `rgba(200,220,240,${0.8 + 0.1 * Math.sin(t / 400)})` : "#4a5258"; c.beginPath(); c.ellipse(x, y - 64, 24, 52, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "rgba(240,160,80,.5)"; c.fillRect(x - 10, y - 80, 20, 30); c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x - 16, y - 100, 4, 30); break;
+        case "arch":       // 時空的走廊：一道旋轉的光拱
+          for (let i = 0; i < 5; i++) { c.strokeStyle = ok ? `hsla(${(i * 50 + t / 10) % 360},80%,65%,${0.8 - i * 0.12})` : "rgba(80,80,100,.6)"; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 40 + i * 4, y); c.lineTo(x - 40 + i * 4, y - 70); c.arc(x, y - 70, 40 - i * 4, Math.PI, 0); c.lineTo(x + 40 - i * 4, y); c.stroke(); } break;
+        case "glitch":     // 混沌時空：一塊亂碼的方塊
+          for (let i = 0; i < 14; i++) { const gx = x - 40 + ((i * 37 + Math.floor(t / 90) * 13) % 80), gy = y - 120 + ((i * 53 + Math.floor(t / 120) * 7) % 110); c.fillStyle = ok ? ["#ff3a8a", "#3aff8a", "#3a8aff", "#ffffff"][i % 4] : "#4a4a52"; c.fillRect(gx, gy, 6 + (i % 4) * 6, 4 + (i % 3) * 5); }
+          c.strokeStyle = ok ? "#ffffff" : "#5a5a62"; c.lineWidth = 2; c.strokeRect(x - 40, y - 120, 80, 120); break;
         case "glow": break;    // 地圖上本來就有的東西（例如美食研究所的微波爐）：只加腳下的光和名字
         default:           // 一扇普通的木門
           door(52, 88, "#6a4a2a", "#8a6238"); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(x + 14, y - 44, 3, 0, Math.PI * 2); c.fill();
@@ -367,7 +454,7 @@
           const c = api.ctx();
           for (const e of tx.exits || []) {
             if (!visible(e)) continue;
-            const ok = ready(e), obj = e.obj || (transit ? (MAP.drawsExits ? null : "door") : T.node(e.to)?.obj || "door");
+            const ok = ready(e), obj = e.obj || (transit ? (MAP.drawsExits ? null : T.node(here)?.inner || T.node(here)?.obj || "door") : T.node(e.to)?.obj || "door");      // 使用者 12/29：過渡時空裡的出口照這個過渡時空的樣子畫（每個過渡時空不一樣）
             c.save(); c.globalAlpha = ok ? 1 : 0.55;
             if (obj) T.drawObj(c, obj, e.x, e.y, now, ok);
             // 走得進去的出口：腳下一圈淡淡的光
