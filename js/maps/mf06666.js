@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mf06666.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mf06666.js": "20261229031517" });
 // 地圖：#MF06666 魔王軍的前線要塞（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   魔王軍在山谷裡紮的要塞：木頭的圍牆、一頂頂帳篷、北邊排著三台投石機、正中間偏北是指揮官的大帳篷（桌上放著攻城計畫）
 //   南邊的圍牆有一個破洞（抵達點在外面的山坡）；守衛照固定的路線巡邏，前方有視線的扇形
@@ -23,7 +23,7 @@
   const q = (trip) => trip?.qdata?.mf || {};
   R.MAPS.MF06666 = {
     indoor: true, battleRoom: "isField",
-    bgm: "sounds/bgm-mm.mp3",               // 暫用
+    bgm: "sounds/bgm-isekai.mp3",               // 暫用
     w: W, h: H, wall, tents, command, catapults, crates, guards, hole: { x: 1500, y: 1880 },
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
     solids: [...wall, ...tents, command, ...crates, ...catapults.map((c) => ({ x: c.x - 60, y: c.y - 40, w: 120, h: 80 }))],

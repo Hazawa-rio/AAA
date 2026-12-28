@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai.js": "20261229031517" });
 // 「劍與魔法的異世界」風格（使用者 12/26）：日式異世界 RPG 冒險的共用畫法、敵人、戰鬥場地
 //   明亮的老派 JRPG 地圖感：飽和的顏色、乾淨的線條、地面帶一點格紋
 //   R.Isekai：
@@ -470,7 +470,7 @@
       const kinds = G0.list.map(([e]) => e).filter((e, i, a) => a.indexOf(e) === i);
       variants[k] = { name: G0.name, desc: G0.name, ground: G0.ground, xp: G0.xp, gold: G0.boss ? [120, 180] : [24, 44], playerStart: { x: 640, y: 600 }, wave: G0.list.map(([kind, x, y]) => ({ kind, x, y })),
         help: kinds.map((e) => `<b>${E[e].name}</b>：${helpOf(e)}`).join("<br>") };
-      if (G0.boss) { variants[k].retreat = null; variants[k].bgm = "sounds/boss-bgm.mp3"; }
+      if (G0.boss) { variants[k].retreat = null; variants[k].bgm = "sounds/bgm-isekai-boss.mp3"; }      // 使用者 12/29 給的 Boss 戰音樂
     }
     R.CONFIG.rooms.isField = {
       name: "劍與魔法的異世界", desc: "異世界的戰鬥", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,

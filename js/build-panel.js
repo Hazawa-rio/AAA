@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229031517" });
 // 角色成長介面：等級（可手動調整）、強化點分配、技能強化樹
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
 (function () {
@@ -19,6 +19,7 @@
     root.setAttribute("aria-label", "角色成長");
     document.body.appendChild(root);
     root.addEventListener("click", onClick);
+    root.addEventListener("toggle", (e) => { if (e.target.classList?.contains("bp-test")) tOpen = e.target.open; }, true);
     root.addEventListener("input", onInput);
     root.addEventListener("change", onInput);
     document.addEventListener("keydown", (e) => {
@@ -140,6 +141,8 @@
   }
   function onInput(e) {
     const t = e.target;
+    if (t.dataset.act === "tSearch") { tq = t.value.trim(); return tFilter(); }
+    if (t.dataset.act === "tRar") { tr = t.value; return tFilter(); }
     if (t.dataset.act !== "lvInput") return;
     const v = Number(t.value);
     if (!Number.isFinite(v)) return;
@@ -230,6 +233,24 @@
       </div>`;
   }
 
+  // 測試用放入寶物（使用者 12/29：按鈕一長串太長了 → 清單式：可以搜尋、照稀有度篩選；測試用的秒殺寶物排最前面）
+  let tOpen = false, tq = "", tr = "";
+  function testList(missing) {
+    const I = R.Items, ord = { test: -1, legendary: 0, epic: 1, rare: 2, common: 3 };
+    const L = missing.slice().sort((a, b) => (a.test ? -9 : ord[a.rarity] ?? 5) - (b.test ? -9 : ord[b.rarity] ?? 5) || a.name.localeCompare(b.name, "zh-Hant"));
+    const rows = L.map((it) => { const r = I.RARITY[it.rarity] || {}, q = `${it.name} ${it.desc} ${it.source || ""} ${r.name || ""}`.toLowerCase();
+      const hide = (tq && !q.includes(tq.toLowerCase())) || (tr && it.rarity !== tr);
+      return `<div class="bp-trow${it.test ? " test" : ""}" data-q="${esc(q)}" data-r="${it.rarity}" style="--rc:${r.color || "#999"}"${hide ? " hidden" : ""}>${I.slotHtml(it.id)}
+        <div><b>${esc(it.name)}</b> <span class="bp-rar">${esc(r.name || "")}</span><p>${esc(it.desc)}</p>${it.source ? `<small>取得：${esc(it.source)}</small>` : ""}</div>
+        <button type="button" class="ghost" data-act="itemAdd" data-id="${it.id}">放入</button></div>`; }).join("");
+    const rs = Object.entries(I.RARITY).filter(([k]) => L.some((it) => it.rarity === k));
+    return `<details class="bp-test"${tOpen ? " open" : ""}><summary>測試：放入寶物（${L.length} 個）</summary>
+      <div class="bp-tbar"><input type="search" data-act="tSearch" placeholder="搜尋名字、效果、取得方式" value="${esc(tq)}"><select data-act="tRar"><option value="">全部稀有度</option>${rs.map(([k, r]) => `<option value="${k}"${tr === k ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select></div>
+      <div class="bp-tlist">${rows}</div></details>`;
+  }
+  function tFilter() {
+    root.querySelectorAll(".bp-trow").forEach((el) => { el.hidden = !!((tq && !el.dataset.q.includes(tq.toLowerCase())) || (tr && el.dataset.r !== tr)); });
+  }
   // 寶物欄：6 格，可以拿掉；測試用可以直接放入
   function itemsHtml() {
     const I = R.Items;
@@ -249,8 +270,7 @@
     const sigHtml = `<h3>專武（第七格）</h3>${sig ? `<div class="bp-items"><div class="bp-item" style="--rc:${I.RARITY.signature.color}">${I.slotHtml(build.sig)}<div><b>${esc(sig.name)}</b> <span class="bp-rar">專武</span><p>${esc(sig.desc)}</p></div></div></div>` : `<p class="muted bp-small">還沒有找回這個角色的專武</p>`}`;
     return sigHtml + `<h3>寶物欄 <span class="bp-pill ${items.length ? "on" : ""}">${items.length} / ${I.SLOTS}</span></h3>
       <div class="bp-items">${slots}${empty ? `<div class="bp-empty-slots">${'<span class="item-slot empty"></span>'.repeat(empty)}<span class="muted">${empty} 個空格</span></div>` : ""}</div>
-      ${missing.length ? `<div class="bp-row">${missing.map((it) => `<button type="button" class="ghost" data-act="itemAdd" data-id="${it.id}">測試：放入【${esc(it.name)}】</button>`).join("")}</div>
-      <p class="muted bp-small">正式取得方式：${missing.map((it) => `【${esc(it.name)}】${esc(it.source || "")}`).join("、")}</p>` : ""}`;
+      ${missing.length ? testList(missing) : ""}`;
   }
 
   // ---------- 命路（js/fate.js）----------

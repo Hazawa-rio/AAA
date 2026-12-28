@@ -1,0 +1,19 @@
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261229031517" });
+// 合成（使用者 12/28 提出、12/29 加入）：據點類過渡時空的商店多一個「合成」分頁——怪物的掉落物／寶物照配方合成寶物（刻印還不做）
+//   need：[道具 id, 數量]；"@寶物id"＝寶物（行囊裡的或寶物欄裡的都可以）。hub：只有那個據點能合成（不寫＝每個據點都可以）。gold：另外要付的金幣
+//   數值、配方都暫定。程式在 js/explore.js 的 openShop（合成分頁）
+RPG.Data.add("craft", {
+  "recipes": [
+    { "id": "rOniCharm", "out": "crOniCharm", "need": [["ykOniHorn", 3], ["ykBeads", 2]], "gold": 40 },
+    { "id": "rFoxLamp", "out": "crFoxLamp", "need": [["ykFoxFur", 3], ["ykEmber", 3]], "gold": 40 },
+    { "id": "rKappaGourd", "out": "crKappaGourd", "need": [["ykCucumber", 4], ["ykRiverStone", 3]], "gold": 30 },
+    { "id": "rSpiritLamp", "out": "crSpiritLamp", "need": [["igSpiritDust", 4], ["ykLanternPaper", 3]], "gold": 40 },
+    { "id": "rGoblinNecklace", "out": "crGoblinNecklace", "need": [["igGoblinTooth", 4], ["igOrcTusk", 2]], "gold": 40 },
+    { "id": "rBoneShield", "out": "crBoneShield", "need": [["igBone", 4], ["igGolemCore", 1]], "gold": 40 },
+    { "id": "rTenguCloak", "out": "crTenguCloak", "need": [["ykCrowFeather", 4], ["ykCedarBark", 3]], "gold": 80, "hub": "UY04150" },
+    { "id": "rDragonMail", "out": "crDragonMail", "need": [["igScale", 5], ["igGolemCore", 2]], "gold": 200, "hub": "AG00001" },
+    { "id": "rTimeCompass", "out": "crTimeCompass", "need": [["wolfFang", 6], ["slimeGel", 6], ["igMimicCoin", 1]], "gold": 120, "hub": "ST00001" },
+    { "id": "rSkyWing", "out": "crSkyWing", "need": [["@bossGriffin", 1], ["igFeather", 5]], "gold": 300, "hub": "AG00001" },
+    { "id": "rHyakkiMask", "out": "crHyakkiMask", "need": [["@ykParadeLantern", 1], ["@ykGourd", 1], ["ykOniHorn", 3]], "gold": 300, "hub": "UY04150" }
+  ]
+});

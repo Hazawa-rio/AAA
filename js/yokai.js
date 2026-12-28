@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai.js": "20261229031517" });
 // 日式妖怪主題（大正日本的妖怪；使用者 12/28）的共用畫法：地面、町家、提燈、鳥居、櫻花、柳樹、太鼓橋、瀑布、月亮、人（方塊＋和服的特徵）
 //   R.Yokai：{ D, ground, machiya, lantern, torii, sakura, willow, bridge, waterfall, moon, person, rr, hash }
 //   之後的妖怪時空（百鬼夜行的帝都、酒吞童子的大江山…）、戰鬥場地 ykField 也放在這裡；數值、文字在 js/data/yokai.js
@@ -304,7 +304,7 @@
     for (const [k, G0] of Object.entries(D.groups || {})) {
       const kinds = G0.list.map(([e]) => e).filter((e, i, a) => a.indexOf(e) === i);
       variants[k] = { name: G0.name, desc: G0.name, ground: G0.ground, xp: G0.xp, gold: G0.boss ? [120, 180] : [24, 44], playerStart: { x: 640, y: 600 }, wave: G0.list.map(([kind, x, y]) => ({ kind, x, y })), help: kinds.map((e) => `<b>${E[e].name}</b>：${helpOf(e)}`).join("<br>") };
-      if (G0.boss) { variants[k].retreat = null; variants[k].bgm = "sounds/boss-bgm.mp3"; }
+      if (G0.boss) { variants[k].retreat = null; variants[k].bgm = "sounds/bgm-yokai-boss.mp3"; }      // 使用者 12/29 給的日式妖怪 Boss 戰音樂
     }
     // ===== 酒吞童子的酒宴（使用者 12/28：比酒量弄得像酒神的戰鬥，雙方都能和場上的酒盅互動）=====
     //   場上一直有 SAKE.cups 個酒盅；玩家走到酒盅上就喝掉（回一點生命、醉了腳步會晃），酒吞童子也會走去喝（MOVES.drink；回生命）

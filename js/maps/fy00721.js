@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/fy00721.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/fy00721.js": "20261229031517" });
 // 地圖：#FY00721 妖精之泉（B 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   一片明亮的森林，正中間是妖精住的泉水。三條土路從南、西、東通到泉邊
 //   森林裡散落著被哥布林偷走、又丟掉的三件失物（位置每趟隨機，從 spots 裡挑）
@@ -28,7 +28,7 @@
   R.MAPS.FY00721 = {
     indoor: true, battleRoom: "isField",
     // 抵達台詞（arrival）在 js/data/lines.js
-    bgm: "sounds/bgm-chinon.mp3",               // 暫用
+    bgm: "sounds/bgm-isekai.mp3",               // 暫用
     w: W, h: H, spring, paths, hut, trees, spots,
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
     solids: [hut, ...trees.map((t) => ({ x: t.x - 16 * t.s, y: t.y - 14 * t.s, w: 32 * t.s, h: 22 * t.s }))],

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hm00321.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hm00321.js": "20261229031517" });
 // 地圖：#HM00321 勇者大人的鄉下老家（C 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   打倒魔王之後退休的勇者，回鄉下種田。田裡的作物一直被史萊姆偷吃
 //   北邊：勇者的家、穀倉；中間：圍著柵欄的菜田（10×6 格）；四周：樹林（史萊姆從這裡冒出來）；南邊：抵達點
@@ -23,7 +23,7 @@
   const fence = [{ x: fx - 30, y: fy - 30, w: fw + 60, h: 12 }, { x: fx - 30, y: fy + fh + 18, w: fw / 2 - 30, h: 12 }, { x: fx + fw / 2 + 60, y: fy + fh + 18, w: fw / 2 - 30, h: 12 }, { x: fx - 30, y: fy - 30, w: 12, h: fh + 60 }, { x: fx + fw + 18, y: fy - 30, w: 12, h: fh + 60 }];
   R.MAPS.HM00321 = {
     indoor: true, battleRoom: "isField",
-    bgm: "sounds/bgm-chinon.mp3",               // 暫用
+    bgm: "sounds/bgm-isekai.mp3",               // 暫用
     w: W, h: H, field, house, barn, trees, fence,
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
     solids: [house, barn, ...fence, ...trees.map((t) => ({ x: t.x - 14 * t.s, y: t.y - 12 * t.s, w: 28 * t.s, h: 20 * t.s }))],

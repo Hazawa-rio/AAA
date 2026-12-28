@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261229031517" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -32,7 +32,7 @@
     gfRibbon: { stats: {} },
     // #HL07777 歡樂大王的樂透店（使用者 12/28）
     lotClover: { stats: {} },
-    bossGriffin: { stats: {} }, bossFrostFang: { stats: {} }, bossPaladinCrest: { stats: {} }, bossPhoenix: { stats: {} }, bossChimera: { stats: {} }, bossMandrake: { stats: {} }, bossSlimeCrown: { stats: {} }, bossKraken: { stats: {} }, bossCandelabra: { stats: {} }, ukMask: { stats: {} }, ukBell: { stats: {} }, ukUmbrella: { stats: {} }, ukFan: { stats: {} }, ykParadeLantern: { stats: {} }, ykGourd: { stats: {} }, ykKappaPlate: { stats: {} }, ykFoxPearl: { stats: {} }, ykTenguGeta: { stats: {} },
+    bossGriffin: { stats: {} }, bossFrostFang: { stats: {} }, bossPaladinCrest: { stats: {} }, bossPhoenix: { stats: {} }, bossChimera: { stats: {} }, bossMandrake: { stats: {} }, bossSlimeCrown: { stats: {} }, bossKraken: { stats: {} }, bossCandelabra: { stats: {} }, ukMask: { stats: {} }, ukBell: { stats: {} }, ukUmbrella: { stats: {} }, ukFan: { stats: {} }, ykParadeLantern: { stats: {} }, ykGourd: { stats: {} }, testOneShot: { stats: {}, dmgMult() { return 999; }, onHit(b, u, dst) { if (dst && dst.alive && dst !== b.player && dst.team !== "player" && !dst.def?.host) { dst.hp = 0; b.onDeath(dst); } } },      // 測試用（使用者 12/29）：有傷害上限、第二階段的 Boss 也一下倒 crOniCharm: { stats: {} }, crFoxLamp: { stats: {} }, crKappaGourd: { stats: {} }, crSpiritLamp: { stats: {} }, crGoblinNecklace: { stats: {} }, crBoneShield: { stats: {} }, crTenguCloak: { stats: {} }, crDragonMail: { stats: {} }, crTimeCompass: { stats: {} }, crSkyWing: { stats: {} }, crHyakkiMask: { stats: {} }, ykKappaPlate: { stats: {} }, ykFoxPearl: { stats: {} }, ykTenguGeta: { stats: {} },
     lotCrown: { stats: {}, onPerfect(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("歡樂大王的小王冠閃了一下——行動點 +1"); } } },
     lotBall: { stats: {}, dmgMult() { return this.lo + Math.random() * (this.hi - this.lo); } },
     // #AG00001 冒險者協會的道具屋（使用者 12/27）
@@ -548,7 +548,7 @@
     },
     // 賣價（使用者 12/29：據點的商店可以賣寶物）：有標價的＝標價的 4 成，沒標價的看稀有度；專武不能賣
     SELL: { common: 40, rare: 80, epic: 150, legendary: 260 },
-    sellPrice(id) { const t = LIST[id]; if (!t || t.sig || t.rarity === "signature") return 0; return t.price ? Math.max(10, Math.round(t.price * 0.4)) : this.SELL[t.rarity] || 50; },
+    sellPrice(id) { const t = LIST[id]; if (!t || t.sig || t.test || t.rarity === "signature") return 0; return t.price ? Math.max(10, Math.round(t.price * 0.4)) : this.SELL[t.rarity] || 50; },
     // 寶物欄滿了的時候放進行囊（地圖、戰鬥頁面各自設定 overflow(id) → true＝放進去了）
     overflow: null,
     // 從寶物欄拿下來（放進行囊交給呼叫的人）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dn10010.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dn10010.js": "20261229031517" });
 // 地圖：#DN10010 無盡的地下城（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   每次進來都重新產生的地下城：四層（並排放在同一張大地圖上，一層一塊；樓梯把人直接送到另一塊）
 //   房間、走廊、寶箱（有些是寶箱怪）、陷阱、敵人都在 js/worlds/dn10010.js 照存檔的 seed 產生
@@ -11,7 +11,7 @@
   const floors = Array.from({ length: FLOORS }, (_, f) => ({ x: f * GAP + OX, y: OY, w: COLS * T, h: ROWS * T }));
   R.MAPS.DN10010 = {
     indoor: true, battleRoom: "isField", dungeon: true,
-    bgm: "sounds/bgm-ruins.mp3",               // 暫用
+    bgm: "sounds/bgm-isekai.mp3",               // 暫用
     w: FLOORS * GAP, h: ROWS * T + OY * 2,
     T, COLS, ROWS, GAP, OX, OY, floors,
     walk: [{ x: 0, y: 0, w: FLOORS * GAP, h: ROWS * T + OY * 2 }],

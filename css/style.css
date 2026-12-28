@@ -377,3 +377,22 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .item-slot-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px; }
 .item-slot-btn:hover .item-slot, .item-slot-btn:focus-visible .item-slot { transform: translateY(-2px); }
 /* build */ :root { --build-css-style-css: "20261229030231"; }
+/* 測試用放入寶物的清單（使用者 12/29） */
+.bp-test { margin-top: 10px; border: 1px dashed #c9c4b9; border-radius: 10px; padding: 6px 10px; }
+.bp-test summary { cursor: pointer; font-weight: 800; color: #6a5a4a; }
+.bp-tbar { display: flex; gap: 8px; margin: 8px 0; }
+.bp-tbar input { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #c9c4b9; }
+.bp-tlist { max-height: 340px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.bp-trow { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 8px; border-left: 4px solid var(--rc); background: rgba(0,0,0,.03); }
+.bp-trow p { margin: 2px 0 0; font-size: 12px; } .bp-trow small { font-size: 11px; opacity: .65; }
+.bp-trow.test { background: rgba(200,48,42,.08); }
+.bp-trow .item-slot { width: 36px; height: 36px; }
+/* 合成（使用者 12/29） */
+.shop-row.craft .cr-mats { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.cr-mat { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; padding: 1px 6px 1px 2px; border-radius: 999px; background: rgba(200,48,42,.1); color: #8a2a20; }
+.cr-mat.ok { background: rgba(61,154,91,.14); color: #2a6a3a; }
+.cr-mat .bag-ic, .cr-mat svg { width: 18px; height: 18px; }
+.shop-row.craft.off { opacity: .55; }
+/* build */ :root { --build-css-style-css: "20261229031329"; }
+.shop-row.craft button:disabled { background: #d8d2c6; color: #8a8478; border-color: #d8d2c6; cursor: not-allowed; }
+/* build */ :root { --build-css-style-css: "20261229031517"; }

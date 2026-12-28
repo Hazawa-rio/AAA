@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229031517" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1042,13 +1042,29 @@
     return CM.ofWorld(trip.world).some((c) => trip.done.includes(c.id) || adv?.done?.includes(c.id));
   }
   let shopTab = "buy";
+  // ===== 合成（js/data/craft.js）=====
+  const craftList = () => R.Data?.get?.("craft")?.recipes || [];
+  const craftHave = (id) => BAG.isTreasure(id) ? (BAG.count(run.items, id) + ((R.Progress.load(CH.id).items || []).includes(id.slice(1)) ? 1 : 0)) : BAG.count(run.items, id);
+  const craftOk = (r) => r.need.every(([id, n]) => craftHave(id) >= n) && run.gold >= (r.gold || 0);
+  function doCraft(r) {
+    if (!r || (r.hub && r.hub !== trip.world) || !craftOk(r)) return toast("素材不夠");
+    for (const [id, n] of r.need) {
+      let left = n;
+      const inBag = Math.min(left, BAG.count(run.items, id)); if (inBag) { BAG.remove(run.items, id, inBag); left -= inBag; }
+      if (left > 0 && BAG.isTreasure(id)) R.Items.unequip(CH.id, id.slice(1));
+    }
+    run.gold -= r.gold || 0;
+    const g = R.Items.give(CH.id, r.out);
+    save(); renderHud(); R.Sound?.play?.("sounds/guan-chime.mp3");
+    toast(g.ok ? (g.stashed ? g.text : `合成了【${R.Items.get(r.out).name}】，放進了寶物欄`) : g.text);
+  }
   function openShop(s) {
     if (dist(me.x, me.y, s.x, s.y) > 62) { goTo({ x: s.x, y: s.y + 46 }, { type: "shop", shop: s, reach: 8 }); return; }
     const unlocked = s.open || shopUnlocked();          // open：不用先做委託（例如冒險者協會的道具屋）
     const build = R.Progress.load(CH.id);
     const treasures = Object.values(R.Items.LIST).filter((t) => t.shop === s.id);
     let body = `<div class="tv-npc"><span class="face" style="border-color:${s.color};color:${s.color}">店</span><p>${esc(s.greet)}</p></div>
-      <div class="tabs" role="tablist"><button type="button" class="tab${shopTab === "buy" ? " on" : ""}" data-act="shopTab" data-t="buy" data-shop="${s.id}">買</button><button type="button" class="tab${shopTab === "sell" ? " on" : ""}" data-act="shopTab" data-t="sell" data-shop="${s.id}">賣</button></div>
+      <div class="tabs" role="tablist"><button type="button" class="tab${shopTab === "buy" ? " on" : ""}" data-act="shopTab" data-t="buy" data-shop="${s.id}">買</button><button type="button" class="tab${shopTab === "sell" ? " on" : ""}" data-act="shopTab" data-t="sell" data-shop="${s.id}">賣</button>${MAP.hub && R.Data?.get?.("craft") ? `<button type="button" class="tab${shopTab === "craft" ? " on" : ""}" data-act="shopTab" data-t="craft" data-shop="${s.id}">合成</button>` : ""}</div>
       <p class="tv-note">金幣：<b>${run.gold}</b>・行囊 ${run.items.length} / ${BAG.SIZE} 格</p><div class="shop">`;
     if (shopTab === "buy") {
       for (const id of s.potions || MAP.potions) {
@@ -1060,6 +1076,17 @@
         const own = (build.items || []).includes(t.id) || BAG.count(run.items, "@" + t.id) > 0, full = (build.items || []).length >= R.Items.SLOTS && run.items.length >= BAG.SIZE;      // 寶物欄滿了就放進行囊
         body += `<div class="shop-row treasure${unlocked ? "" : " locked"}">${R.Items.slotHtml(t.id)}<span><b>${esc(t.name)}</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small></span><em>${t.price} 金幣</em>
           ${!unlocked ? `<span class="lock">完成委託後開放</span>` : own ? `<span class="lock">已擁有</span>` : `<button type="button" class="primary" data-act="buyT" data-id="${t.id}" data-shop="${s.id}" ${run.gold < t.price || full ? "disabled" : ""}>買</button>`}</div>`;
+      }
+    } else if (shopTab === "craft" && MAP.hub) {
+      // 合成（使用者 12/29）：掉落物／寶物照配方合成寶物；強力的配方限定某個據點
+      body += `<p class="tv-note" style="margin:0 0 8px">素材從行囊拿；配方要的寶物，行囊裡的、寶物欄裡的都可以用。合成出來的寶物放進寶物欄（滿了放行囊）。</p>`;
+      const rank = (r) => (!r.hub || r.hub === trip.world ? (craftOk(r) ? 0 : 1) : 2);
+      for (const r of craftList().slice().sort((a, b) => rank(a) - rank(b))) {
+        const t = R.Items.get(r.out); if (!t) continue;
+        const here = !r.hub || r.hub === trip.world, ok = here && craftOk(r), hubName = r.hub ? R.Commissions?.worldOf?.(r.hub)?.name || r.hub : "";
+        const mats = r.need.map(([id, n]) => { const have = craftHave(id), it = BAG.get(id), nm = it?.name || id; return `<span class="cr-mat${have >= n ? " ok" : ""}">${BAG.icon(id)}${esc(nm)} ${Math.min(have, n)}/${n}</span>`; }).join("");
+        body += `<div class="shop-row treasure craft${here ? "" : " off"}">${R.Items.slotHtml(r.out)}<span><b>${esc(t.name)}</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small><span class="cr-mats">${mats}${r.gold ? `<span class="cr-mat${run.gold >= r.gold ? " ok" : ""}">金幣 ${r.gold}</span>` : ""}</span></span>
+          ${here ? `<button type="button" class="primary" data-act="craft" data-id="${r.id}" data-shop="${s.id}"${ok ? "" : " disabled"}>合成</button>` : `<span class="lock">只有${esc(hubName)}能合成</span>`}</div>`;
       }
     } else {
       // 使用者 12/29：據點（驛站、冒險者協會、浮世瀧月坂）的商店也收寶物——行囊裡的、寶物欄裡的都可以賣
@@ -1295,6 +1322,7 @@
       run.gold += p; save(); renderHud(); toast(`賣掉了【${R.Items.get(id).name}】，得到 ${p} 金幣`);
       return openShop(shopById(b.dataset.shop));
     }
+    if (a === "craft") { doCraft(craftList().find((r) => r.id === id)); return openShop(shopById(b.dataset.shop)); }
     if (a === "shopTab") { shopTab = b.dataset.t; return openShop(shopById(b.dataset.shop)); }
     if (a === "buy") {
       const it = BAG.get(id);

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sc00999.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sc00999.js": "20261229031517" });
 // 地圖：#SC00999 被詛咒的沉沒王城（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   被海吞掉一半的王城。潮水一天漲退好幾次：退潮時四個角落的低窪廣場、環繞王塔的護城河露出來；漲潮時全部淹掉，海蛇在水裡游
 //   四個廣場各沉著一枚王家的印璽；王塔頂上有祭壇（放上四枚印璽＝叫醒沉沒的國王）
@@ -19,7 +19,7 @@
   const got = (trip) => (q(trip).seals || []).filter(Boolean).length;
   R.MAPS.SC00999 = {
     indoor: true, battleRoom: "isField",
-    bgm: "sounds/bgm-ii31252.mp3",           // 暫用
+    bgm: "sounds/bgm-isekai.mp3",           // 暫用
     w: W, h: H, basins, tower, ruins, altar: { x: 1400, y: 1080 },
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
     solids: ruins,

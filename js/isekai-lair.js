@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-lair.js": "20261229031517" });
 // 劍與魔法的國度：「打 Boss 正規化」的獨立時空共用的做法（使用者 12/28：這個主題多一些打 Boss、打怪的時空，協會的懸賞選項就越多）
 //   R.Isekai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）
 //     設定：name、ground（frost 雪原／cliff 斷崖／arena 競技場）、w／h、arrive、minions（地圖上遊蕩的魔物群）、
@@ -369,7 +369,7 @@
     R.MAPS = R.MAPS || {};
     const MAP = (R.MAPS[id] = {
       indoor: true, battleRoom: "isField",
-      bgm: cfg.bgm || "sounds/bgm-chinon.mp3",
+      bgm: cfg.bgm || "sounds/bgm-isekai.mp3",      // 使用者 12/29 給的劍與魔法背景音樂
       w: W, h: H, deco, path,
       walk: [{ x: 40, y: 140, w: W - 80, h: H - 180 }],
       solids: [...deco.map((d) => ({ x: d.x - 18 * d.s, y: d.y - 14 * d.s, w: 36 * d.s, h: 24 * d.s })), ...(cfg.solids || [])],

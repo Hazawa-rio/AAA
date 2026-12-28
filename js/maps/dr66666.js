@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261229030231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dr66666.js": "20261229031517" });
 // 地圖：#DR66666 龍的巢穴（S 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   火山底下的大洞窟。南邊是洞口（祭壇＝把龍蛋放上去的地方）；中間有兩條熔岩河，各有一座石橋
 //   北邊是古龍的寶山：一整片金幣（走在上面會發出聲音），古龍睡在正中間，龍蛋在古龍背後的巢裡
@@ -31,7 +31,7 @@
   const rocks = [[300, 400], [520, 700], [2400, 380], [2550, 760], [400, 1300], [900, 1280], [2000, 1320], [2500, 1300], [300, 1900], [700, 2100], [2100, 1950], [2500, 2150], [1800, 1800]].map(([x, y]) => ({ x, y }));
   R.MAPS.DR66666 = {
     indoor: true, battleRoom: "isField",
-    bgm: "sounds/bgm-mm.mp3",               // 暫用（洞窟）
+    bgm: "sounds/bgm-isekai.mp3",               // 暫用（洞窟）
     w: W, h: H, hoard, dragon, nest, altar, lava, bridges, rocks, slabs, walls, geysers,
     walk: [{ x: 40, y: 40, w: W - 80, h: H - 80 }],
     solids: [...lava, ...walls, ...rocks.map((r) => ({ x: r.x - 26, y: r.y - 18, w: 52, h: 32 }))],
