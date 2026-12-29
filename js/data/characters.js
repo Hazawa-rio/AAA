@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261229193941" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/characters.js": "20261229200206" });
 // 適格者的資料與數值：簡介、基礎數值（stats）、成長（growth）、技能的名字、說明、數值（傷害 base、範圍、冷卻…）、被動、強化樹的說明、測試數值面板（tune）。
 // 一個角色一份：RPG.Data.add("char.<角色 id>", { ... })。程式（js/characters/<id>.js）裡只剩函式。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -4083,11 +4083,11 @@ RPG.Data.add("char.zhimeng", {
       "followBase": 4,
       "stillDodge": 0.2,
       "stillCap": 0.6,
-      "// stillDodge": "使用者 12/29：人偶停在原地連續跳舞，敵人察覺而閃開——同一個位置第 2 次起每次 +20%（最多 60%）；人偶移動過就重算",
+      "// stillDodge": "使用者 12/29：怪物 AI 的優化，不特別顯示、不寫進說明——人偶停在原地連續跳舞，敵人察覺而閃開——同一個位置第 2 次起每次 +20%（最多 60%）；人偶移動過就重算",
       "whipBase": 11,
       "whipRange": 230,
       "whipHalf": 38,
-      "desc": "點一隻人偶（或點敵人）：人偶由近到遠依序旋轉（離織夢越遠轉得越大），再追擊轉到的敵人——這回合第幾個移動的，就追擊幾下。人偶停在原地連續跳，敵人會察覺：同一個位置第 2 次起每次多 20% 會閃開（最多 60%），移動人偶就重算。靈魂磨損 +1。沒有人偶時改成甩動絲線（前方扇形）"
+      "desc": "點一隻人偶（或點敵人）：人偶由近到遠依序旋轉（離織夢越遠轉得越大），再追擊轉到的敵人——這回合第幾個移動的，就追擊幾下。靈魂磨損 +1。沒有人偶時改成甩動絲線（前方扇形）"
     },
     "leap": {
       "name": "優雅躍動",

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229193941" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229200206" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過當前生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -234,13 +234,12 @@
             const ro = role(f), st = ro.dance, r = this.radius(u, f) * st.r, delay = i * this.step, hits = st.hits || 1;
             f.danceFrom = t0 + delay * 1000; f.danceUntil = t0 + (delay + 0.75) * 1000;
             b.emit({ type: "zmSpin", x: f.x, y: f.y, r, delay, idx: f.idx, role: ro.key, stage: true });
-            // 使用者 12/29：人偶停在原地「連續」跳舞，敵人會察覺而閃開——同一個位置第 2 次起每次 +stillDodge（最多 stillCap）；人偶移動過（自己走、跳躍、拉回、衝過去擋…）就重算
+            // 使用者 12/29：怪物 AI 的優化（不特別顯示）——人偶停在原地「連續」跳舞，敵人會察覺而閃開——同一個位置第 2 次起每次 +stillDodge（最多 stillCap）；人偶移動過（自己走、跳躍、拉回、衝過去擋…）就重算
             const same = f.lastDance && Math.hypot(f.x - f.lastDance.x, f.y - f.lastDance.y) < 3;
             f.still = same ? (f.still || 1) + 1 : 1; f.lastDance = { x: f.x, y: f.y };
             const dodge = Math.min(this.stillCap ?? 0.6, (f.still - 1) * (this.stillDodge ?? 0.2));
-            if (dodge > 0) b.emit({ type: "buff", unit: f, text: `被看穿 ${Math.round(dodge * 100)}%`, color: "#8a7ab8", delay });
             let missed = 0;
-            const swing = (e, base, note, at) => { if (dodge > 0 && Math.random() < dodge) { missed++; b.emit({ type: "miss", x: e.x, y: e.y, text: "察覺了", delay: at }); return 0; } return C.hit(b, u, e, base, C.roleMult(f), note, at); };
+            const swing = (e, base, note, at) => { if (dodge > 0 && Math.random() < dodge) { missed++; b.emit({ type: "miss", x: e.x, y: e.y, delay: at }); return 0; } return C.hit(b, u, e, base, C.roleMult(f), note, at); };
             const hit = [];
             for (const e of b.targetsFor(u)) if (e.alive && inR(e, f.x, f.y, r)) {
               hit.push(e);
@@ -256,7 +255,6 @@
               f.danceUntil = t0 + (d0 + 0.3 + n * FOLLOW_GAP) * 1000;
               end = Math.max(end, d0 + 0.3 + n * FOLLOW_GAP);
             }
-            if (missed) b.say(`敵人察覺了${f.name}停在原地的舞步（連續第 ${f.still} 次）：閃開了 ${missed} 下`);
           });
           b.lockUntil = Math.max(b.lockUntil || 0, t0 + end * 1000);     // 舞步（和追擊）跳完才換人
           C.wear(b, u, ds, 1);
@@ -656,10 +654,10 @@
     summonInfo(f) {
       if (f.kind !== "zmDoll") return null;
       const ro = role(f), info = { guard: "坦克：手套出拳、把敵人推開；替織夢擋刀時排第一", butler: "平均：西洋劍，突刺和穿刺最強", maid: "脆皮高傷：菜刀亂刀，落地往下劈" }[ro.key];
-      return [["生命", `${f.hp} / ${f.maxHp}${f.shield ? `（護盾 ${f.shield}）` : ""}`], ["定位", `${info}（傷害 ×${ro.mult}）`], ["移動", `還能移動 ${f.ap} / ${f.maxAp} 次（織夢的回合裡隨時可以移動）`], ["靈魂磨損", `${f.soul || 0} 層（每層受到的傷害 +${Math.round(SOUL.per * 100)}%；跳舞會疊、沒跳舞的回合退 ${SOUL.heal} 層）`], ["操作", "點人偶選它，再點地面移動；點敵人或按普攻再點人偶＝一同共舞"], ["連續跳舞", f.still > 1 ? `停在同一個位置跳了 ${f.still} 次：敵人有 ${Math.round(Math.min(0.6, (f.still - 1) * 0.2) * 100)}% 會閃開（移動就重算）` : "移動過、或還沒跳過"], ["守護", "織夢受到超過當前生命 25% 的傷害時，最近的人偶一定衝過來替她擋"]];
+      return [["生命", `${f.hp} / ${f.maxHp}${f.shield ? `（護盾 ${f.shield}）` : ""}`], ["定位", `${info}（傷害 ×${ro.mult}）`], ["移動", `還能移動 ${f.ap} / ${f.maxAp} 次（織夢的回合裡隨時可以移動）`], ["靈魂磨損", `${f.soul || 0} 層（每層受到的傷害 +${Math.round(SOUL.per * 100)}%；跳舞會疊、沒跳舞的回合退 ${SOUL.heal} 層）`], ["操作", "點人偶選它，再點地面移動；點敵人或按普攻再點人偶＝一同共舞"], ["守護", "織夢受到超過當前生命 25% 的傷害時，最近的人偶一定衝過來替她擋"]];
     },
     // 移動人偶的提示
-    moveHint(b, u) { return dolls(u).length ? "點人偶選它、再點地面移動（隨時都行，各 3 次）；點敵人＝一同共舞（停在原地連續跳，敵人會察覺而閃開）" : ""; },
+    moveHint(b, u) { return dolls(u).length ? "點人偶選它、再點地面移動（隨時都行，各 3 次）；點敵人＝一同共舞" : ""; },
     drawBattle(ctx, t, b, H) {
       const u = b.player;
       const p = H?.pos ? H.pos(u) : u;

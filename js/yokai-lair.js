@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-lair.js": "20261229193941" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-lair.js": "20261229200206" });
 // 日式妖怪的 Boss 時空共用的做法（使用者 12/29：Boss 時空的流程基本固定——啟動幾個簡單的裝置，走到 Boss 面前就開戰；不用門檻，難度就是門檻）
 //   R.Yokai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）；照劍與魔法的 R.Isekai.Lair 改的
 //   設定：name、text（js/data/yokai.js 裡文字的 key）、w／h、arrive、portal、randomLabel、bgm、
@@ -6,6 +6,8 @@
 //         boss { variant, kind, x, y, face, color }（裝置都啟動後，走到牠面前＝說一句話、開戰；打贏＝正規化＋loot）、
 //         minions [{ kind, x, y }]、npcs、solids、drawFloor(ctx, now, MAP, q, api)、drawDevice(ctx, d, on, now)、drawOver(ctx, now, MAP, q, api)、loot
 //   文字（Y.D[text]）：intro、devices { id: { name, act, text, face } }、allText、lockedText、warn、win、done、goal
+//   使用者 12/29：前置作業不要每個都一樣——cfg.onDevice(d, L)（自己處理點裝置；回傳 true＝處理掉了）、cfg.update(now, L)（每一格畫面；危險、搬東西…）
+//     L＝{ api, q, me, turnOn(id, quiet), allOn() }
 (function () {
   const R = (window.RPG = window.RPG || {});
   const Y = R.Yokai;
@@ -49,17 +51,20 @@
         save();
       }
       let warned = false;
+      const L = { api, q, me, turnOn: (i, quiet) => turnOn(i, quiet), allOn: () => allOn(), D };
       function device(d) {
         const t = D.devices?.[d.id] || {};
         if (q.on[d.id]) return api.toast(`${t.name || "這裡"}已經處理過了`);
         if (q.won) return api.toast(D.done || "");
+        if (cfg.onDevice?.(d, L)) return;
         api.dlg(t.name || "", { name: t.name || "", face: t.face || "!", color: "#8a6a3a" }, esc(t.hint || "要動手嗎？"), `<button type="button" class="primary" data-act="ylOn" data-id="${d.id}">${esc(t.act || "啟動")}</button><button type="button" class="ghost" data-close>先不要</button>`, "", true);
       }
-      function turnOn(idd) {
+      function turnOn(idd, quiet) {
         const d = cfg.devices.find((x) => x.id === idd), t = D.devices?.[idd] || {};
         if (!d || q.on[idd]) return;
         q.on[idd] = true; save(); api.sfx?.("sounds/guan-chime.mp3"); api.resetPaths?.();
         const all = allOn(), n = Object.keys(q.on).length;
+        if (quiet) { api.toast(`${t.text || t.name || ""}${all && n === NEED ? "——" + (D.allText || "") : `（${n} / ${cfg.devices.length}）`}`); return; }
         api.dlg(t.name || "", { name: t.name || "", face: t.face || "!", color: "#8a6a3a" }, esc(t.text || "") + (all && n === NEED ? "<br><br>" + esc(D.allText || "") : `<br><br>（${n} / ${cfg.devices.length}${NEED < cfg.devices.length ? `；至少 ${NEED}` : ""}）`), "", "", true);
       }
       function challenge() {
@@ -94,14 +99,16 @@
       if (!q.seen && D.intro) { q.seen = true; save(); setTimeout(() => api.dlg(cfg.name, cfg.introWho || bossWho, esc(D.intro)), 900); }
       return {
         drawFloor, draw, drawEnemy,
-        drawTop(now) { cfg.drawTop?.(ctx, now, MAP, q, api); },
+        drawTop(now) { cfg.drawTop?.(ctx, now, MAP, q, api, L); },
         blocked(x, y, h) { const b = cfg.barrier; return !!b && !allOn() && x + h > b.x && x - h < b.x + b.w && y + h > b.y && y - h < b.y + b.h; },
-        update() {
+        update(dt, now) {
+          if (!q.won && !api.isBusy()) cfg.update?.(now ?? performance.now(), L);
           if (q.won || !allOn() || warned || api.isBusy()) return;
           if (dist(me.x, me.y, B.x, B.y) < (cfg.reach || 130)) { warned = true; challenge(); }
         },
         click(p) {
           const N = winNpc(); if (N && dist(p.x, p.y, N.x, N.y) < 60) { api.goTo({ x: N.x, y: N.y + 50 }, { type: "hook", reach: 30, fn: talkWin }); return true; }
+          if (cfg.click?.(p, L)) return true;
           for (const d of cfg.devices) if (dist(p.x, p.y, d.x, d.y - 30) < 70) { api.goTo({ x: d.x, y: d.y + 50 }, { type: "hook", reach: 30, fn: () => device(d) }); return true; }
           if (dist(p.x, p.y, B.x, B.y) < 90) { if (!allOn()) { api.toast(D.lockedText || "還不能過去"); return true; } api.goTo({ x: B.x, y: B.y + 110 }, { type: "hook", reach: 40, fn: challenge }); return true; }
           return false;
@@ -172,14 +179,38 @@
   {
     const W = 2400, H = 2000, WALL = 700;
     const jars = [{ id: "j1", x: 1900, y: 1250 }, { id: "j2", x: 500, y: 1250 }, { id: "j3", x: 1200, y: 960 }];
+    const well = { x: 760, y: 1700 }; let spillAt = 0;      // 時間戳不存進存檔（重新整理後 performance.now 會歸零）
     make("GO09901", {
       name: "豪飲後的妖王", text: "goShuten", w: W, h: H, bgm: "sounds/bgm-yokai-boss.mp3",
       arrive: { x: 1200, y: 1860 }, portal: { x: 2100, y: 1850 }, randomLabel: "酒窖的後門",
       devices: jars, barrier: { x: 1140, y: WALL - 20, w: 120, h: 70 },
       boss: { variant: "goShuten", kind: "ykShutenKing", x: 1200, y: 400, face: "酒", color: "#c8302a" }, pron: "他", reach: 150,
       loot: "ykShutenCup",
-      solids: [...wall(W, WALL), ...jars.map((j) => ({ x: j.x - 70, y: j.y - 120, w: 140, h: 110 })), { x: 300, y: 1550, w: 300, h: 90 }, { x: 1800, y: 1550, w: 300, h: 90 }],
-      minions: [{ kind: "goOni", x: 800, y: 1500 }, { kind: "goOni", x: 1600, y: 1100 }, { kind: "goOni", x: 1500, y: 1700 }],
+      solids: [...wall(W, WALL), ...jars.map((j) => ({ x: j.x - 70, y: j.y - 120, w: 140, h: 110 })), { x: 300, y: 1550, w: 300, h: 90 }, { x: 1800, y: 1550, w: 300, h: 90 }, { x: well.x - 46, y: well.y - 40, w: 92, h: 60 }],
+      minions: [{ kind: "goOni", x: 800, y: 1300 }, { kind: "goOni", x: 1600, y: 1100 }, { kind: "goOni", x: 1250, y: 1250 }],
+      // 使用者 12/29（前置作業不要重複）：酒甕打不破——從南邊的井打水，提著水桶避開醉鬼，倒進三口大酒甕把酒兌淡；被醉鬼撞到水就灑了
+      onDevice(d, L) {
+        if (L.q.bucket) { L.q.bucket = false; L.turnOn(d.id); return true; }
+        const t = L.D.devices?.[d.id] || {};
+        L.api.dlg(t.name || "", { name: t.name || "", face: "甕", color: "#8a6a3a" }, esc(t.hint || "") + "<br><br>" + esc(L.D.needWater || ""), "", "", true);
+        return true;
+      },
+      click(p, L) {
+        if (Math.hypot(p.x - well.x, p.y - well.y) > 70) return false;
+        L.api.goTo({ x: well.x, y: well.y + 70 }, { type: "hook", reach: 40, fn: () => { if (L.q.bucket) return L.api.toast("水桶已經是滿的"); L.q.bucket = true; L.api.save(); L.api.sfx?.("sounds/slime-slam.mp3"); L.api.toast(L.D.gotWater || "打了一桶水"); } });
+        return true;
+      },
+      update(now, L) {
+        if (!L.q.bucket || spillAt > now - 1500) return;
+        const e = (L.api.enemies || []).find((x) => !x.dead && Math.hypot(x.x - L.me.x, x.y - L.me.y) < 150);
+        if (!e) return;
+        L.q.bucket = false; spillAt = now; L.api.save(); L.api.sfx?.("sounds/slime-slam.mp3"); L.api.toast(L.D.spilled || "水灑了");
+      },
+      drawTop(c, now, MAP, q, api) {
+        if (!q.bucket) return; const x = api.me.x + 22, y = api.me.y - 34 + Math.sin(now / 160) * 2;
+        c.fillStyle = "#8a6a3a"; c.beginPath(); c.moveTo(x - 12, y - 10); c.lineTo(x + 12, y - 10); c.lineTo(x + 9, y + 10); c.lineTo(x - 9, y + 10); c.closePath(); c.fill(); c.strokeStyle = "#3a2410"; c.lineWidth = 2; c.stroke();
+        c.fillStyle = "#6ab8e8"; c.beginPath(); c.ellipse(x, y - 10, 11, 3.5, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#3a2410"; c.beginPath(); c.arc(x, y - 12, 12, Math.PI, 0); c.stroke();
+      },
       npcs: [{ id: "imp", name: "看門的小鬼", x: 1000, y: 1700, color: "#c8402a", face: "小", kind: "kimono", lines: ["老、老大在裡面……已經喝了七天七夜了。", "三口大甕的管子一路通到他嘴邊，甕不破，他就不會停。", "你、你要進去的話……地上的酒盅記得踢翻，別讓老大喝到！"] }],
       introWho: { name: "鬼之館的酒窖", face: "窖", color: "#5a2a1a" },
       drawFloor(c, now, MAP, q) {
@@ -193,10 +224,16 @@
         for (let k = 0; k < 8; k++) { const x = 220 + k * 270; c.fillStyle = "#4a2e1a"; c.beginPath(); c.ellipse(x, 230, 60, 70, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#c8302a"; c.fillRect(x - 30, 210, 60, 30); c.fillStyle = "#f4ecd0"; c.font = "900 18px 'Noto Serif TC', serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("酒", x, 226); }      // 深處的酒樽
         for (const [x, y] of [[300, 1550], [1800, 1550]]) { for (let k = 0; k < 3; k++) { c.fillStyle = "#5a3a22"; c.beginPath(); c.ellipse(x + 50 + k * 100, y + 40, 46, 52, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#2a1a0e"; c.lineWidth = 3; c.stroke(); } }
         for (const [x, y] of [[900, 900], [1500, 900], [900, 1450], [1500, 1450]]) Y.lantern(c, x, y, true, now, 0.6, "酒");
+        // 南邊的井（點它打水）
+        c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(well.x, well.y + 18, 54, 16, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#7a7a80"; c.beginPath(); c.ellipse(well.x, well.y, 46, 26, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#3a3a40"; c.lineWidth = 4; c.stroke();
+        c.fillStyle = "#1a3a5a"; c.beginPath(); c.ellipse(well.x, well.y - 2, 32, 16, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#5a3a1e"; c.fillRect(well.x - 50, well.y - 70, 8, 70); c.fillRect(well.x + 42, well.y - 70, 8, 70); c.fillRect(well.x - 54, well.y - 78, 108, 10);
+        c.fillStyle = "#f4ecd8"; c.font = "900 14px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.fillText("井", well.x, well.y - 86);
       },
-      drawDevice(c, d, on, now) {      // 大酒甕（打破＝碎片＋一灘酒）
+      drawDevice(c, d, on, now) {      // 大酒甕（兌了水＝甕口泛著淡淡的水光）
         if (!on) { c.fillStyle = "#6a4426"; c.beginPath(); c.ellipse(d.x, d.y - 60, 64, 72, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#2a1a0e"; c.lineWidth = 4; c.stroke(); c.fillStyle = "#3a2414"; c.fillRect(d.x - 44, d.y - 134, 88, 16); c.fillStyle = "#f4ecd0"; c.fillRect(d.x - 22, d.y - 84, 44, 44); c.fillStyle = "#c8302a"; c.font = "900 22px 'Noto Serif TC', serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("酒", d.x, d.y - 62); }
-        else { c.fillStyle = "rgba(200,60,40,.35)"; c.beginPath(); c.ellipse(d.x, d.y - 20, 110, 40, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#6a4426"; for (let k = 0; k < 6; k++) { const a = k * 1.1; c.beginPath(); c.moveTo(d.x + Math.cos(a) * 50, d.y - 20 + Math.sin(a) * 18); c.lineTo(d.x + Math.cos(a) * 80, d.y - 30 + Math.sin(a) * 24); c.lineTo(d.x + Math.cos(a + 0.4) * 60, d.y - 14 + Math.sin(a) * 20); c.fill(); } }
+        else { c.fillStyle = "#6a5a4a"; c.beginPath(); c.ellipse(d.x, d.y - 60, 64, 72, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = "#2a1a0e"; c.lineWidth = 4; c.stroke(); c.fillStyle = `rgba(120,190,240,${0.55 + 0.15 * Math.sin(now / 300)})`; c.beginPath(); c.ellipse(d.x, d.y - 126, 42, 10, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = "#f4ecd0"; c.fillRect(d.x - 22, d.y - 84, 44, 44); c.fillStyle = "#3a6a9a"; c.font = "900 22px 'Noto Serif TC', serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("水", d.x, d.y - 62); }
       },
     });
   }
@@ -205,12 +242,31 @@
   //   暴風雨的山路：三座供奉鈴鹿御前的小祠（祈求＝裝置）；山頂被雷雲和落石封住，大嶽丸和三把刀在上面
   {
     const W = 2400, H = 2000, WALL = 660;
+    const sky = { next: 0, warn: null, flash: null };      // 落雷（不存檔）
     const shrines = [{ id: "p1", x: 600, y: 1500 }, { id: "p2", x: 1850, y: 1250 }, { id: "p3", x: 800, y: 950 }];
     const trees = []; for (let k = 0; k < 34; k++) { const hh = Y.hash(k, 313), x = 180 + (hh % (W - 360)), y = WALL + 120 + ((hh >> 8) % (H - WALL - 260)); if (Math.abs(x - 1200) > 160 && shrines.every((s) => Math.hypot(s.x - x, s.y - y) > 160) && Math.hypot(x - 1200, y - 1860) > 200 && Math.hypot(x - 2100, y - 1850) > 160) trees.push({ x, y }); }
     make("SU07700", {
       name: "鈴鹿山上的惡鬼", text: "suzuka", w: W, h: H, bgm: "sounds/bgm-yokai-boss.mp3",
       arrive: { x: 1200, y: 1860 }, portal: { x: 2100, y: 1850 }, randomLabel: "下山的岔路",
       devices: shrines, barrier: { x: 1140, y: WALL - 20, w: 120, h: 70 },
+      // 使用者 12/29（前置作業不要重複）：雷雨登山——落雷會一直往你身上劈（先出現預告的圈），被劈中＝受傷、被沖回最近一座祈求過的小祠（沒有就回山腳）；三座都祈求完，雷就停了
+      update(now, L) {
+        const S = sky, me = L.me; if (!S.next) S.next = now + 2400;
+        if (L.allOn()) { S.warn = null; return; }
+        const safe = me.y > 1760 || shrines.some((s) => L.q.on[s.id] && Math.hypot(me.x - s.x, me.y - s.y) < 130);      // 山腳、祈求過的小祠旁邊不會被劈
+        if (!S.warn && now > S.next && !safe) { S.warn = { x: me.x + (Math.random() - 0.5) * 60, y: me.y + (Math.random() - 0.5) * 60, at: now, hit: now + 1150 }; L.api.sfx?.("sounds/boss-laser.mp3"); }
+        if (S.warn && now >= S.warn.hit) {
+          const w = S.warn; S.warn = null; S.flash = { x: w.x, y: w.y, at: now }; S.next = now + 2000 + Math.random() * 1400;
+          L.api.sfx?.("sounds/slime-slam.mp3");
+          if (Math.hypot(me.x - w.x, me.y - w.y) < 72) {
+            const run = L.api.run, dmg = Math.max(1, Math.round(L.api.maxHp() * 0.08));
+            run.hp = Math.max(1, run.hp - dmg);
+            const ck = shrines.filter((s) => L.q.on[s.id]).sort((a, b) => Math.hypot(me.x - a.x, me.y - a.y) - Math.hypot(me.x - b.x, me.y - b.y))[0] || { x: 1200, y: 1820 };
+            me.x = ck.x; me.y = ck.y + 70; me.target = null; me.then = null; L.api.resetPaths?.();
+            L.api.save(); L.api.renderHud?.(); L.api.toast(`被落雷劈中！生命 −${dmg}，被沖回${ck.id ? "小祠" : "山腳"}`);
+          }
+        }
+      },
       boss: { variant: "suOtakemaru", kind: "ykOtakemaru", x: 1200, y: 380, face: "嶽", color: "#3a4a6a" }, pron: "他", reach: 150,
       loot: "ykKenmyoGuard",
       solids: [...wall(W, WALL), ...trees.map((t) => ({ x: t.x - 16, y: t.y - 10, w: 32, h: 20 }))],
@@ -235,6 +291,9 @@
       },
       drawTop(c, now, MAP, q, api) {
         Y.rain(c, api.me.x - 1300, api.me.y - 800, 2600, 1600, now, 240, q.won ? 0.1 : 0.45);
+        const S = sky;
+        if (S?.warn) { const k = Math.min(1, (now - S.warn.at) / (S.warn.hit - S.warn.at)); c.save(); c.strokeStyle = `rgba(255,240,120,${0.5 + 0.5 * k})`; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.arc(S.warn.x, S.warn.y, 72, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); c.fillStyle = `rgba(255,240,120,${0.12 + 0.25 * k})`; c.beginPath(); c.arc(S.warn.x, S.warn.y, 72 * k, 0, Math.PI * 2); c.fill(); c.restore(); }
+        if (S?.flash && now - S.flash.at < 350) { const a = 1 - (now - S.flash.at) / 350, f = S.flash; c.save(); c.globalAlpha = a; c.strokeStyle = "#fffbe0"; c.lineWidth = 7; c.beginPath(); c.moveTo(f.x + 40, f.y - 700); for (let i = 1; i <= 7; i++) c.lineTo(f.x + (i % 2 ? -30 : 30) * (1 - i / 8), f.y - 700 + i * 100); c.stroke(); c.fillStyle = "rgba(255,250,220,.6)"; c.beginPath(); c.arc(f.x, f.y, 80, 0, Math.PI * 2); c.fill(); c.restore(); }
         if (!q.won && Math.sin(now / 1900) > 0.985) { c.fillStyle = "rgba(230,240,255,.28)"; c.fillRect(api.me.x - 1300, api.me.y - 800, 2600, 1600); }      // 閃電
       },
     });
@@ -246,10 +305,22 @@
     const W = 2400, H = 2000, WALL = 680;
     const mirrors = [{ id: "m1", x: 500, y: 1450 }, { id: "m2", x: 1850, y: 1150 }, { id: "m3", x: 1200, y: 900 }];
     const moonAt = { x: 260, y: 1820 };
+    // 使用者 12/29（前置作業不要重複）：轉鏡子解謎——每面鏡子點一下轉 45°，對準下一面（最後一面對準簾子）才會亮；要照到月光的鏡子才轉得動
+    const goalOf = (i) => (i < 2 ? mirrors[i + 1] : { x: 1200, y: 420 });
+    const idxTo = (a, b) => ((Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) % 8) + 8) % 8;
+    const rotOf = (q, i) => { q.rot = q.rot || {}; const m = mirrors[i]; if (q.rot[m.id] == null) { const want = idxTo(m, goalOf(i)); q.rot[m.id] = (want + 2 + Math.floor(Math.random() * 5)) % 8; } return q.rot[m.id]; };
+    const litTo = (q, i) => i === 0 || !!q.on[mirrors[i - 1].id];
     make("TA09009", {
       name: "鎮世的魅狐", text: "tamamo", w: W, h: H, bgm: "sounds/bgm-yokai-boss.mp3",
       arrive: { x: 1200, y: 1860 }, portal: { x: 2100, y: 1850 }, randomLabel: "宮外的小路",
       devices: mirrors, barrier: { x: 1140, y: WALL - 20, w: 120, h: 70 },
+      onDevice(d, L) {
+        const i = mirrors.indexOf(d);
+        if (!litTo(L.q, i)) { L.api.toast(L.D.noLight || "月光還沒照到這面鏡子"); return true; }
+        const r = (rotOf(L.q, i) + 1) % 8; L.q.rot[d.id] = r; L.api.save(); L.api.sfx?.("sounds/guan-chime.mp3");
+        if (r === idxTo(d, goalOf(i))) L.turnOn(d.id, true); else L.api.toast(L.D.turned || "鏡子轉了一格");
+        return true;
+      },
       boss: { variant: "taTamamo", kind: "ykTamamo", x: 1200, y: 400, face: "玉", color: "#e8c870" }, reach: 150,
       loot: "ykSesshoPearl",
       solids: [...wall(W, WALL), { x: 760, y: 1280, w: 420, h: 220 }, { x: 1500, y: 1500, w: 500, h: 60 }],
@@ -266,8 +337,16 @@
         const open = Object.keys(q.on).length >= 3;
         c.fillStyle = "#6a1e1a"; c.fillRect(120, WALL - 20, W - 240, 60); c.fillStyle = open ? "rgba(240,220,160,.25)" : "#d8c890"; c.fillRect(1140, WALL - 20, 120, 60);      // 簾子
         Y.moon(c, moonAt.x, moonAt.y, 46, now);
-        const pts = [moonAt, ...mirrors]; c.strokeStyle = "rgba(255,255,220,.55)"; c.lineWidth = 6;
-        for (let i = 0; i < mirrors.length; i++) { if (!q.on[mirrors[i].id]) break; const A0 = pts[i], B0 = pts[i + 1]; c.beginPath(); c.moveTo(A0.x, A0.y - (i ? 50 : 0)); c.lineTo(B0.x, B0.y - 50); c.stroke(); if (i === 2) { c.beginPath(); c.moveTo(B0.x, B0.y - 50); c.lineTo(1200, 420); c.stroke(); } }      // 月光的光路
+        // 月光的光路：月亮→第一面；之後每面亮著的鏡子接到下一面，還沒對準的鏡子照著它現在的方向射出去一段
+        c.strokeStyle = "rgba(255,255,220,.55)"; c.lineWidth = 6; c.lineCap = "round";
+        c.beginPath(); c.moveTo(moonAt.x, moonAt.y); c.lineTo(mirrors[0].x, mirrors[0].y - 50); c.stroke();
+        for (let i = 0; i < mirrors.length; i++) {
+          const m = mirrors[i]; if (!litTo(q, i)) break;
+          if (q.on[m.id]) { const g = goalOf(i); c.strokeStyle = "rgba(255,255,220,.6)"; c.lineWidth = 6; c.beginPath(); c.moveTo(m.x, m.y - 50); c.lineTo(g.x, g.y - (i < 2 ? 50 : 0)); c.stroke(); continue; }
+          const a = rotOf(q, i) * Math.PI / 4, L0 = 260; const gr = c.createLinearGradient(m.x, m.y - 50, m.x + Math.cos(a) * L0, m.y - 50 + Math.sin(a) * L0); gr.addColorStop(0, "rgba(255,255,220,.55)"); gr.addColorStop(1, "rgba(255,255,220,0)");
+          c.strokeStyle = gr; c.lineWidth = 5; c.beginPath(); c.moveTo(m.x, m.y - 50); c.lineTo(m.x + Math.cos(a) * L0, m.y - 50 + Math.sin(a) * L0); c.stroke(); break;
+        }
+        c.lineCap = "butt";
         for (const [x, y] of [[600, 1000], [1800, 1700], [1600, 800]]) Y.lantern(c, x, y, true, now, 0.6, "");
         Y.sakura(c, 2050, 900, 1.2, now); Y.sakura(c, 350, 1000, 1.1, now);
       },

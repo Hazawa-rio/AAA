@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229193941" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229200206" });
 // 妖怪主題的刻印（使用者 12/29）：效果與畫面。資料（名字、數值、貼圖）在 js/data/engravings.js
 //   動畫風格：「繪卷」系列照地圖改成浮世繪風（粗墨線、平塗、捲曲的紋樣）；其他的沿用角色本來的風格
 //   刻印的攻擊會和等級一起成長：R.Engravings.power(u, id)（js/engravings.js）
@@ -242,7 +242,12 @@
   }
   K.ykFoxFire = {
     on: {
-      ignite(b, u) { u.state.mkFox = E.num("ykFoxFire", "n", 3); b.say("繪卷-妖狐火：三顆紫色的狐火繞著瑪莉卡"); foxCheck(b, u); },
+      // 使用者 12/29：要有冷卻——點燃火焰補滿狐火之後，cooldown 回合內再點燃不會再補
+      ignite(b, u) {
+        if ((u.state.mkFoxCd || 0) > b.round) { b.emit({ type: "buff", unit: u, text: `妖狐火冷卻中（${u.state.mkFoxCd - b.round}）`, color: "#8a6aa8" }); return; }
+        u.state.mkFox = E.num("ykFoxFire", "n", 3); u.state.mkFoxCd = b.round + E.num("ykFoxFire", "cooldown", 3);
+        b.say("繪卷-妖狐火：三顆紫色的狐火繞著瑪莉卡"); foxCheck(b, u);
+      },
       enemyAction(b, u) { foxCheck(b, u); },
       action(b, u) { foxCheck(b, u); },
     },

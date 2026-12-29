@@ -495,4 +495,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rc-bidder .face { width: 26px; height: 26px; border: 2px solid; border-radius: 6px; display: grid; place-items: center; background: #fffaf0; font-weight: 900; }
 .rc-bidder.lead { outline: 2px solid #f4d48a; } .rc-bidder.out { opacity: .45; }
 .rc-gold b { color: #f4d48a; }
-/* build */ :root { --build-css-style-css: "20261229193941"; }
+/* build */ :root { --build-css-style-css: "20261229200206"; }
