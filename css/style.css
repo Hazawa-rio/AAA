@@ -542,3 +542,15 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #wxPanel.bd-tide .mt-lamp { width: 64px; height: 64px; border-radius: 12px; font-size: 30px; background: #1a2238; color: #c8d0f0; border: 2px solid #4a5a88; }
 #wxPanel.bd-tide .mt-lamp.on { background: #ffe8a0; color: #3a3010; border-color: #ffe8a0; }
 /* build */ :root { --build-css-style-css: "20261230072414"; }
+/* 紙的城鎮：現在的紙 vs 原稿（使用者 12/30） */
+.pf-hud .ls-row { gap: 12px; align-items: center; }
+.pf-hud small { display: block; font-size: 10px; color: #c8b890; text-align: center; margin-bottom: 2px; }
+.pf-hud .pf-grid { display: grid; grid-template-columns: repeat(3, 22px); gap: 2px; }
+.pf-hud .pf-grid i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px; font-weight: 900; border-radius: 3px; border: 2px solid transparent; }
+.pf-hud .pf-grid i.f { background: #f4efe2; color: #2a2a3a; } .pf-hud .pf-grid i.b { background: #6a6a70; color: #e8e8f0; }
+.pf-hud .pf-grid i.ok { border-color: #5ac85a; } .pf-hud .pf-grid i.no { border-color: #e8402a; }
+.pf-hud .pf-arrow { font-size: 18px; color: #e8c050; }
+.pf-hud .ls-doc { white-space: normal; max-width: 260px; line-height: 1.35; }
+/* build */ :root { --build-css-style-css: "20261230073218"; }
+.pf-hud { bottom: 96px; }
+/* build */ :root { --build-css-style-css: "20261230073245"; }

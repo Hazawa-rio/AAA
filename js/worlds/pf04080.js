@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20261230072414" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20261230073245" });
 // #PF04080 紙的城鎮（S；使用者 12/30）：探索這一邊的玩法——摺紙
 //   q.at[slot]＝那個位置現在是哪一塊、q.up[panel]＝那一塊現在哪一面朝上（front／back）
 //   摺 V1／V2：左右相鄰的兩排對調＋翻面；摺 H：上下兩列對調＋翻面。站在那幾塊上的人、魔物跟著一起被摺過去
@@ -86,6 +86,21 @@
     }
     place();
 
+    // ===== 畫面下方：現在的紙 vs 原稿（使用者 12/30：玩家很難理解什麼是「原位」→ 直接畫出來）=====
+    //   每一格＝紙上的一塊：字＝哪一塊（ㄅㄆㄇㄈㄉㄊ）、白＝正面、灰＝背面；綠框＝放對了（位置對、正面朝上），紅框＝還不對
+    const LET = "ㄅㄆㄇㄈㄉㄊ";
+    let hudEl = document.getElementById("pfHud");
+    if (!hudEl) { hudEl = document.createElement("div"); hudEl.id = "pfHud"; hudEl.className = "ls-hud pf-hud"; document.body.appendChild(hudEl); }
+    function hud() {
+      if (api.isBusy() || q.won) { hudEl.style.display = "none"; return; }
+      hudEl.style.display = "";
+      const cell = (s, cur) => { const p = cur ? q.at[s] : s, up = cur ? q.up[p] : "front", ok = !cur || (p === s && up === "front"); return `<i class="${up === "front" ? "f" : "b"} ${cur ? (ok ? "ok" : "no") : ""}">${LET[p]}</i>`; };
+      const grid = (cur) => `<span class="pf-grid">${Array.from({ length: PC * PR }, (_, s) => cell(s, cur)).join("")}</span>`;
+      hudEl.innerHTML = `<div class="ls-row"><span><small>現在的紙</small>${grid(true)}</span><span class="pf-arrow">→</span><span><small>原稿（攤平時）</small>${grid(false)}</span><span class="ls-doc">${q.solved ? (q.bossDead ? "去摺線的端點攤平" : "摺回去了！摺痕中間站著 Boss") : `把每一塊摺回原稿的位置、正面（白色）朝上<br><small>還差 ${wrong()} 塊・路和河會接起來</small>`}</span></div>`;
+    }
+    hud();
+    setInterval(hud, 400);
+
     // ===== 戰鬥回來 =====
     const LB = run.lastBattle;
     if (LB && LB.room === "ppField" && LB.at > (q.lastAt || 0)) {
@@ -104,7 +119,7 @@
     function tab(t) {
       if (q.won) return api.toast(T.goalWon || "");
       const what = t.line === "H" ? "列（上下）" : "排（左右）";
-      api.dlg(`摺線 ${t.line}`, who("摺線", "摺", "#6a6a8a"), esc((T.tabHint || "").replace("{what}", what)), `<button type="button" class="primary" data-act="pfFold" data-line="${t.line}">摺</button>${q.solved && q.bossDead ? `<button type="button" class="primary" data-act="pfFlat">攤平</button>` : ""}<button type="button" class="ghost" data-close>不要</button>`, `還沒回到原位：${wrong()} 塊`, true);
+      api.dlg(`摺線 ${t.line}`, who("摺線", "摺", "#6a6a8a"), esc((T.tabHint || "").replace("{what}", what)), `<button type="button" class="primary" data-act="pfFold" data-line="${t.line}">摺</button>${q.solved && q.bossDead ? `<button type="button" class="primary" data-act="pfFlat">攤平</button>` : ""}<button type="button" class="ghost" data-close>不要</button>`, `還沒放回原稿位置：${wrong()} 塊`, true);
     }
     let anim = null;
     // 摺：先播動畫，紙立起來的那一刻（一半）才真的摺過去（人、魔物也是那時候被帶過去）
@@ -119,7 +134,7 @@
       api.resetPaths?.();
       q.solved = wrong() === 0;
       save(); place(); api.renderHud?.();
-      api.toast((T.folded || "").replace("{line}", line) + `（還沒回到原位：${wrong()} 塊）`);
+      api.toast((T.folded || "").replace("{line}", line) + `（還沒放回原稿位置：${wrong()} 塊）`);
       if (q.solved && !q.bossDead) setTimeout(() => api.dlg("紙的城鎮", who("摺痕", "摺"), esc(T.solved || ""), "", "", true), 900);
     }
     function askFlat() {

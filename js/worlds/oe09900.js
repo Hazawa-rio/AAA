@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/oe09900.js": "20261230072414" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/oe09900.js": "20261230073245" });
 // #OE09900 酒吞童子的大江山（日式妖怪・A；使用者 12/28）：地圖在 js/maps/oe09900.js
 //   正規化＝陪妖怪玩（使用者選的）：點酒吞童子直接開戰（使用者 12/28），戰鬥本身就是比酒量（像酒神的餐宴）——
 //     場上有酒盅，玩家走上去就喝，酒吞童子也會去喝（js/yokai.js 的 sakeRoom、MOVES.drink）；
