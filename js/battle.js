@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229230321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229233816" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1033,6 +1033,7 @@
     damage(src, dst, base, mult = 1, note = "") {
       this.lastEvade = false;
       if (!dst.alive) return 0;
+      if (dst.demon && R.Engravings?.demonPoke?.(this, src, dst)) return 0;      // 刻印接手（例如伊爾舒的特殊刻印：心魔要被戳三次才會死）
       if (dst.def.host) return 0;                    // 不參戰的主持人（例如大莊家斯賓沃迪）：打不到，也不顯示
       // 教學 NPC：不受傷，只會講話
       if (dst.npc) { this.tutorial?.onNpcHit?.(this.currentSkill, src); return 0; }

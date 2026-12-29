@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229230321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229233816" });
 // 刻印（使用者 12/29：刻印算是角色技能，內容由使用者自己設計；這個檔案只有框架）
 //   資料：js/data/engravings.js 的 list；存在這一輪冒險的成長存檔 build.marks（陣列，同一個 id 出現兩次＝疊兩層）
 //   角色檔檢查：R.markHas(u, "刻印 id") → 疊了幾層（沒有＝0）；戰鬥中的 u.marks = { id: 層數 }
@@ -9,8 +9,11 @@
   const D = () => R.Data?.get?.("engravings") || { rarity: {}, list: {} };
   const real = (k) => !k.startsWith("//");
 
-  function list() { return Object.entries(D().list || {}).filter(([k]) => real(k)).map(([id, e]) => Object.assign({ id, max: 1, conflicts: [], rarity: "common" }, e)); }
-  function get(id) { const e = (D().list || {})[id]; return e && real(id) ? Object.assign({ id, max: 1, conflicts: [], rarity: "common" }, e) : null; }
+  // names／glyphs：沒有固定名稱的刻印（使用者 12/29：伊爾舒的特殊刻印）——每次讀到都換一個
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const live = (o) => { if (o.names?.length) o.name = pick(o.names); if (o.glyphs?.length) o.glyph = pick(o.glyphs); return o; };
+  function list() { return Object.entries(D().list || {}).filter(([k]) => real(k)).map(([id, e]) => live(Object.assign({ id, max: 1, conflicts: [], rarity: "common" }, e))); }
+  function get(id) { const e = (D().list || {})[id]; return e && real(id) ? live(Object.assign({ id, max: 1, conflicts: [], rarity: "common" }, e)) : null; }
   function rarity(r) { return (D().rarity || {})[r] || { name: r || "", color: "#8a9aaa" }; }
   const glyph = (e) => (e.glyph || e.name || "？")[0];
   function forChar(ch) { const id = ch?.id || ch; return list().filter((e) => e.char === id || e.char === "any"); }
@@ -61,7 +64,10 @@
   function evade(b, u, src) { for (const [id, n] of Object.entries(u.marks || {})) { const r = code[id]?.evade?.(b, u, n, src); if (r) return r; } return null; }
   // 畫面：場上的東西、特效、接手畫某個單位
   function draw(ctx, now, b, H) { const u = b.player; if (!u?.marks) return; for (const id of Object.keys(u.marks)) { try { code[id]?.draw?.(ctx, now, b, u, H); } catch (e) { console.error(e); } } }
-  function drawUnit(ctx, unit, now, H) { const b = R._B, u = b?.player; if (!u?.marks) return false; for (const id of Object.keys(u.marks)) { const f = code[id]?.drawUnit; if (f && f(ctx, unit, now, b, u, H)) return true; } return false; }
+  // 心魔被打到（伊爾舒的刻印可以接手：回傳 true＝這一下不會死）
+  function demonPoke(b, src, dst) { const u = dst.owner; if (!u?.marks) return false; for (const [id, n] of Object.entries(u.marks)) { const f = code[id]?.demonPoke; if (f) { try { if (f(b, u, n, src, dst)) return true; } catch (e) { console.error(e); } } } return false; }
+  // drawPri：好幾個刻印都想畫同一個單位時，數字大的先（例如伊爾舒的特殊刻印蓋過菊人形；不衝突、不會擋掉能力）
+  function drawUnit(ctx, unit, now, H) { const b = R._B, u = b?.player; if (!u?.marks) return false; for (const id of Object.keys(u.marks).sort((a, c) => (code[c]?.drawPri || 0) - (code[a]?.drawPri || 0))) { const f = code[id]?.drawUnit; if (f && f(ctx, unit, now, b, u, H)) return true; } return false; }
   const FX = {};      // 特效：FX[事件 type] = { dur(ev), draw(ctx, ev, k, now, H) }
   function fxDur(ev) { return ev?.type && FX[ev.type] ? FX[ev.type].dur(ev) : 0; }
   function drawFx(ctx, ev, k, now, H) { FX[ev.type]?.draw(ctx, ev, k, now, H); }
@@ -122,5 +128,5 @@
   }
 
   R.markHas = (u, id) => (u?.marks?.[id]) || 0;
-  R.Engravings = { list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code, fire, num, power, hit, evade, draw, drawUnit, FX, fxDur, drawFx, iconHtml, themeOf, pool, rollDrop, craftRandom, trigger, howTo };
+  R.Engravings = { demonPoke, list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code, fire, num, power, hit, evade, draw, drawUnit, FX, fxDur, drawFx, iconHtml, themeOf, pool, rollDrop, craftRandom, trigger, howTo };
 })();

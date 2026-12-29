@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229230321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229233816" });
 // 角色狀態介面（使用者 12/29：原本的「角色成長」改成更具體的角色狀態，加入刻印）
 //   分頁：狀態（總覽）／等級與數值／技能強化（或命路）／寶物／刻印
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
@@ -89,6 +89,7 @@
     if (!b || b.disabled) return;
     const a = b.dataset.act;
     if (a === "close") return close();
+    if (a === "mkOpt") { try { const k = b.dataset.key; localStorage.setItem(k, localStorage.getItem(k) === "1" ? "0" : "1"); } catch (e) {} render(); return; }      // 刻印自帶的選項（例如止痛劑）
     if (a === "tab") { tab = b.dataset.t; notes = []; render(); root.querySelector(`[data-act="tab"][data-t="${tab}"]`)?.focus(); return; }
     if (a === "mkSel") { if (tab !== "marks") { tab = "marks"; markSel = b.dataset.id; return render(); } markSel = markSel === b.dataset.id ? null : b.dataset.id; return render(); }
     if (a === "mkAdd") { const r = R.Engravings.can(ch, build, b.dataset.id); if (!r.ok) return commit(r.why); (build.marks = build.marks || []).push(b.dataset.id); markSel = b.dataset.id; return commit(`刻上了【${R.Engravings.get(b.dataset.id).name}】（測試用）`); }
@@ -329,7 +330,8 @@
           <p class="mk-where">刻在：${esc(sk)}${(sel.max || 1) > 1 ? `・最多疊 ${sel.max} 層` : ""}・${n ? `已有 ${n} 層` : "還沒拿到"}</p>
           <p>${esc(sel.desc || "（還沒寫效果說明）")}</p>
           ${cf.length ? `<p class="mk-clash">和這些刻印衝突：${cf.map(esc).join("、")}</p>` : ""}
-          ${E.howTo(sel).length ? `<p class="mk-where">取得：${E.howTo(sel).map(esc).join("；")}</p>` : ""}</div>
+          ${E.howTo(sel).length ? `<p class="mk-where">取得：${E.howTo(sel).map(esc).join("；")}</p>` : ""}
+          ${sel.option ? (() => { let on = false; try { on = localStorage.getItem(sel.option.key) === "1"; } catch (e) {} return `<p class="bp-row" style="margin:6px 0 0"><button type="button" class="ghost" data-act="mkOpt" data-key="${esc(sel.option.key)}">${esc(sel.option.label)}：${on ? "開" : "關"}</button><small class="muted"> ${esc(on ? sel.option.on : sel.option.off)}</small></p>`; })() : ""}</div>
       </div>`;
     })() : `<div class="mk-detail empty"><p class="muted">點刻印盤上的刻印看效果。</p></div>`;
     const test = all.length ? `<details class="bp-test"${tOpenM ? " open" : ""}><summary>測試：刻上／拿掉刻印（${all.length} 個）</summary><div class="bp-tlist">${all.map((e) => {

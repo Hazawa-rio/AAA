@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261229230321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ii31252.js": "20261229233816" });
 // #いI31252 痛痛飛走了（SSS 級；使用者 12/26）：玩法
 //   地圖在 js/maps/ii31252.js（只有一個地點大小的空間）；畫法、崩壞濾鏡、敵人在 js/ii31252.js；數值和文本在 js/data/ii31252.js
 //   流程：每個地點＝一段故事（不可靠的敘事者，字幕寫在某面牆上）→ 說完之前門打不開 → 說完之後推開門：
@@ -56,6 +56,9 @@
   R.WorldHooks.iI31252 = function (api) {
     const { me, run, trip, toast, save, esc } = api;
     const ctx = api.ctx(), D = R.Data.get("ii31252"), II = R.II, L = D.lines;
+    // 使用者 12/29：重複敘述受害者哪裡嚴重受傷——同一句一直重複（和諧模式換成比較淡的那一句）
+    const WD = D.wounds || { lines: [] };
+    const wound = (n) => { if (!WD.lines?.length) return ""; const i = Math.floor(Math.random() * WD.lines.length), t = (II?.soft?.() ? WD.soft?.[i] : null) || WD.lines[i]; return Array(n || WD.repeat || 3).fill(t).join(""); };
 
     // ===== 狀態 =====
     let st = run.ii;
@@ -72,7 +75,10 @@
       // 散落的文字：貼在牆上、地上
       const notes = shuffle(D.notes).slice(0, 2 + Math.floor(Math.random() * 2)).map(([k, t]) => { for (let g = 0; g < 30; g++) { const x = X + rnd(120, 1880), y = Y + rnd(120, 1080); if (!lay.solids.some((q) => x > q.x - 30 && x < q.x + q.w + 30 && y > q.y - 30 && y < q.y + q.h + 30) && !lay.doors.some((d) => dist(x, y, d.x, d.y) < 120)) return { x, y, k, t }; } return null; }).filter(Boolean);
       const sign = (() => { const o = lay.doors.map((_, i) => i).filter((i) => i !== entry); return pick(o.length ? o : [0]); })();
-      return { first, type, story, paras: S0.paras.slice(), duty: S0.duty, p: 0, c: 0, wait: rnd(1.2, 2.2), g: null, typed: false, notes, done: false, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
+      const paras = S0.paras.slice();
+      if (!first && WD.lines?.length && Math.random() < (WD.para ?? 0.45)) paras.splice(1 + Math.floor(Math.random() * paras.length), 0, wound());      // 故事中間插一段一直重複的傷
+      if (!first && WD.lines?.length && Math.random() < (WD.note ?? 0.5) && notes.length) notes[notes.length - 1].t = wound(2), notes[notes.length - 1].k = pick(WD.noteKinds || ["紙條"]);
+      return { first, type, story, paras, duty: S0.duty, p: 0, c: 0, wait: rnd(1.2, 2.2), g: null, typed: false, notes, done: false, collapsed, entry, sign, people, loot, threats: [], swarms: [], rain: 0, drops: [], cicada: null, t: 0 };
     }
     if (!st) { st = run.ii = { visited: 0, loc: null, nid: 1 }; st.loc = newLoc(null); placeAtEntry(); save(); }
     if (!st.loc.paras) { st.loc = newLoc(null); placeAtEntry(); save(); }      // 舊存檔（一行一行的字幕）→ 換一個新的地點
@@ -285,6 +291,7 @@
       if (!Lc.done) return toast(L.locked);
       if (leaving) return;
       const E = D.exit, p = Math.min(E.max, E.base + E.per * st.visited) * (i === Lc.sign ? E.sign : 1);
+      if (Lc.collapsed) st.survived = (st.survived || 0) + 1;      // 倖存的崩壞（伊爾舒的特殊刻印的條件）
       if (Math.random() < p) return escape();
       st.visited++; st.loc = newLoc(Lc); lay = LAYOUT[st.loc.type](); placeAtEntry(); api.resetPaths?.(); save(); hud();
       sound(); toast(st.loc.collapsed ? II.glitchText(L.next, 0.4) : L.next);
@@ -299,6 +306,9 @@
         const have = R.Progress?.load(api.CH.id).items || [], id = shuffle(RW.treasures).find((x) => !have.includes(x) && R.Items.LIST[x]);
         if (id) { const g = R.Items.give(api.CH.id, id); tr = `<br>${esc(g.text || R.Items.LIST[id].name)}`; }
       }
+      // 伊爾舒的特殊刻印（使用者 12/29）：進入至少 8 個房間、倖存至少 4 次崩壞 → 離開的時候有機率拿到（只有伊爾舒拿得到）
+      const MK = D.mark || { rooms: 8, survived: 4 };
+      if (n >= MK.rooms && (st.survived || 0) >= MK.survived) { const mk = R.Engravings?.trigger?.(api.CH.id, "iiEscape", { world: "iI31252" }); if (mk) tr += `<br>……有什麼東西黏在你身上，一起出來了。刻印【${esc(mk.name)}】`; }
       save(); api.renderHud();
       const pool = R.Transit?.randomPool("iI31252", ["iI31252"]) || [], to = pick(pool);
       api.dlg("外面", { name: "……", face: "　", color: "#5a6a7a" }, `${esc(L.escape)}<br><br><small>走過了 ${n} 個地方。金幣 +${gold}、經驗 +${xp}、執照經驗 +${lic}${tr}</small>`,
@@ -313,7 +323,7 @@
       if (R.Trans?.busy) return;
       if (!II.asked()) { if (!askedSoft && !api.isBusy()) { askedSoft = true; askSoft(); } return; }      // 和諧模式平常在進場的轉場動畫裡選（js/transitions.js）；直接進來（測試）才問
       if (!started) { started = true; sound(); hud(); if (st.loc.first && st.loc.t < 0.1) setTimeout(() => toast(L.arrive), 600); }
-      if ((logT -= dt) <= 0) { logT = rnd(45, 80); voice(pick(D.outside.logs)); }
+      if ((logT -= dt) <= 0) { logT = rnd(45, 80); voice(WD.lines?.length && Math.random() < (WD.voice ?? 0.35) ? wound(2) : pick(D.outside.logs)); }
       if (afterQ != null && (afterQ -= dt) <= 0) { afterQ = null; logT = rnd(30, 50); voice(pick(D.outside.after)); }
       if (showT > 0 && (showT -= dt) <= 0) el.classList.remove("on");
       if (api.isBusy()) return;
@@ -412,7 +422,7 @@
       }
       // 散落的文字
       for (const n of Lc.notes || []) {
-        const pal = { 便利貼: "#f4e070", 塗鴉: null, 傳單: "#f4f2ee", 課表: "#e8f0f4", 收據: "#fbfbf6", 名牌: "#f4f0e8", 照片的背面: "#ece8e0", 公告: "#f4f2ee" }[n.k];
+        const pal = { 便利貼: "#f4e070", 塗鴉: null, 傳單: "#f4f2ee", 課表: "#e8f0f4", 收據: "#fbfbf6", 名牌: "#f4f0e8", 照片的背面: "#ece8e0", 公告: "#f4f2ee", 病歷的一角: "#eef2f4", 被撕下來的紙: "#f4f2ee", 寫在手背上的字: "#e8d0c0" }[n.k];
         if (pal) { ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.sin(n.x) * 0.2); ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(-15, -11, 32, 26); ctx.fillStyle = pal; ctx.fillRect(-17, -13, 32, 26); ctx.fillStyle = "rgba(60,60,70,.55)"; for (let k = 0; k < 3; k++) ctx.fillRect(-12, -7 + k * 6, 22 - k * 5, 2); ctx.restore(); }
         else { ctx.save(); ctx.font = "900 20px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(40,40,48,.55)"; ctx.fillText(n.t.slice(0, 6), n.x, n.y); ctx.restore(); }
       }

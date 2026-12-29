@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-special.js": "20261229230321" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-special.js": "20261229233816" });
 // 綁定特定時空的刻印（使用者 12/29）：效果與畫面。資料、貼圖在 js/data/engravings.js
 //   極簡水墨畫（彌華姬）＝蒙德里安的理想國・照畫架上指定的圖案畫出來
 //   霓虹高手（魅影）＝克亞貝魯巴斯諾（街機的內部世界）
@@ -109,5 +109,76 @@
       },
     },
     draw(c, now, b) { const B0 = b.mk?.bomb; if (!B0?.target?.alive || now < B0.at) return; const e = B0.target; pixelBomb(c, e.x, e.y - e.r - 34 + Math.sin(now / 200) * 3, 22, now, false); },
+  };
+
+  // ===================== 伊爾舒：沒有固定名稱的特殊刻印（使用者 12/29；痛痛飛走了）=====================
+  //   心魔＝使用者畫的那一團（img/ii31252/demon.png：黑泥＋纏成一團的紅線），正中間的洞裡是一隻真的眼睛（eye.png），會抽動、閃爍
+  //   止痛劑（刻印自帶的選項，localStorage rpg.ii.painkiller）：換成使用者畫的傻子樣子（demon-soft.png）；只改畫面
+  //   心魔要被戳三次才會死：前兩下不會死，各給一層陰霾，順著戳進去的角度往外穿刺（第三下照常死掉＝原本的那一層）
+  const IMG = {};
+  const img = (k, src) => { if (!IMG[k]) { IMG[k] = new Image(); IMG[k].src = src; } return IMG[k]; };
+  const painkiller = () => { try { return localStorage.getItem("rpg.ii.painkiller") === "1"; } catch (e) { return false; } };
+  const shotEnd = (b, x, y, ang, len) => { const dx = Math.cos(ang), dy = Math.sin(ang), t = b.rayCover ? b.rayCover(x, y, dx, dy, len, "line") : len; return { x: x + dx * t, y: y + dy * t }; };
+  function tangle(c, x, y, r, now, unit) {
+    const soft = painkiller(), S = r * 4.4;
+    if (soft) {
+      const im = img("soft", "img/ii31252/demon-soft.png"); if (!im.complete || !im.naturalWidth) return false;
+      const k = S / Math.max(im.naturalWidth, im.naturalHeight), bob = Math.sin(now / 380) * 2;
+      c.drawImage(im, x - (im.naturalWidth * k) / 2, y - (im.naturalHeight * k) / 2 + bob, im.naturalWidth * k, im.naturalHeight * k);
+      return true;
+    }
+    const blob = img("blob", "img/ii31252/demon.png"), eye = img("eye", "img/ii31252/eye.png");
+    if (!blob.complete || !blob.naturalWidth) return false;
+    const k = S / Math.max(blob.naturalWidth, blob.naturalHeight), W = blob.naturalWidth * k, H = blob.naturalHeight * k;
+    // 被戳之後抖一下
+    const hitK = unit?.pokeAt ? Math.max(0, 1 - (now - unit.pokeAt) / 400) : 0, sh = hitK * 6;
+    const ox = x - W / 2 + (Math.random() - 0.5) * sh, oy = y - H / 2 + (Math.random() - 0.5) * sh;
+    // 眼睛（在洞的後面）：抽動＝偶爾跳一下位置、縮一下；閃爍＝偶爾整個暗掉一格
+    const ex = ox + W * 0.461, ey = oy + H * 0.469, slot = Math.floor(now / 90);
+    const twitch = (Math.sin(slot * 12.9898) * 43758.5453) % 1, jx = Math.abs(twitch) > 0.82 ? (twitch * 10) % 4 : 0, jy = Math.abs(twitch) > 0.9 ? (twitch * 7) % 3 : 0;
+    const blink = Math.abs((Math.sin(slot * 78.233) * 12345.678) % 1) < 0.07;
+    c.fillStyle = "#0a0a0a"; c.beginPath(); c.ellipse(ex, ey, W * 0.17, H * 0.1, 0, 0, Math.PI * 2); c.fill();
+    if (eye.complete && eye.naturalWidth && !blink) { const ew = W * 0.36 * (1 + (jx ? 0.06 : 0)), eh = ew * (eye.naturalHeight / eye.naturalWidth); c.drawImage(eye, ex - ew / 2 + jx, ey - eh / 2 + jy, ew, eh); }
+    c.drawImage(blob, ox, oy, W, H);
+    return true;
+  }
+  // 穿刺：黑色的尖刺從心魔順著角度伸出去，紅線纏在上面；伸完縮回泥狀
+  FX.iiSpike = { dur: () => 760, draw(c, ev, k, t) {
+    const soft = painkiller(), grow = k < 0.3 ? k / 0.3 : k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4, L = ev.len * grow; if (L < 2) return;
+    const a = ev.ang, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca, w = ev.w;
+    c.save();
+    c.fillStyle = soft ? "#5a5a5a" : "#0a0a0a";
+    c.beginPath(); c.moveTo(ev.x + px * w / 2, ev.y + py * w / 2);
+    for (let i = 1; i <= 6; i++) { const q = i / 6, ww = (w / 2) * (1 - q) * (1 + Math.sin(i * 2.3 + ev.seed) * 0.25); c.lineTo(ev.x + ca * L * q + px * ww, ev.y + sa * L * q + py * ww); }
+    for (let i = 5; i >= 0; i--) { const q = i / 6, ww = (w / 2) * (1 - q) * (1 + Math.cos(i * 1.7 + ev.seed) * 0.25); c.lineTo(ev.x + ca * L * q - px * ww, ev.y + sa * L * q - py * ww); }
+    c.closePath(); c.fill();
+    if (!soft) {      // 纏在刺上的紅線
+      c.strokeStyle = "#e01818"; c.lineWidth = 2; c.beginPath();
+      for (let i = 0; i <= 24; i++) { const q = i / 24, side = Math.sin(q * 18 + ev.seed) * (w / 2) * (1 - q) * 1.3; const x = ev.x + ca * L * q + px * side, y = ev.y + sa * L * q + py * side; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+      c.lineWidth = 3; for (const j of [0.35, 0.6]) { const bx = ev.x + ca * L * j, by = ev.y + sa * L * j, s0 = j * 7 + ev.seed; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + px * 30 * Math.sin(s0) + ca * 14, by + py * 30 * Math.sin(s0) + sa * 14); c.lineTo(bx + px * 46 * Math.sin(s0) + ca * 40, by + py * 46 * Math.sin(s0) + sa * 40); c.stroke(); }      // 往外勾出去的紅線（使用者的第二張圖）
+    }
+    c.restore();
+  } };
+  K.iiTangle = {
+    drawPri: 10,
+    drawUnit(c, unit, now, b, u) { if (!unit.demon || unit.owner !== u) return false; if (!unit.alive) return true; return tangle(c, unit.x, unit.y, unit.r, now, unit); },
+    demonPoke(b, u, n, src, dst) {
+      const id = "iiTangle", need = E.num(id, "pokes", 3);
+      dst.pokes = (dst.pokes || 0) + 1; dst.pokeAt = performance.now();
+      if (dst.pokes >= need) return false;      // 第三下：照常死掉（原本的那一層陰霾）
+      const P = u.def?.passive || R.CHARACTERS?.ilshu?.passive || {}, max = P.maxGloom || 5;
+      if ((u.state.gloom || 0) < max) u.state.gloom = (u.state.gloom || 0) + 1;
+      b.emit({ type: "gloom", unit: u, gloom: u.state.gloom });
+      b.emit({ type: "buff", unit: dst, text: `${dst.pokes} / ${need}`, color: "#c81a1a" });
+      const from = src && Number.isFinite(src.x) && (src.x !== dst.x || src.y !== dst.y) ? src : { x: dst.x, y: dst.y + 1 };
+      const ang = Math.atan2(dst.y - from.y, dst.x - from.x), end = shotEnd(b, dst.x, dst.y, ang, E.num(id, "spike", 360)), len = Math.hypot(end.x - dst.x, end.y - dst.y), w = E.num(id, "spikeW", 46);
+      b.emit({ type: "iiSpike", x: dst.x, y: dst.y, ang, len, w, seed: Math.random() * 10 });
+      b.emit({ type: "sfx", sound: "sounds/ilshu-slash.mp3", rate: 0.6 });
+      b.say(`心魔被戳了一下（${dst.pokes} / ${need}）——陰霾 +1（${u.state.gloom} / ${max}），順著那個角度刺了出去`);
+      const hits = enemies(b).filter((e) => R.geo.pointSeg(e.x, e.y, dst.x, dst.y, end.x, end.y) <= e.r + w / 2);
+      if (hits.length) b.mergeLog("心魔的穿刺", () => { for (const e of hits) delayDmg(b, 0.25, () => E.hit(b, u, id, e)); });
+      return true;
+    },
   };
 })();
