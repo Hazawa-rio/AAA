@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ah00999.js": "20261229140811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ah00999.js": "20261229193941" });
 // 地圖：#AH00999 勇者之後（S 級；「劍與魔法的異世界」風格；使用者 12/27：Boss 戰時空，放進時空網，前面是一小張地圖）
 //   魔王早就被打倒了。之後，天上又掉下來一個「轉生勇者」——悠久神藏：一身外掛、超級魔法，但完全沒腦子
 //   他「拯救」過的村子：南邊的村口（抵達點）→ 被隕石魔法砸出的大坑、整片凍住的麥田、被劈成兩半的小山、他自己訂做的金色雕像 → 北邊的山丘上，他在擺姿勢

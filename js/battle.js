@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229140811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229193941" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -681,7 +681,7 @@
       if (this.moveOnly && actionId !== "move") throw new ActionError(this.moveOnlyText || "準備時間：只能移動，站到你要選的那一格");   // moveOnlyText：例如洛比的攝取
       if (this.allowed && !this.allowed.has(actionId)) throw new ActionError("教學中還不能使用");
       if (this.offTurn() && actionId && actionId === this.char.ultimate) throw new ActionError("大招只能在自己的回合使用");
-      this.char.gateAction?.(this, actionId);      // 角色自己的限制（例如織夢：人偶先行的時候只能移動人偶）
+      this.char.gateAction?.(this, actionId);      // 角色自己的限制（目前沒有角色用；織夢的人偶先行 12/29 拿掉了）
     }
     requirePlayerTurn() {
       if (this.phase !== "player") throw new ActionError("現在不是你的回合");
@@ -954,7 +954,7 @@
       if (this.realtime) throw new ActionError("護送戰沒有回合，行動點每 1.5 秒會自己回復");
       if (this.scripted && !this.inFight) throw new ActionError("教學中不用結束回合");
       if (this.holdTurn) throw new ActionError(this.holdTurn);      // 回合由別的東西結束（例如洛比的攝取：撐過黑暗才結束）
-      if (this.char.endPhase?.(this, this.player)) { this.emit(); return; }      // 回合裡的前一段（例如織夢的人偶先行）：按結束＝換下一段
+      if (this.char.endPhase?.(this, this.player)) { this.emit(); return; }      // 回合裡的前一段（目前沒有角色用）：按結束＝換下一段
       this.say(`${this.player.name} 結束回合（保留 ${this.player.ap} 點）`);
       this.char.onTurnEnd?.(this, this.player);
       this.nextTurn();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-isekai.js": "20261229140811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-isekai.js": "20261229193941" });
 // 劍與魔法主題的刻印（使用者 12/29：要綁定時空；設計是 Claude 提的）：效果與畫面。資料、貼圖在 js/data/engravings.js
 //   每個刻印只在一個劍與魔法的時空拿得到（world），取得條件在 sources（打倒那裡的 Boss、完成正規化）；有些也會在那個時空的怪物身上掉
 //   畫風照地圖：金色的光、魔法陣、符文
@@ -137,7 +137,7 @@
     b.emit({ type: "mkFang", x: e.x, y: e.y, delay: (delay || 0) + 0.1 });
     delayDmg(b, (delay || 0) + 0.3, () => E.hit(b, u, "igSerpentFang", e));
   } } };
-  // ===== 織夢：操偶師的提線（在 zhimeng.js 的人偶先行加行動點）=====
+  // ===== 織夢：操偶師的提線（在 zhimeng.js 輪到織夢時，人偶多 1 次移動）=====
   K.igPuppetString = {};
   // ===== 巴斯提安：聖騎士團的誓言 =====
   K.igPaladinOath = { on: { guard(b, u, n, { blocked }) { const s = Math.max(1, Math.round((blocked || 0) * E.num("igPaladinOath", "ratio", 0.2))); b.addShield(u, s, "（聖騎士團的誓言）"); } } };

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229140811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229193941" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -784,7 +784,7 @@
 
     if (mode === "move") {
       // 玩家操控的召喚物（織夢的人偶）：點它選起來，再點地面移動；再點一次取消
-      //   人偶還有行動點＝選起來移動；沒有行動點了（例如織夢的人偶先行結束）而普攻是「點人偶使用」（basic.ctrlUse）＝點人偶直接用普攻
+      //   人偶還有行動點＝選起來移動；不能再移動了（例如織夢的人偶這回合移動完了）而普攻是「點人偶使用」（basic.ctrlUse）＝點人偶直接用普攻
       if (hit && hit.ctrl && hit.owner === B.player) {
         if ((hit.ap || 0) > 0) { selSum = selSum === hit ? null : hit; CH._sel = selSum; renderUI(); return; }      // 還能動：選起來移動
         if (CH.skills[CH.basic].ctrlUse) { selSum = null; CH._sel = null; act(() => B.useSkill(CH.basic, { x: hit.x, y: hit.y })); return; }    // 不能動了：點人偶＝普攻

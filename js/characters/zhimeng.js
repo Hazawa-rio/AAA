@@ -1,8 +1,8 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229140811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229193941" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過當前生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
-// 人偶：人偶先行時各 3 行動點，只能移動。「靈魂磨損」：跳一次舞疊一層（普攻 +1、小技能 +2、大招 +3），每層受到的傷害 +6%；沒跳舞就退 2 層（使用者 11/30）
+// 人偶：織夢的回合裡隨時可以移動（各 3 次；使用者 12/29 拿掉人偶先行）。「靈魂磨損」：跳一次舞疊一層（普攻 +1、小技能 +2、大招 +3），每層受到的傷害 +6%；沒跳舞就退 2 層（使用者 11/30）
 // 三隻人偶（使用者 11/30）：保鑣＝坦克（手套，生命高、傷害低）、管家＝平均（西洋劍）、女僕＝脆皮高傷（菜刀）；各有自己的舞步、配飾和技能的攻擊方式
 // 普攻「一同共舞」：點一隻人偶使用——人偶照離織夢的距離由近到遠依序旋轉（腳下出現黑紫相間的舞台、飄散花瓣），越遠轉的範圍越大
 //      轉完之後追擊（使用者 12/3）：這回合第幾個移動的人偶就追擊幾下（保鑣揮拳、管家突刺、女僕連砍），轉到好幾個敵人時打血最多的
@@ -66,7 +66,7 @@
       status(b, u) {
         const ds = dolls(u);
         if (!ds.length) return { text: u.state.reopen ? "人偶製作中（下次輪到織夢時出場）" : "沒有人偶", on: false };
-        return { text: u.state.dollPhase ? `人偶先行：${ds.length} 隻人偶在台上` : `${ds.length} 隻人偶在台上`, on: true };
+        return { text: `${ds.length} 隻人偶在台上`, on: true };
       },
     },
 
@@ -150,30 +150,17 @@
       }
       u.state.moveSeq = 0;
       for (const f of dolls(u)) {
-        f.ap = f.maxAp + (R.markHas(b.player, "igPuppetString") ? R.Engravings.num("igPuppetString", "ap", 1) : 0); f.mv = b.cfg.moveBar; f.moveOrder = 0;      // 刻印「操偶師的提線」：人偶先行多 1 行動點          // 這回合第幾個移動的（一同共舞的追擊次數）
+        f.ap = f.maxAp + (R.markHas(b.player, "igPuppetString") ? R.Engravings.num("igPuppetString", "ap", 1) : 0); f.mv = b.cfg.moveBar; f.moveOrder = 0;      // 刻印「操偶師的提線」：人偶多移動 1 次          // 這回合第幾個移動的（一同共舞的追擊次數）
         // 靈魂磨損會回復：上一輪沒跳舞的人偶退 2 層
         if (!f.danced && f.soul > 0) { f.soul = Math.max(0, f.soul - SOUL.heal); b.emit({ type: "buff", unit: f, text: f.soul ? `靈魂磨損 ${f.soul}` : "靈魂平靜了", color: "#8a7ab8" }); }
         f.danced = false;
       }
-      // 人偶先行（使用者 11/30）：輪到織夢時，先移動人偶，再輪到織夢自己
-      if (dolls(u).length) { u.state.dollPhase = true; b.say("人偶先行：先移動人偶（按「人偶就位」或用完人偶的行動點，換織夢行動）"); }
+      // 使用者 12/29：不再「人偶先行」——織夢的回合裡人偶隨時可以移動（各 3 次），和織夢自己的行動穿插；織夢的行動點用完、回合結束，人偶也就不能再動
     },
-    // 人偶先行的時候：織夢自己不能動（只能移動人偶）
-    gateAction(b, id) { if (b.player.state.dollPhase && id !== "summonMove") throw new R.ActionError("人偶先行：先移動人偶，按「人偶就位」換織夢行動"); },
-    endPhase(b, u) {
-      if (!u.state.dollPhase) return false;
-      u.state.dollPhase = false;
-      for (const f of dolls(u)) f.ap = 0;          // 人偶先行結束：沒用完的行動點不留
-      b.say("人偶就位——輪到織夢");
-      return true;
-    },
-    // 人偶都動完了：自動換織夢
     onSummonMove(b, f) {
       const u = b.player;
-      if (f.kind === "zmDoll" && !f.moveOrder) f.moveOrder = u.state.moveSeq = (u.state.moveSeq || 0) + 1;      // 第幾個移動的
-      if (u.state.dollPhase && !dolls(u).some((d) => d.ap > 0)) this.endPhase(b, u);
+      if (f.kind === "zmDoll" && !f.moveOrder) f.moveOrder = u.state.moveSeq = (u.state.moveSeq || 0) + 1;      // 第幾個移動的（一同共舞的追擊次數）
     },
-    canActFree(b, u) { return !!u.state.dollPhase; },
     // 偶來幫忙：超過當前生命 25% 的傷害，最近的人偶一定衝過來替織夢擋（使用者 12/29；沒打死就能一直擋）
     absorb(b, u, amount, src) {
       const ds = dolls(u);
@@ -247,10 +234,17 @@
             const ro = role(f), st = ro.dance, r = this.radius(u, f) * st.r, delay = i * this.step, hits = st.hits || 1;
             f.danceFrom = t0 + delay * 1000; f.danceUntil = t0 + (delay + 0.75) * 1000;
             b.emit({ type: "zmSpin", x: f.x, y: f.y, r, delay, idx: f.idx, role: ro.key, stage: true });
+            // 使用者 12/29：人偶停在原地「連續」跳舞，敵人會察覺而閃開——同一個位置第 2 次起每次 +stillDodge（最多 stillCap）；人偶移動過（自己走、跳躍、拉回、衝過去擋…）就重算
+            const same = f.lastDance && Math.hypot(f.x - f.lastDance.x, f.y - f.lastDance.y) < 3;
+            f.still = same ? (f.still || 1) + 1 : 1; f.lastDance = { x: f.x, y: f.y };
+            const dodge = Math.min(this.stillCap ?? 0.6, (f.still - 1) * (this.stillDodge ?? 0.2));
+            if (dodge > 0) b.emit({ type: "buff", unit: f, text: `被看穿 ${Math.round(dodge * 100)}%`, color: "#8a7ab8", delay });
+            let missed = 0;
+            const swing = (e, base, note, at) => { if (dodge > 0 && Math.random() < dodge) { missed++; b.emit({ type: "miss", x: e.x, y: e.y, text: "察覺了", delay: at }); return 0; } return C.hit(b, u, e, base, C.roleMult(f), note, at); };
             const hit = [];
             for (const e of b.targetsFor(u)) if (e.alive && inR(e, f.x, f.y, r)) {
               hit.push(e);
-              for (let h = 0; h < hits; h++) if (e.alive) C.hit(b, u, e, this.base / hits, C.roleMult(f), `（${f.name}的${ro.style}）`, delay + 0.35 + h * 0.18);
+              for (let h = 0; h < hits; h++) if (e.alive) swing(e, this.base / hits, `（${f.name}的${ro.style}）`, delay + 0.35 + h * 0.18);
               if (st.push) C.push(b, e, f.x, f.y, st.push);
             }
             // 追擊（使用者 12/3）：這回合第幾個移動的＝追擊幾下；轉到好幾個敵人時打血最多的
@@ -258,10 +252,11 @@
             if (n > 0 && tg) {
               const d0 = delay + 0.8;
               b.emit({ type: "zmFollow", x: f.x, y: f.y, tx: tg.x, ty: tg.y, role: ro.key, idx: f.idx, n, delay: d0 });
-              b.mergeLog(`${f.name}的追擊`, () => { for (let h = 0; h < n; h++) if (tg.alive) C.hit(b, u, tg, this.followBase, C.roleMult(f), `（${f.name}的追擊 ${h + 1}）`, d0 + 0.12 + h * FOLLOW_GAP); });      // 戰鬥紀錄合成一行（使用者 12/29）
+              b.mergeLog(`${f.name}的追擊`, () => { for (let h = 0; h < n; h++) if (tg.alive) swing(tg, this.followBase, `（${f.name}的追擊 ${h + 1}）`, d0 + 0.12 + h * FOLLOW_GAP); });      // 戰鬥紀錄合成一行（使用者 12/29）
               f.danceUntil = t0 + (d0 + 0.3 + n * FOLLOW_GAP) * 1000;
               end = Math.max(end, d0 + 0.3 + n * FOLLOW_GAP);
             }
+            if (missed) b.say(`敵人察覺了${f.name}停在原地的舞步（連續第 ${f.still} 次）：閃開了 ${missed} 下`);
           });
           b.lockUntil = Math.max(b.lockUntil || 0, t0 + end * 1000);     // 舞步（和追擊）跳完才換人
           C.wear(b, u, ds, 1);
@@ -661,11 +656,10 @@
     summonInfo(f) {
       if (f.kind !== "zmDoll") return null;
       const ro = role(f), info = { guard: "坦克：手套出拳、把敵人推開；替織夢擋刀時排第一", butler: "平均：西洋劍，突刺和穿刺最強", maid: "脆皮高傷：菜刀亂刀，落地往下劈" }[ro.key];
-      return [["生命", `${f.hp} / ${f.maxHp}${f.shield ? `（護盾 ${f.shield}）` : ""}`], ["定位", `${info}（傷害 ×${ro.mult}）`], ["行動點", `${f.ap} / ${f.maxAp}（人偶先行時使用，只能移動）`], ["靈魂磨損", `${f.soul || 0} 層（每層受到的傷害 +${Math.round(SOUL.per * 100)}%；跳舞會疊、沒跳舞的回合退 ${SOUL.heal} 層）`], ["操作", "人偶先行：點人偶選它，再點地面移動；之後點人偶＝一同共舞"], ["守護", "織夢受到超過最大生命 25% 的傷害時，200 內的人偶衝過來替她擋（保鑣→管家→女僕）"]];
+      return [["生命", `${f.hp} / ${f.maxHp}${f.shield ? `（護盾 ${f.shield}）` : ""}`], ["定位", `${info}（傷害 ×${ro.mult}）`], ["移動", `還能移動 ${f.ap} / ${f.maxAp} 次（織夢的回合裡隨時可以移動）`], ["靈魂磨損", `${f.soul || 0} 層（每層受到的傷害 +${Math.round(SOUL.per * 100)}%；跳舞會疊、沒跳舞的回合退 ${SOUL.heal} 層）`], ["操作", "點人偶選它，再點地面移動；點敵人或按普攻再點人偶＝一同共舞"], ["連續跳舞", f.still > 1 ? `停在同一個位置跳了 ${f.still} 次：敵人有 ${Math.round(Math.min(0.6, (f.still - 1) * 0.2) * 100)}% 會閃開（移動就重算）` : "移動過、或還沒跳過"], ["守護", "織夢受到超過當前生命 25% 的傷害時，最近的人偶一定衝過來替她擋"]];
     },
     // 移動人偶的提示
-    moveHint(b, u) { return u.state.dollPhase ? "!人偶先行：點人偶選它、再點地面移動（各 3 行動點）；按「人偶就位」換織夢行動" : dolls(u).length ? "點人偶＝一同共舞" : ""; },
-    endLabel(b, u) { return u.state.dollPhase ? "人偶就位" : ""; },
+    moveHint(b, u) { return dolls(u).length ? "點人偶選它、再點地面移動（隨時都行，各 3 次）；點敵人＝一同共舞（停在原地連續跳，敵人會察覺而閃開）" : ""; },
     drawBattle(ctx, t, b, H) {
       const u = b.player;
       const p = H?.pos ? H.pos(u) : u;
