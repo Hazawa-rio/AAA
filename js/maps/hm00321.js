@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hm00321.js": "20261230071108" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hm00321.js": "20261230072414" });
 // 地圖：#HM00321 勇者大人的鄉下老家（C 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   打倒魔王之後退休的勇者，回鄉下種田。田裡的作物一直被史萊姆偷吃
 //   北邊：勇者的家、穀倉；中間：圍著柵欄的菜田（10×6 格）；四周：樹林（史萊姆從這裡冒出來）；南邊：抵達點

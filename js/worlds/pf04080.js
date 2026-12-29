@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20261230071108" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20261230072414" });
 // #PF04080 紙的城鎮（S；使用者 12/30）：探索這一邊的玩法——摺紙
 //   q.at[slot]＝那個位置現在是哪一塊、q.up[panel]＝那一塊現在哪一面朝上（front／back）
 //   摺 V1／V2：左右相鄰的兩排對調＋翻面；摺 H：上下兩列對調＋翻面。站在那幾塊上的人、魔物跟著一起被摺過去
@@ -62,6 +62,7 @@
       return f.g[Math.max(0, Math.min(N - 1, r))][Math.max(0, Math.min(N - 1, c))];
     }
     function blocked(x, y, h) {
+      if (anim) return true;      // 紙正在翻：先別動
       // 紙外面的桌面：四周一圈都能走；紙上：'#'、'X' 擋路；紙邊的開口才走得上去
       for (const [dx, dy] of [[-h, -h], [h, -h], [-h, h], [h, h], [0, 0]]) { const ch = cellCh(x + dx, y + dy); if (ch === "#" || ch === "X") return true; }
       if (!q.solved || q.bossDead) return false;
@@ -106,15 +107,20 @@
       api.dlg(`摺線 ${t.line}`, who("摺線", "摺", "#6a6a8a"), esc((T.tabHint || "").replace("{what}", what)), `<button type="button" class="primary" data-act="pfFold" data-line="${t.line}">摺</button>${q.solved && q.bossDead ? `<button type="button" class="primary" data-act="pfFlat">攤平</button>` : ""}<button type="button" class="ghost" data-close>不要</button>`, `還沒回到原位：${wrong()} 塊`, true);
     }
     let anim = null;
+    // 摺：先播動畫，紙立起來的那一刻（一半）才真的摺過去（人、魔物也是那時候被帶過去）
     function fold(line) {
-      if (q.won) return;
+      if (q.won || anim) return;
+      anim = { line, t0: performance.now(), done: false };
+      me.target = null; me.then = null;
+      api.sfx?.("sounds/guan-chime.mp3");
+    }
+    function doFold(line) {
       applyFold(line, true);
-      anim = { line, t0: performance.now() };
-      api.sfx?.("sounds/guan-chime.mp3"); api.resetPaths?.();
+      api.resetPaths?.();
       q.solved = wrong() === 0;
       save(); place(); api.renderHud?.();
       api.toast((T.folded || "").replace("{line}", line) + `（還沒回到原位：${wrong()} 塊）`);
-      if (q.solved && !q.bossDead) setTimeout(() => api.dlg("紙的城鎮", who("摺痕", "摺"), esc(T.solved || ""), "", "", true), 600);
+      if (q.solved && !q.bossDead) setTimeout(() => api.dlg("紙的城鎮", who("摺痕", "摺"), esc(T.solved || ""), "", "", true), 900);
     }
     function askFlat() {
       if (q.won) return;
@@ -134,8 +140,8 @@
     }
 
     // ===== 畫 =====
-    function drawFace(c, s, now) {
-      const o = slotXY(s), p = PP.panels[q.at[s]], side = q.up[p.id], g = side === "front" ? p.front : p.back, fr = side === "front";
+    function drawFace(c, s, now, old) {
+      const o = slotXY(s), p = PP.panels[old ? old.at[s] : q.at[s]], side = old ? old.up[p.id] : q.up[p.id], g = side === "front" ? p.front : p.back, fr = side === "front";
       // 紙
       c.fillStyle = fr ? p.tint : "#b8b4ac"; c.fillRect(o.x, o.y, P, P);
       if (!fr) { c.fillStyle = "rgba(60,60,70,.08)"; for (let i = 0; i < 40; i++) c.fillRect(o.x + ((i * 97 + p.id * 31) % P), o.y + ((i * 53 + p.id * 17) % P), 3, 3); }
@@ -171,16 +177,39 @@
       c.fillStyle = "#6a4a32"; c.fillRect(0, 0, MAP.w, MAP.h);      // 木頭桌面
       c.strokeStyle = "rgba(40,24,12,.25)"; c.lineWidth = 2; for (let y = 20; y < MAP.h; y += 46) { c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(MAP.w / 3, y + 10, MAP.w * 2 / 3, y - 10, MAP.w, y + 4); c.stroke(); }
       c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(M + 10, M + 12, PC * P, PR * P);      // 紙的影子
-      for (let s = 0; s < PC * PR; s++) drawFace(c, s, now);
+      // 摺紙的動畫（使用者 12/30：有動畫比較看得懂摺了什麼）：被摺的那兩排／兩列像書頁一樣，先往摺線收過去（還是原本那一面），
+      //   越過摺線之後在另一邊展開（變成另一面）；中間那一刻紙是立起來的（變暗＋影子）
+      const DUR = 1100, ak = anim ? (now - anim.t0) / DUR : 1;
+      if (anim && ak >= 0.5 && !anim.done) { anim.done = true; doFold(anim.line); }
+      if (anim && ak >= 1) anim = null;
+      const moving = anim ? new Set(pairs(anim.line).flat()) : new Set();
+      for (let s = 0; s < PC * PR; s++) if (!moving.has(s)) drawFace(c, s, now);
+      if (anim) {
+        const vert = anim.line !== "H", crease = anim.line === "V1" ? M + P : anim.line === "V2" ? M + 2 * P : M + P;
+        const e = ak < 0.5 ? 1 - ak * 2 : (ak - 0.5) * 2, sc = Math.max(0.02, Math.sin((e * Math.PI) / 2));      // 1 → 0 → 1
+        // 底下：被摺起來之後露出來的桌面
+        c.fillStyle = "rgba(40,26,14,.6)"; for (const s of moving) { const o = slotXY(s); c.fillRect(o.x, o.y, P, P); }
+        for (const s of moving) {
+          c.save();
+          if (vert) { c.translate(crease, 0); c.scale(sc, 1); c.translate(-crease, 0); } else { c.translate(0, crease); c.scale(1, sc); c.translate(0, -crease); }
+          drawFace(c, s, now);
+          const o = slotXY(s); c.fillStyle = `rgba(0,0,0,${0.45 * (1 - sc)})`; c.fillRect(o.x, o.y, P, P);      // 立起來的時候比較暗
+          c.restore();
+        }
+        // 立起來的紙投下的影子＋摺線發亮
+        c.fillStyle = `rgba(0,0,0,${0.25 * (1 - sc)})`;
+        if (vert) c.fillRect(crease - 40, M, 80, PR * P); else c.fillRect(M, crease - 40, PC * P, 80);
+        c.strokeStyle = `rgba(255,232,150,${0.9 - 0.5 * ak})`; c.lineWidth = 6; c.beginPath();
+        if (vert) { c.moveTo(crease, M); c.lineTo(crease, M + PR * P); } else { c.moveTo(M, crease); c.lineTo(M + PC * P, crease); } c.stroke();
+        // 箭頭：兩邊往對面翻
+        c.strokeStyle = "rgba(255,232,150,.9)"; c.fillStyle = "rgba(255,232,150,.9)"; c.lineWidth = 5;
+        const arrow = (x0, y0, x1, y1) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + (vert ? 0 : -60), (y0 + y1) / 2 + (vert ? -60 : 0), x1, y1); c.stroke(); const a = Math.atan2(y1 - y0, x1 - x0); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - Math.cos(a - 0.5) * 22, y1 - Math.sin(a - 0.5) * 22); c.lineTo(x1 - Math.cos(a + 0.5) * 22, y1 - Math.sin(a + 0.5) * 22); c.closePath(); c.fill(); };
+        if (ak < 0.85) for (const [a, b] of pairs(anim.line)) { const oa = slotXY(a), ob = slotXY(b); if (vert) { const y = oa.y + P / 2; arrow(oa.x + P * 0.3, y - 40, ob.x + P * 0.7, y - 40); arrow(ob.x + P * 0.7, y + 40, oa.x + P * 0.3, y + 40); } else { const x = oa.x + P / 2; arrow(x - 40, oa.y + P * 0.3, x - 40, ob.y + P * 0.7); arrow(x + 40, ob.y + P * 0.7, x + 40, oa.y + P * 0.3); } }
+      }
       // 摺痕
       c.strokeStyle = "rgba(40,40,60,.5)"; c.lineWidth = 3; c.setLineDash([16, 10]);
       for (const x of [M + P, M + 2 * P]) { c.beginPath(); c.moveTo(x, M); c.lineTo(x, M + PR * P); c.stroke(); }
       c.beginPath(); c.moveTo(M, M + P); c.lineTo(M + PC * P, M + P); c.stroke(); c.setLineDash([]);
-      // 剛摺過：被摺的那幾塊閃一下（像紙翻過來）
-      if (anim) {
-        const k = (now - anim.t0) / 700; if (k >= 1) anim = null;
-        else { c.fillStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; for (const [a, b] of pairs(anim.line)) for (const s of [a, b]) { const o = slotXY(s), sc = Math.abs(Math.cos(k * Math.PI)); c.fillRect(o.x + (P * (1 - sc)) / 2, o.y, P * sc, P); } }
-      }
     }
     function draw(now) {
       const c = ctx;

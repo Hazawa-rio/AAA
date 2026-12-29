@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ag00001.js": "20261230071108" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ag00001.js": "20261230072414" });
 // #AG00001 冒險者協會（過渡時空・RPG 主題；使用者 12/27）：地圖在 js/maps/ag00001.js，台詞在 js/data/stations.js 的 guild
 //   功能和時空驛站一樣（共用 js/worlds/st00001.js 的 R.makeStation）：
 //     委託告示板：每次挑三個劍與魔法的國度（RPG 主題），選一國＝那座傳送陣通往那裡（只連 RPG 主題）
