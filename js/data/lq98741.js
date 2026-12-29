@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/lq98741.js": "20261229134409" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/lq98741.js": "20261229140811" });
 // #LQ98741 碎水（過渡時空・liminal space；使用者 12/28）的資料：數值、文字。程式在 js/lq98741.js（敵人、戰鬥、畫法）、js/maps/lq98741.js、js/worlds/lq98741.js
 RPG.Data.add("lq98741", {
   "// note": "使用者 12/28：規律整齊擺著大量浴缸的 liminal space。數值、場景文字是 Claude 定的（暫定）",
