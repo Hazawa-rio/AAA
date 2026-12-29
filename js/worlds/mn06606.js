@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mn06606.js": "20261229200206" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mn06606.js": "20261229210317" });
 // #MN06606 太多的面具（日式妖怪・C；使用者 12/29）：地圖在 js/maps/mn06606.js
 //   正規化＝陪面靈氣演戲（使用者：用能面，但先讓玩家知道每張代表什麼；面靈氣情緒失控一點）
 //     1. 能樂堂裡散落著六張能面（每一趟的位置隨機；其中 noumen.runners 張靠近時會自己滾走），走過去就撿起來

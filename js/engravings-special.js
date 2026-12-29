@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-special.js": "20261229200206" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-special.js": "20261229210317" });
 // 綁定特定時空的刻印（使用者 12/29）：效果與畫面。資料、貼圖在 js/data/engravings.js
 //   極簡水墨畫（彌華姬）＝蒙德里安的理想國・照畫架上指定的圖案畫出來
 //   霓虹高手（魅影）＝克亞貝魯巴斯諾（街機的內部世界）

@@ -423,3 +423,16 @@ body.world-page #fit { margin: 0 auto; }
 .lt-res { text-align: center; font-size: 15px; line-height: 1.6; }
 #wxPanel.bd-lotto .bd-foot { justify-content: center; }
 /* build */ :root { --build-css-world-css: "20261229200206"; }
+
+/* #LS19170 領袖聖域：純粹度、教義、修女的命令（js/worlds/ls19170.js） */
+.ls-hud { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: "Noto Sans TC", sans-serif; }
+.ls-hud .ls-row { display: flex; align-items: center; gap: 8px; background: rgba(24,12,12,.82); color: #f4e8d0; border: 1px solid #8a6a20; border-radius: 10px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+.ls-hud .ls-bar { width: 120px; height: 8px; background: #3a2a24; border-radius: 4px; overflow: hidden; }
+.ls-hud .ls-bar i { display: block; height: 100%; }
+.ls-hud .ls-doc { color: #f4d890; }
+.ls-hud .ls-bell { color: #a89c88; font-size: 12px; }
+.ls-hud .ls-order { background: #f4f0e6; color: #1a1a1e; border: 2px solid #1a1a1e; border-radius: 10px; padding: 6px 14px; font-size: 16px; font-weight: 900; text-align: center; }
+.ls-hud .ls-order small { display: block; font-size: 12px; font-weight: 700; color: #6a4a10; }
+.ls-hud .ls-flash { background: rgba(120,20,20,.85); color: #fff; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 800; }
+@media (max-width: 700px) { .ls-hud .ls-row { font-size: 11px; flex-wrap: wrap; justify-content: center; white-space: normal; } .ls-hud .ls-bar { width: 70px; } }
+/* build */ :root { --build-css-world-css: "20261229210317"; }
