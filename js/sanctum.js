@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sanctum.js": "20261229220303" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sanctum.js": "20261229230321" });
 // #LS19170 領袖聖域（S；使用者 12/29）：敵人、外觀、戰鬥場地 lsField、戰鬥中的教義
 //   數值、文字在 js/data/sanctum.js；地圖 js/maps/ls19170.js、探索玩法 js/worlds/ls19170.js
 //   教義帶進一般戰鬥（使用者：沒辦法禁止行為，但會增加懲罰）：違反＝扣最大生命 5%（不會扣到死）＋回到地圖時純粹度下降
@@ -238,6 +238,7 @@
         if (dy > 30 && active(b, "noSouth")) penalty(b, "noSouth");
         if (dy < -30 && active(b, "noNorth")) penalty(b, "noNorth");
         if (d > 220 && active(b, "haste")) penalty(b, "haste");
+        if (Math.abs(u.x - 640) < 70) return;      // 紅毯上不是黑白磚
         const blk = isBlack(u.x, u.y);
         if (blk && active(b, "blackTile")) penalty(b, "blackTile");
         if (!blk && active(b, "whiteTile")) penalty(b, "whiteTile");
@@ -249,6 +250,14 @@
         ctx.fillStyle = "rgba(150,20,20,.55)"; ctx.fillRect(Aw / 2 - 70, 0, 140, Ah);      // 紅毯
         // 彩繪玻璃的光
         for (const [x, col] of [[220, "rgba(200,60,60,.10)"], [640, "rgba(230,190,80,.12)"], [1060, "rgba(60,90,200,.10)"]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - 60, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 180, Ah); ctx.lineTo(x - 180, Ah); ctx.closePath(); ctx.fill(); }
+      },
+      // 黑白磚的教義：滑鼠指著的那一格框起來（紅＝停在那裡會受罰；紅毯上不算）
+      drawTop(ctx, now, b, h) {
+        const s = S(b); if (!(s.doc.includes("blackTile") || s.doc.includes("whiteTile")) || b.current !== b.player || !h.mouse) return;
+        const m = h.mouse; if (!m.in || !Number.isFinite(m.x) || Math.abs(m.x - 640) < 70) return;
+        const blk = isBlack(m.x, m.y), bad = (blk && s.doc.includes("blackTile")) || (!blk && s.doc.includes("whiteTile"));
+        ctx.strokeStyle = bad ? "rgba(232,40,30,.9)" : "rgba(120,220,140,.7)"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+        ctx.strokeRect(Math.floor(m.x / TILE) * TILE + 2, Math.floor(m.y / TILE) * TILE + 2, TILE - 4, TILE - 4); ctx.setLineDash([]);
       },
       drawRoom(ctx, now, b, h) {
         const s = S(b);

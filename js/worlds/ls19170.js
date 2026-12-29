@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261229220303" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261229230321" });
 // #LS19170 領袖聖域（S；使用者 12/29）：探索這一邊的玩法
 //   純粹度（q.pure）：違反教義、確認信仰答錯會下降；跪墊禱告、答對會上升；降到 0＝被判為異端（審判修士圍上來）
 //   教義（q.doc）：鐘每 bell.every 秒響一次，換一組；常常推翻上一條（例如「不可往南走」→「不可往北走」）。純粹的定義由修女說了算
@@ -249,7 +249,11 @@
     const hudTimer = setInterval(hud, 300);      // 對話框開著的時候 update 不會跑：另外用計時器更新（藏起來／顯示）
 
     // ===== 每一格 =====
-    let last = { x: me.x, y: me.y }, still = 0, south = 0, north = 0, stillTile = 0;
+    let last = { x: me.x, y: me.y }, still = 0, south = 0, north = 0, stopT = -1, plainWalk = false;
+    // 黑白磚（使用者 12/29：走路沒辦法避免走到，判定不合理）→ 只算「自己點地板走過去、停在那裡」：走路經過不算，
+    //   走去互動（跪墊、講壇、證據、寶盒、門）停下來不算；紅毯和房間裡不是黑白磚。腳下和要去的那一格會框出來（紅＝汙穢）
+    const tileOf = (x, y) => { const N0 = MAP.NAVE; if (!(x > N0.x && x < N0.x + N0.w && y > N0.y && y < N0.y + N0.h)) return null; if (Math.abs(x - 1200) < 60) return "carpet"; if (MAP.rooms.some((r) => inRect(r, x, y))) return null; return S().isBlack(x, y) ? "black" : "white"; };
+    const tileBad = (k) => (k === "black" && q.doc.includes("blackTile")) || (k === "white" && q.doc.includes("whiteTile"));
     function update(dt, now) {
       dt = Math.min(0.1, dt || 0.016); now = now ?? performance.now();
       for (const n of nuns) if (!(chk && chk.n === n)) nunPos(n, dt);
@@ -270,11 +274,10 @@
       if (south >= 90) { south = 0; if (q.doc.includes("noSouth")) violate("noSouth"); }
       if (north >= 90) { north = 0; if (q.doc.includes("noNorth")) violate("noNorth"); }
       if (q.doc.includes("sloth") && still >= 6) { still = 0; violate("sloth"); }
-      const N0 = MAP.NAVE, inside = me.x > N0.x && me.x < N0.x + N0.w && me.y > N0.y && me.y < N0.y + N0.h;
-      if (inside && !moved) {
-        stillTile += dt;
-        if (stillTile >= 0.8) { const blk = S().isBlack(me.x, me.y); if ((blk && q.doc.includes("blackTile")) || (!blk && q.doc.includes("whiteTile"))) { stillTile = -1.5; violate(blk ? "blackTile" : "whiteTile"); } }
-      } else stillTile = 0;
+      if (me.target) { plainWalk = !me.then; stopT = -1; }
+      else if (moved) stopT = -1;
+      else if (stopT < 0 && plainWalk) { stopT = 0; plainWalk = false; }
+      if (stopT >= 0 && !moved) { stopT += dt; if (stopT >= 1.0) { stopT = -1; const k = tileOf(me.x, me.y); if (tileBad(k)) violate(k === "black" ? "blackTile" : "whiteTile"); } }
       // 修女
       if (now - lastChk > (CK.every ?? 22) * 1000) for (const n of nuns) if (dist(me.x, me.y, n.x, n.y) < (CK.reach ?? 120)) { startCheck(n); break; }
     }
@@ -290,7 +293,11 @@
       c.strokeStyle = "rgba(60,50,40,.35)"; c.lineWidth = 2; for (let y = MAP.wallS + 40; y < H - 60; y += 60) { c.beginPath(); c.moveTo(120, y); c.lineTo(W - 120, y); c.stroke(); for (let x = 120 + ((y / 60) % 2) * 45; x < W - 120; x += 90) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 60); c.stroke(); } }
       c.fillStyle = "rgba(150,20,20,.6)"; c.fillRect(1140, MAP.wallS + 40, 120, H - MAP.wallS - 100);      // 紅毯從廣場一路鋪進去
       // 教堂裡：黑白方磚
-      for (let y = N0.y; y < N0.y + N0.h; y += TL) for (let x = N0.x; x < N0.x + N0.w; x += TL) { c.fillStyle = S().isBlack(x + 1, y + 1) ? "#2a2628" : "#d8d2c4"; c.fillRect(x, y, Math.min(TL, N0.x + N0.w - x), Math.min(TL, N0.y + N0.h - y)); }
+      // 方磚對齊判定用的格子（從 0 開始每 TL 一格），超出大殿的部分切掉
+      for (let gy = Math.floor(N0.y / TL) * TL; gy < N0.y + N0.h; gy += TL) for (let gx = Math.floor(N0.x / TL) * TL; gx < N0.x + N0.w; gx += TL) {
+        const x0 = Math.max(gx, N0.x), y0 = Math.max(gy, N0.y), x1 = Math.min(gx + TL, N0.x + N0.w), y1 = Math.min(gy + TL, N0.y + N0.h);
+        c.fillStyle = S().isBlack(gx + 1, gy + 1) ? "#2a2628" : "#d8d2c4"; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
       c.fillStyle = "rgba(150,20,20,.55)"; c.fillRect(1140, N0.y, 120, N0.h);
       for (const r of MAP.rooms) if (r.side) { c.fillStyle = "#2a1a16"; c.fillRect(r.x, r.y, r.w, r.h); c.fillStyle = "rgba(120,20,20,.35)"; c.fillRect(r.x + 40, r.y + 40, r.w - 80, r.h - 80); }      // 側廊的房間：暗色的地板、紅地毯
       // 彩繪玻璃的光（元帥的事蹟）
@@ -347,6 +354,11 @@
       else { c.fillStyle = "#3a2a22"; rr(MAP.marshal.x - 70, MAP.marshal.y - 10, 140, 50, 8); c.fill(); c.fillStyle = "#9a7a20"; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(MAP.marshal.x - 50 + k * 25, MAP.marshal.y + 30 + (k % 2) * 8, 8, 0, TAU); c.fill(); } }
       // 巡邏的修女
       if (!quiet()) for (const n of nuns) { S().nun(c, n.x, n.y, 20, now, { eye: true }); if (chk && chk.n === n) { c.strokeStyle = "#e8c050"; c.lineWidth = 3; c.beginPath(); c.arc(n.x, n.y, 34 + Math.sin(now / 120) * 3, 0, TAU); c.stroke(); } }
+      // 黑白磚：腳下和要去的那一格框起來（紅＝現在的教義說它是汙穢的）
+      if (!quiet() && (q.doc.includes("blackTile") || q.doc.includes("whiteTile"))) {
+        const TL = S().TILE, box = (x, y, dash) => { const k = tileOf(x, y); if (!k || k === "carpet") return; const bad = tileBad(k); c.strokeStyle = bad ? "rgba(232,40,30,.9)" : "rgba(120,220,140,.7)"; c.lineWidth = 3; if (dash) c.setLineDash([8, 6]); c.strokeRect(Math.floor(x / TL) * TL + 2, Math.floor(y / TL) * TL + 2, TL - 4, TL - 4); c.setLineDash([]); };
+        box(me.x, me.y, false); if (me.target && !me.then) box(me.target.x, me.target.y, true);
+      }
       // 命令中的提示圈
       if (chk && (chk.kind === "kneel" || chk.kind === "pray")) { const k = Math.min(1, (now - chk.t0) / 1000 / chk.sec); c.strokeStyle = "#ffd890"; c.lineWidth = 4; c.beginPath(); c.arc(me.x, me.y, 36, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); }
       if (chk && chk.kind === "turn") { c.strokeStyle = "rgba(255,216,144,.7)"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(chk.x - 60, chk.y - (CK.turnDist ?? 90)); c.lineTo(chk.x + 60, chk.y - (CK.turnDist ?? 90)); c.stroke(); c.setLineDash([]); api.text("走到線的北邊", chk.x, chk.y - (CK.turnDist ?? 90) - 12, "#ffd890", 12, 900); }

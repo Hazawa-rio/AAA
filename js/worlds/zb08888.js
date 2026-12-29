@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/zb08888.js": "20261229220303" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/zb08888.js": "20261229230321" });
 // #ZB08888 珍寶回收（過渡時空；使用者 12/29）
 //   隨時可以離開（西南角掛滿鑰匙的門＝隨機離開）
 //   三個區塊：收購櫃台（賣寶物）、三選一的福袋架（低價買隨機寶物，隨機三個）、寶物拍賣台（和電腦 NPC 競價，一個隨機的高價值寶物）

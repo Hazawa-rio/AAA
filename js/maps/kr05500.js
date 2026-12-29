@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kr05500.js": "20261229220303" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kr05500.js": "20261229230321" });
 // 地圖：#KR05500 鞍馬山的天狗（日式妖怪・A；使用者 12/29：多做妖怪主題的地圖）
 //   深山的杉林：南邊的山門往上爬，山頂是天狗的修行場和小小的僧坊，大天狗・僧正坊坐在最高的杉樹上
 //   正規化＝陪妖怪玩：和小天狗玩捉鬼（時間內抓到三次；他會颳風瞬間移動）；或直接和大天狗過招——玩法在 js/worlds/kr05500.js
