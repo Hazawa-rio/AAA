@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261229210317" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261229220303" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -44,6 +44,7 @@ RPG.Data.add("bag.items", {
   "ykOldArrow": {"name": "古戰場的斷箭", "desc": "插在荒原上的舊箭，箭羽已經掉光了。可以賣給商店。戰鬥中：射向最近的敵人（傷害 16）", "color": "#8a7a5a", "icon": "stick", "stack": 20, "sell": 9, "mat": true, "use": {"hurt": 16}, "battle": true},
   "ykSoap": {"name": "澡堂的肥皂", "desc": "滑溜溜的肥皂。可以賣給商店。戰鬥中：丟到最近的敵人腳下，讓牠滑一跤（麻痺 1 回合）", "color": "#f4f0e8", "icon": "ore", "stack": 20, "sell": 10, "mat": true, "use": {"slow": 1}, "battle": true},
   "lsBadge": {"name": "元帥的徽章", "desc": "聖域裡人人胸前都別著的五角星徽章。背面刻著編號——每一個信徒都有編號。可以賣給商店", "color": "#c8a040", "icon": "ring", "stack": 20, "sell": 22, "mat": true},
+  "lsGoldBar": {"name": "私藏金條", "desc": "藏在聖域寶盒裡的金條，蓋著元帥的徽章。信徒捐出來的金器，有一部分就變成了這個。可以拿來合成，也可以賣給商店", "color": "#f0c840", "icon": "ore", "stack": 20, "sell": 120, "mat": true},
   "lsGoldShard": {"name": "神座的黃金碎片", "desc": "從元帥的黃金聖像上剝下來的金子。很重，很亮，裡面是空的。可以賣給商店", "color": "#e8c050", "icon": "ore", "stack": 20, "sell": 90, "mat": true},
   "ykScrollScrap": {"name": "妖怪繪卷的殘頁", "desc": "妖怪 Boss 身上偶爾掉下來的繪卷殘頁，上面畫著說不出名字的妖怪。在浮世瀧月坂可以拿來描繪刻印（合成）。可以賣給商店", "color": "#c8a868", "icon": "paper", "stack": 20, "sell": 30, "mat": true},
   "ykSoot": {"name": "煙灰", "desc": "煙小鬼留下的煙灰。可以賣給商店。戰鬥中：撒向最近的敵人，讓牠破防（1 回合）", "color": "#5a5a62", "icon": "crystal", "stack": 20, "sell": 12, "mat": true, "use": {"defDown": 1}, "battle": true},

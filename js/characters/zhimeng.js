@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229210317" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229220303" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過當前生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -48,6 +48,8 @@
   const SOUL = { per: 0.06, max: 10, heal: 2 };            // 靈魂磨損：每層 +6% 受到的傷害、最多 10 層、沒跳舞退 2 層
   const role = (f) => f.role || ROLES[1];
   const dolls = (u) => (u.state.dolls || []).filter((f) => f.alive);
+  // 刻印「24K黃金元帥紀念像」（使用者 12/29）：進入戰鬥時隨機一隻人偶變成黃金人偶（照人偶的編號記住，重新開幕補回來的同一隻還是黃金的）
+  const isGold = (u, f) => { if (!R.markHas(u, "lsGoldStatue")) return false; if (u.state.goldIdx == null) u.state.goldIdx = Math.floor(Math.random() * 3); return f.idx === u.state.goldIdx; };
   const inR = (e, x, y, r) => R.dist(e.x, e.y, x, y) <= r + e.r;
 
   const C = window.RPG.Data.merge("char.zhimeng", {
@@ -137,6 +139,7 @@
       u.state.reopen = false;
       this.summonThree(b, u);
       b.say(`${u.name}「偶來幫忙」：三隻人偶登上了舞台`);
+      const gd = dolls(u).find((f) => isGold(u, f)); if (gd) b.say(`24K黃金元帥紀念像：${gd.name}變成了黃金人偶（黃金舞台、砲彈追擊）`);
     },
     // 輪到織夢：人偶的行動點補滿；重新開幕的人偶出場
     onTurnStart(b, unit) {
@@ -204,7 +207,7 @@
       // ---------- 普攻 一同共舞／甩動絲線 ----------
       dance: {
            sound: SND.impulse,
-        radius(u, f) { return Math.max(this.rMin, Math.min(this.rMax, this.rMin + R.dist(f.x, f.y, u.x, u.y) * this.rPer)); },
+        radius(u, f) { const r = Math.max(this.rMin, Math.min(this.rMax, this.rMin + R.dist(f.x, f.y, u.x, u.y) * this.rPer)); return isGold(u, f) ? r * R.Engravings.num("lsGoldStatue", "rangeMul", 1.3) : r; },
         order(u) { return dolls(u).slice().sort((a, c) => R.dist(a.x, a.y, u.x, u.y) - R.dist(c.x, c.y, u.x, u.y)); },
         status(b, u) {
           if (dolls(u).length) return { ready: true, cost: this.ap, label: this.name, note: "點人偶", aim: { type: "point", range: 4000 } };
@@ -233,7 +236,7 @@
             // 每隻的舞步不同：保鑣出拳把敵人推開、管家劍尖畫圓、女僕範圍小但連砍兩刀
             const ro = role(f), st = ro.dance, r = this.radius(u, f) * st.r, delay = i * this.step, hits = st.hits || 1;
             f.danceFrom = t0 + delay * 1000; f.danceUntil = t0 + (delay + 0.75) * 1000;
-            b.emit({ type: "zmSpin", x: f.x, y: f.y, r, delay, idx: f.idx, role: ro.key, stage: true });
+            b.emit({ type: "zmSpin", x: f.x, y: f.y, r, delay, idx: f.idx, role: ro.key, stage: true, gold: isGold(u, f) });
             // 使用者 12/29：怪物 AI 的優化（不特別顯示）——人偶停在原地「連續」跳舞，敵人會察覺而閃開——同一個位置第 2 次起每次 +stillDodge（最多 stillCap）；人偶移動過（自己走、跳躍、拉回、衝過去擋…）就重算
             const same = f.lastDance && Math.hypot(f.x - f.lastDance.x, f.y - f.lastDance.y) < 3;
             f.still = same ? (f.still || 1) + 1 : 1; f.lastDance = { x: f.x, y: f.y };
@@ -254,6 +257,17 @@
               b.mergeLog(`${f.name}的追擊`, () => { for (let h = 0; h < n; h++) if (tg.alive) swing(tg, this.followBase, `（${f.name}的追擊 ${h + 1}）`, d0 + 0.12 + h * FOLLOW_GAP); });      // 戰鬥紀錄合成一行（使用者 12/29）
               f.danceUntil = t0 + (d0 + 0.3 + n * FOLLOW_GAP) * 1000;
               end = Math.max(end, d0 + 0.3 + n * FOLLOW_GAP);
+            }
+            // 黃金人偶：身上的砲管朝轉到的敵人（血最多的；沒轉到就朝最近的敵人）追擊砲彈
+            if (isGold(u, f)) {
+              const near = b.targetsFor(u).filter((e) => e.alive && R.dist(e.x, e.y, f.x, f.y) <= R.Engravings.num("lsGoldStatue", "shellRange", 560)).sort((a, c) => R.dist(a.x, a.y, f.x, f.y) - R.dist(c.x, c.y, f.x, f.y))[0];
+              const st0 = tg || near, n0 = R.Engravings.num("lsGoldStatue", "shells", 2);
+              if (st0) {
+                const d1 = delay + 0.7;
+                for (let h = 0; h < n0; h++) b.emit({ type: "lsGoldShell", x: f.x, y: f.y - 14, tx: st0.x, ty: st0.y, delay: d1 + h * 0.16 });
+                b.mergeLog(`${f.name}的砲彈追擊`, () => { for (let h = 0; h < n0; h++) { if (!st0.alive) break; const o = b.hitDelay; b.hitDelay = d1 + h * 0.16 + 0.35; try { R.Engravings.hit(b, u, "lsGoldStatue", st0); } finally { b.hitDelay = o; } } });
+                end = Math.max(end, d1 + n0 * 0.16 + 0.4);
+              }
             }
           });
           b.lockUntil = Math.max(b.lockUntil || 0, t0 + end * 1000);     // 舞步（和追擊）跳完才換人
@@ -479,19 +493,27 @@
       zmBow: () => 1000,
       zmGuard: () => 700,
       zmCurtain: () => 1200,
+      lsGoldShell: (ev) => (ev.delay + 0.5) * 1000,
     },
     drawFx(ctx, ev, k, t, H) {
       const total = (C.fxEvents[ev.type]?.(ev) || 500);
       const el = k * total / 1000;          // 經過的秒數
       const me = C._me;
       switch (ev.type) {
+        case "lsGoldShell": {      // 黃金人偶的砲彈：金色的砲彈拖著火尾飛過去，落地一圈火光
+          const s = el - ev.delay; if (s < 0) break;
+          const q = Math.min(1, s / 0.35), a = Math.atan2(ev.ty - ev.y, ev.tx - ev.x), x = ev.x + (ev.tx - ev.x) * q, y = ev.y + (ev.ty - ev.y) * q - Math.sin(q * Math.PI) * 40;
+          if (q < 1) { const P = R.ProjArt?.lsShell; if (P) P(ctx, { x, y, r: 9, ang: a }, t); else { ctx.fillStyle = "#e8c050"; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill(); } }
+          else { const k2 = Math.min(1, (s - 0.35) / 0.15); ctx.globalAlpha = 1 - k2; ctx.fillStyle = "rgba(255,200,80,.7)"; ctx.beginPath(); ctx.arc(ev.tx, ev.ty, 20 + k2 * 26, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+          break;
+        }
         case "zmSpin": {
           // 一同共舞／重回舞台的旋轉：聚光燈打下來，黑紫的小舞台轉起來，人偶踮腳旋轉（手腳跟著擺），花瓣和金色的光點飄起來
           const s = el - (ev.delay || 0); if (s < 0) break;
           const dur = ev.dur || 0.75, q = Math.min(1, s / dur), fade = s > dur ? Math.max(0, 1 - (s - dur) / 0.3) : 1;
           ctx.globalAlpha = fade;
           spotlight(ctx, ev.x, ev.y, ev.r * 0.8, Math.min(1, s / 0.15));
-          drawStage(ctx, ev.x, ev.y, ev.r * Math.min(1, s / 0.15), t);
+          drawStage(ctx, ev.x, ev.y, ev.r * Math.min(1, s / 0.15), t, 0.85, ev.gold);
           ribbon(ctx, ev.x, ev.y - 10, ev.r * 0.75, s * 9, Math.min(1, s / 0.2) * fade);
           petals(ctx, ev.x, ev.y, ev.r, s, ev.idx || 0);
           sparkles(ctx, ev.x, ev.y - 20, ev.r, t, s, ev.idx || 0);
@@ -641,7 +663,10 @@
       const p = H.pos(f);
       if (f.danceUntil && t < f.danceUntil && t >= (f.danceFrom || 0)) return true;      // 跳舞中：交給特效畫
       const air = f.leapUntil && t < f.leapUntil, pulled = f.pullUntil && t < f.pullUntil;
+      const gold = isGold(f.owner || C._me || {}, f);
+      if (gold) { const g = ctx.createRadialGradient(p.x, p.y - 6, 4, p.x, p.y - 6, 34); g.addColorStop(0, "rgba(255,230,120,.55)"); g.addColorStop(1, "rgba(255,230,120,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y - 6, 34, 0, Math.PI * 2); ctx.fill(); }      // 黃金人偶：金色的光
       drawDoll(ctx, p.x, p.y - 6 + Math.sin(t / 420 + f.born) * 2, t, { idx: f.idx, role: role(f).key, sel: C._sel === f, from: C._me, leap: air ? 1 : 0, pulled: pulled ? 1 : 0, dance: f.guardUntil && t < f.guardUntil ? 1 : 0 });
+      if (gold) { ctx.fillStyle = "#e8c050"; ctx.strokeStyle = "#6a4a10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(p.x - 9, p.y - 34); ctx.lineTo(p.x - 9, p.y - 42); ctx.lineTo(p.x - 4, p.y - 37); ctx.lineTo(p.x, p.y - 44); ctx.lineTo(p.x + 4, p.y - 37); ctx.lineTo(p.x + 9, p.y - 42); ctx.lineTo(p.x + 9, p.y - 34); ctx.closePath(); ctx.fill(); ctx.stroke(); }      // 金色的小王冠
       const w = 36, by = p.y + 30;
       ctx.fillStyle = "rgba(29,29,31,.15)"; ctx.fillRect(p.x - w / 2, by, w, 4);
       ctx.fillStyle = PURP; ctx.fillRect(p.x - w / 2, by, (w * Math.max(0, f.hp)) / f.maxHp, 4);
@@ -780,11 +805,12 @@
   // ---------- 畫圖 ----------
   const ease = (q) => q * q * (3 - 2 * q);
   // 黑紫相間的舞台（八片扇形）＋周圍繞著的紫色絲線（使用者的設計圖）
-  function drawStage(ctx, x, y, r, t, alpha = 0.85) {
+  // gold：黃金舞台（刻印「24K黃金元帥紀念像」）
+  function drawStage(ctx, x, y, r, t, alpha = 0.85, gold = false) {
     if (r <= 1) return;
     ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.62); ctx.rotate(t / 900);
     ctx.globalAlpha *= alpha;
-    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? "#120a18" : PURP; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, (i / 8) * Math.PI * 2, ((i + 1) / 8) * Math.PI * 2); ctx.closePath(); ctx.fill(); }
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = gold ? (i % 2 ? "#6a4a10" : "#e8c050") : i % 2 ? "#120a18" : PURP; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, (i / 8) * Math.PI * 2, ((i + 1) / 8) * Math.PI * 2); ctx.closePath(); ctx.fill(); }
     ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,220,140,.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = PURP_D; ctx.lineWidth = 2.5;

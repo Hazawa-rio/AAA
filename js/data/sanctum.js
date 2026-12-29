@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/sanctum.js": "20261229210317" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/sanctum.js": "20261229220303" });
 // #LS19170 領袖聖域（S；使用者 12/29）的數值、文字。程式在 js/sanctum.js（戰鬥）、js/maps/ls19170.js、js/worlds/ls19170.js（探索）
 //   教義（rules）：鐘每響一次換一組；explore＝探索時怎麼算違反、battle＝戰鬥中怎麼算違反（不禁止，只加懲罰）
 //   證據（evidence）：need＝純粹度要多少，守在那裡的修女才讓你進去
@@ -41,6 +41,18 @@ RPG.Data.add("sanctum", {
     "banquet": { "name": "宴會廳的賓客名單", "need": 85, "where": "北側・宴會廳", "guard": "宴會廳的修女長", "text": "每一晚的宴會名單、菜單、被「徵召」來跳舞的信徒的名字。日期和全國齋戒日一天都不差。", "deny": "「宴會廳？」修女長笑了一聲。「那裡是元帥與天使相會的地方。」（需要純粹度 {need}）", "ok": "「……你的眼睛很乾淨。進去吧，別說出去。」" },
     "diary": { "name": "元帥的日記", "need": 92, "where": "北側・元帥的書房", "guard": "書房的老修女", "text": "元帥親筆寫的日記。「今天他們又在外面替我禱告。我想起革命那年，我們也是這樣喊舊神的名字——然後把他推倒。人民需要一個神，那為什麼不是我？」", "deny": "「這扇門，只有比元帥更虔誠的人才能進去。」（需要純粹度 {need}）", "ok": "老修女看了你很久，把鑰匙交給你：「……我等這一天等很久了。」" }
   },
+  "chest": {
+    "// ": "證據房間裡的寶盒（每個只能開一次）：先擲刻印（js/data/engravings.js 的 sources：on＝lsChest），再照 loot 的權重開一樣東西",
+    "loot": [
+      { "item": "lsGoldBar", "w": 50, "text": "私藏金條" },
+      { "item": "lsBadge", "w": 20 },
+      { "gold": [30, 70], "w": 20 },
+      { "item": "potionHp", "w": 10 }
+    ],
+    "open": "你撬開了寶盒。",
+    "empty": "寶盒是空的。"
+  },
+  "door": { "deny": "{guard}擋在門口：{deny}", "enter": "{guard}讓開了：{ok}" },
   "incite": {
     "need": { "success": 5, "shaken": 3 },
     "confirm": "講壇正對著跪滿信徒的大殿。在這裡把證據攤開，就再也回不了頭——煽動只有一次機會。",

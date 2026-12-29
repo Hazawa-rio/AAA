@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261229210317" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261229220303" });
 // #LS19170 領袖聖域（S；使用者 12/29）：探索這一邊的玩法
 //   純粹度（q.pure）：違反教義、確認信仰答錯會下降；跪墊禱告、答對會上升；降到 0＝被判為異端（審判修士圍上來）
 //   教義（q.doc）：鐘每 bell.every 秒響一次，換一組；常常推翻上一條（例如「不可往南走」→「不可往北走」）。純粹的定義由修女說了算
@@ -32,7 +32,7 @@
     const DD = D(), T = DD.text || {}, RULES = DD.rules || {}, PU = DD.pure || {}, CK = DD.check || {};
     const q = (trip.qdata[ID] = trip.qdata[ID] || {});
     if (q.pure == null) q.pure = PU.start ?? 60;
-    q.ev = q.ev || {}; q.old = q.old || []; q.kneel = q.kneel || {};
+    q.ev = q.ev || {}; q.old = q.old || []; q.kneel = q.kneel || {}; q.door = q.door || {}; q.chest = q.chest || {};
     if (!q.doc?.length) q.doc = (DD.startRules || ["blackTile", "noSouth"]).slice();
     const clampP = () => { q.pure = Math.max(0, Math.min(PU.max ?? 100, Math.round(q.pure))); };
     const marshalWho = { name: "元帥", face: "帥", color: "#c8a040" };
@@ -170,11 +170,35 @@
       const E0 = DD.evidence?.[e.id] || {};
       if (q.ev[e.id]) return api.toast(`「${E0.name}」已經看過了`);
       if (q.inciteDone) return api.toast("已經來不及了");
-      const need = E0.need || 50;
-      if (q.pure < need) { api.dlg(E0.name, nunWho(E0.guard), esc((E0.deny || "").replace("{need}", need)) + `<br><br>（現在的純粹度：${q.pure}）`, "", "", true); return; }
       q.ev[e.id] = true; save(); api.renderHud?.();
       api.sfx?.("sounds/guan-chime.mp3");
-      api.dlgSeq(E0.name, [{ n: nunWho(E0.guard), text: E0.ok || "" }, { n: { name: E0.name, face: "證", color: "#8a6a3a" }, text: E0.text || "", note: `（證據 ${nEv(q)} / ${MAP.evidence.length}）` }]);
+      api.dlg(E0.name, { name: E0.name, face: "證", color: "#8a6a3a" }, esc(E0.text || "") + `<br><br>（證據 ${nEv(q)} / ${MAP.evidence.length}）`, "", "", true);
+    }
+    // ===== 藏證據的房間：門口的修女看純粹度；房間裡有守衛和寶盒（使用者 12/29）=====
+    const doorOpen = (r) => quiet() || q.door[r.id] || q.pure >= (DD.evidence?.[r.id]?.need || 50);
+    const inRect = (r, x, y) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+    let denyAt = 0;
+    function tickRooms(now) {
+      for (const r of MAP.rooms) {
+        const E0 = DD.evidence?.[r.id] || {}, d = r.door, near = dist(me.x, me.y, d.x + d.w / 2, d.y + d.h / 2) < 80;
+        if (!q.door[r.id] && inRect(r, me.x, me.y)) { q.door[r.id] = true; save(); if (!quiet()) api.toast((DD.door?.enter || "{guard}：{ok}").replace("{guard}", E0.guard || "修女").replace("{ok}", E0.ok || "")); }
+        if (near && !doorOpen(r) && now - denyAt > 3500) { denyAt = now; api.toast((DD.door?.deny || "{guard}：{deny}").replace("{guard}", E0.guard || "修女").replace("{deny}", (E0.deny || "").replace("{need}", E0.need)) + `（現在 ${q.pure}）`); }
+      }
+    }
+    function openChest(c) {
+      if (q.chest[c.id]) return api.toast(DD.chest?.empty || "寶盒是空的。");
+      q.chest[c.id] = true;
+      api.sfx?.("sounds/guan-chime.mp3");
+      const mk = R.Engravings?.trigger?.(api.CH.id, "lsChest", { world: ID });
+      const L = DD.chest?.loot || [], tot = L.reduce((a, x) => a + (x.w || 1), 0);
+      let r0 = Math.random() * tot, pick = L[L.length - 1];
+      for (const x of L) { r0 -= x.w || 1; if (r0 <= 0) { pick = x; break; } }
+      let got;
+      if (pick?.gold) { const g = Math.round(pick.gold[0] + Math.random() * (pick.gold[1] - pick.gold[0])); run.gold += g; got = `${g} 金幣`; }
+      else if (pick?.item) got = api.BAG.add(run.items, pick.item, 1) ? (api.BAG.get(pick.item)?.name || pick.item) : "（行囊滿了，放不下）";
+      save(); api.renderHud?.();
+      if (mk) api.dlg("寶盒", { name: "寶盒", face: "盒", color: "#c8a040" }, esc(DD.chest?.open || "") + `<br><br>寶盒底下壓著一張刻印——【${esc(mk.name)}】（${esc(R.Engravings.rarity(mk.rarity).name)}）<br>還有：${esc(got || "")}`, "", "", true);
+      else api.toast(`${DD.chest?.open || ""}得到：${got || "什麼也沒有"}`);
     }
     function kneel(k) {
       if (quiet()) return api.toast("沒有人在看了。");
@@ -233,9 +257,10 @@
       if (q.won) return;
       // 聖所：煽動之後走到元帥面前
       if (q.inciteDone && dist(me.x, me.y, MAP.marshal.x, MAP.marshal.y) < 190 && !api.isBusy() && !warned) { warned = true; challenge(); }
+      if (!api.isBusy()) for (const r of MAP.rooms) if (!q.door[r.id] && inRect(r, me.x, me.y)) { q.door[r.id] = true; save(); }
       if (quiet() || api.isBusy()) { last = { x: me.x, y: me.y }; return; }      // 對話中：時間不算、不算違反
       if ((bellLeft -= dt) <= 0) { bellLeft = DD.bell?.every ?? 70; bell(); }
-      tickCheck(now); tickPray(now);
+      tickCheck(now); tickPray(now); tickRooms(now);
       // 移動的紀錄
       const dx = me.x - last.x, dy = me.y - last.y, moved = Math.hypot(dx, dy) > 0.5;
       last = { x: me.x, y: me.y };
@@ -267,6 +292,7 @@
       // 教堂裡：黑白方磚
       for (let y = N0.y; y < N0.y + N0.h; y += TL) for (let x = N0.x; x < N0.x + N0.w; x += TL) { c.fillStyle = S().isBlack(x + 1, y + 1) ? "#2a2628" : "#d8d2c4"; c.fillRect(x, y, Math.min(TL, N0.x + N0.w - x), Math.min(TL, N0.y + N0.h - y)); }
       c.fillStyle = "rgba(150,20,20,.55)"; c.fillRect(1140, N0.y, 120, N0.h);
+      for (const r of MAP.rooms) if (r.side) { c.fillStyle = "#2a1a16"; c.fillRect(r.x, r.y, r.w, r.h); c.fillStyle = "rgba(120,20,20,.35)"; c.fillRect(r.x + 40, r.y + 40, r.w - 80, r.h - 80); }      // 側廊的房間：暗色的地板、紅地毯
       // 彩繪玻璃的光（元帥的事蹟）
       for (const [x, col] of [[500, "rgba(200,60,60,.10)"], [1200, "rgba(230,190,80,.12)"], [1900, "rgba(60,90,200,.10)"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 80, N0.y); c.lineTo(x + 80, N0.y); c.lineTo(x + 220, N0.y + N0.h); c.lineTo(x - 220, N0.y + N0.h); c.closePath(); c.fill(); }
       // 北邊三個房間
@@ -305,7 +331,16 @@
       for (const e of MAP.evidence) {
         const E0 = DD.evidence?.[e.id] || {}, got = q.ev[e.id];
         evArt(c, e, now, got);
-        if (!got && !q.inciteDone) { S().nun(c, e.x + 56, e.y + 6, 15, now); if (dist(me.x, me.y, e.x, e.y) < 260) api.text(`${E0.name}（純粹度 ${E0.need}）`, e.x, e.y - 50, q.pure >= E0.need ? "#c8f0a0" : "#ffb0a0", 11, 900); }
+        if (!got && !q.inciteDone && dist(me.x, me.y, e.x, e.y) < 260) api.text(E0.name, e.x, e.y - 50, "#ffe8b0", 11, 900);
+      }
+      // 寶盒
+      for (const ch of MAP.chests) chestArt(c, ch.x, ch.y, !!q.chest[ch.id], now);
+      // 守門的修女（純粹度夠／進去過就讓開）
+      if (!quiet()) for (const r of MAP.rooms) {
+        const E0 = DD.evidence?.[r.id] || {}, ok = doorOpen(r);
+        S().nun(c, r.nun.x, r.nun.y, 17, now, { eye: !ok });
+        if (dist(me.x, me.y, r.nun.x, r.nun.y) < 300) api.text(ok ? `${E0.where || ""}` : `${E0.where || ""}（純粹度 ${E0.need}）`, r.nun.x, r.nun.y - 34, ok ? "#c8f0a0" : "#ffb0a0", 11, 900);
+        if (!ok) { const d = r.door; c.strokeStyle = "rgba(255,120,100,.6)"; c.lineWidth = 3; c.setLineDash([6, 6]); c.strokeRect(d.x + 4, d.y + 4, d.w - 8, d.h - 8); c.setLineDash([]); }
       }
       // 元帥
       if (!q.won) { c.save(); if (!q.inciteDone) c.globalAlpha = 0.55; S().tank(c, MAP.marshal.x, MAP.marshal.y, 48, now, Math.atan2(me.y - MAP.marshal.y, me.x - MAP.marshal.x)); c.restore(); api.text("元帥・神座坦克", MAP.marshal.x, MAP.marshal.y - 110, "#ffe0a0", 14, 900); if (q.inciteDone && dist(me.x, me.y, MAP.marshal.x, MAP.marshal.y) < 360) api.text("走到他面前 ▲", MAP.marshal.x, MAP.marshal.y + 96, "#ffd890", 13, 900); }
@@ -315,6 +350,12 @@
       // 命令中的提示圈
       if (chk && (chk.kind === "kneel" || chk.kind === "pray")) { const k = Math.min(1, (now - chk.t0) / 1000 / chk.sec); c.strokeStyle = "#ffd890"; c.lineWidth = 4; c.beginPath(); c.arc(me.x, me.y, 36, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); }
       if (chk && chk.kind === "turn") { c.strokeStyle = "rgba(255,216,144,.7)"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(chk.x - 60, chk.y - (CK.turnDist ?? 90)); c.lineTo(chk.x + 60, chk.y - (CK.turnDist ?? 90)); c.stroke(); c.setLineDash([]); api.text("走到線的北邊", chk.x, chk.y - (CK.turnDist ?? 90) - 12, "#ffd890", 12, 900); }
+    }
+    function chestArt(c, x, y, open, now) {
+      c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(x, y + 16, 24, 7, 0, 0, TAU); c.fill();
+      c.fillStyle = "#6a2a1a"; rr(x - 22, y - 8, 44, 24, 4); c.fill(); c.strokeStyle = "#e8c050"; c.lineWidth = 2.5; c.stroke();
+      if (open) { c.fillStyle = "#4a1a10"; c.beginPath(); c.moveTo(x - 22, y - 8); c.lineTo(x + 22, y - 8); c.lineTo(x + 18, y - 26); c.lineTo(x - 18, y - 26); c.closePath(); c.fill(); c.stroke(); }
+      else { c.fillStyle = "#7a3a22"; rr(x - 22, y - 18, 44, 12, 6); c.fill(); c.stroke(); c.fillStyle = "#e8c050"; c.fillRect(x - 4, y - 10, 8, 9); c.fillStyle = `rgba(255,220,120,${0.12 + 0.1 * Math.sin(now / 260 + x)})`; c.beginPath(); c.arc(x, y - 4, 30, 0, TAU); c.fill(); }
     }
     function evArt(c, e, now, got) {
       const x = e.x, y = e.y;
@@ -341,7 +382,12 @@
         return true;
       },
       talk(n) { if (n.id === "doorNun" && q.won) { const A0 = DD.npcs?.afterNun || {}; api.dlg(A0.name || n.name, nunWho(A0.name), (A0.lines || []).map(esc).join("<br>"), "", "", true); return true; } return false; },
-      blocked(x, y, h) { const g = MAP.gate; return !q.inciteDone && x + h > g.x && x - h < g.x + g.w && y + h > g.y && y - h < g.y + g.h; },
+      blocked(x, y, h) {
+        const hit = (g) => x + h > g.x && x - h < g.x + g.w && y + h > g.y && y - h < g.y + g.h;
+        if (!q.inciteDone && hit(MAP.gate)) return true;
+        for (const r of MAP.rooms) if (!doorOpen(r) && hit(r.door)) return true;      // 純粹度不夠：守門的修女不讓你進去
+        return false;
+      },
       update,
       basicHit() { if (!quiet() && q.doc.includes("rightHand")) violate("rightHand"); },
       click(p) {
@@ -349,6 +395,10 @@
         const P0 = MAP.pulpit;
         if (dist(p.x, p.y, P0.x, P0.y) < 70) { api.goTo({ x: P0.x, y: P0.y + 70 }, { type: "hook", reach: 30, fn: pulpit }); return true; }
         for (const e of MAP.evidence) if (dist(p.x, p.y, e.x, e.y - 10) < 70) { api.goTo({ x: e.x, y: e.y + 60 }, { type: "hook", reach: 30, fn: () => evidence(e) }); return true; }
+        for (const c of MAP.chests) if (dist(p.x, p.y, c.x, c.y) < 40) {
+          const st = [[0, 42], [0, -40], [-44, 0], [44, 0]].map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })).find((s0) => !api.blocked(s0.x, s0.y, me.half || 16)) || { x: c.x, y: c.y + 42 };      // 寶盒貼著牆：從空著的那一邊走過去
+          api.goTo(st, { type: "hook", reach: 26, fn: () => openChest(c) }); return true;
+        }
         for (const k of MAP.kneelers) if (dist(p.x, p.y, k.x, k.y) < 46) { api.goTo({ x: k.x, y: k.y + 26 }, { type: "hook", reach: 20, fn: () => kneel(k) }); return true; }
         if (dist(p.x, p.y, MAP.marshal.x, MAP.marshal.y) < 110) { if (!q.inciteDone) { api.toast(T.gateLocked || ""); return true; } api.goTo({ x: MAP.marshal.x, y: MAP.marshal.y + 130 }, { type: "hook", reach: 40, fn: challenge }); return true; }
         const g = MAP.gate; if (!q.inciteDone && p.x > g.x - 20 && p.x < g.x + g.w + 20 && p.y > g.y - 30 && p.y < g.y + g.h + 30) { api.toast(T.gateLocked || ""); return true; }
@@ -363,6 +413,7 @@
       },
       mini(dot) {
         for (const e of MAP.evidence) dot(e.x, e.y, 4, q.ev[e.id] ? "#6a6a6a" : "#ffd890");
+      for (const c of MAP.chests) if (!q.chest[c.id]) dot(c.x, c.y, 3, "#e8c050");
         dot(MAP.pulpit.x, MAP.pulpit.y, 5, q.inciteDone ? "#6a6a6a" : "#e8c050");
         dot(MAP.marshal.x, MAP.marshal.y, 6, q.won ? "#8a8a8a" : "#e8402a");
         if (!quiet()) for (const n of nuns) dot(n.x, n.y, 3, "#f4f0e6");
