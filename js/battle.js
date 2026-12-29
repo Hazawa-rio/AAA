@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229105427" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1176,6 +1176,7 @@
     }
 
     onDeath(u) {
+      if (u.team === "enemy" && !u.demon && !u.part && this.player) R.Engravings?.fire(this, this.player, "enemyDeath", { unit: u });      // 刻印（盜賊公會的徽記）
       // Boss 倒下時，它生出來的小怪一起消失（例如彈跳噩夢的粉色史萊姆）
       if (u.def?.meltOnDeath) for (const e of this.units) if (e.alive && u.def.meltOnDeath.includes(e.kind)) { e.hp = 0; e.keepAlive = false; this.say(`${e.name} 融化了`); this.emit({ type: "death", unit: e }); }
       // 孿生海葵：寄生在宿主身上、不會脫離。海葵倒下 → 牠的宿主失去視力和聽覺；宿主倒下 → 海葵跟著死

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/ilshu.js": "20261229105427" });
 // 角色：伊爾舒
 // 被動「直面心魔」：場上會有一隻只有伊爾舒打得到的心魔（1 血、不會自己動）。
 // 打倒心魔獲得一層陰霾（最多 5 層），然後在地圖上隨機的位置再出現一隻。
@@ -348,6 +348,7 @@
             if (u.state.gloom) b.say(`消耗 ${this.chainCost} 層陰霾（剩 ${u.state.gloom} 層）`);
             else b.emit({ type: "gloomSpent", unit: u });
           }
+          R.Engravings?.fire(b, u, "ult", { x: u.x, y: u.y, ang, radius: this.radius, half });      // 刻印（聖劍的殘光）
         },
       },
     },

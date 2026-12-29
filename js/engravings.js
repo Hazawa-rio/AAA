@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229105427" });
 // 刻印（使用者 12/29：刻印算是角色技能，內容由使用者自己設計；這個檔案只有框架）
 //   資料：js/data/engravings.js 的 list；存在這一輪冒險的成長存檔 build.marks（陣列，同一個 id 出現兩次＝疊兩層）
 //   角色檔檢查：R.markHas(u, "刻印 id") → 疊了幾層（沒有＝0）；戰鬥中的 u.marks = { id: 層數 }
@@ -104,7 +104,9 @@
   // 取得方式的說明（角色狀態的刻印頁顯示）
   function howTo(e) {
     const out = (e.sources || []).map((s) => `${s.text || s.on}（${Math.round((s.chance ?? 0.3) * 100)}%）`);
-    if (e.drop) out.push(`${e.theme === "yokai" ? "妖怪的時空" : "主題的時空"}：打倒怪物時隨機掉落`);
+    const wn = e.world ? (R.Data?.get?.("worlds")?.[e.world]?.name || e.world) : null;
+    if (e.drop) out.push(`${wn ? wn : e.theme === "yokai" ? "妖怪的時空" : e.theme === "isekai" ? "劍與魔法的時空" : "主題的時空"}：打倒怪物時隨機掉落`);
+    if (wn) out.unshift(`只在「${wn}」拿得到`);
     if (e.theme && !e.world) out.push("合成：描繪刻印（隨機）");
     return out;
   }

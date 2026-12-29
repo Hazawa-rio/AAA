@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wi00210.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/wi00210.js": "20261229105427" });
 // #WI00210 稍等一會（過渡時空；使用者 12/28）：多個輸送帶組合的工廠
 //   全員到中央（起點）→ 倒數三秒（三顆紅燈一顆一顆熄掉）→ 閘門打開、輸送帶啟動
 //   輸送帶會一直把人往前送，在上面可以大致移動（自己走路＋輸送帶的速度）；分岔的地方往哪邊走就上哪一條

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wi00210.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/wi00210.js": "20261229105427" });
 // 地圖：#WI00210 稍等一會（過渡時空；使用者 12/28，照使用者的草圖）
 //   中央是起點（上面三顆紅燈、下面的閘門）；灰色的輸送帶像樹枝一樣分岔，通往六座拉桿平台，或直接到最下面的終點
 //   每座平台都有一條黃色的輸送帶通往終點（拉桿拉下來才會動）

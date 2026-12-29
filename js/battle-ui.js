@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229105427" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -247,6 +247,7 @@
       try {
         const kinds = B.units.filter((x) => x.team === "enemy" && !x.part && !x.alive).map((x) => x.kind);
         const mk = R.Engravings?.trigger(t.char, "win", { world: t.world, variant: ROOMDEF.variant }) || R.Engravings?.rollDrop(t.char, t.world, kinds);
+        for (const id of B.mk?.loot || []) { if (R.Bag?.add(run.items, id, 1)) { xpNote += `<span class="reward">盜賊公會的徽記：摸走了${esc(R.Bag.get(id).name)}</span>`; SUM?.items.push({ id, n: 1 }); } }      // 刻印「盜賊公會的徽記」
         if (mk) { xpNote += `<span class="reward quest">得到刻印「${esc(mk.name)}」（${esc(R.Engravings.rarity(mk.rarity).name)}）</span>`; msg += `，得到刻印「${mk.name}」`; SUM?.notes.push(`得到刻印「${mk.name}」`); }
       } catch (e) { console.error(e); }
       // 房間自己的獎勵（例如致命賭局的籌碼）

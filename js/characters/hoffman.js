@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261229105427" });
 // 角色：霍夫曼（怪鼠機關屋的主人）
 // 被動「時間壓縮」：回合結束時消耗所有剩下的行動點存起來（最多 5）；滿了也照樣消耗
 // 大招「壓縮加速機」：把存起來的行動點換回來，展開齒輪領域，普攻變成在領域裡直線來回撞擊
@@ -226,7 +226,7 @@
       // ---------- E 齒輪飛盤 ----------
       gear: {
         rng(u) { return this.range * (R.upHas(upg(u), "jetDisc") ? 1.35 : 1); },
-        wid(u) { return this.width * (R.upHas(upg(u), "steel") ? 1.6 : 1); },
+        wid(u) { return this.width * (R.upHas(upg(u), "steel") ? 1.6 : 1) * (R.markHas(u, "igDwarfCog") ? R.Engravings.num("igDwarfCog", "widthMult", 1.4) : 1); },      // 刻印「矮人的副齒輪」：旁邊多一顆小齒輪（寬度變大）
         status(b, u) {
           const cd = u.cd.gear || 0;
           if (u.state.disc) return { ready: false, cost: this.ap, label: this.name, note: "飛行中", reason: "飛盤還沒回來" };

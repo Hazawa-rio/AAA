@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229105427" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過當前生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -150,7 +150,7 @@
       }
       u.state.moveSeq = 0;
       for (const f of dolls(u)) {
-        f.ap = f.maxAp; f.mv = b.cfg.moveBar; f.moveOrder = 0;          // 這回合第幾個移動的（一同共舞的追擊次數）
+        f.ap = f.maxAp + (R.markHas(b.player, "igPuppetString") ? R.Engravings.num("igPuppetString", "ap", 1) : 0); f.mv = b.cfg.moveBar; f.moveOrder = 0;      // 刻印「操偶師的提線」：人偶先行多 1 行動點          // 這回合第幾個移動的（一同共舞的追擊次數）
         // 靈魂磨損會回復：上一輪沒跳舞的人偶退 2 層
         if (!f.danced && f.soul > 0) { f.soul = Math.max(0, f.soul - SOUL.heal); b.emit({ type: "buff", unit: f, text: f.soul ? `靈魂磨損 ${f.soul}` : "靈魂平靜了", color: "#8a7ab8" }); }
         f.danced = false;

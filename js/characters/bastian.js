@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/bastian.js": "20261229105427" });
 // 角色：巴斯提安（近戰・塔盾）
 // 一座已經陷落的城的守門人，背著比門板還寬的塔盾和一把短矛
 // 被動「不退之門」：面向的正前方（±60°）受到的傷害 ×0.65；擋下來的傷害累積成「壓力」（上限 60）
@@ -82,6 +82,7 @@
     onGuard(b, dst, src, blocked) {
       const P = C.passive, before = dst.state.pressure || 0;
       dst.state.pressure = Math.min(P.cap, before + Math.max(1, blocked));
+      R.Engravings?.fire(b, dst, "guard", { blocked });      // 刻印（聖騎士團的誓言）
       if (dst.state.pressure !== before) b.emit({ type: "buff", unit: dst, text: `壓力 +${dst.state.pressure - before}`, color: "#9a6a2a" });
       b.emit({ type: "sfx", sound: SND.block });
       b.bark(dst, "guard", 0.2);

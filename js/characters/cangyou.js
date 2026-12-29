@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261229105427" });
 // 角色：蒼幽（神秘的少年，似乎來自某個水族館，和幽靈一樣的魚兒作伴）
 // 魔力角色。方塊比較小（和霍夫曼相反）：身體的判定也比較小，比較難被打中
 // 被動「安慰劑」：泡泡被魚群吃掉時，自己少量回血
@@ -267,6 +267,7 @@
       b.emit({ type: "seaPuff", unit: t });
       for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI * 2; this.dropBubble(b, u, t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, 0.15 + i * 0.08, heal); }
       b.say(`海馬先生在 ${t === u ? u.name : t.name} 的周圍吐出了 ${n} 顆泡泡`);
+      R.Engravings?.fire(b, u, "seahorse", { t, r });      // 刻印（人魚的歌）
     },
     // 我方（蒼幽、隊友）碰到會回血的泡泡：泡泡破掉、回少量血（魚群吃掉的不算）
     touchHeal(b, u) {

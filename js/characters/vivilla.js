@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/vivilla.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/vivilla.js": "20261229105427" });
 // 角色：薇薇拉（輔助，第一個使用魔力的角色）
 // 技能格式同 firsler.js：status / predict / use；status 可以回傳 mp（魔力消耗，由 battle 扣）
 // 蘑菇丟出去之後要過一下才爆炸（飛行＋引信），所以爆炸是非同步結算
@@ -202,6 +202,7 @@
           let hitEnemy = false;
           for (const p of ps) {
             b.emit({ type: "shroomBoom", x: p.x, y: p.y, radius: this.radius, sound: this.sounds.boom });
+            R.Engravings?.fire(b, u, "shroomBoom", { x: p.x, y: p.y, r: this.radius });      // 刻印（曼德拉草）
             for (const e of b.targetsFor(u)) {
               if (!e.alive || R.dist(e.x, e.y, p.x, p.y) > this.radius + e.r) continue;
               b.damage(u, e, this.base, mult, mult > 1 ? `（加大劑量 ×${mult}）` : "");

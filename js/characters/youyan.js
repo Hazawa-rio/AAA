@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261229105427" });
 // 角色：悠魘（洋紅色的「悠」，卡池角色）
 // 表面上：來自■■■■的魔法少女，和使魔咕哩咕妞簽了契約，用魔法守護愛與正義
 // 隱藏簡介（酒館名牌架滑鼠移到簡介上才看得到）：鮫島事件時空的少女，人格被那裡的「異常現象」吃掉，成了高危異常現象的容器
@@ -315,7 +315,9 @@
         use(b, u) {
           const c = C.cost(b, u, this.mp, this.yanHp), y = yan(u), add = R.upHas(upg(u), "twin") ? 2 : 1;
           C.pay(b, u, c, y ? "詭異血繭" : "魔法結晶");
+          const had = u.state.crystals || 0;
           u.state.crystals = Math.min(this.need, (u.state.crystals || 0) + add);
+          if (had < this.need && u.state.crystals >= this.need) R.Engravings?.fire(b, u, "crystalFull", {});      // 刻印（魔女的使魔）
           C.syncBless(u);
           b.emit({ type: "sfx", sound: y ? SND.grow : this.sound });
           b.say(`${u.name}「${y ? this.yanName : this.name}」（${u.state.crystals} / ${this.need}）${u.state.crystals >= this.need ? "——滿了，下一次普攻會射出去" : ""}`);

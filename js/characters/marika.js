@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/marika.js": "20261229105427" });
 // 角色：瑪莉卡（索德綜合學院埃里托德分校的優秀畢業生，用蛇腹劍）
 // 魔力角色：只有在「燃火狀態」下，普攻和所有技能才會花魔力
 // 被動「烈火之舞」：燃火狀態下，所有攻擊都會在攻擊範圍留下火焰；敵人在火焰裡移動、或回合開始時站在火焰裡，就會被燒傷（傷害隨攻擊力提高）
@@ -84,7 +84,7 @@
     onTurnStart(b, unit) {
       if (unit === b.player) {
         unit.state.freeWhip = false;
-        if (ablaze(unit)) { unit.state.fireTurns--; if (!unit.state.fireTurns) { b.bark(unit, "out", 0.4); b.say(`${unit.name} 劍上的火熄了`); b.emit({ type: "buff", unit, text: "火熄了", color: "#8a8478" }); } }
+        if (ablaze(unit)) { unit.state.fireTurns--; if (!unit.state.fireTurns) { R.Engravings?.fire(b, unit, "fireOut", { leaveFire: (x, y, k) => C.leaveFire(b, unit, x, y, k) }); b.bark(unit, "out", 0.4); b.say(`${unit.name} 劍上的火熄了`); b.emit({ type: "buff", unit, text: "火熄了", color: "#8a8478" }); } }
         return;
       }
       if (unit.team === "enemy" && unit.alive) for (const z of this.inFire(b, unit.x, unit.y, unit.r)) this.burn(b, z, unit);

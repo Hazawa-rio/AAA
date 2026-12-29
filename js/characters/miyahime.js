@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261229103055" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261229105427" });
 // 角色：彌華姬（卡池角色・若色組組長・毒）
 // 三代目若色組組長。男扮女裝隱藏自己是被肅清的初代組長長子的身分；唯一信任的是親手「培養」的人造人最高顧問・渡冥隱子（簡介是使用者寫的）
 // 中毒（這個角色帶進來的狀態）：每層每回合扣「姬的最大生命 × 1.2%」，最多 50 層；被中毒的單位在自己的回合開始時扣血，之後少 1 層
@@ -42,6 +42,7 @@
     if (!canPoison(e) || n <= 0) return 0;
     const before = e.state.poison || 0, after = Math.min(PZ.max, before + n);
     e.state.poison = after;
+    if (before < 10 && after >= 10) R.Engravings?.fire(b, b.player, "poison10", { e, delay });      // 刻印（毒蛇王的牙）
     if (after > before) b.emit({ type: "buff", unit: e, text: `中毒 +${after - before}（${after}）`, color: POI, delay });
     return after - before;
   }
