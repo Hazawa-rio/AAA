@@ -530,3 +530,15 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #wxPanel.bd-pulpit .bd-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #d8c8a8; }
 @media (max-width: 700px) { #wxPanel.bd-pulpit .ls-ic-cards { grid-template-columns: repeat(2, 1fr); } }
 /* build */ :root { --build-css-style-css: "20261230062719"; }
+/* 退潮後的城市（#MT29530）：祭壇的儀式（使用者 12/30） */
+#wxPanel.bd-tide .tv-card { background: radial-gradient(ellipse at 50% 0%, #2a3a5a, #0e1626 75%); color: #e8ecf8; border: 3px solid #a8b8d8; width: min(620px, calc(100% - 28px)); }
+#wxPanel.bd-tide .tv-card > header h2 { color: #f4f0d8; } #wxPanel.bd-tide .tv-card > header button { background: #e8ecf8; }
+#wxPanel.bd-tide .bd-who { background: rgba(200,210,240,.1); border-color: rgba(200,210,240,.4); color: #e8ecf8; } #wxPanel.bd-tide .bd-who p { color: #e8ecf8; }
+#wxPanel.bd-tide .mt-hint { color: #b8c0d8; font-size: 13px; margin: 6px 0; }
+#wxPanel.bd-tide .mt-seqs { display: flex; gap: 10px; justify-content: center; margin: 8px 0 14px; }
+#wxPanel.bd-tide .mt-seq { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #6a7aa8; display: grid; place-items: center; font-size: 24px; color: #8a9ac8; }
+#wxPanel.bd-tide .mt-seq.on { color: #ffe8a0; border-color: #ffe8a0; box-shadow: 0 0 12px rgba(255,232,160,.6); }
+#wxPanel.bd-tide .mt-lamps { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+#wxPanel.bd-tide .mt-lamp { width: 64px; height: 64px; border-radius: 12px; font-size: 30px; background: #1a2238; color: #c8d0f0; border: 2px solid #4a5a88; }
+#wxPanel.bd-tide .mt-lamp.on { background: #ffe8a0; color: #3a3010; border-color: #ffe8a0; }
+/* build */ :root { --build-css-style-css: "20261230064131"; }

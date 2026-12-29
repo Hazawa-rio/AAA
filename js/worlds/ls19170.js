@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261230062719" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261230064131" });
 // #LS19170 領袖聖域（S；使用者 12/29）：探索這一邊的玩法
 //   純粹度（q.pure）：違反教義、確認信仰答錯會下降；抄經（元帥傳）、答對會上升；降到 0＝被判為異端（審判修士圍上來）
 //   教義（q.doc）：鐘每 bell.every 秒響一次，換一組；常常推翻上一條（例如「不可往南走」→「不可往北走」）。純粹的定義由修女說了算

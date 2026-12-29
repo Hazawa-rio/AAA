@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hm00321.js": "20261230062719" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hm00321.js": "20261230064131" });
 // #HM00321 勇者大人的鄉下老家（C 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   跟退休的勇者說話 → 開始守田：三波史萊姆從樹林冒出來，跳向田裡的作物、慢慢吃掉
 //   小史萊姆：走過去碰到就「啵」地彈走；每波還有一群大史萊姆（碰到＝戰鬥）
