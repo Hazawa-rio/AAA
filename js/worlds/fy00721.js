@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/fy00721.js": "20261229102644" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/fy00721.js": "20261229103055" });
 // #FY00721 妖精之泉（B 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   三件失物（鐵斧頭、木梳子、生鏽的劍）被哥布林偷走、碰過、丟在森林裡——主人說「被哥布林碰過的東西會被詛咒，去泉水洗一洗」
 //   撿到失物 → 走到泉邊丟進去 → 妖精拿出三樣（真的＋兩樣更好的假貨）問「你掉的是哪一個？」（順序每次不同）

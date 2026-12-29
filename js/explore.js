@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229102644" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229103055" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1043,7 +1043,7 @@
   }
   let shopTab = "buy";
   // ===== 合成（js/data/craft.js）=====
-  const craftList = () => R.Data?.get?.("craft")?.recipes || [];
+  const craftList = () => (R.Data?.get?.("craft")?.recipes || []).filter((r) => r.id && r.out);      // 「// 」開頭的說明列不算
   const craftHave = (id) => BAG.isTreasure(id) ? (BAG.count(run.items, id) + ((R.Progress.load(CH.id).items || []).includes(id.slice(1)) ? 1 : 0)) : BAG.count(run.items, id);
   const markCraftable = (r) => { const ch = CH, b = R.Progress.load(CH.id); return !!R.Engravings?.forChar(ch).some((e) => e.theme === r.out.slice(6) && !e.world && R.Engravings.can(ch, b, e.id).ok); };
   const craftOk = (r) => r.need.every(([id, n]) => craftHave(id) >= n) && run.gold >= (r.gold || 0);

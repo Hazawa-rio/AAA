@@ -1,9 +1,16 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261229102644" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261229103055" });
 // 合成（使用者 12/28 提出、12/29 加入）：據點類過渡時空的商店多一個「合成」分頁——怪物的掉落物／寶物照配方合成寶物（刻印還不做）
 //   need：[道具 id, 數量]；"@寶物id"＝寶物（行囊裡的或寶物欄裡的都可以）。hub：只有那個據點能合成（不寫＝每個據點都可以）。gold：另外要付的金幣
 //   數值、配方都暫定。程式在 js/explore.js 的 openShop（合成分頁）
 RPG.Data.add("craft", {
   "recipes": [
+    { "// 通用配方": "使用者 12/29：每個據點都能合成（不寫 hub），素材混用妖怪、劍與魔法、一般的掉落物" },
+    { "id": "rWanderSandal", "out": "crWanderSandal", "need": [["ykCedarBark", 2], ["igFeather", 2]], "gold": 40 },
+    { "id": "rBoneLantern", "out": "crBoneLantern", "need": [["igBone", 3], ["ykLanternPaper", 2]], "gold": 40 },
+    { "id": "rSpiritKnot", "out": "crSpiritKnot", "need": [["igSpiritDust", 2], ["ykBeads", 2]], "gold": 40 },
+    { "id": "rFangWhistle", "out": "crFangWhistle", "need": [["wolfFang", 3], ["igGoblinTooth", 2]], "gold": 40 },
+    { "id": "rRiverAmulet", "out": "crRiverAmulet", "need": [["ykRiverStone", 3], ["igGolemCore", 1]], "gold": 80 },
+    { "id": "rEmberLens", "out": "crEmberLens", "need": [["ykEmber", 2], ["igScale", 1], ["slimeGel", 3]], "gold": 80 },
     { "id": "rOniCharm", "out": "crOniCharm", "need": [["ykOniHorn", 3], ["ykBeads", 2]], "gold": 40 },
     { "id": "rFoxLamp", "out": "crFoxLamp", "need": [["ykFoxFur", 3], ["ykEmber", 3]], "gold": 40 },
     { "id": "rKappaGourd", "out": "crKappaGourd", "need": [["ykCucumber", 4], ["ykRiverStone", 3]], "gold": 30 },
