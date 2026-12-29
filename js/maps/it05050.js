@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/it05050.js": "20261229102445" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/it05050.js": "20261229102644" });
 // 地圖：#IT05050 夜裡的「要到何時」（日式妖怪・C；使用者 12/29）：沒有月亮的荒原、古戰場的遺跡
 //   畫面很暗，只看得到身邊一圈；以津真天在天上盤旋、一直叫「要到何時……」
 //   正規化＝循著叫聲找到沒人弔祭的地方，一處一處供養（聲音和畫面兩種提示都有；哀傷安靜）——玩法在 js/worlds/it05050.js

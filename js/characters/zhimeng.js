@@ -1,7 +1,7 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229102445" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229102644" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
-// 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過最大生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
+// 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過當前生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
 // 人偶：人偶先行時各 3 行動點，只能移動。「靈魂磨損」：跳一次舞疊一層（普攻 +1、小技能 +2、大招 +3），每層受到的傷害 +6%；沒跳舞就退 2 層（使用者 11/30）
 // 三隻人偶（使用者 11/30）：保鑣＝坦克（手套，生命高、傷害低）、管家＝平均（西洋劍）、女僕＝脆皮高傷（菜刀）；各有自己的舞步、配飾和技能的攻擊方式
 // 普攻「一同共舞」：點一隻人偶使用——人偶照離織夢的距離由近到遠依序旋轉（腳下出現黑紫相間的舞台、飄散花瓣），越遠轉的範圍越大
@@ -174,11 +174,11 @@
       if (u.state.dollPhase && !dolls(u).some((d) => d.ap > 0)) this.endPhase(b, u);
     },
     canActFree(b, u) { return !!u.state.dollPhase; },
-    // 偶來幫忙：超過最大生命 25% 的傷害，最近的人偶一定衝過來替織夢擋（使用者 12/29；沒打死就能一直擋）
+    // 偶來幫忙：超過當前生命 25% 的傷害，最近的人偶一定衝過來替織夢擋（使用者 12/29；沒打死就能一直擋）
     absorb(b, u, amount, src) {
       const ds = dolls(u);
       u.state.zmCover = ds.length > 0;          // 這一下打過來的時候場上有人偶：就算人偶替她擋到碎掉，她也最低剩 1
-      if (!ds.length || amount <= u.maxHp * this.passive.guardAt) return amount;
+      if (!ds.length || amount <= u.hp * this.passive.guardAt) return amount;      // 使用者 12/29：改成「當前生命」的 25%
       // 使用者 12/29：強制——最近的人偶一定替她擋（不管距離、不分保鑣管家女僕的順序）
       const f = ds.slice().sort((a, c) => R.dist(a.x, a.y, u.x, u.y) - R.dist(c.x, c.y, u.x, u.y))[0];
       if (!f) return amount;
