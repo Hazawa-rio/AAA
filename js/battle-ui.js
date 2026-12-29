@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229052120" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229083624" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -156,7 +156,7 @@
   }
   const growBtn = $("#growBtn");
   if (growBtn) {
-    // 角色成長放在局外（地圖上的「角色成長」按鈕）：冒險中的戰鬥不顯示；單獨的測試戰鬥還留著方便調數值
+    // 角色狀態放在局外（地圖上的「角色狀態」按鈕）：冒險中的戰鬥不顯示；單獨的測試戰鬥還留著方便調數值
     let lvUp = false;
     if (CH.frozen || !R.BuildPanel || new URLSearchParams(location.search).get("from") === "world") growBtn.remove();
     else growBtn.addEventListener("click", () => {

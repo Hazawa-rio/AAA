@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261229052120" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261229083624" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -783,7 +783,7 @@ try {
             <div class="ps-stats">${[["生命", "hp"], ["魔力", "mp"], ["攻擊", "atk"], ["防禦", "df"], ["速度", "spd"], ["行動點", "ap"]].filter(([, k]) => k !== "mp" || peekC.stats.mp).map(([l, k]) => `<span>${l} <b>${peekC.stats[k]}</b></span>`).join("")}</div></div>` : ""}${skillDetails(peekC)}</div>` : ""}
         <div class="rack-show"><b>奧秘之瞳</b><span class="muted">（悠魘的部分技能特效比較獵奇；打開後改用簡化的和諧特效。沒觀測到悠魘也可以先設定）</span>
           <div class="tv-row" style="margin-top:6px"><button type="button" class="rack-chip${calmYY() ? " on" : ""}" style="--c:#c40a1e" data-act="calmYY" aria-pressed="${calmYY()}"><span>瞳</span>和諧特效：${calmYY() ? "開" : "關"}</button></div></div>
-        <p class="tv-note">冒險中的等級、技能強化與寶物只屬於這輪冒險，冒險結束就重新開始。在地圖上的「角色成長」調整（戰鬥中不能調）。</p>`;
+        <p class="tv-note">冒險中的等級、技能強化與寶物只屬於這輪冒險，冒險結束就重新開始。在地圖上的「角色狀態」調整（戰鬥中不能調）。</p>`;
       return;
     }
     if (panelId === "radio") {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261229052120" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20261229083624" });
 // 成長系統：經驗值 → 等級 → 數值、強化點、行動值、技能強化
 // 目前沒有完整遊戲流程，所以等級可以在「角色成長」介面直接調整；戰鬥勝利也會給一點經驗
 // 每個角色的成長存在瀏覽器（localStorage），換頁、重新整理都會保留
@@ -46,7 +46,7 @@
     clearAdventure() {
       try { for (const k of Object.keys(localStorage)) if (k.startsWith("rpg.adv.build.")) localStorage.removeItem(k); } catch (e) { /* 忽略 */ }
     },
-    empty() { return { xp: 0, points: { hp: 0, mp: 0, atk: 0, df: 0, spd: 0 }, picks: [], w: null, items: [], route: null, nodes: {}, draws: {} }; },
+    empty() { return { marks: [], xp: 0, points: { hp: 0, mp: 0, atk: 0, df: 0, spd: 0 }, picks: [], w: null, items: [], route: null, nodes: {}, draws: {} }; },
     load(charId) {
       try {
         const raw = localStorage.getItem(this.key(charId));
@@ -84,6 +84,8 @@
         const it = R.Items?.LIST[id];
         for (const [k, v] of Object.entries(it?.stats || {})) if (k in stats) stats[k] += TA?.itemMult ? Math.round(v * TA.itemMult) : v;
       }
+      // 刻印（js/engravings.js）：資料裡寫了 stats 的直接加數值
+      for (const [k, v] of Object.entries(R.Engravings?.stats(ch, build) || {})) if (k in stats) stats[k] += v;
       // 技能強化：q1 / q2 / e1 / e2 / w1 = 選到的選項 id
       //   有命路的角色（js/fate.js）：Q／E 的強化改由命路決定，舊的 picks 不用；upg._all＝全部拿到的強化 id（R.upHas 用）
       const upg = {};
@@ -125,6 +127,7 @@
         stats, parts, upg, fate, fateOn,
         items: [...(build.items || []).slice(0, slots), ...(build.sig ? [build.sig] : [])],     // 寶物欄（＋第七格專武）
         sig: build.sig || null,
+        marks: R.Engravings?.tally(ch, build) || {},      // 刻印 { id: 層數 }
       };
     },
 
@@ -166,7 +169,7 @@
 
     // 戰鬥開始時用：角色在目前成長下的數值與強化（教學版這種固定角色不套用）
     forBattle(ch) {
-      if (ch.frozen) return { level: 1, stats: Object.assign({ mp: 0 }, ch.stats), upg: {}, items: [] };
+      if (ch.frozen) return { level: 1, stats: Object.assign({ mp: 0 }, ch.stats), upg: {}, items: [], marks: {} };
       return this.derive(ch, this.load(ch.id));
     },
   };

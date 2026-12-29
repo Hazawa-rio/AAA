@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229052120" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229083624" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -91,8 +91,10 @@
       this.player.upg = grow.upg;          // 例如 { q1: "split", e2: "linger", w1: "dance" }
       this.player.fate = grow.fate || null; // 命路的通用效果（js/fate.js）：造成／受到的傷害、治療、護盾、魔力消耗、冷卻
       this.player.items = grow.items || []; // 寶物欄（最多 6 格）
+      this.player.marks = grow.marks || {}; // 刻印 { id: 層數 }（js/engravings.js；角色檔用 R.markHas(u, id)）
       this.crystals = (this.room.crystals || []).map((c) => ({ ...c, broken: false }));   // 例如翁爾貢的房間：邊緣的能量水晶
-      if (R.Items?.onStart) R.Items.onStart(this, this.player);          // 例如天才的1%靈感：投射技能的射程變長
+      if (R.Items?.onStart) R.Items.onStart(this, this.player);
+      R.Engravings?.onStart(this, this.player);          // 例如天才的1%靈感：投射技能的射程變長
       for (const sp of this.room.wave) this.spawnEnemy(sp);
       // 護送戰：要保護的馬車（會被敵人的攻擊打到，不參與回合）
       this.wards = [];
@@ -608,7 +610,7 @@
       u.maxMp = g.stats.mp || 0; u.mp = Math.max(0, Math.min(u.maxMp, u.mp + Math.max(0, dMp)));
       u.maxAp = g.stats.ap; u.ap = Math.max(0, Math.min(u.maxAp, u.ap + Math.max(0, dAp)));
       u.atk = g.stats.atk; u.df = g.stats.df; u.spd = g.stats.spd;
-      u.level = g.level; u.upg = g.upg; u.items = g.items || []; u.fate = g.fate || null;
+      u.level = g.level; u.upg = g.upg; u.items = g.items || []; u.fate = g.fate || null; u.marks = g.marks || {};
       // 煙霧上限變小時，最舊的煙霧消失
       ch.onGrowth?.(this, u);
       if (u.level !== before.level) this.say(`${u.name} 的等級變成 Lv ${u.level}`);
