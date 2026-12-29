@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229095609" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229102121" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -174,6 +174,14 @@
       this.projectiles = [];
     }
     // 攻擊力只算一次的傷害（見 damage 的 atkOnce）
+    // 戰鬥紀錄合併（使用者 12/29：織夢的追擊在戰鬥紀錄裡要合併，不然太長）：fn 裡的「受到 N 點傷害」每個目標合成一行
+    mergeLog(label, fn) {
+      const prev = this._merge, m = (this._merge = { list: new Map() });
+      try { return fn(); } finally {
+        this._merge = prev;
+        for (const [u, a] of m.list) this.say(`${u.name} 受到 ${a.reduce((x, y) => x + y, 0)} 點傷害（${label} ${a.length} 下${a.length > 1 ? "：" + a.join("＋") : ""}）`);
+      }
+    }
     damageOnce(src, dst, base, mult = 1, note = "") { this.atkOnce = true; try { return this.damage(src, dst, base, mult, note); } finally { this.atkOnce = false; } }
     wait(s) {
       return new Promise((res) => {
@@ -1148,7 +1156,8 @@
       // 角色的召喚物替自己分擔傷害（例如織夢的人偶）
       if (dst === this.player && this.char.absorb) { amount = this.char.absorb(this, dst, amount, src); if (amount <= 0) return 0; }
       dst.hp = Math.max(0, dst.hp - amount);
-      this.say(`${dst.name} 受到 ${amount} 點傷害${note}`);
+      if (this._merge) { const L = this._merge.list; if (!L.has(dst)) L.set(dst, []); L.get(dst).push(amount); }      // 合併成一行（例如織夢的追擊）
+      else this.say(`${dst.name} 受到 ${amount} 點傷害${note}`);
       // 生命歸零時角色可以撐住（例如魘：變回一半生命的悠）
       if (dst === this.player && dst.hp <= 0) this.char.onLethal?.(this, dst);
       if (dst === this.player && dst.hp <= 0 && dst.items?.length && R.Items) R.Items.onLethal(this, dst);     // 例如洛比玩偶：退化

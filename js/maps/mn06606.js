@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mn06606.js": "20261229095609" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/mn06606.js": "20261229102121" });
 // 地圖：#MN06606 太多的面具（日式妖怪・C；使用者 12/29）：夜裡廢棄的能樂堂
 //   北邊是能舞台（老松的鏡板、屋頂），往左的橋掛連到鏡之間；南邊是白洲（碎石的觀眾席），東西兩側是迴廊
 //   正規化＝陪面靈氣演戲：先撿回散落的六張能面（有兩張會自己滾走），再回舞台照它的心情幫它戴面具——玩法在 js/worlds/mn06606.js

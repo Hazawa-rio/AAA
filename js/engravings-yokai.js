@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229095609" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229102121" });
 // 妖怪主題的刻印（使用者 12/29）：效果與畫面。資料（名字、數值、貼圖）在 js/data/engravings.js
 //   動畫風格：「繪卷」系列照地圖改成浮世繪風（粗墨線、平塗、捲曲的紋樣）；其他的沿用角色本來的風格
 //   刻印的攻擊會和等級一起成長：R.Engravings.power(u, id)（js/engravings.js）
