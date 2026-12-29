@@ -541,4 +541,4 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 #wxPanel.bd-tide .mt-lamps { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
 #wxPanel.bd-tide .mt-lamp { width: 64px; height: 64px; border-radius: 12px; font-size: 30px; background: #1a2238; color: #c8d0f0; border: 2px solid #4a5a88; }
 #wxPanel.bd-tide .mt-lamp.on { background: #ffe8a0; color: #3a3010; border-color: #ffe8a0; }
-/* build */ :root { --build-css-style-css: "20261230064131"; }
+/* build */ :root { --build-css-style-css: "20261230071108"; }
