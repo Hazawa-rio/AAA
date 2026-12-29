@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229095609" });
 // 角色狀態介面（使用者 12/29：原本的「角色成長」改成更具體的角色狀態，加入刻印）
 //   分頁：狀態（總覽）／等級與數值／技能強化（或命路）／寶物／刻印
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
@@ -328,7 +328,8 @@
         <div><b>${esc(sel.name)}</b> <span class="bp-rar" style="--rc:${r.color}">${esc(r.name)}</span>
           <p class="mk-where">刻在：${esc(sk)}${(sel.max || 1) > 1 ? `・最多疊 ${sel.max} 層` : ""}・${n ? `已有 ${n} 層` : "還沒拿到"}</p>
           <p>${esc(sel.desc || "（還沒寫效果說明）")}</p>
-          ${cf.length ? `<p class="mk-clash">和這些刻印衝突：${cf.map(esc).join("、")}</p>` : ""}</div>
+          ${cf.length ? `<p class="mk-clash">和這些刻印衝突：${cf.map(esc).join("、")}</p>` : ""}
+          ${E.howTo(sel).length ? `<p class="mk-where">取得：${E.howTo(sel).map(esc).join("；")}</p>` : ""}</div>
       </div>`;
     })() : `<div class="mk-detail empty"><p class="muted">點刻印盤上的刻印看效果。</p></div>`;
     const test = all.length ? `<details class="bp-test"${tOpenM ? " open" : ""}><summary>測試：刻上／拿掉刻印（${all.length} 個）</summary><div class="bp-tlist">${all.map((e) => {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kt03300.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kt03300.js": "20261229095609" });
 // 地圖：#KT03300 狐之嫁入的鄉里（日式妖怪・B；使用者 12/29：多做妖怪主題的地圖）
 //   下著太陽雨的小村子：北邊是稻荷神社（九尾狐），中間是村子，西邊是水田，東邊是竹林
 //   正規化＝陪妖怪玩：五隻小狐狸變成村民混在村子裡，找出來（狐狸的尾巴偶爾會露出來）——玩法在 js/worlds/kt03300.js

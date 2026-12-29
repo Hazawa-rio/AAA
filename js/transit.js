@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229095609" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -424,7 +424,7 @@
       return {
         update() {
           // 正規化滿了：只提示一次「正規化完成，可以離開了」（不說出口在哪裡）
-          if (!tx.normSaid && T.progress(trip) !== null && T.explored(trip)) { tx.normSaid = 1; api.save(); api.toast("正規化完成，可以離開了"); api.renderHud?.(); }
+          if (!tx.normSaid && T.progress(trip) !== null && T.explored(trip)) { tx.normSaid = 1; let mk = null; try { mk = R.Engravings?.trigger(api.CH.id, "normalize", { world: trip.world }); } catch (e) { console.error(e); } api.save(); api.toast(mk ? `正規化完成，可以離開了——得到刻印「${mk.name}」` : "正規化完成，可以離開了"); api.renderHud?.(); }      // 刻印：相關的時空完成正規化，機率得到
           // 正規化進度：走進地圖上一塊新的區域
           { const S = Math.max(300, Math.sqrt((MAP.w * MAP.h) / EXPLORE.CELLS)), key = `${trip.scene || ""}:${Math.floor(me.x / S)},${Math.floor(me.y / S)}`;
             if (!(tx.cells || []).includes(key)) { tx.cells = [...(tx.cells || []), key]; api.save(); } }

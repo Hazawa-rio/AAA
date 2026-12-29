@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-yokai.js": "20261229095609" });
 // 妖怪主題的刻印（使用者 12/29）：效果與畫面。資料（名字、數值、貼圖）在 js/data/engravings.js
 //   動畫風格：「繪卷」系列照地圖改成浮世繪風（粗墨線、平塗、捲曲的紋樣）；其他的沿用角色本來的風格
 //   刻印的攻擊會和等級一起成長：R.Engravings.power(u, id)（js/engravings.js）
@@ -26,7 +26,7 @@
   }
   // 煙霧球：白灰的圓，墨線外框，裡面一道渦紋
   function puff(c, x, y, r, t) {
-    c.save(); c.translate(x, y); c.rotate(t / 300);
+    c.save(); c.translate(x, y); c.rotate(t / 70);
     c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = "#eceaf0"; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
     c.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 0.45, rr = r * 0.75 * (i / 26); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.lineWidth = 1.3; c.stroke();
     c.restore();
@@ -92,7 +92,8 @@
   }
 
   // ===================== 特效 =====================
-  FX.mkCross = { dur: () => 650, draw(c, ev, k, t) { for (const p of ev.ends) { const q = Math.min(1, k * 1.6), x = ev.x + (p.x - ev.x) * q, y = ev.y + (p.y - ev.y) * q; windBlade(c, x, y, Math.atan2(p.y - ev.y, p.x - ev.x), 32); } } };
+  // 使用者 12/29：風刃和煙霧球是「轉著」飛出去的
+  FX.mkCross = { dur: () => 650, draw(c, ev, k, t) { for (const p of ev.ends) { const q = Math.min(1, k * 1.6), x = ev.x + (p.x - ev.x) * q, y = ev.y + (p.y - ev.y) * q; windBlade(c, x, y, Math.atan2(p.y - ev.y, p.x - ev.x) + k * Math.PI * 7, 32); } } };
   FX.mkPuffs = { dur: () => 700, draw(c, ev, k, t) { for (const p of ev.ends) { const q = Math.min(1, k * 1.4); puff(c, ev.x + (p.x - ev.x) * q, ev.y + (p.y - ev.y) * q, 14, t); } } };
   FX.mkGold = { dur: () => 520, draw(c, ev, k) {
     const q = Math.min(1, k * 2.2), x = ev.x1 + (ev.x2 - ev.x1) * q, y = ev.y1 + (ev.y2 - ev.y1) * q;
@@ -159,8 +160,11 @@
     if ((u.state.mkGaleN - 1) % every !== 0) { b.emit({ type: "buff", unit: u, text: `疾風矢：冷卻（${every - ((u.state.mkGaleN - 1) % every)}）`, color: "#8a8aa0" }); return; }
     const r = E.num(id, "trailR", 46), turns = E.num(id, "trailTurns", 1), main = arrows[0];
     if (!main) return;
-    const L = dist(main.from.x, main.from.y, main.to.x, main.to.y), m = Math.max(1, Math.min(6, Math.floor(L / (r * 1.5))));
-    for (let i = 1; i <= m; i++) { const q2 = i / (m + 1); b.zones.push({ id: "tr" + Math.random().toString(36).slice(2, 7), type: "smoke", trail: true, owner: u, x: main.from.x + (main.to.x - main.from.x) * q2, y: main.from.y + (main.to.y - main.from.y) * q2, r, turnsLeft: turns }); }
+    // 使用者 12/29：煙霧軌跡是「一個整體」（一整條膠囊形的煙霧，大招只算一團）
+    const L = dist(main.from.x, main.from.y, main.to.x, main.to.y); if (L < 30) return;
+    const ux = (main.to.x - main.from.x) / L, uy = (main.to.y - main.from.y) / L, s0 = Math.min(u.r + 10, L / 3);
+    const seg = { x1: main.from.x + ux * s0, y1: main.from.y + uy * s0, x2: main.to.x, y2: main.to.y };
+    b.zones.push({ id: "tr" + Math.random().toString(36).slice(2, 7), type: "smoke", trail: true, owner: u, seg, x: (seg.x1 + seg.x2) / 2, y: (seg.y1 + seg.y2) / 2, r, turnsLeft: turns });
     b.say("疾風矢：箭矢留下了一道煙霧軌跡");
     b.emit({ type: "buff", unit: u, text: "疾風矢", color: "#5a6a8a" });
   } } };
@@ -206,10 +210,10 @@
   } } };
 
   // ===================== 霍夫曼 =====================
-  // 達摩君：位移時原地留下不倒翁（我方的召喚物、1 血、decoy＝低智力的敵人會去打它，不會嘲諷）
+  // 達摩君：噴氣裝置位移時原地留下不倒翁（我方的召喚物、1 血、decoy＝低智力的敵人會去打它，不會嘲諷）
   K.ykDaruma = {
     drawUnit(c, unit, now) { if (!unit.mkDaruma) return false; if (unit.alive) { daruma(c, unit.x, unit.y, unit.r, now, 0.12); c.fillStyle = "#8a2a1a"; c.font = "11px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.textBaseline = "top"; c.fillText("達摩君", unit.x, unit.y + unit.r + 8); } return true; },
-    on: { displace(b, u, n, { from }) {
+    on: { jet(b, u, n, { from }) {      // 使用者 12/29：只有噴氣裝置會留下
       const max = E.num("ykDaruma", "onField", 2), old = b.units.filter((x) => x.mkDaruma && x.alive);
       while (old.length >= max) { const o = old.shift(); o.alive = false; b.units = b.units.filter((x) => x !== o); }
       const r = 18;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229095609" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -246,7 +246,7 @@
       // 刻印（使用者 12/29：一定是隨機——在主題的時空打倒主題的怪物，機率掉一個這個角色的刻印）
       try {
         const kinds = B.units.filter((x) => x.team === "enemy" && !x.part && !x.alive).map((x) => x.kind);
-        const mk = R.Engravings?.rollDrop(t.char, t.world, kinds);
+        const mk = R.Engravings?.trigger(t.char, "win", { world: t.world, variant: ROOMDEF.variant }) || R.Engravings?.rollDrop(t.char, t.world, kinds);
         if (mk) { xpNote += `<span class="reward quest">得到刻印「${esc(mk.name)}」（${esc(R.Engravings.rarity(mk.rarity).name)}）</span>`; msg += `，得到刻印「${mk.name}」`; SUM?.notes.push(`得到刻印「${mk.name}」`); }
       } catch (e) { console.error(e); }
       // 房間自己的獎勵（例如致命賭局的籌碼）
@@ -1678,7 +1678,10 @@
       }
     }
     for (const z of smokes()) {
-      drawSmoke(z, now);
+      if (z.seg) {      // 一整條的煙霧（疾風矢的煙霧軌跡）：沿著線段畫好幾團連在一起
+        const S = z.seg, L = dist(S.x1, S.y1, S.x2, S.y2), n = Math.max(2, Math.ceil(L / (z.r * 0.9)));
+        for (let i = 0; i <= n; i++) drawSmoke({ ...z, seg: null, x: S.x1 + (S.x2 - S.x1) * (i / n), y: S.y1 + (S.y2 - S.y1) * (i / n) }, now);
+      } else drawSmoke(z, now);
       if (z.lit) circle(z.x, z.y, z.r - 4, `rgba(232,120,30,${0.55 + Math.sin(now / 160) * 0.2})`, null, 2, [6, 5]);   // 引信箭：點燃的煙霧
       const left = z.turnsLeft;
       ctx.globalAlpha = 0.7;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229095609" });
 // 刻印（使用者 12/29：刻印算是角色技能，內容由使用者自己設計；這個檔案只有框架）
 //   資料：js/data/engravings.js 的 list；存在這一輪冒險的成長存檔 build.marks（陣列，同一個 id 出現兩次＝疊兩層）
 //   角色檔檢查：R.markHas(u, "刻印 id") → 疊了幾層（沒有＝0）；戰鬥中的 u.marks = { id: 層數 }
@@ -81,13 +81,32 @@
     if (!n) return null;
     const p = 1 - Math.pow(1 - (cfg.chance ?? 0.04), n);
     if (Math.random() >= p) return null;
-    const L = pool(ch, world, theme).filter((e) => can(ch, b, e.id).ok);
+    const L = pool(ch, world, theme).filter((e) => e.drop !== false && can(ch, b, e.id).ok);
     if (!L.length) return null;
     const w = (e) => (cfg.weight?.[e.rarity] ?? 1), tot = L.reduce((x, e) => x + w(e), 0);
     let r = Math.random() * tot, pick = L[0];
     for (const e of L) { r -= w(e); if (r <= 0) { pick = e; break; } }
     const g = give(charId, pick.id);
     return g.ok ? pick : null;
+  }
+  // 條件取得（使用者 12/29：不要全是掉落——相關的妖怪時空的條件、浮世瀧月坂的請託）：sources 的 on＝win（data.variant）／normalize／uyTask
+  //   符合的刻印各自擲 chance（沒有 100%），最多給一個
+  function trigger(charId, ev, data = {}) {
+    const ch = R.CHARACTERS[charId]; if (!ch) return null;
+    const b = R.Progress.load(charId);
+    const L = forChar(ch).filter((e) => can(ch, b, e.id).ok && (e.sources || []).some((s) => s.on === ev && (!s.world || s.world === data.world) && (!s.variant || s.variant === data.variant)));
+    for (const e of L.sort(() => Math.random() - 0.5)) {
+      const s = e.sources.find((q) => q.on === ev && (!q.world || q.world === data.world) && (!q.variant || q.variant === data.variant));
+      if (Math.random() < Math.min(0.95, s.chance ?? 0.3)) return give(charId, e.id).ok ? e : null;
+    }
+    return null;
+  }
+  // 取得方式的說明（角色狀態的刻印頁顯示）
+  function howTo(e) {
+    const out = (e.sources || []).map((s) => `${s.text || s.on}（${Math.round((s.chance ?? 0.3) * 100)}%）`);
+    if (e.drop) out.push(`${e.theme === "yokai" ? "妖怪的時空" : "主題的時空"}：打倒怪物時隨機掉落`);
+    if (e.theme && !e.world) out.push("合成：描繪刻印（隨機）");
+    return out;
   }
   // 合成刻印（配方的 out 寫 "#mark:主題"）：從這個主題、這個角色還能拿的刻印隨機一個
   function craftRandom(charId, theme) {
@@ -99,5 +118,5 @@
   }
 
   R.markHas = (u, id) => (u?.marks?.[id]) || 0;
-  R.Engravings = { list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code, fire, num, power, hit, evade, draw, drawUnit, FX, fxDur, drawFx, iconHtml, themeOf, pool, rollDrop, craftRandom };
+  R.Engravings = { list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code, fire, num, power, hit, evade, draw, drawUnit, FX, fxDur, drawFx, iconHtml, themeOf, pool, rollDrop, craftRandom, trigger, howTo };
 })();

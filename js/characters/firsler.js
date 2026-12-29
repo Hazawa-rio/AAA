@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261229094535" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261229095609" });
 // 角色：弗爾斯勒
 // 每個技能提供：
 //   status(battle, unit) → { ready, cost, label, note, reason, aim }
@@ -14,7 +14,17 @@
   const err = (m) => { throw new R.ActionError(m); };
   const smokes = (b) => b.zones.filter((z) => z.type === "smoke");
   const upg = (u) => u.upg || {};
-  const inSmoke = (b, x, y, pad = 0) => smokes(b).some((z) => R.dist(z.x, z.y, x, y) <= z.r + pad);
+  // 煙霧團可以是圓，也可以是一整條（疾風矢的煙霧軌跡：z.seg＝膠囊形；使用者 12/29：軌跡是一個整體）
+  const zDist = (z, x, y) => (z.seg ? R.geo.pointSeg(x, y, z.seg.x1, z.seg.y1, z.seg.x2, z.seg.y2) : R.dist(z.x, z.y, x, y));
+  const inSmoke = (b, x, y, pad = 0) => smokes(b).some((z) => zDist(z, x, y) <= z.r + pad);
+  // 線段 A→B 有沒有碰到這團煙霧
+  function segTouch(z, ax, ay, bx, by) {
+    if (!z.seg) return R.geo.pointSeg(z.x, z.y, ax, ay, bx, by) <= z.r;
+    const S = z.seg, cr = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+    const d1 = cr(ax, ay, bx, by, S.x1, S.y1), d2 = cr(ax, ay, bx, by, S.x2, S.y2), d3 = cr(S.x1, S.y1, S.x2, S.y2, ax, ay), d4 = cr(S.x1, S.y1, S.x2, S.y2, bx, by);
+    if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+    return Math.min(R.geo.pointSeg(S.x1, S.y1, ax, ay, bx, by), R.geo.pointSeg(S.x2, S.y2, ax, ay, bx, by), R.geo.pointSeg(ax, ay, S.x1, S.y1, S.x2, S.y2), R.geo.pointSeg(bx, by, S.x1, S.y1, S.x2, S.y2)) <= z.r;
+  }
 
   // 射線碰到圓：進入與離開的距離（沒碰到回傳 null）
   function rayCircleSpan(ox, oy, dx, dy, cx, cy, r) {
@@ -24,6 +34,12 @@
     const s = Math.sqrt(disc), t0 = -b - s, t1 = -b + s;
     if (t1 < 0) return null;
     return { enter: Math.max(0, t0), exit: t1 };
+  }
+  // 射線進出膠囊形的煙霧（一步一步量）
+  function raySegSpan(ox, oy, dx, dy, z, maxT) {
+    let enter = null, exit = null;
+    for (let t = 0; t <= maxT; t += 6) { const inside = zDist(z, ox + dx * t, oy + dy * t) <= z.r; if (inside && enter === null) enter = t; if (inside) exit = t; else if (enter !== null) break; }
+    return enter === null ? null : { enter, exit };
   }
   // 從 (ox,oy) 沿方向前進，maxT 內最先碰到的敵人
   //   箭＝投射物：撞到掩體（高、矮）就停在前面
@@ -58,7 +74,7 @@
     passive: {
       active(b, u) { return inSmoke(b, u.x, u.y); },
       // 使用者 12/29：50% 的閃避觸發後機率越來越低（這場戰鬥內每閃過一次 −evadeDecay，最低 evadeMin）
-      evadeNow(u) { return Math.max(this.evadeMin ?? 0.1, this.chance - (this.evadeDecay ?? 0.1) * (u.state.fogEvades || 0)); },
+      evadeNow(u) { return Math.max(this.evadeMin ?? 0, this.chance - (this.evadeDecay ?? 0.1) * (u.state.fogEvades || 0)); },
       evade(b, u) { return this.active(b, u) ? this.evadeNow(u) : 0; },
       onEvade(b, u) { u.state.fogEvades = (u.state.fogEvades || 0) + 1; },
       status(b, u) { const p = Math.round(this.evadeNow(u) * 100); return this.active(b, u) ? { text: `隱蔽中（${p}%）`, on: true } : { text: `未隱蔽（${p}%）`, on: false }; },
@@ -142,7 +158,7 @@
             const a = base + (n > 1 ? (k / (n - 1) - 0.5) * 2 * sp : 0), ddx = Math.cos(a), ddy = Math.sin(a);
             const from = { x: u.x + ddx * (u.r - 4), y: u.y + ddy * (u.r - 4) }, h = firstHit(b, from.x, from.y, ddx, ddy, this.range);
             const to = { x: from.x + ddx * h.t, y: from.y + ddy * h.t };
-            const boosted = smokes(b).some((z) => R.geo.pointSeg(z.x, z.y, from.x, from.y, to.x, to.y) <= z.r);
+            const boosted = smokes(b).some((z) => segTouch(z, from.x, from.y, to.x, to.y));
             out.push({ from, to, boosted, hit: h.hit, mult: boosted ? mult : 1, delay: k * this.gap });
           }
           return out;
@@ -200,7 +216,7 @@
           // 最先進入的煙霧
           let sm = null;
           for (const z of smokes(b)) {
-            const span = rayCircleSpan(u.x, u.y, dx, dy, z.x, z.y, z.r);
+            const span = z.seg ? raySegSpan(u.x, u.y, dx, dy, z, range) : rayCircleSpan(u.x, u.y, dx, dy, z.x, z.y, z.r);
             if (span && span.enter < range && (!sm || span.enter < sm.enter)) sm = span;
           }
           const at = (t) => ({ x: u.x + dx * t, y: u.y + dy * t });
@@ -231,7 +247,7 @@
           } else {
             // 一般的箭：命中第一個敵人，路線穿過煙霧 ×1.5
             const to = at(h.t);
-            const boosted = smokes(b).some((z) => R.geo.pointSeg(z.x, z.y, u.x, u.y, to.x, to.y) <= z.r);
+            const boosted = smokes(b).some((z) => segTouch(z, u.x, u.y, to.x, to.y));
             arrows.push({
               from, to, boosted,
               hits: h.hit ? [{ unit: h.hit, mult: boosted ? this.smokeMult : 1, note: boosted ? "（煙霧 ×1.5）" : "" }] : [],
@@ -271,7 +287,7 @@
           b.setCooldown(u, "load", Math.max(0, this.cooldown - (cold ? 1 : 0)));
           // 命路「引信箭」：箭穿過的煙霧被點燃（煙霧爆發時那團的尖刺 ×1.5）
           if (R.upHas(up, "fs_fuse")) {
-            const lit = smokes(b).filter((z) => !z.lit && arrows.some((a) => R.geo.pointSeg(z.x, z.y, a.from.x, a.from.y, a.to.x, a.to.y) <= z.r));
+            const lit = smokes(b).filter((z) => !z.lit && arrows.some((a) => segTouch(z, a.from.x, a.from.y, a.to.x, a.to.y)));
             for (const z of lit) { z.lit = true; b.emit({ type: "fxShape", shape: { shape: "circle", x: z.x, y: z.y, radius: z.r }, color: "#e8781e", dur: 600 }); }
             if (lit.length) b.say(`引信箭：點燃了 ${lit.length} 團煙霧`);
           }
@@ -448,5 +464,6 @@
     return !p || Math.hypot(u.x - p.x, u.y - p.y) > 0.5;
   }
 
+  C.smokeTouch = segTouch; C.smokeDist = zDist;      // 刻印（js/engravings-yokai.js）也用
   R.CHARACTERS[C.id] = C;
 })();
