@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261229094535" });
 // 角色：霍夫曼（怪鼠機關屋的主人）
 // 被動「時間壓縮」：回合結束時消耗所有剩下的行動點存起來（最多 5）；滿了也照樣消耗
 // 大招「壓縮加速機」：把存起來的行動點換回來，展開齒輪領域，普攻變成在領域裡直線來回撞擊
@@ -156,6 +156,7 @@
             u.x = p.to.x; u.y = p.to.y;
             b.emit({ type: "leap", unit: u, from, to: p.to, duration: 0.12 });
             b.bark(u, "dash");
+            R.Engravings?.fire(b, u, "displace", { from, to: { x: u.x, y: u.y } });      // 刻印（達摩君）
             const hitSet = new Set(p.hits);
             for (const e of p.hits) if (e.alive) b.damage(u, e, this.dashBase, 1, "（亞光速）");
             // 超壓縮穿梭：0.77 秒前和 0.66 秒後的自己跟著一起撞
@@ -215,6 +216,7 @@
           u.x = p.x; u.y = p.y;
           b.emit({ type: "leap", unit: u, from, to: p, duration: 0.3 });
           b.bark(u, "jet");
+          R.Engravings?.fire(b, u, "displace", { from, to: { x: u.x, y: u.y } });      // 刻印（達摩君）
           if (R.upHas(upg(u), "steam")) {
             b.emit({ type: "fxShape", shape: { shape: "line", x1: from.x, y1: from.y, x2: p.x, y2: p.y, width: this.steamWidth }, color: "#e8e8ee", dur: 600 });
             for (const e of steam) if (e.alive) b.damage(u, e, this.steamBase, 1, "（灼熱蒸汽）");

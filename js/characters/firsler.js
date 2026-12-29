@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/firsler.js": "20261229094535" });
 // 角色：弗爾斯勒
 // 每個技能提供：
 //   status(battle, unit) → { ready, cost, label, note, reason, aim }
@@ -57,8 +57,11 @@
     // 被動：站在煙霧團裡時隱蔽，受到攻擊有一定機率打空
     passive: {
       active(b, u) { return inSmoke(b, u.x, u.y); },
-      evade(b, u) { return this.active(b, u) ? this.chance : 0; },
-      status(b, u) { return this.active(b, u) ? { text: "隱蔽中", on: true } : { text: "未隱蔽", on: false }; },
+      // 使用者 12/29：50% 的閃避觸發後機率越來越低（這場戰鬥內每閃過一次 −evadeDecay，最低 evadeMin）
+      evadeNow(u) { return Math.max(this.evadeMin ?? 0.1, this.chance - (this.evadeDecay ?? 0.1) * (u.state.fogEvades || 0)); },
+      evade(b, u) { return this.active(b, u) ? this.evadeNow(u) : 0; },
+      onEvade(b, u) { u.state.fogEvades = (u.state.fogEvades || 0) + 1; },
+      status(b, u) { const p = Math.round(this.evadeNow(u) * 100); return this.active(b, u) ? { text: `隱蔽中（${p}%）`, on: true } : { text: `未隱蔽（${p}%）`, on: false }; },
     },
 
     // 個性台詞：不會每次都跳（chance 是出現機率）
@@ -91,7 +94,7 @@
         const old = list[0];
         b.zones = b.zones.filter((z) => z !== old);
         b.emit({ type: "zoneExpire", zones: [old] });
-        list = smokes(b);
+        list = smokes(b).filter((z) => !z.trail);
       }
     },
 
@@ -160,6 +163,7 @@
           b.say(`${u.name} 使用「${this.name}」`);
           for (const o of L) b.emit({ type: "sfx", sound: this.sound, rate: this.rate || 1, delay: o.delay });
           b.emit({ type: "arrow", speed: this.projectileSpeed, arrows: L.map((o) => ({ from: o.from, to: o.to, boosted: o.boosted, delayDist: o.delay * this.projectileSpeed })) });
+          R.Engravings?.fire(b, u, "arrow", { arrows: L });      // 刻印（煙嵐漫漫）
           const hits = L.filter((o) => o.hit && o.hit.alive);
           if (!hits.length) { b.say("……沒射中"); return; }
           for (const o of hits) if (o.hit.alive) b.damage(u, o.hit, this.base, o.mult, o.boosted ? "（煙霧 ×1.5）" : "");
@@ -281,6 +285,7 @@
           for (const h of this.mergeHits(arrows)) if (h.unit.alive) { any = true; b.damage(u, h.unit, this.base, h.mult * (cold ? this.coldMult : 1), h.note + (cold ? "（霧中冷箭）" : "")); }
           if (!any) b.say("……箭沒有射中");
           if (R.upHas(up, "guerrilla")) u.state.guerrillaNext = true;   // 下一個行動速度 ×1.5
+          R.Engravings?.fire(b, u, "arrow", { arrows, still: !movedSinceLoad(u), q: true });      // 刻印（煙嵐漫漫、疾風矢）
         },
       },
 
@@ -296,7 +301,7 @@
         },
         use(b, u, arg) {
           if (!(R.dist(u.x, u.y, arg.x, arg.y) <= this.range + 0.5)) err("太遠了，只能放在身邊");
-          const list = smokes(b);
+          const list = smokes(b).filter((z) => !z.trail);      // 疾風矢的煙霧軌跡（刻印）不算在上限裡
           if (list.length >= this.maxFor(u)) {        // 超過上限：最舊的那團消失
             const old = list[0];
             b.zones = b.zones.filter((z) => z !== old);
@@ -308,6 +313,7 @@
           });
           b.setCooldown(u, "smoke", this.cooldown);
           b.say(`${u.name} 吐出一團煙霧`);
+          R.Engravings?.fire(b, u, "smoke", { zone: b.zones[b.zones.length - 1] });      // 刻印（例如繪卷-狂風席捲）
           // 命路「佈陣之煙」：每吐一團煙霧，大招充能 +1
           if (R.upHas(upg(u), "fs_powder")) {
             const need = C.skills.burst.charge;

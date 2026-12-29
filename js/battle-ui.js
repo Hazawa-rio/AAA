@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle-ui.js": "20261229094535" });
 // 戰鬥畫面與操作
 (function () {
   const R = window.RPG, C = R.CONFIG;
@@ -243,6 +243,12 @@
         }
         if (parts.length) { xpNote += `<span class="reward">掉落：${esc(parts.join("、"))}${full ? "（行囊滿了，有些沒撿到）" : ""}</span>`; msg += `，撿到 ${parts.join("、")}`; }
       }
+      // 刻印（使用者 12/29：一定是隨機——在主題的時空打倒主題的怪物，機率掉一個這個角色的刻印）
+      try {
+        const kinds = B.units.filter((x) => x.team === "enemy" && !x.part && !x.alive).map((x) => x.kind);
+        const mk = R.Engravings?.rollDrop(t.char, t.world, kinds);
+        if (mk) { xpNote += `<span class="reward quest">得到刻印「${esc(mk.name)}」（${esc(R.Engravings.rarity(mk.rarity).name)}）</span>`; msg += `，得到刻印「${mk.name}」`; SUM?.notes.push(`得到刻印「${mk.name}」`); }
+      } catch (e) { console.error(e); }
       // 房間自己的獎勵（例如致命賭局的籌碼）
       if (ROOMDEF.onWin) { const note = ROOMDEF.onWin(B, t, run); if (note) { xpNote += note; SUM?.notes.push(plain(note)); } }
       // 打倒後得到寶物（例如變異發泡水母的異變硬殼）
@@ -476,6 +482,7 @@
     const t = performance.now();
     // 角色自己畫的特效（例如蒼幽的泡泡、蝠鱝）：角色檔的 fxEvents[事件] 回傳持續時間，drawFx 負責畫
     if (ev?.type && CH.fxEvents?.[ev.type]) { const d = CH.fxEvents[ev.type](ev); if (d) fx.push({ k: "char", ev, t: t + (ev.delay || 0) * 1000, dur: d }); }
+    { const md = R.Engravings?.fxDur?.(ev); if (md) fx.push({ k: "mark", ev, t: t + (ev.delay || 0) * 1000, dur: md }); }      // 刻印的特效（js/engravings-yokai.js）
     // 角色專屬的動畫手感（js/juice-chars.js）：回傳 true＝施放技能的演出已經處理了
     let jcDone = false;
     if (ev?.type && R.Juice && R.JuiceChars?.[CH.id] && B) { try { jcDone = R.JuiceChars[CH.id](ev, R.Juice, B); } catch (e) { console.error(e); } }
@@ -2728,6 +2735,7 @@
     if (u.state?.casinoHidden) return;          // 被猜位子的杯子蓋住：看不見
     if (u.state?.dived) return;                 // 潛到地底：看不到
     if (CH.hideUnit?.(B, u, now)) return;       // 角色的特效接手畫這個單位（例如被瑪莉卡甩上天的敵人）
+    if (R.Engravings?.drawUnit(ctx, u, now, { pos, label, circle, line })) return;      // 刻印接手畫（例如菊人形、達摩君）
     if (u.kind === "giantShroom") return drawGiant(u, now);
     if (!u.demon && !u.cage && u.kind !== "mentor") drawDebuffs(u, pos(u));      // 負面狀態掛在名字下面（敵我都會）
     if (u.summon && CH.drawSummon && u.alive) { ctx.save(); const done = CH.drawSummon(ctx, u, now, { pos, label, circle, line }); ctx.restore(); if (done) return; }   // 角色自己畫的召喚物（例如蒼幽的魚群）
@@ -2973,6 +2981,7 @@
         }
         case "shape": drawShape(f.shape, f.color, f.color, 0.35); break;
         case "char": ctx.save(); CH.drawFx?.(ctx, f.ev, k, now, { circle, line, label }); ctx.restore(); break;
+        case "mark": ctx.save(); R.Engravings.drawFx(ctx, f.ev, k, now, { circle, line, label }); ctx.restore(); break;
         case "lash": {   // 蛇腹劍：劍柄在角色手上，劍刃一節一節沿著弧線甩出去（大招：跳到空中，同時甩出好幾條）
           const per = 1 / f.hits, i = Math.min(f.hits - 1, Math.floor(k / per)), q = (k - i * per) / per;
           const oy = -f.lift * Math.sin(Math.PI * Math.min(1, k * 1.05));           // 跳起來時劍從空中甩出
@@ -3594,6 +3603,7 @@
       }
       // 角色場上的東西（例如蒼幽的泡泡、幽靈魚、海馬先生）
       if (CH.drawBattle) { ctx.save(); CH.drawBattle(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }
+      if (R.Engravings) { ctx.save(); R.Engravings.draw(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }      // 刻印在場上的東西（狐火、蜘蛛網…）
       if (B.room.drawRoom) { ctx.save(); B.room.drawRoom(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }
       if (B.swTech && R.SwTech) { ctx.save(); R.SwTech.draw(ctx, now, B, { circle, line, label, pos }); ctx.restore(); }      // 索德綜合學院的特色技巧     // 房間自己畫的東西（例如酒神的酒杯）
       drawFx(now);

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/guan.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/guan.js": "20261229094535" });
 // 角色：觀知命（卜卦人）
 // 吉位／兇位是場上的區域（zones 的 lucky / unlucky）。從吉位打兇位的敵人傷害更高
 // 魔力角色：趨吉避凶、陰陽兩和、乾坤挪移花魔力；被動「天明道法」：給護盾時魔力夠就消耗雙倍魔力，護盾 ×1.5
@@ -114,6 +114,7 @@
           b.say(`${u.name} 射出「金剛咒符」`);
           b.emit({ type: "sfx", sound: this.sound });
           b.emit({ type: "talisman", from: { x: u.x, y: u.y }, to: p.to, dur: Math.max(200, (R.dist(u.x, u.y, p.to.x, p.to.y) / this.projectileSpeed) * 1000) });
+          R.Engravings?.fire(b, u, "talisman", { d: p.d, lucky: inZone(b, "lucky", u.x, u.y) });      // 刻印（祈福繪馬）
           if (!p.hit) { b.say("……符咒落空了"); b.emit({ type: "miss", x: p.to.x, y: p.to.y }); return; }
           if (p.hit.team === "enemy") b.damage(u, p.hit, this.base);
           else { C.giveShield(b, u, p.hit, this.shield, "（金剛咒符）"); b.bark(u, "healOther"); }
@@ -185,6 +186,7 @@
           b.zones.push({ id: "uk" + Math.random().toString(36).slice(2, 7), type: "unlucky", owner: u, x: s.unlucky.x, y: s.unlucky.y, r: this.unluckyR * k, turnsLeft: turns });
           b.bark(u, "yinyang");
           b.say(`${u.name} 使用「陰陽兩和」：身邊成了吉位，前方成了兇位`);
+          R.Engravings?.fire(b, u, "unlucky", { zone: b.zones[b.zones.length - 1] });      // 刻印（禍津日穢片）
           b.emit({ type: "sfx", sound: this.sound });
         },
       },

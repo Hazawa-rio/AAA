@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/it05050.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/it05050.js": "20261229094535" });
 // #IT05050 夜裡的「要到何時」（日式妖怪・C；使用者 12/29）：地圖在 js/maps/it05050.js
 //   正規化＝供養荒原上沒人弔祭的地方（itsumade.spots 處；每一趟從 MAP.candidates 隨機挑、隨機配上 kinds）
 //     ・畫面很暗（itsumade.light＝看得到的半徑）；以津真天每隔 cryEvery 秒叫一聲「要到何時……」

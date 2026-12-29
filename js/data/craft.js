@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261229094535" });
 // 合成（使用者 12/28 提出、12/29 加入）：據點類過渡時空的商店多一個「合成」分頁——怪物的掉落物／寶物照配方合成寶物（刻印還不做）
 //   need：[道具 id, 數量]；"@寶物id"＝寶物（行囊裡的或寶物欄裡的都可以）。hub：只有那個據點能合成（不寫＝每個據點都可以）。gold：另外要付的金幣
 //   數值、配方都暫定。程式在 js/explore.js 的 openShop（合成分頁）
@@ -14,6 +14,7 @@ RPG.Data.add("craft", {
     { "id": "rDragonMail", "out": "crDragonMail", "need": [["igScale", 5], ["igGolemCore", 2]], "gold": 200, "hub": "AG00001" },
     { "id": "rTimeCompass", "out": "crTimeCompass", "need": [["wolfFang", 6], ["slimeGel", 6], ["igMimicCoin", 1]], "gold": 120, "hub": "ST00001" },
     { "id": "rSkyWing", "out": "crSkyWing", "need": [["@bossGriffin", 1], ["igFeather", 5]], "gold": 300, "hub": "AG00001" },
+    { "id": "rMarkYokai", "out": "#mark:yokai", "name": "描繪刻印（妖怪）", "desc": "照著繪卷殘頁描繪，隨機得到一個這個角色還沒有的妖怪主題刻印（刻印一定是隨機的）", "need": [["ykScrollScrap", 3]], "gold": 60, "hub": "UY04150" },
     { "id": "rHyakkiMask", "out": "crHyakkiMask", "need": [["@ykParadeLantern", 1], ["@ykGourd", 1], ["ykOniHorn", 3]], "gold": 300, "hub": "UY04150" }
   ]
 });

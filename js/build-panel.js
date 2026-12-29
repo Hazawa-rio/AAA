@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261229094535" });
 // 角色狀態介面（使用者 12/29：原本的「角色成長」改成更具體的角色狀態，加入刻印）
 //   分頁：狀態（總覽）／等級與數值／技能強化（或命路）／寶物／刻印
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
@@ -302,7 +302,7 @@
   function sealHtml(e, n, small, act) {
     if (!e) return "";
     const r = R.Engravings.rarity(e.rarity), c = R.CHARACTERS[e.char]?.color || "#6a5a4a";
-    return `<button type="button" class="mk-seal${small ? " sm" : ""}${markSel === e.id && !small ? " sel" : ""}" ${act === false ? "disabled" : `data-act="mkSel" data-id="${e.id}"`} style="--mr:${r.color};--mc:${c}" title="${esc(e.name)}${n > 1 ? `（${n} 層）` : ""}：${esc(e.desc || "")}" aria-label="${esc(e.name)}"><i>${esc(R.Engravings.glyph(e))}</i>${n > 1 ? `<em>×${n}</em>` : ""}</button>`;
+    return `<button type="button" class="mk-seal${small ? " sm" : ""}${markSel === e.id && !small ? " sel" : ""}" ${act === false ? "disabled" : `data-act="mkSel" data-id="${e.id}"`} style="--mr:${r.color};--mc:${c}" title="${esc(e.name)}${n > 1 ? `（${n} 層）` : ""}：${esc(e.desc || "")}" aria-label="${esc(e.name)}">${e.icon ? `<span class="mk-svg">${e.icon}</span>` : `<i>${esc(R.Engravings.glyph(e))}</i>`}${n > 1 ? `<em>×${n}</em>` : ""}</button>`;
   }
   function marksHtml(d) {
     const E = R.Engravings;

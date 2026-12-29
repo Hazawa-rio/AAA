@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229094535" });
 // 刻印（使用者 12/29：刻印算是角色技能，內容由使用者自己設計；這個檔案只有框架）
 //   資料：js/data/engravings.js 的 list；存在這一輪冒險的成長存檔 build.marks（陣列，同一個 id 出現兩次＝疊兩層）
 //   角色檔檢查：R.markHas(u, "刻印 id") → 疊了幾層（沒有＝0）；戰鬥中的 u.marks = { id: 層數 }
@@ -43,9 +43,61 @@
   }
   // 刻印的數值（data 的 stats，每層加一次）
   function stats(ch, build) { const s = {}; for (const [id, n] of Object.entries(tally(ch, build))) for (const [k, v] of Object.entries(get(id)?.stats || {})) s[k] = (s[k] || 0) + v * n; return s; }
-  function onStart(b, u) { for (const [id, n] of Object.entries(u.marks || {})) { try { code[id]?.onStart?.(b, u, n); } catch (e) { console.error(e); } } }
+  function onStart(b, u) { b.mk = { webs: [], darumas: [] }; for (const [id, n] of Object.entries(u.marks || {})) { try { code[id]?.onStart?.(b, u, n); } catch (e) { console.error(e); } } }
   const code = {};
+  // 事件（角色檔、battle.js 在對應的時機呼叫）：code[id].on[事件](b, u, 層數, data)
+  //   smoke / arrow（弗爾斯勒）、talisman / unlucky（觀知命）、displace（霍夫曼）、ignite（瑪莉卡）、gohei（悠魘）、fanStop（彌華姬）、dollGuard（織夢）
+  //   turnStart（任何單位回合開始，data.unit）、enemyAction（敵人行動後）、action（玩家行動後）
+  function fire(b, u, ev, data = {}) {
+    if (!u?.marks) return;
+    for (const [id, n] of Object.entries(u.marks)) { const f = code[id]?.on?.[ev]; if (f) { try { f(b, u, n, data); } catch (e) { console.error(e); } } }
+  }
+  // 資料上的數值（js/data/engravings.js 的欄位）
+  function num(id, key, d) { const v = get(id)?.[key]; return v == null ? d : v; }
+  // 刻印攻擊的基礎傷害（使用者 12/29：刻印的攻擊會和等級一起成長）：atk.base ×（1 ＋ atk.lv ×（等級−1））；之後照一般公式乘攻擊力、扣防禦
+  function power(u, id, key = "atk") { const a = get(id)?.[key] || { base: 10, lv: 0.02 }; return a.base * (1 + (a.lv ?? 0.02) * Math.max(0, (u.level || 1) - 1)); }
+  function hit(b, u, id, e, mult = 1, key = "atk") { if (!e?.alive) return 0; return b.damage(u, e, power(u, id, key), mult, `（${get(id)?.name || "刻印"}）`); }
+  // 刻印的閃避：有刻印給 evade(b, u, src) 的就問它（回傳 { text, label } 表示閃過了）
+  function evade(b, u, src) { for (const [id, n] of Object.entries(u.marks || {})) { const r = code[id]?.evade?.(b, u, n, src); if (r) return r; } return null; }
+  // 畫面：場上的東西、特效、接手畫某個單位
+  function draw(ctx, now, b, H) { const u = b.player; if (!u?.marks) return; for (const id of Object.keys(u.marks)) { try { code[id]?.draw?.(ctx, now, b, u, H); } catch (e) { console.error(e); } } }
+  function drawUnit(ctx, unit, now, H) { const b = R._B, u = b?.player; if (!u?.marks) return false; for (const id of Object.keys(u.marks)) { const f = code[id]?.drawUnit; if (f && f(ctx, unit, now, b, u, H)) return true; } return false; }
+  const FX = {};      // 特效：FX[事件 type] = { dur(ev), draw(ctx, ev, k, now, H) }
+  function fxDur(ev) { return ev?.type && FX[ev.type] ? FX[ev.type].dur(ev) : 0; }
+  function drawFx(ctx, ev, k, now, H) { FX[ev.type]?.draw(ctx, ev, k, now, H); }
+  // 貼圖：資料的 icon（SVG 字串）；沒有就用一個字
+  function iconHtml(e) { return e?.icon ? `<span class="mk-svg">${e.icon}</span>` : `<i>${glyph(e)}</i>`; }
+
+  // ---------- 取得（使用者 12/29：一定是隨機；沒有 100% 拿到的方式）----------
+  //   主題刻印：在那個主題的時空打贏戰鬥，打倒的那個主題的怪物各擲一次 drop.chance（Boss 不直接掉刻印，Boss 掉的是隨機素材，拿去合成）
+  //   綁定時空的刻印（world）：只在那個時空掉；也可以設成正規化的獎勵（之後做）
+  function themeOf(world) { return R.Data?.get?.("worlds")?.[world]?.style || null; }
+  function pool(ch, world, theme) { return forChar(ch).filter((e) => (e.world ? e.world === world : e.theme && e.theme === theme)); }
+  function rollDrop(charId, world, kinds) {
+    const ch = R.CHARACTERS[charId], D0 = D(), theme = themeOf(world), cfg = D0.drop || {};
+    if (!ch || !theme) return null;
+    const E = R.CONFIG?.enemies || {}, b = R.Progress.load(charId);
+    const n = kinds.filter((k) => E[k] && !E[k].bigBar && (cfg.kinds?.[theme] ? cfg.kinds[theme].some((p) => k.startsWith(p)) : true)).length;
+    if (!n) return null;
+    const p = 1 - Math.pow(1 - (cfg.chance ?? 0.04), n);
+    if (Math.random() >= p) return null;
+    const L = pool(ch, world, theme).filter((e) => can(ch, b, e.id).ok);
+    if (!L.length) return null;
+    const w = (e) => (cfg.weight?.[e.rarity] ?? 1), tot = L.reduce((x, e) => x + w(e), 0);
+    let r = Math.random() * tot, pick = L[0];
+    for (const e of L) { r -= w(e); if (r <= 0) { pick = e; break; } }
+    const g = give(charId, pick.id);
+    return g.ok ? pick : null;
+  }
+  // 合成刻印（配方的 out 寫 "#mark:主題"）：從這個主題、這個角色還能拿的刻印隨機一個
+  function craftRandom(charId, theme) {
+    const ch = R.CHARACTERS[charId], b = R.Progress.load(charId);
+    const L = forChar(ch).filter((e) => e.theme === theme && !e.world && can(ch, b, e.id).ok);
+    if (!L.length) return null;
+    const pick = L[Math.floor(Math.random() * L.length)];
+    return give(charId, pick.id).ok ? pick : null;
+  }
 
   R.markHas = (u, id) => (u?.marks?.[id]) || 0;
-  R.Engravings = { list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code };
+  R.Engravings = { list, get, rarity, glyph, forChar, tally, can, give, remove, stats, onStart, code, fire, num, power, hit, evade, draw, drawUnit, FX, fxDur, drawFx, iconHtml, themeOf, pool, rollDrop, craftRandom };
 })();

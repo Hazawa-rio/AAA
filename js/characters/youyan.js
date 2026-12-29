@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/youyan.js": "20261229094535" });
 // 角色：悠魘（洋紅色的「悠」，卡池角色）
 // 表面上：來自■■■■的魔法少女，和使魔咕哩咕妞簽了契約，用魔法守護愛與正義
 // 隱藏簡介（酒館名牌架滑鼠移到簡介上才看得到）：鮫島事件時空的少女，人格被那裡的「異常現象」吃掉，成了高危異常現象的容器
@@ -262,10 +262,13 @@
           b.say(`${u.name}「${y ? this.yanName : this.name}」`);
           b.bark(u, y ? "yanStaff" : "staff");
           b.emit({ type: "sfx", sound: y ? SND.flesh : this.sound });
-          b.emit({ type: "yySwing", x: u.x, y: u.y, ang: s.ang, half: s.half, radius: s.radius, yan: y });
+          const gohei = !y && R.markHas(u, "ykGohei");      // 刻印「巫女御幣」：普攻改成揮動御幣（傷害 −50%，少量回血；魘的時候不變）
+          if (gohei) b.emit({ type: "mkGohei", x: u.x, y: u.y, ang: s.ang, half: s.half, radius: s.radius });
+          else b.emit({ type: "yySwing", x: u.x, y: u.y, ang: s.ang, half: s.half, radius: s.radius, yan: y });
           const hits = b.targetsFor(u).filter((e) => R.geo.inSector(e.x, e.y, s, e.r));
           if (!hits.length) b.emit({ type: "miss", x: u.x + Math.cos(s.ang) * s.radius * 0.7, y: u.y + Math.sin(s.ang) * s.radius * 0.7 });
-          for (const e of hits) b.damageOnce(u, e, y ? this.yanBase + u.atk * this.yanScale : this.base + u.atk * this.atkScale);
+          for (const e of hits) b.damageOnce(u, e, (y ? this.yanBase + u.atk * this.yanScale : this.base + u.atk * this.atkScale) * (gohei ? R.Engravings.num("ykGohei", "dmgMult", 0.5) : 1), 1, gohei ? "（御幣）" : "");
+          if (gohei && hits.length) R.Engravings.fire(b, u, "gohei", { hits });
         },
       },
 

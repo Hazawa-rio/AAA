@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20261229094535" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -532,6 +532,7 @@
       if (u === this.player && u.fate?.regen && u.alive && u.hp < u.maxHp) this.heal(u, Math.max(1, Math.round(u.maxHp * u.fate.regen)), "（聖杯）");
       if (u === this.player && u.alive && u.items?.length && R.Items?.onTurnStart) R.Items.onTurnStart(this, u);     // 例如托萊玩偶：每回合發車
       this.char.onTurnStart?.(this, u);       // 玩家角色對「任何單位回合開始」的效果（例如循環試煉的殘影爆炸）
+      R.Engravings?.fire(this, this.player, "turnStart", { unit: u });      // 刻印（例如菊人形、絡新婦的網）
       R.EnemyKit?.turnStart(this, u);         // 一般敵人的特有被動（再生、暴怒）
       // 場上單位對「任何單位回合開始」的效果（例如聖牢籠在敵人回合傷害被困住的玩家）
       for (const e of [...this.units]) if (e.alive && e !== u && e.def.ai) R.AI[e.def.ai]?.onAnyTurnStart?.(this, e, u);
@@ -712,6 +713,7 @@
       this.countAction(this.player, "move", cost);
       this.moveTick(this.player, dist(from.x, from.y, this.player.x, this.player.y));      // 新規則：走掉一半移動條，算一次冷卻／充能
       this.char.onAction?.(this, this.player, "move", cost);     // 角色強化的「行動後」效果
+      R.Engravings?.fire(this, this.player, "action", { id: "move" });
       this.enemyAfterPlayer("move");
       this.afterPlayerAction();
     }
@@ -767,6 +769,7 @@
       if (mp) u.mp -= mp;
       this.countAction(u, id, cost);
       this.char.onAction?.(this, u, id, cost);
+      R.Engravings?.fire(this, u, "action", { id });
       if (R.Items && u.items?.length) R.Items.afterSkill(this, u, sk, center);
       this.enemyAfterPlayer(id);
       this.afterPlayerAction();
@@ -1054,6 +1057,15 @@
         this.lastEvade = true;
         this.say(`${dst.name} ${dst.def.passive.evadeText || "閃過了攻擊"}`);
         this.emit({ type: "miss", x: dst.x, y: dst.y, text: dst.def.passive.evadeLabel || "MISS" });
+        dst.def.passive.onEvade?.(this, dst);      // 例如弗爾斯勒：閃過之後機率變低
+        return 0;
+      }
+      // 刻印的閃避（例如魅影的隱形蓑衣：每場 3 次、20%）
+      const mev = dst === this.player ? R.Engravings?.evade?.(this, dst, src) : null;
+      if (mev) {
+        this.lastEvade = true;
+        this.say(`${dst.name} ${mev.text}`);
+        this.emit({ type: "miss", x: dst.x, y: dst.y, text: mev.label || "MISS" });
         return 0;
       }
       // 一般敵人的特有被動「輕盈」：遠處打來的攻擊有機率閃過（js/enemy-kit.js）
@@ -1312,6 +1324,7 @@
       else u.ap -= cost;
       if (u.state.slamCd > 0) u.state.slamCd--;
       this.char.onEnemyAction?.(this, u, from);     // 玩家角色的強化對「敵人行動」的效果（例如慘白瘟疫）
+      R.Engravings?.fire(this, this.player, "enemyAction", { unit: u, from });
     }
 
     // 頭頂的招式名（使用者 12/27）：「魔狼 的撕咬」→「撕咬」；同一招連續預告只會刷新時間

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229083624" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229094535" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1045,15 +1045,22 @@
   // ===== 合成（js/data/craft.js）=====
   const craftList = () => R.Data?.get?.("craft")?.recipes || [];
   const craftHave = (id) => BAG.isTreasure(id) ? (BAG.count(run.items, id) + ((R.Progress.load(CH.id).items || []).includes(id.slice(1)) ? 1 : 0)) : BAG.count(run.items, id);
+  const markCraftable = (r) => { const ch = CH, b = R.Progress.load(CH.id); return !!R.Engravings?.forChar(ch).some((e) => e.theme === r.out.slice(6) && !e.world && R.Engravings.can(ch, b, e.id).ok); };
   const craftOk = (r) => r.need.every(([id, n]) => craftHave(id) >= n) && run.gold >= (r.gold || 0);
   function doCraft(r) {
     if (!r || (r.hub && r.hub !== trip.world) || !craftOk(r)) return toast("素材不夠");
+    if (String(r.out).startsWith("#mark:") && !markCraftable(r)) return toast("這個主題已經沒有刻印可以描繪了");
     for (const [id, n] of r.need) {
       let left = n;
       const inBag = Math.min(left, BAG.count(run.items, id)); if (inBag) { BAG.remove(run.items, id, inBag); left -= inBag; }
       if (left > 0 && BAG.isTreasure(id)) R.Items.unequip(CH.id, id.slice(1));
     }
     run.gold -= r.gold || 0;
+    if (String(r.out).startsWith("#mark:")) {      // 合成刻印（使用者 12/29）：這個主題、這個角色還能拿的刻印隨機一個
+      const mk = R.Engravings?.craftRandom(CH.id, r.out.slice(6));
+      save(); renderHud(); R.Sound?.play?.("sounds/guan-chime.mp3");
+      return toast(mk ? `描繪出刻印【${mk.name}】（${R.Engravings.rarity(mk.rarity).name}）——在「角色狀態」的刻印頁可以看` : "什麼都沒描繪出來");
+    }
     const g = R.Items.give(CH.id, r.out);
     save(); renderHud(); R.Sound?.play?.("sounds/guan-chime.mp3");
     toast(g.ok ? (g.stashed ? g.text : `合成了【${R.Items.get(r.out).name}】，放進了寶物欄`) : g.text);
@@ -1082,10 +1089,11 @@
       body += `<p class="tv-note" style="margin:0 0 8px">素材從行囊拿；配方要的寶物，行囊裡的、寶物欄裡的都可以用。合成出來的寶物放進寶物欄（滿了放行囊）。</p>`;
       const rank = (r) => (!r.hub || r.hub === trip.world ? (craftOk(r) ? 0 : 1) : 2);
       for (const r of craftList().slice().sort((a, b) => rank(a) - rank(b))) {
-        const t = R.Items.get(r.out); if (!t) continue;
-        const here = !r.hub || r.hub === trip.world, ok = here && craftOk(r), hubName = r.hub ? R.Commissions?.worldOf?.(r.hub)?.name || r.hub : "";
+        const isMark = String(r.out).startsWith("#mark:");
+        const t = isMark ? { name: r.name, desc: r.desc, rarity: "rare" } : R.Items.get(r.out); if (!t) continue;
+        const here = !r.hub || r.hub === trip.world, ok = here && craftOk(r) && (!isMark || markCraftable(r)), hubName = r.hub ? R.Commissions?.worldOf?.(r.hub)?.name || r.hub : "";
         const mats = r.need.map(([id, n]) => { const have = craftHave(id), it = BAG.get(id), nm = it?.name || id; return `<span class="cr-mat${have >= n ? " ok" : ""}">${BAG.icon(id)}${esc(nm)} ${Math.min(have, n)}/${n}</span>`; }).join("");
-        body += `<div class="shop-row treasure craft${here ? "" : " off"}">${R.Items.slotHtml(r.out)}<span><b>${esc(t.name)}</b><small>【${R.Items.RARITY[t.rarity].name}】${esc(t.desc)}</small><span class="cr-mats">${mats}${r.gold ? `<span class="cr-mat${run.gold >= r.gold ? " ok" : ""}">金幣 ${r.gold}</span>` : ""}</span></span>
+        body += `<div class="shop-row treasure craft${here ? "" : " off"}">${isMark ? `<span class="item-slot mk-craft">刻</span>` : R.Items.slotHtml(r.out)}<span><b>${esc(t.name)}</b><small>${isMark ? "【刻印】" : `【${R.Items.RARITY[t.rarity].name}】`}${esc(t.desc)}</small><span class="cr-mats">${mats}${r.gold ? `<span class="cr-mat${run.gold >= r.gold ? " ok" : ""}">金幣 ${r.gold}</span>` : ""}</span></span>
           ${here ? `<button type="button" class="primary" data-act="craft" data-id="${r.id}" data-shop="${s.id}"${ok ? "" : " disabled"}>合成</button>` : `<span class="lock">只有${esc(hubName)}能合成</span>`}</div>`;
       }
     } else {
