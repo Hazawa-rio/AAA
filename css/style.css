@@ -496,3 +496,37 @@ body.battle-page * { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .rc-bidder.lead { outline: 2px solid #f4d48a; } .rc-bidder.out { opacity: .45; }
 .rc-gold b { color: #f4d48a; }
 /* build */ :root { --build-css-style-css: "20261229233816"; }
+
+/* 領袖聖域（#LS19170）：抄經台（scroll）、講壇（pulpit）（使用者 12/30） */
+#wxPanel.bd-scroll .tv-card { background: linear-gradient(180deg, #f4ecd8, #e8dcc0); color: #2a1a10; border: 3px solid #6a4a20; width: min(760px, calc(100% - 28px)); font-family: "Noto Serif TC", serif; }
+#wxPanel.bd-scroll .tv-card > header h2 { color: #6a1a1a; }
+#wxPanel.bd-scroll .bd-who { background: #f4f0e6; border: 2px solid #1a1a1e; color: #1a1a1e; }
+#wxPanel.bd-scroll .ls-cp-doc { background: rgba(106,26,26,.08); border: 1px dashed #8a2a1a; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; font-size: 14px; }
+#wxPanel.bd-scroll .ls-cp-doc b { color: #8a1a1a; }
+#wxPanel.bd-scroll .ls-cp-lect { background: #1a1a1e; color: #f4f0e6; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; animation: lsShake .35s; }
+#wxPanel.bd-scroll .ls-cp-lect p { margin: 0 0 6px; font-weight: 800; } #wxPanel.bd-scroll .ls-cp-lect small { color: #e8c050; margin-left: 6px; }
+#wxPanel.bd-scroll .ls-cp-lect button { margin: 2px 4px 2px 0; background: #f4f0e6; }
+#wxPanel.bd-scroll .ls-cp-line { border-bottom: 1px solid rgba(106,74,32,.3); padding: 6px 2px 8px; }
+#wxPanel.bd-scroll .ls-cp-line p { margin: 0 0 6px; font-size: 17px; line-height: 1.6; }
+#wxPanel.bd-scroll .ls-cp-line u { text-decoration: none; border-bottom: 2px solid #6a1a1a; color: #6a1a1a; font-weight: 900; padding: 0 2px; }
+#wxPanel.bd-scroll .ls-cp-line button { margin: 2px 4px 2px 0; font-size: 13px; }
+#wxPanel.bd-scroll .ls-cp-line button.on { background: #6a1a1a; color: #f4ecd8; border-color: #6a1a1a; }
+#wxPanel.bd-scroll .bd-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+@keyframes lsShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#wxPanel.bd-pulpit .tv-card { background: radial-gradient(ellipse at 50% 0%, #5a1414, #24080a 70%); color: #f4e8d0; border: 3px solid #c8a040; width: min(860px, calc(100% - 28px)); }
+#wxPanel.bd-pulpit .tv-card > header h2 { color: #f4d48a; } #wxPanel.bd-pulpit .tv-card > header button { background: #f4ead0; }
+#wxPanel.bd-pulpit .bd-who { background: rgba(200,160,64,.12); border-color: rgba(200,160,64,.5); color: #f4ecd8; } #wxPanel.bd-pulpit .bd-who p { color: #f4e8d0; }
+#wxPanel.bd-pulpit .ls-ic-meter { position: relative; height: 16px; background: #2a1012; border: 1px solid #c8a040; border-radius: 8px; margin: 18px 0 12px; }
+#wxPanel.bd-pulpit .ls-ic-meter i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #8a2a1a, #e8c050); border-radius: 8px; transition: width .6s; }
+#wxPanel.bd-pulpit .ls-ic-meter b { position: absolute; top: -16px; transform: translateX(-50%); font-size: 11px; color: #e8c050; border-left: 2px solid #e8c050; padding-left: 3px; height: 32px; }
+#wxPanel.bd-pulpit .ls-ic-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#wxPanel.bd-pulpit .ls-ic-card { background: rgba(244,236,216,.06); border: 1px solid rgba(200,160,64,.4); border-radius: 8px; padding: 8px; min-height: 92px; }
+#wxPanel.bd-pulpit .ls-ic-card h4 { margin: 0 0 6px; color: #f4d48a; font-size: 14px; }
+#wxPanel.bd-pulpit .ls-ic-card p { margin: 0 0 4px; font-size: 13px; } #wxPanel.bd-pulpit .ls-ic-card em { font-size: 12px; color: #ffb0a0; }
+#wxPanel.bd-pulpit .ls-ic-card.on { background: rgba(232,192,80,.16); border-color: #e8c050; }
+#wxPanel.bd-pulpit .ls-ic-card.none { opacity: .45; }
+#wxPanel.bd-pulpit .ls-ic-res { text-align: center; margin: 0 0 12px; padding: 10px; border-radius: 10px; border: 2px solid #e8c050; }
+#wxPanel.bd-pulpit .ls-ic-res b { font-size: 22px; display: block; } #wxPanel.bd-pulpit .ls-ic-res.fail { border-color: #e8402a; } #wxPanel.bd-pulpit .ls-ic-res.fail b { color: #ff7a6a; } #wxPanel.bd-pulpit .ls-ic-res.success b { color: #f4d48a; }
+#wxPanel.bd-pulpit .bd-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #d8c8a8; }
+@media (max-width: 700px) { #wxPanel.bd-pulpit .ls-ic-cards { grid-template-columns: repeat(2, 1fr); } }
+/* build */ :root { --build-css-style-css: "20261230062719"; }

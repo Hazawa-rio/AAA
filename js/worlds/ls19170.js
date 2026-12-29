@@ -1,6 +1,6 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261229233816" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/ls19170.js": "20261230062719" });
 // #LS19170 領袖聖域（S；使用者 12/29）：探索這一邊的玩法
-//   純粹度（q.pure）：違反教義、確認信仰答錯會下降；跪墊禱告、答對會上升；降到 0＝被判為異端（審判修士圍上來）
+//   純粹度（q.pure）：違反教義、確認信仰答錯會下降；抄經（元帥傳）、答對會上升；降到 0＝被判為異端（審判修士圍上來）
 //   教義（q.doc）：鐘每 bell.every 秒響一次，換一組；常常推翻上一條（例如「不可往南走」→「不可往北走」）。純粹的定義由修女說了算
 //   確認信仰：巡邏的修女靠近時攔下你——背誦教義／問答（選擇題）或跪下／走向元帥（動作檢查）
 //   證據：純粹度夠，守在那裡的修女才讓你看（使用者：純粹度把控不足，直接影響能不能找到證據）
@@ -32,7 +32,7 @@
     const DD = D(), T = DD.text || {}, RULES = DD.rules || {}, PU = DD.pure || {}, CK = DD.check || {};
     const q = (trip.qdata[ID] = trip.qdata[ID] || {});
     if (q.pure == null) q.pure = PU.start ?? 60;
-    q.ev = q.ev || {}; q.old = q.old || []; q.kneel = q.kneel || {}; q.door = q.door || {}; q.chest = q.chest || {};
+    q.ev = q.ev || {}; q.old = q.old || []; q.door = q.door || {}; q.chest = q.chest || {};
     if (!q.doc?.length) q.doc = (DD.startRules || ["blackTile", "noSouth"]).slice();
     const clampP = () => { q.pure = Math.max(0, Math.min(PU.max ?? 100, Math.round(q.pure))); };
     const marshalWho = { name: "元帥", face: "帥", color: "#c8a040" };
@@ -165,7 +165,7 @@
       }
     }
 
-    // ===== 證據、跪墊、講壇、聖所 =====
+    // ===== 證據、講壇、聖所 =====
     function evidence(e) {
       const E0 = DD.evidence?.[e.id] || {};
       if (q.ev[e.id]) return api.toast(`「${E0.name}」已經看過了`);
@@ -175,11 +175,12 @@
       api.dlg(E0.name, { name: E0.name, face: "證", color: "#8a6a3a" }, esc(E0.text || "") + `<br><br>（證據 ${nEv(q)} / ${MAP.evidence.length}）`, "", "", true);
     }
     // ===== 藏證據的房間：門口的修女看純粹度；房間裡有守衛和寶盒（使用者 12/29）=====
-    const doorOpen = (r) => quiet() || q.door[r.id] || q.pure >= (DD.evidence?.[r.id]?.need || 50);
+    const doorOpen = (r) => r.open || quiet() || q.door[r.id] || q.pure >= (DD.evidence?.[r.id]?.need || 50);
     const inRect = (r, x, y) => x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
     let denyAt = 0;
     function tickRooms(now) {
       for (const r of MAP.rooms) {
+        if (r.open) continue;
         const E0 = DD.evidence?.[r.id] || {}, d = r.door, near = dist(me.x, me.y, d.x + d.w / 2, d.y + d.h / 2) < 80;
         if (!q.door[r.id] && inRect(r, me.x, me.y)) { q.door[r.id] = true; save(); if (!quiet()) api.toast((DD.door?.enter || "{guard}：{ok}").replace("{guard}", E0.guard || "修女").replace("{ok}", E0.ok || "")); }
         if (near && !doorOpen(r) && now - denyAt > 3500) { denyAt = now; api.toast((DD.door?.deny || "{guard}：{deny}").replace("{guard}", E0.guard || "修女").replace("{deny}", (E0.deny || "").replace("{need}", E0.need)) + `（現在 ${q.pure}）`); }
@@ -200,32 +201,116 @@
       if (mk) api.dlg("寶盒", { name: "寶盒", face: "盒", color: "#c8a040" }, esc(DD.chest?.open || "") + `<br><br>寶盒底下壓著一張刻印——【${esc(mk.name)}】（${esc(R.Engravings.rarity(mk.rarity).name)}）<br>還有：${esc(got || "")}`, "", "", true);
       else api.toast(`${DD.chest?.open || ""}得到：${got || "什麼也沒有"}`);
     }
-    function kneel(k) {
+    // ===== 抄經（使用者 12/30：跪墊刷純粹度不夠獨裁 → 抄寫經文＝元帥的自傳）=====
+    //   一頁三句、每句一個空格；有的空格跟著現在的教義改（交出去那一刻的教義才算）；抄的時候鐘照樣會響、修女會突然訓話（幾秒內要回）
+    const CP = DD.copy || {};
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let cp = null, cpTimer = null, cpLast = 0;
+    function makePage() {
+      const n = CP.lines || 3, dep = shuffle(CP.dep || []).slice(0, 1 + Math.floor(Math.random() * 2)), plain = shuffle(CP.plain || []).slice(0, Math.max(0, n - dep.length));
+      return shuffle([...dep.map((d) => ({ d, t: d.t, o: shuffle(d.o), sel: -1 })), ...plain.map((p0) => ({ p: p0, t: p0.t, o: shuffle(p0.o), ok: p0.o[p0.ok], sel: -1 }))]);
+    }
+    const depAns = (d) => { const a = Object.entries(d.rules || {}).filter(([id]) => q.doc.includes(id)).map(([, v]) => v); return a.length ? a : [d.none]; };
+    const lineOk = (L0) => L0.sel >= 0 && (L0.d ? depAns(L0.d).includes(L0.o[L0.sel]) : L0.o[L0.sel] === L0.ok);
+    function openCopy() {
       if (quiet()) return api.toast("沒有人在看了。");
-      const now = performance.now(), cd = (PU.prayCd ?? 30) * 1000;
-      if ((q.kneel[k.id] || 0) > Date.now() - cd) return api.toast(T.prayCd || "");
-      q.kneel[k.id] = Date.now(); save();
-      chk = { kind: "pray", t0: now, x: me.x, y: me.y, sec: 2.5, text: T.pray || "", hint: "（禱告中，不要動）" }; hud();
+      cp = { page: makePage(), lect: null, nextLect: performance.now() + rnd(...(CP.lectureEvery || [7, 13])) * 1000, msg: CP.intro || "", pages: 0 };
+      cpLast = performance.now();
+      renderCopy();
+      clearInterval(cpTimer); cpTimer = setInterval(tickCopy, 250);
     }
-    function tickPray(now) {
-      const c = chk; if (!c || c.kind !== "pray") return;
-      if (dist(me.x, me.y, c.x, c.y) > 6) { chk = null; hud(); return api.toast("禱告被打斷了"); }
-      me.target = null;
-      if ((now - c.t0) / 1000 >= c.sec) { chk = null; addPure(PU.pray ?? 5, "禱告"); }
+    function closeCopy() { clearInterval(cpTimer); cpTimer = null; if (cp?.lect) addPure(-(CP.lectureBad ?? 7), "不理修女的訓話"); cp = null; hud(); }
+    function renderCopy() {
+      if (!cp) return;
+      const docs = q.doc.map((id) => `<b>${esc(RULES[id]?.short || id)}</b>`).join("・");
+      const lines = cp.page.map((L0, li) => {
+        const [a, b] = L0.t.split("{}"), fill = L0.sel >= 0 ? `<u>${esc(L0.o[L0.sel])}</u>` : `<u class="ls-blank">　　　　</u>`;
+        return `<div class="ls-cp-line"><p>${esc(a)}${fill}${esc(b || "")}</p><div>${L0.o.map((o, oi) => `<button type="button" class="ghost${L0.sel === oi ? " on" : ""}" data-act="lsCp" data-l="${li}" data-o="${oi}">${esc(o)}</button>`).join("")}</div></div>`;
+      }).join("");
+      const lect = cp.lect ? `<div class="ls-cp-lect"><p>${esc(cp.lect.L.say)}<small>（<span id="lsCpLec">${Math.ceil((cp.lect.until - performance.now()) / 1000)}</span> 秒內回答）</small></p><div>${cp.lect.o.map((o, i) => `<button type="button" class="ghost" data-act="lsLec" data-i="${i}">${esc(o)}</button>`).join("")}</div></div>` : "";
+      R.BoardUI.open(api, {
+        title: "抄經——《元帥傳》", theme: "scroll", cls: "ls-cp",
+        who: { name: "身後的修女", face: "修", color: "#1a1a1e" }, text: esc(cp.msg || ""),
+        body: `<div class="ls-cp-doc">現在的教義：${docs}　<small>鐘 <span id="lsCpBell">${Math.ceil(bellLeft)}</span> 秒</small><br><small>${esc(CP.rule || "")}</small></div>${lect}<div class="ls-cp-page">${lines}</div>`,
+        foot: `<span>純粹度 <b>${q.pure}</b>　抄完 ${cp.pages} 頁</span><button type="button" class="primary" data-act="lsCpSubmit">交出這一頁</button>`,
+      });
+      api.afterClose(() => { if (cp) closeCopy(); });
     }
+    function tickCopy() {
+      if (!cp) return;
+      const now = performance.now(), dt = Math.min(1, (now - cpLast) / 1000); cpLast = now;
+      let re = false;
+      if ((bellLeft -= dt) <= 0) { bellLeft = DD.bell?.every ?? 70; bell(); cp.msg = `${T.bell || "鐘響了。"}${q.doc.map((id) => `「${RULES[id].text}」`).join("、")}——抄好的那幾格，要照新的教義改。`; re = true; }
+      if (!cp.lect && now >= cp.nextLect) { const L0 = (CP.lectures || [])[Math.floor(Math.random() * (CP.lectures || []).length)]; if (L0) { cp.lect = { L: L0, o: shuffle(L0.a), until: now + (CP.lectureSec ?? 6) * 1000 }; api.sfx?.("sounds/guan-chime.mp3"); re = true; } }
+      if (cp.lect && now >= cp.lect.until) { cp.lect = null; cp.nextLect = now + rnd(...(CP.lectureEvery || [7, 13])) * 1000; addPure(-(CP.lectureBad ?? 7), "沒有回應修女"); cp.msg = "修女等了很久，你一句話也沒說。她在本子上記了一筆。"; re = true; }
+      if (re) renderCopy();
+      else { const b0 = document.getElementById("lsCpBell"); if (b0) b0.textContent = Math.ceil(bellLeft); const l0 = document.getElementById("lsCpLec"); if (l0 && cp.lect) l0.textContent = Math.max(0, Math.ceil((cp.lect.until - now) / 1000)); }
+    }
+    function copyPick(li, oi) { if (!cp?.page[li]) return; cp.page[li].sel = oi; renderCopy(); }
+    function lectAnswer(i) {
+      if (!cp?.lect) return;
+      const L0 = cp.lect.L, ok = cp.lect.o[i] === L0.a[L0.ok];
+      cp.lect = null; cp.nextLect = performance.now() + rnd(...(CP.lectureEvery || [7, 13])) * 1000;
+      if (ok) { addPure(CP.lectureOk ?? 3, "回應修女"); cp.msg = "修女沒有再說什麼，退回了你身後。"; }
+      else { addPure(-(CP.lectureBad ?? 7), "頂撞修女"); cp.msg = "修女的戒尺敲在桌上：「再說一次？」"; }
+      renderCopy();
+    }
+    function copySubmit() {
+      if (!cp) return;
+      if (cp.page.some((L0) => L0.sel < 0)) { cp.msg = "還有空格沒有抄完。"; return renderCopy(); }
+      const good = cp.page.filter(lineOk).length, bad = cp.page.length - good;
+      const d = good * (CP.ok ?? 4) - bad * (CP.bad ?? 6) + (bad === 0 ? CP.page ?? 6 : 0);
+      addPure(d, "抄經");
+      cp.pages++;
+      cp.msg = `${bad ? CP.submitBad || "" : CP.submitOk || ""}（對 ${good}、錯 ${bad}：純粹度 ${d >= 0 ? "+" : ""}${d}）${bad ? "——錯的是：" + cp.page.filter((L0) => !lineOk(L0)).map((L0) => L0.t.replace("{}", "＿＿")).join("／") : ""}`;
+      cp.page = makePage();
+      api.sfx?.(bad ? "sounds/slime-slam.mp3" : "sounds/guan-chime.mp3");
+      renderCopy();
+    }
+    // ===== 講壇：煽動（使用者 12/30：攤開證據不要十幾頁對話，做成獨有的介面）=====
+    let ic = null;
+    const tierOf = (n) => { const need = DD.incite?.need || { success: 5, shaken: 3 }; return n >= need.success ? "success" : n >= need.shaken ? "shaken" : "fail"; };
+    const TIER = { success: "成功", shaken: "信徒動搖了", fail: "失敗" };
     function pulpit() {
       if (q.inciteDone) return api.toast(T.pulpitLocked || "");
-      const n = nEv(q); if (!n) return api.toast(T.pulpitNone || "");
-      api.dlg("講壇", { name: "講壇", face: "壇", color: "#8a2a1a" }, esc(DD.incite?.confirm || "") + `<br><br>手上的證據：${n} / ${MAP.evidence.length} 份`, `<button type="button" class="primary" data-act="lsIncite">攤開證據</button><button type="button" class="ghost" data-close>再找找</button>`, "", true);
+      if (!nEv(q)) return api.toast(T.pulpitNone || "");
+      ic = { shown: [], msg: DD.incite?.confirm || "" };
+      renderIncite();
     }
-    function incite() {
-      const n = nEv(q), I = DD.incite || {}, need = I.need || { success: 5, shaken: 3 };
-      const tier = n >= need.success ? "success" : n >= need.shaken ? "shaken" : "fail";
+    function renderIncite() {
+      const I = DD.incite || {}, need = I.need || { success: 5, shaken: 3 }, tot = MAP.evidence.length;
+      const got = MAP.evidence.filter((e) => q.ev[e.id]);
+      const pct = (ic.shown.length / tot) * 100, done = q.inciteDone;
+      const meter = `<div class="ls-ic-meter"><i style="width:${pct}%"></i><b style="left:${(need.shaken / tot) * 100}%">動搖</b><b style="left:${(need.success / tot) * 100}%">倒戈</b></div>`;
+      const cards = got.map((e) => {
+        const E0 = DD.evidence[e.id], on = ic.shown.includes(e.id);
+        return `<div class="ls-ic-card${on ? " on" : ""}"><h4>${esc(E0.name)}</h4>${on ? `<p>${esc(E0.short || "")}</p><em>${esc(E0.react || "")}</em>` : done ? `<p class="muted">（沒有攤開）</p>` : `<button type="button" class="primary" data-act="lsIcShow" data-id="${e.id}">攤開</button>`}</div>`;
+      }).join("") + Array.from({ length: tot - got.length }, () => `<div class="ls-ic-card none"><h4>？？？</h4><p class="muted">沒有找到的證據</p></div>`).join("");
+      const res = done ? `<div class="ls-ic-res ${q.inciteTier}"><b>煽動${TIER[q.inciteTier]}</b><p>${esc(I.short?.[q.inciteTier] || "")}</p><small>${esc(I.after?.[q.inciteTier] || "")}</small></div>` : "";
+      R.BoardUI.open(api, {
+        title: "講壇", theme: "pulpit", cls: "ls-ic",
+        who: { name: done ? "大殿" : "講壇", face: done ? "殿" : "壇", color: "#8a2a1a" }, text: esc(ic.msg || ""),
+        body: `${meter}${res}<div class="ls-ic-cards">${cards}</div>`,
+        foot: done ? `<span></span><button type="button" class="primary" data-close>走下講壇</button>` : `<small>${esc(I.board || "")}</small>${ic.shown.length ? `<button type="button" class="ghost" data-act="lsIcEnd">結束演說</button>` : `<button type="button" class="ghost" data-close>再找找</button>`}`,
+      });
+      api.afterClose(() => { if (ic && ic.shown.length && !q.inciteDone) finishIncite(true); ic = null; });
+    }
+    function showEv(id) {
+      if (!ic || q.inciteDone || ic.shown.includes(id) || !q.ev[id]) return;
+      ic.shown.push(id); q.inciteStarted = true; save();
+      ic.msg = DD.evidence[id].react || DD.incite?.react0 || "";
+      api.sfx?.("sounds/guan-chime.mp3");
+      if (ic.shown.length >= nEv(q)) return finishIncite(false);
+      renderIncite();
+    }
+    function finishIncite(silent) {
+      const tier = tierOf(ic.shown.length);
       q.inciteDone = true; q.inciteTier = tier; chk = null; save(); api.resetPaths?.(); hud();
-      const steps = MAP.evidence.filter((e) => q.ev[e.id]).map((e) => ({ n: { name: "講壇", face: "壇", color: "#8a2a1a" }, text: (I.present || "").replace("{name}", DD.evidence[e.id].name) + DD.evidence[e.id].text }));
-      steps.push({ n: { name: "大殿", face: "殿", color: "#6a4a3a" }, text: I[tier] || "", note: `煽動${{ success: "成功", shaken: "：信徒動搖了", fail: "失敗" }[tier]}——${I.after?.[tier] || ""}` });
       api.sfx?.("sounds/passion-bell.mp3");
-      api.dlgSeq("煽動", steps);
+      if (silent) return api.toast(`煽動${TIER[tier]}——${DD.incite?.after?.[tier] || ""}`);
+      ic.msg = DD.incite?.[tier] || "";
+      renderIncite();
     }
     function challenge() {
       if (q.won) return api.toast(T.done || "");
@@ -251,7 +336,7 @@
     // ===== 每一格 =====
     let last = { x: me.x, y: me.y }, still = 0, south = 0, north = 0, stopT = -1, plainWalk = false;
     // 黑白磚（使用者 12/29：走路沒辦法避免走到，判定不合理）→ 只算「自己點地板走過去、停在那裡」：走路經過不算，
-    //   走去互動（跪墊、講壇、證據、寶盒、門）停下來不算；紅毯和房間裡不是黑白磚。腳下和要去的那一格會框出來（紅＝汙穢）
+    //   走去互動（抄經台、講壇、證據、寶盒、門）停下來不算；紅毯和房間裡不是黑白磚。腳下和要去的那一格會框出來（紅＝汙穢）
     const tileOf = (x, y) => { const N0 = MAP.NAVE; if (!(x > N0.x && x < N0.x + N0.w && y > N0.y && y < N0.y + N0.h)) return null; if (Math.abs(x - 1200) < 60) return "carpet"; if (MAP.rooms.some((r) => inRect(r, x, y))) return null; return S().isBlack(x, y) ? "black" : "white"; };
     const tileBad = (k) => (k === "black" && q.doc.includes("blackTile")) || (k === "white" && q.doc.includes("whiteTile"));
     function update(dt, now) {
@@ -264,7 +349,7 @@
       if (!api.isBusy()) for (const r of MAP.rooms) if (!q.door[r.id] && inRect(r, me.x, me.y)) { q.door[r.id] = true; save(); }
       if (quiet() || api.isBusy()) { last = { x: me.x, y: me.y }; return; }      // 對話中：時間不算、不算違反
       if ((bellLeft -= dt) <= 0) { bellLeft = DD.bell?.every ?? 70; bell(); }
-      tickCheck(now); tickPray(now); tickRooms(now);
+      tickCheck(now); tickRooms(now);
       // 移動的紀錄
       const dx = me.x - last.x, dy = me.y - last.y, moved = Math.hypot(dx, dy) > 0.5;
       last = { x: me.x, y: me.y };
@@ -299,7 +384,11 @@
         c.fillStyle = S().isBlack(gx + 1, gy + 1) ? "#2a2628" : "#d8d2c4"; c.fillRect(x0, y0, x1 - x0, y1 - y0);
       }
       c.fillStyle = "rgba(150,20,20,.55)"; c.fillRect(1140, N0.y, 120, N0.h);
-      for (const r of MAP.rooms) if (r.side) { c.fillStyle = "#2a1a16"; c.fillRect(r.x, r.y, r.w, r.h); c.fillStyle = "rgba(120,20,20,.35)"; c.fillRect(r.x + 40, r.y + 40, r.w - 80, r.h - 80); }      // 側廊的房間：暗色的地板、紅地毯
+      // 東邊：元帥官邸的庭院（碎石＋修剪過的樹籬）
+      const CW = MAP.CW || 2280; c.fillStyle = "#5a5a4a"; c.fillRect(CW + 40, 160, W - 120 - CW - 40, MAP.wallS + 40 - 160);
+      c.fillStyle = "rgba(255,255,255,.05)"; for (let y = 180; y < MAP.wallS; y += 26) for (let x = CW + 60 + ((y / 26) % 2) * 13; x < W - 140; x += 26) c.fillRect(x, y, 3, 3);
+      c.fillStyle = "#2e4a2a"; for (let y = 200; y < MAP.wallS - 40; y += 160) { rr(CW + 70, y, 30, 110, 10); c.fill(); }
+      for (const r of MAP.rooms) { c.fillStyle = r.open ? "#3a2e22" : "#2a1a16"; c.fillRect(r.x, r.y, r.w, r.h); c.fillStyle = r.open ? "rgba(200,170,110,.12)" : "rgba(120,20,20,.35)"; c.fillRect(r.x + 40, r.y + 40, r.w - 80, r.h - 80); }      // 房間：暗色的地板、紅地毯（抄經室：木地板）
       // 彩繪玻璃的光（元帥的事蹟）
       for (const [x, col] of [[500, "rgba(200,60,60,.10)"], [1200, "rgba(230,190,80,.12)"], [1900, "rgba(60,90,200,.10)"]]) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 80, N0.y); c.lineTo(x + 80, N0.y); c.lineTo(x + 220, N0.y + N0.h); c.lineTo(x - 220, N0.y + N0.h); c.closePath(); c.fill(); }
       // 北邊三個房間
@@ -309,8 +398,8 @@
       c.strokeStyle = "rgba(0,0,0,.25)"; for (let y = 160; y < MAP.wallN; y += 40) { c.beginPath(); c.moveTo(1600, y); c.lineTo(2280, y); c.stroke(); }
       c.fillStyle = "rgba(150,20,20,.6)"; c.fillRect(1140, 160, 120, MAP.wallN - 160);
       // 牆
-      c.fillStyle = "#4a3a34"; for (const s of MAP.solids) if (!MAP.pillars.includes(s) && !MAP.pews.includes(s) && s.w !== 100) c.fillRect(s.x, s.y, s.w, s.h);
-      c.fillStyle = "#6a5a50"; for (const s of MAP.solids) if (!MAP.pillars.includes(s) && !MAP.pews.includes(s) && s.w !== 100) c.fillRect(s.x, s.y, s.w, 8);
+      c.fillStyle = "#4a3a34"; for (const s of MAP.solids) if (!MAP.pillars.includes(s) && !MAP.pews.includes(s) && !s.pulpit) c.fillRect(s.x, s.y, s.w, s.h);
+      c.fillStyle = "#6a5a50"; for (const s of MAP.solids) if (!MAP.pillars.includes(s) && !MAP.pews.includes(s) && !s.pulpit) c.fillRect(s.x, s.y, s.w, 8);
       // 元帥的肖像（掛在牆上）
       for (const x of [260, 660, 1740, 2140]) portrait(c, x, MAP.wallN + 52);
       for (const x of [300, 700, 1700, 2100]) portrait(c, x, MAP.wallS - 30);
@@ -329,8 +418,14 @@
     }
     function draw(now) {
       const c = ctx;
-      // 跪墊
-      for (const k of MAP.kneelers) { c.fillStyle = "#7a1a1a"; rr(k.x - 26, k.y - 10, 52, 22, 6); c.fill(); c.strokeStyle = "#c8a040"; c.lineWidth = 2; c.stroke(); if (!quiet() && dist(me.x, me.y, k.x, k.y) < 220) api.text("跪墊（禱告）", k.x, k.y - 22, "#f4e0c0", 11, 800); }
+      // 房間的名牌、抄經台
+      for (const r of MAP.rooms) if (r.label && (r.open || quiet()) && dist(me.x, me.y, r.door.x, r.door.y) < 520) api.text(r.label, r.door.x + r.door.w / 2, r.side === "n" ? r.door.y - 70 : r.side === "s" ? r.door.y + 80 : r.door.y - 18, "#f4e8d0", 13, 900);
+      for (const k of MAP.desks) {
+        c.fillStyle = "#5a3a1e"; rr(k.x - 40, k.y - 18, 80, 36, 5); c.fill(); c.fillStyle = "#f4ecd8"; c.fillRect(k.x - 26, k.y - 14, 24, 26); c.fillRect(k.x + 2, k.y - 14, 24, 26); c.fillStyle = "#c8a040"; c.fillRect(k.x - 2, k.y - 15, 4, 28);
+        c.strokeStyle = "#3a2a1a"; c.lineWidth = 1; for (let l = 0; l < 4; l++) { c.beginPath(); c.moveTo(k.x - 22, k.y - 8 + l * 6); c.lineTo(k.x - 6, k.y - 8 + l * 6); c.stroke(); }
+        c.strokeStyle = "#e8e0d0"; c.lineWidth = 2; c.beginPath(); c.moveTo(k.x + 30, k.y - 20); c.lineTo(k.x + 16, k.y + 4); c.stroke();      // 羽毛筆
+        if (!quiet() && dist(me.x, me.y, k.x, k.y) < 220) api.text("抄經台（抄寫元帥傳）", k.x, k.y - 30, "#f4e0c0", 11, 800);
+      }
       // 講壇
       const P0 = MAP.pulpit; c.fillStyle = "#6a3a1e"; rr(P0.x - 50, P0.y - 20, 100, 44, 6); c.fill(); c.fillStyle = "#c8a040"; c.fillRect(P0.x - 50, P0.y - 20, 100, 6); S().medal(c, P0.x, P0.y + 4, 9);
       if (!q.inciteDone && dist(me.x, me.y, P0.x, P0.y) < 300) api.text(nEv(q) ? `講壇（攤開證據 ${nEv(q)} 份）` : "講壇", P0.x, P0.y - 36, "#ffd890", 12, 900);
@@ -360,7 +455,7 @@
         box(me.x, me.y, false); if (me.target && !me.then) box(me.target.x, me.target.y, true);
       }
       // 命令中的提示圈
-      if (chk && (chk.kind === "kneel" || chk.kind === "pray")) { const k = Math.min(1, (now - chk.t0) / 1000 / chk.sec); c.strokeStyle = "#ffd890"; c.lineWidth = 4; c.beginPath(); c.arc(me.x, me.y, 36, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); }
+      if (chk && chk.kind === "kneel") { const k = Math.min(1, (now - chk.t0) / 1000 / chk.sec); c.strokeStyle = "#ffd890"; c.lineWidth = 4; c.beginPath(); c.arc(me.x, me.y, 36, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); }
       if (chk && chk.kind === "turn") { c.strokeStyle = "rgba(255,216,144,.7)"; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(chk.x - 60, chk.y - (CK.turnDist ?? 90)); c.lineTo(chk.x + 60, chk.y - (CK.turnDist ?? 90)); c.stroke(); c.setLineDash([]); api.text("走到線的北邊", chk.x, chk.y - (CK.turnDist ?? 90) - 12, "#ffd890", 12, 900); }
     }
     function chestArt(c, x, y, open, now) {
@@ -403,7 +498,7 @@
       update,
       basicHit() { if (!quiet() && q.doc.includes("rightHand")) violate("rightHand"); },
       click(p) {
-        if (chk && (chk.kind === "kneel" || chk.kind === "pray")) return true;      // 跪著的時候點地板不會動
+        if (chk && chk.kind === "kneel") return true;      // 跪著的時候點地板不會動
         const P0 = MAP.pulpit;
         if (dist(p.x, p.y, P0.x, P0.y) < 70) { api.goTo({ x: P0.x, y: P0.y + 70 }, { type: "hook", reach: 30, fn: pulpit }); return true; }
         for (const e of MAP.evidence) if (dist(p.x, p.y, e.x, e.y - 10) < 70) { api.goTo({ x: e.x, y: e.y + 60 }, { type: "hook", reach: 30, fn: () => evidence(e) }); return true; }
@@ -411,14 +506,18 @@
           const st = [[0, 42], [0, -40], [-44, 0], [44, 0]].map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy })).find((s0) => !api.blocked(s0.x, s0.y, me.half || 16)) || { x: c.x, y: c.y + 42 };      // 寶盒貼著牆：從空著的那一邊走過去
           api.goTo(st, { type: "hook", reach: 26, fn: () => openChest(c) }); return true;
         }
-        for (const k of MAP.kneelers) if (dist(p.x, p.y, k.x, k.y) < 46) { api.goTo({ x: k.x, y: k.y + 26 }, { type: "hook", reach: 20, fn: () => kneel(k) }); return true; }
+        for (const k of MAP.desks) if (dist(p.x, p.y, k.x, k.y) < 50) { api.goTo({ x: k.x + 70, y: k.y }, { type: "hook", reach: 30, fn: openCopy }); return true; }
         if (dist(p.x, p.y, MAP.marshal.x, MAP.marshal.y) < 110) { if (!q.inciteDone) { api.toast(T.gateLocked || ""); return true; } api.goTo({ x: MAP.marshal.x, y: MAP.marshal.y + 130 }, { type: "hook", reach: 40, fn: challenge }); return true; }
         const g = MAP.gate; if (!q.inciteDone && p.x > g.x - 20 && p.x < g.x + g.w + 20 && p.y > g.y - 30 && p.y < g.y + g.h + 30) { api.toast(T.gateLocked || ""); return true; }
         return false;
       },
       act(a, b) {
         if (a === "lsAns") { answer(+b.dataset.i); return true; }
-        if (a === "lsIncite") { incite(); return true; }
+        if (a === "lsCp") { copyPick(+b.dataset.l, +b.dataset.o); return true; }
+        if (a === "lsLec") { lectAnswer(+b.dataset.i); return true; }
+        if (a === "lsCpSubmit") { copySubmit(); return true; }
+        if (a === "lsIcShow") { showEv(b.dataset.id); return true; }
+        if (a === "lsIcEnd") { if (ic?.shown.length) finishIncite(false); return true; }
         if (a === "lsFight") { api.closePanel?.(); setTimeout(() => api.ambushBattle("lsMarshal"), 200); return true; }
         if (a === "lsCrowd") { q.crowd = "pending"; api.closePanel?.(); return true; }
         return false;
