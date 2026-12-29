@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217.js": "20261229102121" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217.js": "20261229102445" });
 // 地圖：#RT40217 逸世奇旅（過渡時空；使用者 12/28）
 //   郊區的加油站，天空是紫紅色的夕陽（太陽一直掛在遠處的山頭上）
 //   北邊：天空、遠山、橫過去的公路　中間：加油站的雨棚和兩座加油機　東邊：便利商店（店員、零食）

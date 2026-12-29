@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229102121" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/zhimeng.js": "20261229102445" });
 // 角色：織夢（卡池角色・操偶師家族的大小姐；使用者 11/30 的設定）
 // 中距離／遠程・召喚物。特色：生命低、攻擊高，但傷害要靠人偶站的位置，很難打滿。動畫特效：人偶的舞步（西洋戲劇、歌劇）
 // 被動「偶來幫忙」：開戰時自動召喚三隻人偶。織夢受到超過最大生命 25% 的傷害時，最近的人偶自動衝過來替她擋下這一下（保鑣→管家→女僕）；場上還有人偶時，織夢的生命最低只會到 1
@@ -446,6 +446,8 @@
           const hitAll = (list, base, note, delay) => { for (const e of list) if (e.alive) dealt += C.hit(b, u, e, base, 1, note, delay); };
           const inStage = () => b.targetsFor(u).filter((e) => e.alive && inR(e, c.x, c.y, c.r));
           const inCore = () => b.targetsFor(u).filter((e) => e.alive && inR(e, c.x, c.y, this.coreR));
+          let list = [], main = null;
+          b.mergeLog("真夢劇團", () => {      // 戰鬥紀錄：每個敵人合成一行（使用者 12/29）
           // 開幕：人偶旋轉圍出舞台（舞台焦點：往圓心擊退）
           const in0 = inStage();
           hitAll(in0, this.base0, "（開幕的旋轉）", T.OPEN1 - 0.2);
@@ -458,10 +460,11 @@
             hitAll(inCore(), this.core, `（${f.name}：${nm}・圓心）`, st + 0.78 * T.AD);
           });
           // 落幕：最後一隻跳的人偶追擊
-          const list = inStage(), main = list.slice().sort((a, e) => e.hp - a.hp)[0] || null;
+          list = inStage(); main = list.slice().sort((a, e) => e.hp - a.hp)[0] || null;
           if (lk === "guard") { hitAll(list, this.finGuard, `（落幕：${last.name}躍起下砸）`, T.F0 + 0.5 * T.FD); for (const e of list) if (e.alive) C.push(b, e, c.x, c.y, this.finPush); }
           else if (lk === "butler") list.forEach((e, j) => { if (e.alive) dealt += C.hit(b, u, e, this.finButler, 1, `（落幕：${last.name}的連刺）`, T.F0 + ((j + 0.8) / list.length) * 0.85 * T.FD); });
           else if (main) dealt += C.hit(b, u, main, this.finMaid, 1, `（落幕：${last.name}的致命一刀）`, T.F0 + 0.57 * T.FD);
+          });
           b.emit({ type: "zmTroupe", x: c.x, y: c.y, r: c.r, n: ds.length, roles: ds.map((f) => role(f).key), angs: ds.map((f) => Math.atan2(f.y - c.y, f.x - c.x)), rads: ds.map(() => c.r * 0.82),      // 動畫：人偶站在舞台邊上（照自己的方向）
             order: order.map((f) => ds.indexOf(f)), fin: { role: lk, targets: list.map((e) => ({ x: e.x, y: e.y })), main: main ? { x: main.x, y: main.y } : null } });
           // 台上的主角（悲劇 Lv 20，使用者 12/3：改成轉魔力）：織夢也在舞台裡時，造成的傷害 30% 轉成魔力
