@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stations.js": "20261229134409" });
 // 過渡時空：#ST00001 時空驛站、#YR00001 永® 休息站（使用者 12/26）——NPC 台詞、特調、懸賞和任務的數值、廣告文案
 //   懸賞、任務的程式在 js/bounty.js（這一輪冒險共用，存在 R.Adventure 的 bounty）；地圖在 js/maps/st00001.js、yr00001.js，玩法在 js/worlds/
 //   一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明；數值都暫定
@@ -107,6 +107,7 @@ RPG.Data.add("stations", {
   },
 
   "// lotto": "#HL07777 歡樂大王的樂透店（使用者 12/28：歡樂大王＝一隻手偶開的樂透店；一人（每個角色、每輪冒險）買一次；門可以直接隨機離開）。歡樂大王的台詞是 Claude 寫的（NPC）；永逸的八卦等使用者補（gossip）",
+  "recycle": {"// recycle": "#ZB08888 珍寶回收（使用者 12/29：過渡時空；隨時可以離開；賣寶物、買隨機寶物、寶物拍賣）。台詞是 Claude 寫的（NPC）", "owner": {"name": "回收商・典當阿福", "face": "福", "color": "#a8782a", "greet": "歡迎光臨珍寶回收——什麼時空來的東西我都收，什麼時空的東西我都賣。", "lines": ["寶物值多少？看它從哪個時空來的。越危險的地方撿到的，越值錢。", "稀有度？那是其次。C 級時空的傳說寶物，還比不上 B 級時空的普通貨。", "別看我這樣，拍賣台那幾位都是常客，出價可不手軟。"]}, "sellRate": 0.55, "buyRate": 0.6, "auctionStart": 0.5, "auctionStep": 0.08, "bidMin": 0.7, "bidMax": 1.3, "chance": 0.15, "counters": {"sell": {"name": "收購櫃台", "text": "把要賣的寶物放上來吧。寶物欄裡的、行囊裡的都可以。"}, "buy": {"name": "三選一的福袋架", "text": "今天的福袋貨架上有三件——便宜賣，買到算你賺。"}, "auction": {"name": "寶物拍賣台", "text": "今天的壓軸只有一件。出價吧——那幾位可不會讓你。"}}, "bidders": [{"name": "戴單片眼鏡的收藏家", "face": "藏", "color": "#4a6a8a"}, {"name": "穿金色斗篷的商人", "face": "商", "color": "#c8a030"}, {"name": "不肯露臉的委託人", "face": "？", "color": "#5a4a6a"}], "door": "門口掛著一串叮噹作響的鑰匙——每一把都通往不同的時空。推門就走，隨時都行。", "win": "「成交！」阿福敲下小槌子。", "lose": "「成交——賣給了{who}！」阿福敲下小槌子。下次早點出手吧。", "soldOut": "今天的貨都賣完了，下次再來。"},
   "lotto": {
     "king": { "name": "歡樂大王", "face": "歡", "color": "#e8402a",
       "greet": "歡迎歡迎——！這裡是歡樂大王的樂透店！一人一張，童叟無欺，中了什麼都是你的命！",

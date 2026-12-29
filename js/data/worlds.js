@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261229134409" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -939,6 +939,21 @@ RPG.Data.add("transit.HL07777", {
   "// enterFrom": "使用者 12/28：哪個時空都可能冒出入口（機率低）",
   "links": [],
   "desc": "一隻叫歡樂大王的手偶開的樂透店。一人可以買一張樂透；畫滿問號的門可以直接隨機離開。"
+});
+RPG.Data.add("transit.ZB08888", {
+  "id": "ZB08888",
+  "playable": true,
+  "obj": "pawn",
+  "chance": 0.15,
+  "hint": "一扇掛滿各式鑰匙的舊木門，門縫裡透出黃銅色的光",
+  "name": "珍寶回收",
+  "kind": "hub",
+  "ring": 2,
+  "ang": 320,
+  "enterFrom": "*",
+  "// enterFrom": "使用者 12/29：過渡時空；哪個時空都可能冒出入口（機率低）",
+  "links": [],
+  "desc": "什麼時空的東西都收、什麼時空的東西都賣的當鋪：賣寶物、買福袋（隨機三件）、參加寶物拍賣。掛滿鑰匙的門隨時可以隨機離開。"
 });
 RPG.Data.add("transit.UY04150", {
   "id": "UY04150",

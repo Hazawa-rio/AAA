@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings.js": "20261229134409" });
 // 刻印（使用者 12/29：刻印算是角色技能，內容由使用者自己設計；這個檔案只有框架）
 //   資料：js/data/engravings.js 的 list；存在這一輪冒險的成長存檔 build.marks（陣列，同一個 id 出現兩次＝疊兩層）
 //   角色檔檢查：R.markHas(u, "刻印 id") → 疊了幾層（沒有＝0）；戰鬥中的 u.marks = { id: 層數 }
@@ -75,14 +75,16 @@
   function pool(ch, world, theme) { return forChar(ch).filter((e) => (e.world ? e.world === world : e.theme && e.theme === theme)); }
   function rollDrop(charId, world, kinds) {
     const ch = R.CHARACTERS[charId], D0 = D(), theme = themeOf(world), cfg = D0.drop || {};
-    if (!ch || !theme) return null;
+    if (!ch) return null;
     const E = R.CONFIG?.enemies || {}, b = R.Progress.load(charId);
-    const n = kinds.filter((k) => E[k] && !E[k].bigBar && (cfg.kinds?.[theme] ? cfg.kinds[theme].some((p) => k.startsWith(p)) : true)).length;
+    // 綁定這個時空的刻印：這裡的一般怪物都算；主題刻印：主題的怪物（kinds 的開頭）才算
+    const L = forChar(ch).filter((e) => e.drop && can(ch, b, e.id).ok && (e.world ? e.world === world : theme && e.theme === theme));
+    if (!L.length) return null;
+    const pre = cfg.kinds?.[theme], bound = L.some((e) => e.world);
+    const n = kinds.filter((k) => E[k] && !E[k].bigBar && !E[k].boss && (bound || !pre || pre.some((p) => k.startsWith(p)))).length;
     if (!n) return null;
     const p = 1 - Math.pow(1 - (cfg.chance ?? 0.04), n);
     if (Math.random() >= p) return null;
-    const L = pool(ch, world, theme).filter((e) => e.drop !== false && can(ch, b, e.id).ok);
-    if (!L.length) return null;
     const w = (e) => (cfg.weight?.[e.rarity] ?? 1), tot = L.reduce((x, e) => x + w(e), 0);
     let r = Math.random() * tot, pick = L[0];
     for (const e of L) { r -= w(e); if (r <= 0) { pick = e; break; } }

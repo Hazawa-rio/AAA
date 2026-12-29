@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/md01921.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/md01921.js": "20261229134409" });
 // #MD01921 蒙德里安的理想國：畫布的繪圖、長出眼睛的色塊、兩張委託的玩法
 //   長眼睛的色塊：走近時問「我像什麼？」——回答物品就乖乖回去，回答野獸就變成野獸撲過來；
 //                唱反調的色塊（看不出來）只認相反的答案。薇薇拉「像蘑菇」、弗爾斯勒「你就是個方塊」一定能破解
@@ -124,10 +124,26 @@
       if (!PZ) return;
       const n = progSum();
       if (n > D.paintSeen) {
-        const got = PZ.add(n - D.paintSeen); D.paintSeen = n; save();
+        // 使用者 12/29：減少拿到的顏料——每完成一個階段只有一半的機率給一罐
+        let k = 0; for (let i = 0; i < n - D.paintSeen; i++) if (Math.random() < PAINT_CHANCE) k++;
+        D.paintSeen = n; save();
+        if (!k) { toast("委託有進展——旁邊的色塊翻了翻口袋：「……今天沒有顏料了。」"); return; }
+        const got = PZ.add(k);
         toast(`委託有進展——旁邊的色塊塞給你顏料：${got.map((j) => PZ.label(j)).join("、")}（拿去畫架畫畫）`);
       }
     }
+    const PAINT_CHANCE = 0.5;
+    // 刻印「極簡水墨畫」（使用者 12/29；彌華姬）：色塊們指定一幅圖案（每輪冒險隨機一幅），照著畫出來（指定的格子顏色一樣、其他格子空白）就拿到
+    //   顏料的顏色是隨機的，所以拿不拿得到看運氣；只有隊伍裡有彌華姬才會出現
+    const PATTERNS = [
+      { red: [0, 1, 6], yellow: [35], blue: [4, 5], black: [20, 21] },
+      { blue: [24, 30, 31], red: [10, 11], yellow: [2], black: [27, 33] },
+      { yellow: [7, 8], red: [29, 34, 35], blue: [18], black: [3, 9] },
+    ];
+    if (D.inkPat == null) { D.inkPat = Math.floor(Math.random() * PATTERNS.length); save(); }
+    const inkTarget = () => { const P = PATTERNS[D.inkPat] || PATTERNS[0], g = Array(36).fill(null); for (const [c, L] of Object.entries(P)) for (const i of L) g[i] = c; return g; };
+    const inkWanted = () => { const E = R.Engravings, ch = R.CHARACTERS[trip.char]; return !!(E?.get("igInkMondrian") && ch && E.can(ch, R.Progress.load(trip.char), "igInkMondrian").ok); };
+    const inkMatch = (grid) => inkTarget().every((c, i) => (c ? grid[i]?.c === c : !grid[i]));
     let draft = null;          // { grid: [], use: { 罐子編號: 用掉幾格 }, sel: 罐子編號, name }
     const jarsLeft = () => { const a = PZ.list(); return a.map((j, i) => ({ ...j, i, left: j.left - (draft?.use[i] || 0) })); };
     function easelPanel(msg) {
@@ -144,6 +160,7 @@
         <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">${grid}
           <div style="flex:1;min-width:240px"><div class="tv-note" style="margin-bottom:6px">選一罐顏料，再點畫布的格子（點已經塗過的格子＝擦掉）。每一罐被認為的特質不一樣：生命力→生命、力量感→攻擊、安定→防禦、神奇→魔力、速度→速度</div>
           <div style="display:flex;flex-wrap:wrap">${pal}</div>
+          ${inkWanted() ? `<div class="tv-note" style="margin:8px 0 4px">色塊們小聲說：「如果有人照這幅畫……我們就把那幅『極簡水墨畫』的祕訣告訴她。」（照著畫：指定的格子顏色一樣、其他格子空白）</div><div style="display:grid;grid-template-columns:repeat(6,16px);gap:2px;background:#141416;padding:3px;width:max-content">${inkTarget().map((c) => `<span style="width:16px;height:16px;background:${c ? R.Items.PAINT.colors[c].hex : "#c9c4b6"}"></span>`).join("")}</div>` : ""}
           <div class="tv-note" style="margin:6px 0">已經塗了 ${filled} / ${N * N} 格・預覽：${esc(prev?.desc.replace(/^.*?。/, "") || "")}（${R.Items.RARITY[prev?.rarity || "common"].name}）</div>
           <label class="tv-note">作品名稱 <input id="pzName" maxlength="14" value="${esc(draft.name)}" placeholder="幫這幅畫取個名字" style="width:180px"></label>
           <div class="tv-row" style="margin-top:8px"><button type="button" class="primary" data-act="pzDone" ${filled < 6 || full ? "disabled" : ""}>完成作品（變成寶物）</button><button type="button" class="ghost" data-act="pzClear">全部擦掉</button></div>
@@ -169,13 +186,15 @@
         const grid = draft.grid.map((g) => (g ? { c: g.c, t: g.t } : null));
         const it = R.Items.createCustom({ kind: "paint", n: N, grid, name, by: R.Profile?.get?.()?.name || "你" });
         const g = R.Items.give(trip.char, it.id);
+        let inkNote = "";
+        if (inkWanted() && inkMatch(grid)) { const r = R.Engravings.give(trip.char, "igInkMondrian"); if (r.ok) inkNote = "<br>色塊們圍著這幅畫安靜了很久，然後把『極簡水墨畫』的祕訣告訴了你——得到刻印「極簡水墨畫」"; }
         // 用掉的顏料
         const jars = PZ.list();
         for (const [k, n] of Object.entries(draft.use)) if (jars[k]) jars[k].left -= n;
         PZ.save(jars.filter((j) => j.left > 0));
         draft = null;
         api.dlg("被認為是畫架的色塊", { name: "畫架", color: "#8a6a3a", face: "架" }, `「${name}」……好畫。色塊們圍過來看，七嘴八舌：「${it.desc.match(/「(.*?)」/)?.[1] || "很有感覺"}」`,
-          `<button type="button" class="primary" data-close>收下</button>`, g.text);
+          `<button type="button" class="primary" data-close>收下</button>`, (g.text || "") + inkNote);
         return true;
       }
       return false;

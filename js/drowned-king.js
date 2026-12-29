@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/drowned-king.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/drowned-king.js": "20261229134409" });
 // #SC00999 被詛咒的沉沒王城：沉沒的國王的海浪、水、三叉戟特效（使用者 12/27：多點海浪、水、三叉戟的技能特效）
 //   招式本身是 js/ai-bosses.js 的積木（kits.isDrownedKing）；這裡加：
 //   ・新招「海神的三叉戟」（trident）：三叉戟朝你擲過來——三道並排的長條（三根尖），落點炸出一圈水花

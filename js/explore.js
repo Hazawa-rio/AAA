@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261229134409" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1088,7 +1088,11 @@
       // 合成（使用者 12/29）：掉落物／寶物照配方合成寶物；強力的配方限定某個據點
       body += `<p class="tv-note" style="margin:0 0 8px">素材從行囊拿；配方要的寶物，行囊裡的、寶物欄裡的都可以用。合成出來的寶物放進寶物欄（滿了放行囊）。</p>`;
       const rank = (r) => (!r.hub || r.hub === trip.world ? (craftOk(r) ? 0 : 1) : 2);
-      for (const r of craftList().slice().sort((a, b) => rank(a) - rank(b))) {
+      // 使用者 12/29：合成表不要太長——只顯示身上至少有一種素材的配方
+      const shown = craftList().filter((r) => r.need.some(([id]) => craftHave(id) > 0));
+      if (!shown.length) body += `<p class="tv-note" style="margin:8px 0">身上還沒有任何配方用得到的素材。打倒怪物、探索時空撿到素材之後，這裡就會出現能合成的東西。</p>`;
+      else if (shown.length < craftList().length) body += `<p class="tv-note" style="margin:0 0 8px;opacity:.75">只列出身上有素材的配方（${shown.length} / ${craftList().length}）</p>`;
+      for (const r of shown.sort((a, b) => rank(a) - rank(b))) {
         const isMark = String(r.out).startsWith("#mark:");
         const t = isMark ? { name: r.name, desc: r.desc, rarity: "rare" } : R.Items.get(r.out); if (!t) continue;
         const here = !r.hub || r.hub === trip.world, ok = here && craftOk(r) && (!isMark || markCraftable(r)), hubName = r.hub ? R.Commissions?.worldOf?.(r.hub)?.name || r.hub : "";

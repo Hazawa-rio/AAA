@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261229134409" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -225,6 +225,9 @@
         case "puddle":     // 碎水：地上一灘碎成好幾片的水，倒映著別的天空
           for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 16 + (i % 3) * 8; c.fillStyle = ok ? `rgba(120,200,255,${0.55 + 0.25 * Math.sin(t / 300 + i)})` : "rgba(60,80,100,.8)"; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y - 6 + Math.sin(a) * r * 0.4); c.lineTo(x + Math.cos(a + 0.7) * (r + 14), y - 6 + Math.sin(a + 0.7) * (r + 14) * 0.4); c.lineTo(x + Math.cos(a + 0.3) * 6, y - 6 + Math.sin(a + 0.3) * 3); c.closePath(); c.fill(); }
           c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y - 6, 44, 16, 0, 0, Math.PI * 2); c.stroke(); break;
+        case "pawn":       // 珍寶回收：掛滿鑰匙的舊木門
+          door(60, 96, "#5a3a1e", "#8a5a2a"); for (let i = 0; i < 9; i++) { const kx = x - 20 + (i % 3) * 20, ky = y - 80 + Math.floor(i / 3) * 22 + (ok ? Math.sin(t / 300 + i) * 2 : 0); c.strokeStyle = ["#c8a040", "#b8b8c8", "#c87a3a"][i % 3]; c.lineWidth = 2; c.beginPath(); c.arc(kx, ky, 4, 0, Math.PI * 2); c.moveTo(kx, ky + 4); c.lineTo(kx, ky + 13); c.lineTo(kx + 4, ky + 13); c.stroke(); }
+          c.fillStyle = "#f4d48a"; c.font = "900 12px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("珍寶回收", x, y - 108); break;
         case "lotto":      // 樂透店：金色的門，門上一圈跑馬燈
           door(60, 94, "#a87a1a", "#f2c040"); for (let i = 0; i < 12; i++) { const on = ok && (Math.floor(t / 150) + i) % 3 === 0; c.fillStyle = on ? "#fff4a0" : "#8a5a10"; c.beginPath(); c.arc(x - 36 + (i % 6) * 14.4, i < 6 ? y - 104 : y - 4, 3, 0, Math.PI * 2); c.fill(); }
           c.fillStyle = "#e8402a"; c.font = "900 16px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("★", x, y - 60); break;

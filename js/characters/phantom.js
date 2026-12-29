@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/phantom.js": "20261229134409" });
 // 角色：魅影（卡池角色・怪盜・近戰突進）
 // 本名不詳，以「魅影」為代號的怪盜。利用穿梭時空的能力來往各個時空盜竊（簡介是使用者寫的）
 // 被動「掠奪本能」：每件寶物（寶物欄）讓造成的傷害 +6%；無法接受任何來自隊友給予的道具（連線時：隊友不能從背包給她東西）
@@ -265,6 +265,7 @@
           x.state.flawNote = "（預告）"; x.state.flawLabel = "預告"; x.state.flawColor = COL;
           x.state.noticedBy = u;
           b.say(`${x.name} 被預告了：受到的傷害 ×${x.state.flawMult}`);
+          R.Engravings?.fire(b, u, "notice", { target: x, fly });      // 刻印（霓虹高手）
           b.emit({ type: "buff", unit: x, text: "犯罪預告", color: COL, delay: fly });
           // 命路「今日祕寶」：成為目標——地上出現魅影標誌，鎖住移動（Boss 只會變慢）
           if (R.upHas(upg(u), "ph_treasure")) {

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261229134409" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -549,6 +549,29 @@
     },
     // 賣價（使用者 12/29：據點的商店可以賣寶物）：有標價的＝標價的 4 成，沒標價的看稀有度；專武不能賣
     SELL: { common: 40, rare: 80, epic: 150, legendary: 260 },
+    // 寶物的價值＝強度（使用者 12/29，珍寶回收用）：高等級時空 > 低等級時空；高稀有度 > 低稀有度；時空等級比稀有度重要
+    //   時空等級從寶物的 source 文字找時空名（最長的那個）；找不到就照稀有度猜（普通 C、稀有 B、史詩 A、傳說 S）
+    //   價值 = 等級基準 ×（1 ＋ 0.15 × 稀有度序）——同一級裡最貴的（傳說）也不會超過上一級最便宜的
+    RANK_BASE: { C: 80, B: 160, A: 320, S: 640, SS: 1000, SSS: 1500 },
+    RAR_IDX: { common: 0, rare: 1, epic: 2, legendary: 3 },
+    rankOf(id) {
+      const t = LIST[id]; if (!t) return "C";
+      if (!this._names) {
+        const W = R.Data?.get?.("worlds") || {}, L = [];
+        for (const [code, w] of Object.entries(W)) if (w?.name && w.rank) L.push([w.name, w.rank]);
+        for (const k of Object.keys(R.DATA || {})) if (k.startsWith("transit.")) { const tr = R.DATA[k]; if (tr?.name) L.push([tr.name, ["C", "B", "A", "S", "SS", "SSS"][Math.max(0, Math.min(5, Math.floor(tr.ring || 1) - 1))]]); }
+        L.push(["劍與魔法的國度", "A"], ["冒險者協會", "B"], ["浮世瀧月坂", "S"], ["蒙德里安", "B"], ["鍛造", "A"]);
+        this._names = L.sort((x, y) => y[0].length - x[0].length);
+      }
+      const src = t.source || "";
+      if (t.custom || String(id).startsWith("cx_")) return String(id).includes("forge") ? "A" : "B";
+      const hit = this._names.find(([n]) => n && src.includes(n));
+      return hit ? hit[1] : ({ common: "C", rare: "B", epic: "A", legendary: "S" }[t.rarity] || "C");
+    },
+    worth(id) {
+      const t = LIST[id]; if (!t || t.test || t.sig || t.rarity === "signature") return 0;
+      return Math.round(this.RANK_BASE[this.rankOf(id)] * (1 + 0.15 * (this.RAR_IDX[t.rarity] || 0)));
+    },
     sellPrice(id) { const t = LIST[id]; if (!t || t.sig || t.test || t.rarity === "signature") return 0; return t.price ? Math.max(10, Math.round(t.price * 0.4)) : this.SELL[t.rarity] || 50; },
     // 寶物欄滿了的時候放進行囊（地圖、戰鬥頁面各自設定 overflow(id) → true＝放進去了）
     overflow: null,

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261229105427" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/miyahime.js": "20261229134409" });
 // 角色：彌華姬（卡池角色・若色組組長・毒）
 // 三代目若色組組長。男扮女裝隱藏自己是被肅清的初代組長長子的身分；唯一信任的是親手「培養」的人造人最高顧問・渡冥隱子（簡介是使用者寫的）
 // 中毒（這個角色帶進來的狀態）：每層每回合扣「姬的最大生命 × 1.2%」，最多 50 層；被中毒的單位在自己的回合開始時扣血，之後少 1 層
@@ -296,6 +296,7 @@
             for (const e of h.bb) { const f = Math.min(1, R.dist(e.x, e.y, dr.x1, dr.y1) / Math.max(1, R.dist(dr.x1, dr.y1, dr.x2, dr.y2))); hit(e, T1 + 0.15 + f * 0.7); }
             end = T1 + 1.0;
           }
+          R.Engravings?.fire(b, u, "advisor", { x: o.x, y: o.y, delay: T0, addPoison: (e, k, at) => addPoison(b, e, k, at) });      // 刻印（極簡水墨畫）
           if (!h.a.length && !h.bb.length) b.say("……毒霧裡沒有敵人");
           if (R.upHas(up, "loyal")) { b.emit({ type: "sfx", sound: SND.heal, delay: 0.2 }); b.heal(u, Math.max(1, Math.round(u.maxHp * this.heal)), "（效忠之心）"); }
           b.lockUntil = now() + end * 1000;
