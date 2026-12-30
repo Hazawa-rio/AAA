@@ -1,36 +1,65 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20261230215506" });
-// #RS12344 客房服務（A；使用者 12/30）：住戶、經理的外觀（使用者畫的圖：img/rs12344/guest.png、manager.png）、彈幕貼圖、戰鬥場地 rsHall
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20261230215638" });
+// #RS12344 客房服務（A；使用者 12/30）：住戶、經理的外觀（照使用者的設計用程式畫）、彈幕貼圖、戰鬥場地 rsHall
 //   數值、文字在 js/data/hotel.js；探索在 js/worlds/rs12344.js
 //   住戶彼此相食：戰鬥裡經理的回合開始時，會吃掉身邊的住戶回血
 (function () {
   const R = (window.RPG = window.RPG || {});
   const D = R.Data?.get?.("hotel") || {};
   const TAU = Math.PI * 2;
-  const IM = {};
-  const img = (k) => { if (!IM[k]) { IM[k] = new Image(); IM[k].src = `img/rs12344/${k}.png`; } return IM[k]; };
-
-  // 住戶：使用者畫的圖（黑色圓角方塊＋白色五角形的臉＋一把斧頭）；臉的中心放在單位的位置
-  //   圖還沒載入時：畫一個一樣的方塊
+  // 用程式照使用者的設計畫（使用者 12/30：直接用圖會有白邊）
+  //   臉：白色五角形（上面平、往下收成尖角），兩條橫的眼睛、一團嘴
+  function mask(c, x, y, s, now, tears, wob) {
+    const w = s * 0.62;
+    c.fillStyle = "#f6f4ee";
+    c.beginPath(); c.moveTo(x - w * 0.55, y - s); c.lineTo(x + w * 0.55, y - s); c.lineTo(x + w, y + s * 0.15); c.lineTo(x, y + s * 0.95); c.lineTo(x - w, y + s * 0.15); c.closePath(); c.fill();
+    const blink = wob && Math.sin(now / 700 + x) > 0.97 ? 0.3 : 1;
+    c.fillStyle = "#111";
+    for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(x + sx * w * 0.5, y - s * 0.25, w * 0.24, s * 0.09 * blink, 0, 0, TAU); c.fill(); }
+    c.beginPath(); c.ellipse(x, y + s * 0.3, w * 0.17, s * 0.1, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x - w * 0.03, y + s * 0.47, w * 0.12, s * 0.07, 0, 0, TAU); c.fill();
+    if (tears) { c.strokeStyle = "#111"; c.lineWidth = Math.max(1.5, s * 0.06); c.lineCap = "round"; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(x + sx * w * 0.55, y - s * 0.2); c.quadraticCurveTo(x + sx * w * 0.62, y + s * 0.1, x + sx * w * 0.5, y + s * 0.4); c.stroke(); } c.lineCap = "butt"; }
+  }
+  // 住戶：黑色圓角方塊＋白色的臉＋左手邊一把斧頭
   function guest(c, x, y, r, now, big, eating) {
-    const im = img("guest"), sh = eating ? Math.sin(now / 40) * 2 : 0;
+    const sh = eating ? Math.sin(now / 40) * 2 : 0, sway = Math.sin(now / 300 + x * 0.01) * 0.08;
+    x += sh;
     c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(x, y + r * 1.05, r * 1.1, r * 0.3, 0, 0, TAU); c.fill();
-    if (im.complete && im.naturalWidth) {
-      const w = r * 2.95, h = (w * im.naturalHeight) / im.naturalWidth;
-      c.drawImage(im, x - w * 0.655 + sh, y - h * 0.52, w, h);
-    } else {
-      c.fillStyle = "#111"; c.beginPath(); c.roundRect ? c.roundRect(x - r, y - r, r * 2, r * 2, r * 0.3) : c.rect(x - r, y - r, r * 2, r * 2); c.fill();
-      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x - r * 0.5, y - r); c.lineTo(x + r * 0.5, y - r); c.lineTo(x + r * 0.7, y + r * 0.2); c.lineTo(x, y + r); c.lineTo(x - r * 0.7, y + r * 0.2); c.closePath(); c.fill();
-    }
-    if (big) { c.fillStyle = "rgba(120,0,0,.55)"; c.beginPath(); c.ellipse(x + r * 0.1, y + r * 0.55, r * 0.35, r * 0.12, 0, 0, TAU); c.fill(); }      // 嘴邊的血
+    // 斧頭（柄斜斜地靠在身體左邊）
+    c.save(); c.translate(x - r * 1.05, y + r * 0.9); c.rotate(-0.18 + sway);
+    c.strokeStyle = "#111"; c.lineWidth = Math.max(2, r * 0.08); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * 2.1); c.stroke();
+    c.fillStyle = "#111"; c.beginPath(); c.moveTo(-r * 0.05, -r * 2.15); c.quadraticCurveTo(-r * 0.75, -r * 2.5, -r * 0.6, -r * 1.85); c.quadraticCurveTo(-r * 0.75, -r * 1.35, -r * 0.05, -r * 1.65); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(r * 0.02, -r * 2.1); c.lineTo(r * 0.35, -r * 2.25); c.lineTo(r * 0.35, -r * 1.6); c.lineTo(r * 0.02, -r * 1.75); c.fill();
+    c.restore();
+    // 身體
+    c.fillStyle = "#111"; c.strokeStyle = "#2a2a2a"; c.lineWidth = 2;
+    c.beginPath(); c.roundRect ? c.roundRect(x - r, y - r, r * 2, r * 2, r * 0.32) : c.rect(x - r, y - r, r * 2, r * 2); c.fill(); c.stroke();
+    c.save(); c.beginPath(); c.roundRect ? c.roundRect(x - r, y - r, r * 2, r * 2, r * 0.32) : c.rect(x - r, y - r, r * 2, r * 2); c.clip();
+    mask(c, x, y + r * 0.02, r * 1.02, now, false, true);
+    c.restore();
+    if (big) { c.fillStyle = "rgba(130,0,0,.75)"; c.beginPath(); c.ellipse(x - r * 0.05, y + r * 0.62, r * 0.28, r * 0.1, 0, 0, TAU); c.fill(); c.fillRect(x - r * 0.1, y + r * 0.62, r * 0.06, r * 0.25); }      // 嘴邊的血
+  }
+  // 經理：一大團黑色，正中間是哭著的臉（圓角方塊裡），身上嵌著好幾張被吞下去的住戶的臉（會抽動）
+  function blobPath(c, x, y, r, now) {
+    const P = [[-0.8, -1.55], [0.2, -1.6], [1.15, -1.45], [1.25, -1.15], [0.75, -0.95], [0.8, -0.2], [1.05, 0.5], [1.45, 1.05], [1.35, 1.45], [0, 1.5], [-1.35, 1.45], [-1.45, 1.0], [-0.95, 0.35], [-0.95, -0.5], [-1.05, -1.2]];
+    c.beginPath();
+    P.forEach(([px, py], i) => { const k = 1 + Math.sin(now / 420 + i * 1.7) * 0.025, X = x + px * r * k, Y = y + py * r * k; if (i === 0) c.moveTo(X, Y); else { const [qx, qy] = P[i - 1]; c.quadraticCurveTo(x + ((qx + px) / 2) * r * 1.08, y + ((qy + py) / 2) * r * 1.08, X, Y); } });
+    c.closePath();
   }
   function manager(c, x, y, r, now, p2) {
-    const im = img("manager"), br = 1 + Math.sin(now / 500) * 0.02;
-    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x, y + r * 1.1, r * 1.3, r * 0.35, 0, 0, TAU); c.fill();
-    if (im.complete && im.naturalWidth) {
-      const h = r * 3.1 * br, w = (h * im.naturalWidth) / im.naturalHeight;
-      c.drawImage(im, x - w * 0.5, y - h * 0.58, w, h);
-      if (p2) { c.fillStyle = `rgba(160,0,0,${0.15 + 0.1 * Math.sin(now / 120)})`; c.beginPath(); c.ellipse(x, y - r * 0.2, r * 1.3, r * 1.5, 0, 0, TAU); c.fill(); }
-    } else { c.fillStyle = "#0a0a0a"; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+    y -= r * 0.15;
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x, y + r * 1.5, r * 1.4, r * 0.3, 0, 0, TAU); c.fill();
+    c.fillStyle = "#0b0b0b"; blobPath(c, x, y, r, now); c.fill();
+    if (p2) { c.strokeStyle = `rgba(190,20,20,${0.55 + 0.3 * Math.sin(now / 120)})`; c.lineWidth = 4; c.stroke(); }      // 營業中：邊緣滲出紅色
+    // 被吞下去的臉（會抽動）
+    for (const [fx, fy, s, a] of [[-0.55, -1.15, 0.32, -0.3], [-0.75, 1.0, 0.36, 0.25], [0.65, 0.95, 0.34, -0.4], ...(p2 ? [[0.55, -1.2, 0.26, 0.5], [0.05, 1.05, 0.28, 0.1]] : [])]) {
+      const tw = Math.sin(now / 90 + fx * 9) > 0.8 ? 0.12 : 0;
+      c.save(); c.translate(x + fx * r, y + fy * r); c.rotate(a + tw);
+      mask(c, 0, 0, s * r, now, false, false); c.restore();
+    }
+    // 正中間的臉
+    const s = r * 0.62;
+    c.fillStyle = "#111"; c.strokeStyle = "#333"; c.lineWidth = 2;
+    c.beginPath(); c.roundRect ? c.roundRect(x - s, y - s, s * 2, s * 2, s * 0.25) : c.rect(x - s, y - s, s * 2, s * 2); c.fill(); c.stroke();
+    c.save(); c.beginPath(); c.roundRect ? c.roundRect(x - s, y - s, s * 2, s * 2, s * 0.25) : c.rect(x - s, y - s, s * 2, s * 2); c.clip(); mask(c, x, y, s * 1.02, now, true, true); c.restore();
   }
   const A = (R.EnemyArt = R.EnemyArt || {});
   A.rsGuest = (c, u, p, now) => guest(c, p.x, p.y, u.r || 28, now, false);
@@ -113,5 +142,5 @@
       },
     };
   }
-  R.Hotel = Object.assign(R.Hotel || {}, { guest, manager, img });
+  R.Hotel = Object.assign(R.Hotel || {}, { guest, manager, mask });
 })();

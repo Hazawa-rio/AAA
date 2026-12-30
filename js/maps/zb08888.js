@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/zb08888.js": "20261230215506" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/zb08888.js": "20261230215638" });
 // 地圖：#ZB08888 珍寶回收（過渡時空；使用者 12/29）
 //   一間堆滿各個時空雜物的當鋪：西邊是收購櫃台（賣寶物）、北邊是三選一的福袋架（低價買隨機寶物）、東邊是拍賣台（和電腦 NPC 競價）
 //   南邊是進來的門；西南角掛滿鑰匙的門：隨時可以直接隨機離開
