@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261231060948" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/craft.js": "20261231063325" });
 // 合成（使用者 12/28 提出、12/29 加入）：據點類過渡時空的商店多一個「合成」分頁——怪物的掉落物／寶物照配方合成寶物（刻印還不做）
 //   need：[道具 id, 數量]；"@寶物id"＝寶物（行囊裡的或寶物欄裡的都可以）。hub：只有那個據點能合成（不寫＝每個據點都可以）。gold：另外要付的金幣
 //   數值、配方都暫定。程式在 js/explore.js 的 openShop（合成分頁）
@@ -19,6 +19,7 @@ RPG.Data.add("craft", {
     { "id": "rSpiritLamp2", "out": "crSpiritLamp2", "need": [["joss", 3], ["lilyPetal", 2]], "gold": 50 },
     { "id": "rBronzeCrest", "out": "crBronzeCrest", "need": [["bronzeFeather", 3], ["cloudFluff", 2]], "gold": 50 },
     { "id": "rSutureCharm", "out": "crSutureCharm", "need": [["suture", 2], ["glowCap", 2], ["honeydew", 2]], "gold": 50 },
+    { "id": "rMjMirror", "out": "crMjMirror", "need": [["mjEye", 4], ["mjTooth", 2]], "gold": 80, "// ": "妙見物語（使用者 12/31：沒有刻印，做成配方寶物）" },
     { "id": "rAbyssMail", "out": "crAbyssMail", "need": [["fishScale", 4], ["anemoneJelly", 2]], "gold": 90 },
     { "id": "rOniCharm", "out": "crOniCharm", "need": [["ykOniHorn", 3], ["ykBeads", 2]], "gold": 40 },
     { "id": "rFoxLamp", "out": "crFoxLamp", "need": [["ykFoxFur", 3], ["ykEmber", 3]], "gold": 40 },

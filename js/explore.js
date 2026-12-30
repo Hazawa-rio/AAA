@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261231060948" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261231063325" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1998,7 +1998,7 @@
     $("#wxFace").textContent = CH.name[0];
     $("#wxFace").style.setProperty("--c", CH.color);
     $("#wxName").textContent = P.get()?.name || "旅人";
-    $("#wxWorld").textContent = `${W0.code} ${W0.name}・${CH.name}`;
+    $("#wxWorld").textContent = `${MAP.worldTitle?.() || `${W0.code} ${W0.name}`}・${CH.name}`;      // worldTitle：時空中途換名字（例如逸世奇旅其實是妙見物語）
     $("#wxHp").style.width = `${((SCARE ? mh - run.hp : run.hp) / mh) * 100}%`;
     $("#wxHp").parentElement.classList.toggle("scare", SCARE);
     $("#wxHpText").textContent = SCARE ? `驚嚇值 ${mh - run.hp} / ${mh}` : `生命 ${run.hp} / ${mh}`;
