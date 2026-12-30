@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261230073245" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261230090410" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -285,6 +285,13 @@ RPG.Data.add("worlds", {
     "summary": "大江山的鬼之館，地下的酒窖傳來雷一樣的笑聲。輸給人類的酒吞童子把自己關在酒窖裡喝了七天七夜——喝開了的妖王，比上一次更強。",
     "geography": ["南：酒窖的走道、看門的小鬼（隨機出口：酒窖的後門）", "東、西、北：三口供酒的大酒甕（打破才會打開酒窖深處的門）", "北：酒窖深處，妖王・酒吞童子"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#c8302a", "ready": true, "style": "yokai", "needNormed": "OE09900"
+  },
+  "SH23590": {
+    "code": "#SH23590",
+    "name": "打烊後的商場",
+    "summary": "一間看不到盡頭的家具賣場，已經打烊了。燈只亮一半，背景音樂還在放，展示間的假人站在沙發旁邊。店員是只會走直線、原地轉向的機器人，每隔一段時間會「清場」。沒有人會來救你——找到真正的出口，走出去。",
+    "geography": ["沒有盡頭的賣場：展示間、倉儲貨架、美食區、收銀台、中庭，走到哪生到哪", "沒有樓層圖；走道交叉口的指標大多是亂指的", "某個很遠的方向：員工通道（出口）"],
+    "rank": "A", "level": "建議 Lv 32～42（比同級難）", "color": "#c8c4b8", "ready": true
   },
   "PF04080": {
     "code": "#PF04080",

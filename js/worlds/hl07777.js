@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hl07777.js": "20261230073245" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/hl07777.js": "20261230090410" });
 // #HL07777 歡樂大王的樂透店（過渡時空；使用者 12/28）
 //   點歡樂大王（或樂透機）＝買樂透：一人一張（每個角色、每輪冒險一次），轉樂透機 → 掉出一顆球 → 開獎（R.BoardUI，theme lotto）
 //     安慰獎：驚喜箱（下次戰鬥自動打開）　小獎：獨有寶物／命運的出口券　大獎：通往高級時空的信物

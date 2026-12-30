@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261230073245" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261230090410" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -45,6 +45,7 @@ RPG.Data.add("bag.items", {
   "ykSoap": {"name": "澡堂的肥皂", "desc": "滑溜溜的肥皂。可以賣給商店。戰鬥中：丟到最近的敵人腳下，讓牠滑一跤（麻痺 1 回合）", "color": "#f4f0e8", "icon": "ore", "stack": 20, "sell": 10, "mat": true, "use": {"slow": 1}, "battle": true},
   "ppScrap": {"name": "紙屑", "desc": "從紙的城鎮的敵人身上掉下來的紙屑，有的一面印著字、一面是灰的。可以賣給商店", "color": "#e8e4d8", "icon": "ore", "stack": 20, "sell": 24, "mat": true},
   "mtScale": {"name": "信徒的鱗片", "desc": "從月之信徒的面紗底下掉下來的鱗片，在月光下會變色。可以賣給商店", "color": "#7ab8c8", "icon": "ore", "stack": 20, "sell": 26, "mat": true},
+  "slTag": {"name": "店員的名牌", "desc": "從店員（機器人）身上拆下來的名牌，上面的名字被磨掉了。可以賣給商店", "color": "#d8d8e0", "icon": "ore", "stack": 20, "sell": 30, "mat": true},
   "lsBadge": {"name": "元帥的徽章", "desc": "聖域裡人人胸前都別著的五角星徽章。背面刻著編號——每一個信徒都有編號。可以賣給商店", "color": "#c8a040", "icon": "ring", "stack": 20, "sell": 22, "mat": true},
   "lsGoldBar": {"name": "私藏金條", "desc": "藏在聖域寶盒裡的金條，蓋著元帥的徽章。信徒捐出來的金器，有一部分就變成了這個。可以拿來合成，也可以賣給商店", "color": "#f0c840", "icon": "ore", "stack": 20, "sell": 120, "mat": true},
   "lsGoldShard": {"name": "神座的黃金碎片", "desc": "從元帥的黃金聖像上剝下來的金子。很重，很亮，裡面是空的。可以賣給商店", "color": "#e8c050", "icon": "ore", "stack": 20, "sell": 90, "mat": true},
