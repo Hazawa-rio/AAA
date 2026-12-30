@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20261230094122" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30：liminal space、高難險境、逃脫為主）的數值、文字
 //   程式：js/maps/sh23590.js、js/worlds/sh23590.js（探索）、js/mall.js（戰鬥）
 //   孤立無援（多人也會被打散）、沒有營地；不能堵門，只能藏（賭不會被檢查到）；店員＝只會走直線、原地轉向的機器人；被抓到很難打，能撤退就撤退
@@ -7,6 +7,31 @@ RPG.Data.add("mall", {
   "chunk": 10, "cell": 100, "size": 16000, "exitDist": [5000, 6500],
   "sanity": { "max": 100, "drain": 5, "sweepDrain": 2, "drink": 25, "// ": "清醒度：每 drain 秒 −1（清場時每 sweepDrain 秒 −1）；飲料 +drink；歸零＝死" },
   "food": { "heal": 0.3, "// ": "現成的食物：回最大生命的 30%" },
+  "coin": { "min": 4, "max": 14, "// ": "地上撿得到的錢（一塊大約一半的機率有 1～2 枚）" },
+  "vend": {
+    "// ": "販賣機（使用者 12/30：要投幣）：每台照 seed 決定賣哪些（chance），n＝那台有幾個；treasure＝寶物（直接放進寶物欄）",
+    "items": [
+      { "id": "slCoffee", "name": "罐裝咖啡", "label": "咖", "color": "#6a4a2a", "price": 18, "n": 3, "chance": 1, "desc": "回清醒度（放進行囊，在商場裡喝）" },
+      { "id": "slEnergy", "name": "極限電流", "label": "電", "color": "#3ac8e8", "price": 30, "n": 2, "chance": 0.6, "desc": "45 秒內跑得比較快（放進行囊）" },
+      { "id": "slWater", "name": "高級礦泉水", "label": "水", "color": "#a8d8f0", "price": 160, "n": 1, "chance": 0.15, "treasure": true, "desc": "寶物" },
+      { "id": "slCocktail", "name": "一份調酒（不如桑恩）", "label": "酒", "color": "#e85a8a", "price": 220, "n": 1, "chance": 0.08, "treasure": true, "desc": "寶物" }
+    ],
+    "hello": "（螢幕亮著：「歡迎光臨」。投幣口旁邊貼著「本機不找零」。）",
+    "got": "喀咚。{name}掉了下來。",
+    "gotTreasure": "喀咚。{name}掉了下來——你把它收好了。",
+    "sold": "（那一格的燈熄了：售完。）",
+    "poor": "（錢不夠。投幣口把硬幣吐了出來。）",
+    "full": "（行囊滿了，拿不下。販賣機把錢吐了回來。）",
+    "fail": "（拿不下。）",
+    "empty": "（什麼都沒有賣。）"
+  },
+  "marks": {
+    "// ": "刻印擺在哪裡（只擺現在這個角色拿得到的那一個）：chance＝每一塊符合的地方擺出來的機率；撿起來再照 js/data/engravings.js 的 sources 擲一次",
+    "slPizza": { "variant": "pizza", "chance": 0.18, "where": "美食區" },
+    "slSpatula": { "variant": "spatula", "chance": 0.3, "where": "展示間的廚房" },
+    "slChips": { "variant": "chips", "chance": 0.12, "where": "倉儲貨架、收銀台" },
+    "slCart": { "variant": "cart", "chance": 0.25, "where": "收銀台旁邊" }
+  },
   "sweep": { "first": 150, "every": 180, "min": 90, "step": 15, "dur": 40, "warn": 8, "// ": "清場：第一次 first 秒後，之後每 every 秒（每次縮短 step，最短 min），一次 dur 秒；warn 秒前廣播" },
   "staff": { "n": 6, "sweepN": 10, "speed": 70, "sweepSpeed": 115, "sight": 380, "sweepSight": 540, "fov": 0.36, "turn": 0.7, "near": 500, "far": 2600, "// ": "店員（機器人）：附近維持 n 個（清場 sweepN 個）；速度；視線長度、半角（弧度）；原地轉向要 turn 秒" },
   "mannequin": { "speed": 95, "range": 1500, "hurt": 0.12, "sanity": 15, "// ": "假人：你看不到它（不在畫面裡）的時候才會動；碰到＝生命 −12%、清醒度 −15，然後它消失" },
@@ -37,6 +62,9 @@ RPG.Data.add("mall", {
     "seen": "店員停了下來，原地轉向你。",
     "food": "你吃了{name}。（生命 +{hp}）",
     "drink": "你喝了{name}。（清醒度 +{s}）",
+    "coin": "撿到 {n} 金幣。",
+    "markGot": "你撿起了「{name}」。——得到刻印「{name}」。",
+    "markMiss": "你撿起了「{name}」……仔細一看，只是個普通的東西。",
     "empty": "已經空了。",
     "mannequin": "你一轉頭，假人就在你身後。它的手指碰到了你的脖子。（生命 −{hp}、清醒度 −{s}）",
     "exit": "「員工專用」的門後面，是一條很普通的走廊。走廊盡頭，有風吹進來——是外面的風。",

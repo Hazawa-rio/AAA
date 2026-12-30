@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261230094122" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -1840,11 +1840,19 @@
   function goTo(p, then) { if (then?.type === "hook" && (then.reach || 0) > 36) then = { ...then, reach: Math.max(30, Math.round(then.reach * 0.45)) }; me.stride = dist(me.x, me.y, p.x, p.y); me.target = { x: p.x, y: p.y }; me.then = then || null; me.stuck = 0; me.path = MAP.indoor && !HOOK.fly?.(p.x, p.y, me.half) ? findPath(me, me.target) : null; }
   // 室內地圖：牆很多，用格子 A* 找路，再把路徑拉直
   const PG = 20;
-  let freeGrid = null;
+  let freeGrid = null, freeKey = "";
+  // MAP.pathWindow（使用者 12/30：打烊後的商場那種超大地圖）：只把起點、終點附近（外擴 pathWindow）的格子算進來，不整張地圖都算
   function findPath(a, b) {
-    const C = Math.ceil(MAP.w / PG), Rw = Math.ceil(MAP.h / PG);
-    if (!freeGrid) { freeGrid = new Uint8Array(C * Rw); for (let j = 0; j < Rw; j++) for (let i = 0; i < C; i++) freeGrid[j * C + i] = blocked(i * PG + PG / 2, j * PG + PG / 2, me.half) ? 0 : 1; }
-    const cell = (x, y) => [Math.max(0, Math.min(C - 1, Math.floor(x / PG))), Math.max(0, Math.min(Rw - 1, Math.floor(y / PG)))];
+    let OX = 0, OY = 0, C = Math.ceil(MAP.w / PG), Rw = Math.ceil(MAP.h / PG);
+    if (MAP.pathWindow) {
+      const W0 = MAP.pathWindow, SN = 500;
+      OX = Math.max(0, Math.floor((Math.min(a.x, b.x) - W0) / SN) * SN); OY = Math.max(0, Math.floor((Math.min(a.y, b.y) - W0) / SN) * SN);
+      const X1 = Math.min(MAP.w, Math.ceil((Math.max(a.x, b.x) + W0) / SN) * SN), Y1 = Math.min(MAP.h, Math.ceil((Math.max(a.y, b.y) + W0) / SN) * SN);
+      C = Math.ceil((X1 - OX) / PG); Rw = Math.ceil((Y1 - OY) / PG);
+      const key = `${OX},${OY},${C},${Rw}`; if (key !== freeKey) { freeGrid = null; freeKey = key; }
+    }
+    if (!freeGrid) { freeGrid = new Uint8Array(C * Rw); for (let j = 0; j < Rw; j++) for (let i = 0; i < C; i++) freeGrid[j * C + i] = blocked(OX + i * PG + PG / 2, OY + j * PG + PG / 2, me.half) ? 0 : 1; }
+    const cell = (x, y) => [Math.max(0, Math.min(C - 1, Math.floor((x - OX) / PG))), Math.max(0, Math.min(Rw - 1, Math.floor((y - OY) / PG)))];
     const nearFree = ([i, j]) => { if (freeGrid[j * C + i]) return [i, j]; for (let r = 1; r < 12; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const x = i + di, y = j + dj; if (x >= 0 && y >= 0 && x < C && y < Rw && freeGrid[y * C + x]) return [x, y]; } return [i, j]; };
     const sight = (p, q) => { const d = dist(p.x, p.y, q.x, q.y), n = Math.ceil(d / 8); for (let k = 1; k <= n; k++) if (blocked(p.x + ((q.x - p.x) * k) / n, p.y + ((q.y - p.y) * k) / n, me.half)) return false; return true; };
     if (sight(a, b)) return null;
@@ -1872,7 +1880,7 @@
       }
     }
     if (!found) return null;
-    const pts = []; for (let k = G; k !== -1 && k !== S; k = from[k]) pts.push({ x: (k % C) * PG + PG / 2, y: Math.floor(k / C) * PG + PG / 2 });
+    const pts = []; for (let k = G; k !== -1 && k !== S; k = from[k]) pts.push({ x: OX + (k % C) * PG + PG / 2, y: OY + Math.floor(k / C) * PG + PG / 2 });
     pts.reverse(); pts.push({ x: b.x, y: b.y });
     // 拉直：能直接看到的點就跳過中間
     const out = []; let cur = { x: a.x, y: a.y }, idx = 0;
@@ -2029,7 +2037,7 @@
   let API = null;
   API = {
     R, MAP, trip, run, me, CH, BAG, CM, save, heal, maxHp, toast, say, bark, dlg, dlgSeq, afterClose, openPanel, closePanel, goTo, dist, esc, renderHud, panel,
-    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, shortStep: () => !!me.target && (me.stride ?? 999) <= SNEAK_STEP, SNEAK_STEP, mouse: () => mouse, wolfIcon, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; }, enemies, battle,
+    ctx: () => ctx, text, rr, marker, inRect, blocked, sfx, isMuted: () => muted, pauseBgm: () => { bgmHold = true; bgm?.pause(); }, resumeBgm: () => { bgmHold = false; startBgm(); }, isBusy: () => busy, shortStep: () => !!me.target && (me.stride ?? 999) <= SNEAK_STEP, SNEAK_STEP, mouse: () => mouse, wolfIcon, hop: () => { me.hop = performance.now(); }, moving: () => !!me.target, lucky: () => Date.now() < (run.luckUntil || 0), ambushBattle, changeScene, openPortal, questBattle, go, base, hasFlag, setFlag, talk, unstick, setBusy: (v) => { busy = v; }, fx, $, resetPaths: () => { freeGrid = null; freeKey = ""; }, enemies, battle,
   };
   if (R.WorldHooks?.[trip.world]) try { HOOK = R.WorldHooks[trip.world](API) || {}; } catch (e) { console.error(e); showError(`時空程式（${trip.world}${trip.scene ? "/" + trip.scene : ""}）：${e?.message || e}`); HOOK = {}; }
   // 委託以外的探索（js/wander.js）：每一趟隨機挑幾個事件，在隨機的時間、隨機的地點冒出來

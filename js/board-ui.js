@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/board-ui.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/board-ui.js": "20261230094122" });
 // 布告欄／終端機介面（使用者 12/27：懸賞欄、任務欄、查詢終端、賭桌不要用對話框，另做 UI）
 //   R.BoardUI.open(api, { title, theme, who, text, body, foot, cls })
 //     theme：cork（時空驛站的軟木布告欄）、yong（休息站・永® 的白色面板）、term（查詢終端的螢幕）、felt（賭桌）
@@ -6,7 +6,7 @@
 //   開著的時候 #wxPanel 會加上 bd-ui、bd-<theme>，關掉時拿掉
 (function () {
   const R = (window.RPG = window.RPG || {});
-  const THEMES = ["cork", "yong", "term", "felt", "lotto", "noh", "pawn", "scroll", "pulpit", "tide"];      // tide：退潮後的城市的祭壇      // scroll：領袖聖域的抄經台、pulpit：領袖聖域的講壇（使用者 12/30）      // pawn：珍寶回收的當鋪（使用者 12/29）      // noh：能舞台（使用者 12/29 太多的面具）
+  const THEMES = ["cork", "yong", "term", "felt", "lotto", "noh", "pawn", "scroll", "pulpit", "tide", "vend"];      // vend：打烊後的商場的販賣機（使用者 12/30）      // tide：退潮後的城市的祭壇      // scroll：領袖聖域的抄經台、pulpit：領袖聖域的講壇（使用者 12/30）      // pawn：珍寶回收的當鋪（使用者 12/29）      // noh：能舞台（使用者 12/29 太多的面具）
   R.BoardUI = {
     open(api, o) {
       const esc = api.esc;

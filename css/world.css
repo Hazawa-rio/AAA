@@ -435,4 +435,4 @@ body.world-page #fit { margin: 0 auto; }
 .ls-hud .ls-order small { display: block; font-size: 12px; font-weight: 700; color: #6a4a10; }
 .ls-hud .ls-flash { background: rgba(120,20,20,.85); color: #fff; border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 800; }
 @media (max-width: 700px) { .ls-hud .ls-row { font-size: 11px; flex-wrap: wrap; justify-content: center; white-space: normal; } .ls-hud .ls-bar { width: 70px; } }
-/* build */ :root { --build-css-world-css: "20261230090410"; }
+/* build */ :root { --build-css-world-css: "20261230094122"; }

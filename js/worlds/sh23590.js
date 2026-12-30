@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20261230094122" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -75,6 +75,14 @@
         for (let i = 2; i < N; i++) { set(i, 2, "W"); set(i, N - 1, "W"); }
         P("exit", 5, 5);
       }
+      // 撿得到的錢（使用者 12/30：販賣機要投幣，錢可以撿）
+      for (let k = 0, n = r() < 0.55 ? 1 + Math.floor(r() * 2) : 0; k < n; k++) { const x = 2 + Math.floor(r() * 8), y = 2 + Math.floor(r() * 8); if (g[y][x] === "." || g[y][x] === ",") P("coin", x, y, { gold: (DD.coin?.min ?? 4) + Math.floor(r() * ((DD.coin?.max ?? 14) - (DD.coin?.min ?? 4) + 1)) }); }
+      // 刻印（只擺現在這個角色拿得到的那一個；使用者 12/30）
+      const M0 = DD.marks || {}, put = (id, x, y) => { if (wantMark(id) && g[y][x] !== "W") P("mark", x, y, { mark: id, variant: M0[id]?.variant }); };
+      if (type === "food" && r() < (M0.slPizza?.chance ?? 0.18)) put("slPizza", 7, 6);
+      if (type === "show" && C0room(props) === "廚房" && r() < (M0.slSpatula?.chance ?? 0.3)) put("slSpatula", 3, 6);
+      if ((type === "ware" || type === "check") && r() < (M0.slChips?.chance ?? 0.12)) { const y = type === "ware" ? 4 : 5; put("slChips", 8, y); }
+      if (type === "check" && r() < (M0.slCart?.chance ?? 0.25)) put("slCart", 9, 6);
       // 走道交叉口的指標（大部分亂指；少數是綠色的緊急出口標示，指的是真的方向）
       const sx = cx * CH + 100, sy = cy * CH + 100, green = !isExit && r() < (DD.clue?.greenSign ?? 0.06);
       props.sign = { x: sx, y: sy, green, ang: green ? Math.atan2(MAP.exit.y - sy, MAP.exit.x - sx) : Math.floor(r() * 8) * (Math.PI / 4) };
@@ -91,6 +99,10 @@
       return C.g[ly][lx];
     }
     const solidAt = (x, y) => SOLID.has(cellAt(x, y));
+    function C0room(props) { return props.room; }
+    // 刻印能不能擺：現在這個角色的、還拿得到的
+    const markOk = {};
+    function wantMark(id) { if (markOk[id] == null) { const e = R.Engravings?.get(id); markOk[id] = !!(e && e.char === api.CH.id && R.Engravings.can(api.CH, R.Progress.load(api.CH.id), id).ok); } return markOk[id]; }
     const boxHit = (x, y, h) => [[-h, -h], [h, -h], [-h, h], [h, h]].some(([dx, dy]) => solidAt(x + dx, y + dy));
     function nearProps(x, y, rad) {
       const out = [], [cx, cy] = chunkOf(x, y), k = Math.ceil(rad / CH);
@@ -234,12 +246,51 @@
       api.toast((T.hideIn || "").replace("{spot}", K.name || "").replace("{p}", Math.round((K.check ?? 0.3) * (near ? DD.hide?.recent ?? 0.4 : 1) * 100)));
     }
     function unhide() { if (!hidden) return; const K = DD.hide?.kinds?.[hidden.spot] || {}; me.x = hidden.from.x; me.y = hidden.from.y; hidden = null; api.toast((T.hideOut || "").replace("{spot}", K.name || "")); }
+    // ===== 販賣機（使用者 12/30：要投幣）=====
+    const V = DD.vend || {};
+    function stock(p) {
+      const h = [...p.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, q.seed >>> 0), rr = ML.rng(h), out = [];
+      for (const it of V.items || []) if (rr() < (it.chance ?? 1)) out.push(it);
+      return out;
+    }
+    function vend(p, msg) {
+      const bought = ((q.vend = q.vend || {})[p.id] = q.vend[p.id] || {});
+      const L = stock(p), esc2 = api.esc;
+      const card = (it) => {
+        const left = (it.n ?? 1) - (bought[it.id] || 0), info = api.BAG.get(it.id) || R.Items?.get?.(it.id) || {}, nm = it.name || info.name || it.id;
+        return `<div class="vd-slot ${left <= 0 ? "sold" : ""}"><div class="vd-can" style="background:${esc2(it.color || "#888")}"><span>${esc2(it.label || nm[0])}</span></div><b>${esc2(nm)}</b><small>${esc2(it.desc || "")}</small>
+          <button type="button" class="vd-buy" data-act="slVend:${esc2(p.id)}:${esc2(it.id)}" ${left <= 0 || run.gold < it.price ? "disabled" : ""}>${left <= 0 ? "售完" : `投 ${it.price} 金幣`}</button></div>`;
+      };
+      R.BoardUI.open(api, { title: "販賣機", theme: "vend", who: { name: "販賣機", face: "販", color: "#c84a3a" }, text: esc2(msg || V.hello || ""),
+        body: `<div class="vd-grid">${L.map(card).join("") || `<p>${esc2(V.empty || "")}</p>`}</div>`, foot: `<span class="vd-coin">你身上有 <b>${run.gold}</b> 金幣</span><button type="button" class="ghost" data-close>離開</button>` });
+    }
+    function buy(pid, iid) {
+      const p = nearProps(me.x, me.y, 400).find((o) => o.id === pid); if (!p) return;
+      const it = (V.items || []).find((x) => x.id === iid), bought = ((q.vend = q.vend || {})[pid] = q.vend[pid] || {});
+      if (!it || (bought[iid] || 0) >= (it.n ?? 1)) return vend(p, V.sold);
+      if (run.gold < it.price) return vend(p, V.poor);
+      run.gold -= it.price; bought[iid] = (bought[iid] || 0) + 1;
+      let msg;
+      if (it.treasure) { const g = R.Items?.give?.(api.CH.id, iid); msg = g?.ok ? (V.gotTreasure || "").replace("{name}", it.name) + (g.stashed ? "（寶物欄滿了，放進了行囊）" : "") : g?.text || V.fail; }
+      else if (api.BAG.add(run.items, iid, 1)) msg = (V.got || "").replace("{name}", it.name);
+      else { run.gold += it.price; bought[iid]--; msg = V.full; }
+      api.sfx?.("sounds/slime-move.mp3"); save(); api.renderHud?.(); vend(p, msg);
+    }
     function take(p) {
+      if (p.kind === "drink") return vend(p);
+      if (p.kind === "mark") {
+        if (used.has(p.id)) return;
+        used.add(p.id); q.used[p.id] = 1; save();
+        const mk = R.Engravings?.trigger?.(api.CH.id, "slFind", { world: ID, variant: p.variant });
+        markOk[p.mark] = null;
+        const nm = R.Engravings?.get(p.mark)?.name || "";
+        return api.dlg(nm, who(nm, "印", "#c8a040"), esc(mk ? (T.markGot || "").replace("{name}", mk.name) : (T.markMiss || "").replace("{name}", nm)), "", "", true);
+      }
       if (used.has(p.id)) return api.toast(T.empty || "");
       used.add(p.id); q.used[p.id] = 1;
       const pick = (a) => a[Math.abs([...p.id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7)) % a.length];
       if (p.kind === "food") { const hp = Math.round(api.maxHp() * (DD.food?.heal ?? 0.3)); run.hp = Math.min(api.maxHp(), run.hp + hp); api.toast((T.food || "").replace("{name}", pick(DD.foods)).replace("{hp}", hp)); }
-      else { const s0 = DD.sanity?.drink ?? 25; q.sanity = Math.min(DD.sanity?.max ?? 100, q.sanity + s0); api.toast((T.drink || "").replace("{name}", pick(DD.drinks)).replace("{s}", s0)); }
+      else if (p.kind === "coin") { run.gold += p.gold; api.sfx?.("sounds/guan-chime.mp3"); api.toast((T.coin || "").replace("{n}", p.gold)); }
       save(); api.renderHud?.();
     }
     function exitDoor() {
@@ -322,7 +373,9 @@
       // 道具：食物、飲料（販賣機）、字條、出口
       for (const p of nearProps(me.x, me.y, 1400)) {
         if (p.kind === "food" && !used.has(p.id)) { c.fillStyle = "#f4e0b0"; c.beginPath(); c.ellipse(p.x, p.y, 18, 12, 0, 0, TAU); c.fill(); c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#c84a3a"; c.beginPath(); c.arc(p.x - 4, p.y - 2, 5, 0, TAU); c.fill(); if (dist(me.x, me.y, p.x, p.y) < 240) api.text("食物", p.x, p.y - 20, "#f4e8c0", 11, 800); }
-        if (p.kind === "drink" && !used.has(p.id) && dist(me.x, me.y, p.x, p.y) < 260) api.text("販賣機（飲料）", p.x, p.y - 56, "#f4e8c0", 11, 800);
+        if (p.kind === "drink" && dist(me.x, me.y, p.x, p.y) < 260) api.text("販賣機（要投幣）", p.x, p.y - 56, "#f4e8c0", 11, 800);
+        if (p.kind === "coin" && !used.has(p.id)) { const bob = Math.sin(now / 300 + p.x) * 2; c.fillStyle = "#e8c040"; c.strokeStyle = "#8a6a10"; c.lineWidth = 2; c.beginPath(); c.ellipse(p.x, p.y + bob, 9, 7, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "#8a6a10"; c.fillRect(p.x - 1, p.y - 4 + bob, 2, 8); }
+        if (p.kind === "mark" && !used.has(p.id)) { markArt(c, p, now); if (dist(me.x, me.y, p.x, p.y) < 260) api.text(R.Engravings?.get(p.mark)?.name || "", p.x, p.y - 34, "#f4d890", 12, 900); }
         if (p.kind === "note" && !used.has(p.id + "r")) { c.fillStyle = "#fbfbf0"; c.save(); c.translate(p.x, p.y); c.rotate(0.3); c.fillRect(-12, -9, 24, 18); c.restore(); if (dist(me.x, me.y, p.x, p.y) < 240) api.text(p.note.kind, p.x, p.y - 18, "#f4e8c0", 11, 800); }
         if (p.kind === "hide" && dist(me.x, me.y, p.x, p.y) < 200 && !hidden) api.text(`躲進${DD.hide?.kinds?.[p.spot]?.name || ""}`, p.x, p.y - 44, "#c8e8ff", 11, 800);
         if (p.kind === "exit") { c.fillStyle = "#3a4a3a"; c.fillRect(p.x - 70, p.y - 90, 140, 120); c.fillStyle = "#1a8a3a"; c.fillRect(p.x - 50, p.y - 120, 100, 26); c.fillStyle = "#fff"; c.font = "900 13px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("員工專用", p.x, p.y - 107); c.fillStyle = "#c8d8c8"; c.fillRect(p.x - 6, p.y - 30, 12, 12); }
@@ -331,6 +384,16 @@
       for (const p of nearProps(me.x, me.y, 1600)) if (p.kind === "mann" && !used.has(p.id)) { const m = manns.get(p.id) || p; mannArt(c, m.x, m.y); }
       // 店員
       for (const s of staffs) staffArt(c, s, now);
+    }
+    // 刻印的東西：披薩盒、鍋鏟、洋芋片、購物車（地上閃一下）
+    function markArt(c, p, now) {
+      const x = p.x, y = p.y, glow = 0.4 + 0.4 * Math.sin(now / 250);
+      c.strokeStyle = `rgba(255,220,120,${glow})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 30, 0, TAU); c.stroke();
+      if (p.mark === "slPizza") { c.fillStyle = "#f4f0e0"; c.fillRect(x - 22, y - 16, 44, 32); c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; c.strokeRect(x - 22, y - 16, 44, 32); c.fillStyle = "#c8302a"; c.font = "900 10px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("PIZZA", x, y); }
+      else if (p.mark === "slSpatula") { c.fillStyle = "#3a2a1a"; c.fillRect(x - 3, y - 2, 6, 24); c.fillStyle = "#c8ccd4"; c.strokeStyle = "#6a707a"; c.lineWidth = 2; c.fillRect(x - 12, y - 22, 24, 20); c.strokeRect(x - 12, y - 22, 24, 20); }
+      else if (p.mark === "slChips") { c.fillStyle = "#e8402a"; c.strokeStyle = "#7a1a10"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 14, y - 18); c.lineTo(x + 14, y - 18); c.lineTo(x + 11, y + 18); c.lineTo(x - 11, y + 18); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#f4d060"; c.beginPath(); c.ellipse(x, y - 2, 7, 5, 0, 0, TAU); c.fill(); }
+      else if (p.mark === "slCart" && R.Engravings?.cartArt) R.Engravings.cartArt(c, x, y - 6, 0, 0.8);
+      else if (p.mark === "slCart") { c.strokeStyle = "#c8ccd4"; c.lineWidth = 3; c.strokeRect(x - 24, y - 14, 48, 26); }
     }
     function mannArt(c, x, y) {
       c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(x, y + 22, 18, 6, 0, 0, TAU); c.fill();
@@ -368,6 +431,11 @@
     return {
       drawFloor, draw, drawTop, update,
       blocked(x, y, h) { if (hidden) return true; return boxHit(x, y, h); },
+      useItem(id, it) {
+        if (id !== "slCoffee") return false;
+        const s0 = it.use?.sanity ?? 30; q.sanity = Math.min(DD.sanity?.max ?? 100, q.sanity + s0); api.BAG.remove(run.items, id, 1); save(); hud();
+        api.toast((T.drink || "").replace("{name}", it.name).replace("{s}", s0)); return true;
+      },
       miniOverride(m) { m.fillStyle = "#1a1a1e"; m.fillRect(0, 0, m.canvas.width, m.canvas.height); m.fillStyle = "#8a8a92"; m.font = "900 12px 'Noto Sans TC', sans-serif"; m.textAlign = "center"; m.textBaseline = "middle"; m.fillText(T.mini || "", m.canvas.width / 2, m.canvas.height / 2); return true; },
       click(p) {
         if (hidden) { if (dist(p.x, p.y, hidden.x, hidden.y) < 80) unhide(); return true; }
@@ -375,13 +443,14 @@
           if (dist(p.x, p.y, o.x, o.y) > 60) continue;
           const reach = (fn) => { const st = [[0, 70], [0, -70], [70, 0], [-70, 0], [0, 0]].map(([dx, dy]) => ({ x: o.x + dx, y: o.y + dy })).find((s0) => !boxHit(s0.x, s0.y, me.half || 16)) || { x: o.x, y: o.y }; api.goTo(st, { type: "hook", reach: 40, fn }); return true; };
           if (o.kind === "hide") return reach(() => hide(o));
-          if (o.kind === "food" || o.kind === "drink") return reach(() => take(o));
+          if (o.kind === "food" || o.kind === "drink" || o.kind === "coin" || (o.kind === "mark" && !used.has(o.id))) return reach(() => take(o));
           if (o.kind === "note") return reach(() => api.dlg(o.note.kind, who(o.note.kind, "紙", "#8a8478"), esc(o.note.t), "", "", true));
           if (o.kind === "exit") return reach(exitDoor);
         }
         return false;
       },
       act(a) {
+        if (typeof a === "string" && a.startsWith("slVend:")) { const rest = a.slice(7), k = rest.lastIndexOf(":"); buy(rest.slice(0, k), rest.slice(k + 1)); return true; }
         if (a === "slExit") { q.won = true; door(); save(); api.renderHud?.(); hud(); api.closePanel?.(); setTimeout(() => api.dlg("打烊後的商場", who("……", "　", "#3a3a4a"), esc(T.exitDone || ""), "", "", true), 200); return true; }
         return false;
       },

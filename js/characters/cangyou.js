@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/cangyou.js": "20261230094122" });
 // 角色：蒼幽（神秘的少年，似乎來自某個水族館，和幽靈一樣的魚兒作伴）
 // 魔力角色。方塊比較小（和霍夫曼相反）：身體的判定也比較小，比較難被打中
 // 被動「安慰劑」：泡泡被魚群吃掉時，自己少量回血
@@ -442,6 +442,7 @@
               const pw = P.fish.reduce((a, f) => a + [1, 1.6, 2.4, 3.4][f.stage || 0], 0);      // 魚的階段越高，遊行越痛
               b.damage(u, e, sk.base * (1 + 0.35 * pw), 1, `（靜謐遊行・魚群 ${P.fish.length} 隻，階段加成 ${pw.toFixed(1)}）`);
               b.emit({ type: "fishRam", x: e.x, y: e.y });
+              R.Engravings?.fire(b, u, "mantaHit", { e, a: P.a });      // 刻印（手推購物車）
             }
             if (P.left <= 0 || P.x < 10 || P.x > W - 10 || P.y < 10 || P.y > Hh - 10) return end();
             b.emit();
@@ -476,8 +477,9 @@
           b.say(`${u.name}「蝠鱝夫人」！`);
           b.bark(u, "ult");
           b.emit({ type: "sfx", sound: SND.whale });
-          b.emit({ type: "manta", x1: u.x, y1: u.y, x2: p.x2, y2: p.y2 });
+          b.emit({ type: "manta", x1: u.x, y1: u.y, x2: p.x2, y2: p.y2, cart: !!R.markHas(u, "slCart") });
           for (const e of hits) if (e.alive) b.damage(u, e, this.base, 1, "（蝠鱝撞擊）");
+          R.Engravings?.fire(b, u, "manta", { hits, dx: p.d.dx, dy: p.d.dy });      // 刻印（手推購物車：擊退）
           const n = this.spray, list = [];
           for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + p.d.ang; list.push({ x: p.x2, y: p.y2, dx: Math.cos(a), dy: Math.sin(a), len: this.sprayLen * (0.7 + 0.3 * ((i * 53) % 10) / 10) }); }
           setTimeout(() => b.emit({ type: "sfx", sound: this.sound }), 600);
@@ -530,6 +532,7 @@
         case "manta": {
           const q = Math.min(1, k / 0.85), x = ev.x1 + (ev.x2 - ev.x1) * q, y = ev.y1 + (ev.y2 - ev.y1) * q, a = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1);
           ctx.globalAlpha = q >= 1 ? 1 - (k - 0.85) / 0.15 : 0.85;
+          if (ev.cart && R.Engravings?.cartArt) R.Engravings.cartArt(ctx, x, y + 34, a, 1.15);      // 刻印「手推購物車」：坐在購物車上
           drawManta(ctx, x, y, a, t);
           break;
         }
@@ -574,6 +577,8 @@
       const P = C._parade;
       if (P) {
         for (const q of P.trail) { ctx.globalAlpha = Math.max(0, 1 - (t - q.t) / 1400) * 0.8; drawBubble(ctx, q.x, q.y - (t - q.t) / 40, q.r, t); }
+        const cartOn = R.markHas(u, "slCart") && R.Engravings?.cartArt;      // 刻印「手推購物車」：蝠鱝夫人和遊行的魚都坐在購物車上
+        if (cartOn) { R.Engravings.cartArt(ctx, P.x, P.y + 34, P.a, 1.15); for (const f of P.fish) if (f.alive) { const fp = H.pos ? H.pos(f) : f; R.Engravings.cartArt(ctx, fp.x, fp.y + 14, P.a, 0.7, true); } }
         ctx.globalAlpha = 0.95; drawManta(ctx, P.x, P.y, P.a, t); ctx.globalAlpha = 1;
         H.label(`遊行中・魚群 ${P.fish.length}`, P.x, P.y - 74, "#1f3a8a", 12);
       }

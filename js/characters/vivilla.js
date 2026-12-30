@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/vivilla.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/vivilla.js": "20261230094122" });
 // 角色：薇薇拉（輔助，第一個使用魔力的角色）
 // 技能格式同 firsler.js：status / predict / use；status 可以回傳 mp（魔力消耗，由 battle 扣）
 // 蘑菇丟出去之後要過一下才爆炸（飛行＋引信），所以爆炸是非同步結算
@@ -278,6 +278,7 @@
           if (list.length >= this.maxTraps) b.zones = b.zones.filter((z) => z !== list[0]);
           b.zones.push({ id: "trap" + Math.random().toString(36).slice(2, 7), type: "trap", owner: u, x: arg.x, y: arg.y, r: s.trigger, blast: s.blast, turnsLeft: this.turns, farm: false });
           C.checkTraps(b);                  // 範圍內已經有敵人：立刻爆炸
+          R.Engravings?.fire(b, u, "shroomRun", { from, to });      // 刻印（經典美式披薩）
         },
       },
 

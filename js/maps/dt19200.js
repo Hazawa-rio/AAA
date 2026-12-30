@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dt19200.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/dt19200.js": "20261230094122" });
 // 地圖：#DT19200 百鬼夜行的帝都（日式妖怪・B；使用者 12/28 選的第一批）
 //   大正的帝都，入夜後街上只剩瓦斯燈和妖怪。一條繞著兩個街區的大路＝百鬼夜行的路線（route）；
 //   西南角的稻荷神社前有狐面屋：拿到狐面，就能混進隊伍（正規化＝跟著隊伍走完全程，不被見越入道識破；玩法在 js/worlds/dt19200.js）

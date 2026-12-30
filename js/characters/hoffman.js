@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/characters/hoffman.js": "20261230094122" });
 // 角色：霍夫曼（怪鼠機關屋的主人）
 // 被動「時間壓縮」：回合結束時消耗所有剩下的行動點存起來（最多 5）；滿了也照樣消耗
 // 大招「壓縮加速機」：把存起來的行動點換回來，展開齒輪領域，普攻變成在領域裡直線來回撞擊
@@ -313,18 +313,44 @@
         status(b, u) {
           if (u.charge < this.charge) return { ready: false, cost: this.ap, label: this.name, note: `${u.charge}/${this.charge}`, reason: `還要 ${this.charge - u.charge} 回合才能使用` };
           if (domainOf(b, u)) return { ready: false, cost: this.ap, label: this.name, note: "領域中", reason: "領域已經展開了" };
-          return { ready: true, cost: this.ap, label: this.name, note: `+${u.state.stored || 0} ★`, aim: { type: "none" } };
+          return { ready: true, cost: this.ap, label: this.name, note: `+${u.state.stored || 0} ★`, aim: R.markHas(u, "slWheel") ? { type: "point", range: R.Engravings.num("slWheel", "dash", 360), free: true } : { type: "none" } };
         },
-        predict() { return []; },
+        // 刻印「直行衝鋒的輪子」：先朝點的方向直線衝鋒（dash：碰到掩體就停），撞到的敵人受傷，再在終點展開領域
+        wheelEnd(b, u, arg) {
+          if (!R.markHas(u, "slWheel") || !arg || !Number.isFinite(arg.x)) return null;
+          const L = R.dist(u.x, u.y, arg.x, arg.y); if (L < 8) return null;
+          const D = Math.min(L, R.Engravings.num("slWheel", "dash", 360)), to = { x: u.x + ((arg.x - u.x) / L) * D, y: u.y + ((arg.y - u.y) / L) * D };
+          return b.travel(u, u, to, "dash");
+        },
+        // 撞到的敵人：沿著衝鋒的直線（碰到掩體為止；敵人擋路時霍夫曼停在牠前面，但牠一樣被撞到）
+        wheelHits(b, u, end, arg) {
+          if (!end) return [];
+          const w = R.Engravings.num("slWheel", "width", 70), L = R.dist(u.x, u.y, arg.x, arg.y) || 1, D = Math.min(L, R.Engravings.num("slWheel", "dash", 360));
+          const far = b.clipLine(u, { x: u.x + ((arg.x - u.x) / L) * D, y: u.y + ((arg.y - u.y) / L) * D });
+          return b.enemies().filter((e) => e.alive && R.geo.pointSeg(e.x, e.y, u.x, u.y, far.x, far.y) <= w / 2 + e.r);
+        },
+        predict(b, u, arg) { return this.wheelHits(b, u, this.wheelEnd(b, u, arg), arg); },
         pulls(b, u) { const r = this.rad(u); return upg(u).w1 === "suppress" ? b.enemies().filter((e) => { const d = R.dist(e.x, e.y, u.x, u.y); return d > r - e.r && d <= r + this.pullRange && !e.def.immovable; }) : []; },
-        preview(b, u) {
+        preview(b, u, arg) {
+          const end = this.wheelEnd(b, u, arg), c = end || u;
           const r = this.rad(u), sup = upg(u).w1 === "suppress";
-          const shapes = [{ shape: "circle", x: u.x, y: u.y, radius: r, color: "#2f6fd6" }];
-          if (sup) shapes.push({ shape: "circle", x: u.x, y: u.y, radius: r + this.pullRange, color: "#7fa8e8" });
-          return { shapes, hits: sup ? b.enemies().filter((e) => R.dist(e.x, e.y, u.x, u.y) <= r + this.pullRange + e.r) : [], note: `加回 ${u.state.stored || 0} 點行動點${sup ? `・下砸傷害隨行動點增加` : ""}`, nx: u.x, ny: u.y - 50 };
+          const shapes = [{ shape: "circle", x: c.x, y: c.y, radius: r, color: "#2f6fd6" }];
+          if (end) shapes.unshift({ shape: "line", x1: u.x, y1: u.y, x2: end.x, y2: end.y, width: R.Engravings.num("slWheel", "width", 70) });
+          if (sup) shapes.push({ shape: "circle", x: c.x, y: c.y, radius: r + this.pullRange, color: "#7fa8e8" });
+          const hits = [...new Set([...this.wheelHits(b, u, end, arg), ...(sup ? b.enemies().filter((e) => R.dist(e.x, e.y, c.x, c.y) <= r + this.pullRange + e.r) : [])])];
+          return { shapes, hits, note: `${end ? "直行衝鋒・" : ""}加回 ${u.state.stored || 0} 點行動點${sup ? `・下砸傷害隨行動點增加` : ""}`, nx: c.x, ny: c.y - 50 };
         },
-        areaCenter(b, u) { return { x: u.x, y: u.y }; },
-        use(b, u) {
+        areaCenter(b, u, arg) { const end = this.wheelEnd(b, u, arg); return end ? { x: end.x, y: end.y } : { x: u.x, y: u.y }; },
+        use(b, u, arg) {
+          const end = this.wheelEnd(b, u, arg);
+          if (end) {
+            const hits = this.wheelHits(b, u, end, arg), from = { x: u.x, y: u.y };
+            b.say(`${u.name} 踩著直行衝鋒的輪子衝了出去！`);
+            b.emit({ type: "sfx", sound: "sounds/hoffman-jet.mp3" });
+            b.emit({ type: "afterimage", from, to: { x: end.x, y: end.y } });
+            u.facing = Math.atan2(end.y - u.y, end.x - u.x); u.x = end.x; u.y = end.y;
+            for (const e of hits) if (e.alive) R.Engravings.hit(b, u, "slWheel", e);
+          }
           u.charge = 0;
           const gain = u.state.stored || 0;
           u.state.stored = 0;

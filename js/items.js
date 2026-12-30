@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/items.js": "20261230094122" });
 // 寶物：玩家有 6 格寶物欄，放在欄裡的寶物都會生效
 // 寶物存在角色的成長資料裡（R.Progress），戰鬥開始時帶進場
 (function () {
@@ -37,6 +37,16 @@
     lotCrown: { stats: {}, onPerfect(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("歡樂大王的小王冠閃了一下——行動點 +1"); } } },
     lotBall: { stats: {}, dmgMult() { return this.lo + Math.random() * (this.hi - this.lo); } },
     // #AG00001 冒險者協會的道具屋（使用者 12/27）
+    // #SH23590 打烊後的商場的販賣機（使用者 12/30）
+    slWater: { stats: {}, onTurnStart(b, u) {
+      if (u !== b.player || !u.alive || b.current !== u) return;
+      if (u.maxMp > 0) { if (u.mp < u.maxMp) { const n = Math.min(u.maxMp - u.mp, Math.max(1, Math.round(u.maxMp * this.regenMp))); u.mp += n; b.emit({ type: "buff", unit: u, text: `魔力 +${n}（礦泉水）`, color: "#3a6ae0" }); } }
+      else if (u.hp < u.maxHp) b.heal(u, Math.max(1, Math.round(u.maxHp * this.regenHp)), "（高級礦泉水）");
+    } },
+    slCocktail: { stats: {}, dmgMult() { return this.bonus; }, onTurnStart(b, u) {
+      if (u !== b.player || !u.alive || b.current !== u || Math.random() >= this.hic || u.ap <= 0) return;
+      u.ap--; b.emit({ type: "apDrain", unit: u, amount: 1 }); b.say("嗝。（一份調酒：行動點 −1）");
+    } },
     agCharm: { stats: {}, onTurnStart(b, u) { if (u === b.player && u.alive && b.current === u && u.hp < u.maxHp) b.heal(u, Math.max(1, Math.round(u.maxHp * this.regen)), "（勇者的護符）"); } },
     agDice: { stats: {}, onKill(b, u) { if (Math.random() < this.chance) { u.ap++; b.emit({ type: "apGain", unit: u }); b.say("冒險者的骰子擲出了好點數——行動點 +1"); } } },
     // #NO09080 無人響應：打倒罹難者

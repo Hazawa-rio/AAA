@@ -334,4 +334,4 @@ button.small { padding: 4px 10px; font-size: 12px; }
 .banner.ema .wish { font-size: 13px; font-weight: 800; line-height: 1.55; color: #6a1a14; padding: 6px 8px; background: rgba(255,255,255,.35); border-left: 3px solid #a8302a; }
 .banner.ema .intro { color: #4a2a14; }
 .banner.ema::after { display: none; }
-/* build */ :root { --build-css-tavern-css: "20261230090410"; }
+/* build */ :root { --build-css-tavern-css: "20261230094122"; }

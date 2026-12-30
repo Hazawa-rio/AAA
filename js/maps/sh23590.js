@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sh23590.js": "20261230090410" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sh23590.js": "20261230094122" });
 // 地圖：#SH23590 打烊後的商場（A；使用者 12/30）
 //   一間看不到盡頭的賣場：一大塊一大塊（chunk＝10×10 格、每格 100）照 seed 產生，走到哪生到哪（js/worlds/sh23590.js）
 //   每一塊的上面兩列、左邊兩行一定是走道（整間店的走道連成一張網，不會被困住）
@@ -26,6 +26,7 @@
   R.Mall = Object.assign(R.Mall || {}, { rng, SZ, CH, seed, exit, arrive });
   R.MAPS.SH23590 = {
     indoor: true, battleRoom: "slField",
+    pathWindow: 1200,      // 找路只算身邊的區域（js/explore.js 的 findPath）
     bgm: "sounds/bgm-mm.mp3",      // 借（沒有專屬 BGM）
     w: SZ, h: SZ,
     walk: [{ x: 0, y: 0, w: SZ, h: SZ }],
