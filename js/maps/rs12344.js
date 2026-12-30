@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rs12344.js": "20261230215638" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rs12344.js": "20261231060948" });
 // 地圖：#RS12344 客房服務（A；使用者 12/30）——固定的結構（使用者畫的圖）：
 //   上下兩條很長的橫走廊、四條直走廊（上下兩端都伸出去一截），每條直走廊中間是電梯間
 //   門：沿著走廊兩邊的牆，每 doorGap 一扇（離路口、電梯間、走廊盡頭太近的不放）；房號 13xx

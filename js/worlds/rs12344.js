@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20261230215638" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20261231060948" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）
@@ -33,6 +33,8 @@
 
     let grace = performance.now() + 3000, dead = false, pushing = q.push ?? null;
     let feastAt = performance.now() + (q.feastLeft ?? DD.feast?.first ?? 120) * 1000, feastOn = false, feastEnd = 0, feastN = q.feastN || 0, warned = false;
+    // 用餐時間中被抓進戰鬥：回來時接著剩下的用餐時間（不要重新倒數，不然會一直「3、2、1、用餐時間」；使用者 12/31 回報）
+    if (q.feastOnLeft > 0) { feastOn = true; warned = true; feastEnd = performance.now() + q.feastOnLeft * 1000; q.feastOnLeft = 0; }
     let burstAt = performance.now() + 6000;
     const guests = [], splats = [];
     let face = { x: 1, y: 0 }, lastPos = { x: me.x, y: me.y };
@@ -155,7 +157,10 @@
     function caught(g) {
       if (api.isBusy() || dead) return;
       const i = guests.indexOf(g); if (i >= 0) guests.splice(i, 1);
-      q.feastLeft = Math.max(5, (feastAt - performance.now()) / 1000); q.feastN = feastN; save();
+      const now0 = performance.now();
+      if (feastOn) { q.feastOnLeft = Math.max(0, (feastEnd - now0) / 1000); q.feastLeft = (DD.feast?.every ?? 160) + q.feastOnLeft; }
+      else q.feastLeft = Math.max(5, (feastAt - now0) / 1000);
+      q.feastN = feastN; save();
       const v = feastOn ? "rsFeast" : g.size >= 2 ? "rsGorged" : "rsOne";
       setTimeout(() => api.ambushBattle(v), 200);
     }

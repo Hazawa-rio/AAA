@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20261230215638" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20261231060948" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -114,6 +114,8 @@
     // ===== 狀態 =====
     let hidden = null, grace = performance.now() + 3000, sanT = 0, dead = false;
     let sweepAt = performance.now() + (q.sweepLeft ?? DD.sweep?.first ?? 150) * 1000, sweepOn = false, sweepEnd = 0, sweepN = q.sweepN || 0, warned = false;
+    // 清場中被抓進戰鬥：回來時接著剩下的清場時間（不要重新倒數；同客房服務的用餐時間，使用者 12/31 回報）
+    if (q.sweepOnLeft > 0) { sweepOn = true; warned = true; sweepEnd = performance.now() + q.sweepOnLeft * 1000; q.sweepOnLeft = 0; }
     const recent = [];      // 剛被翻過的藏身處（位置、時間）
     const staffs = [], manns = new Map();
     const ST = DD.staff || {};
@@ -186,7 +188,10 @@
     function caught(s, variant) {
       if (api.isBusy() || dead) return;
       const i = staffs.indexOf(s); if (i >= 0) staffs.splice(i, 1);
-      q.sweepLeft = Math.max(5, (sweepAt - performance.now()) / 1000); q.sweepN = sweepN; save();
+      const now0 = performance.now();
+      if (sweepOn) { q.sweepOnLeft = Math.max(0, (sweepEnd - now0) / 1000); q.sweepLeft = q.sweepOnLeft + 60; }
+      else q.sweepLeft = Math.max(5, (sweepAt - now0) / 1000);
+      q.sweepN = sweepN; save();
       api.toast(T.seen || "");
       setTimeout(() => api.ambushBattle(variant), 300);
     }
