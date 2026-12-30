@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261230094122" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/worlds.js": "20261230215506" });
 // 時空的名字、等級、簡介（worlds），過渡時空的設定（transit.<代號>：種類、圈、連到哪裡、說明、出入口的物件）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("worlds", {
@@ -285,6 +285,13 @@ RPG.Data.add("worlds", {
     "summary": "大江山的鬼之館，地下的酒窖傳來雷一樣的笑聲。輸給人類的酒吞童子把自己關在酒窖裡喝了七天七夜——喝開了的妖王，比上一次更強。",
     "geography": ["南：酒窖的走道、看門的小鬼（隨機出口：酒窖的後門）", "東、西、北：三口供酒的大酒甕（打破才會打開酒窖深處的門）", "北：酒窖深處，妖王・酒吞童子"],
     "rank": "S", "level": "建議 Lv 35～45", "color": "#c8302a", "ready": true, "style": "yokai", "needNormed": "OE09900"
+  },
+  "RS12344": {
+    "code": "#RS12344",
+    "name": "客房服務",
+    "summary": "一間飯店的某一層：幾條長得看不到盡頭的走廊和電梯間交織在一起。門後面的住戶是會彼此相食的東西，隨時會用斧頭劈開房門追出來。走廊上的餐車有的還有東西吃，也可以推去擋住房門。按下電梯要等很久——電梯可能直接帶你離開，也可能停在會議室。",
+    "geography": ["上下兩條很長的橫走廊、四條直走廊", "每條直走廊中間是電梯間（電梯按鈕要等很久）", "會議室：住戶們群聚相食的地方，經理在裡面"],
+    "rank": "A", "level": "建議 Lv 32～42（比同級難）", "color": "#6a1a1e", "ready": true
   },
   "SH23590": {
     "code": "#SH23590",

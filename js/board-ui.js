@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/board-ui.js": "20261230094122" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/board-ui.js": "20261230215506" });
 // 布告欄／終端機介面（使用者 12/27：懸賞欄、任務欄、查詢終端、賭桌不要用對話框，另做 UI）
 //   R.BoardUI.open(api, { title, theme, who, text, body, foot, cls })
 //     theme：cork（時空驛站的軟木布告欄）、yong（休息站・永® 的白色面板）、term（查詢終端的螢幕）、felt（賭桌）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-barrage.js": "20261230094122" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-barrage.js": "20261230215506" });
 // 妖怪 Boss 的特色彈幕（使用者 12/29：發展一些特色彈幕貼圖和彈幕釋放方式）
 //   貼圖：R.ProjArt[kind]（battle-ui.js 的 drawProjectiles 會用）——每個 Boss 自己的子彈長相，不是紅色光彈、也不是文字
 //   釋放方式：bossKit 的招式 { use: "barrage", pattern, kind, ... }（js/data/yokai.js 的 kits）

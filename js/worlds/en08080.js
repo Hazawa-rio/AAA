@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/en08080.js": "20261230094122" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/en08080.js": "20261230215506" });
 // #EN08080 煙煙羅的惡作劇（日式妖怪・B；使用者 12/29）：地圖在 js/maps/en08080.js
 //   正規化＝照輪廓在濃煙裡找東西（使用者 12/29：視野有限，會碰到陷阱和假的東西）
 //     ・點煙囪下的煙煙羅開始：牠在天上用煙畫出一個輪廓（enenra.things 其中一種）；輪廓一直浮在你頭上

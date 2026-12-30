@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kt03300.js": "20261230094122" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kt03300.js": "20261230215506" });
 // #KT03300 狐之嫁入的鄉里（日式妖怪・B；使用者 12/29）：地圖在 js/maps/kt03300.js
 //   正規化＝陪妖怪玩：九尾狐要辦狐之嫁入，可是五隻小狐狸變成村民混在村子裡——把牠們找出來
 //     ・狐狸變的村民，尾巴偶爾會露出來一下（kitsune.tailEvery／tailShow）
