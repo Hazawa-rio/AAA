@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-dungeon.js": "20261231093811" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/isekai-dungeon.js": "20261231094032" });
 // 「劍與魔法的異世界」的共用地牢（使用者 12/26）：R.Isekai.Dungeon(api, C)
 //   從 #DN10010 無盡的地下城抽出來的，給「地牢模式」的地圖共用（無盡的地下城、不死者宮殿的宮殿內部……）
 //   每趟照 seed 產生：每層幾個房間＋走廊（第一個房間一定在左邊中間）、寶箱（有些是寶箱怪）、看不見的陷阱、敵人；
