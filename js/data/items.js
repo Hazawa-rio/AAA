@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261231230405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20270101002752" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -45,6 +45,8 @@ RPG.Data.add("bag.items", {
   "ykSoap": {"name": "澡堂的肥皂", "desc": "滑溜溜的肥皂。可以賣給商店。戰鬥中：丟到最近的敵人腳下，讓牠滑一跤（麻痺 1 回合）", "color": "#f4f0e8", "icon": "ore", "stack": 20, "sell": 10, "mat": true, "use": {"slow": 1}, "battle": true},
   "ppScrap": {"name": "紙屑", "desc": "從紙的城鎮的敵人身上掉下來的紙屑，有的一面印著字、一面是灰的。可以賣給商店", "color": "#e8e4d8", "icon": "ore", "stack": 20, "sell": 24, "mat": true},
   "mtScale": {"name": "信徒的鱗片", "desc": "從月之信徒的面紗底下掉下來的鱗片，在月光下會變色。可以賣給商店", "color": "#7ab8c8", "icon": "ore", "stack": 20, "sell": 26, "mat": true},
+  "stCan": {"name": "空罐", "desc": "喝完的空罐。在會追人的地方，從行囊丟出去：落地的聲音會把附近的引過去（聲音範圍 380）", "color": "#c8ccd4", "icon": "potion", "stack": 5, "use": {"throw": 380}, "sell": 1},
+  "stBottle": {"name": "空酒瓶", "desc": "客房服務餐車上的空酒瓶。在會追人的地方，從行囊丟出去：摔碎的聲音很大，會把附近的引過去（聲音範圍 480）", "color": "#5a8a5a", "icon": "potion", "stack": 5, "use": {"throw": 480}, "sell": 2},
   "slCoffee": {"name": "罐裝咖啡", "desc": "販賣機的罐裝咖啡，冰的。在打烊後的商場裡喝：清醒度 +30", "color": "#6a4a2a", "icon": "potion", "stack": 5, "field": true, "use": {"sanity": 30}, "sell": 6},
   "slEnergy": {"name": "極限電流", "desc": "螢光藍的能量飲料，喝了心跳很快。45 秒內移動速度 ×1.5", "color": "#3ac8e8", "icon": "potion", "stack": 3, "field": true, "use": {"rush": 45}, "sell": 10},
   "mjEye": {"name": "多色的眼珠", "desc": "呢喃肉塊（A 型）身上掉下來的眼珠，藍的、綠的、黑的。放在手心裡還會轉。可以拿去合成", "color": "#2a9ae8", "icon": "ore", "stack": 20, "sell": 20, "mat": true},

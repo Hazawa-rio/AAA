@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20261231230405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270101002752" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）
@@ -67,30 +67,39 @@
       setTimeout(() => { if (R.Trans) R.Trans.washBack?.(); else location.href = "tavern.html"; }, 7000);
     }
 
-    // ===== 流場（住戶怎麼走）：50 一格，從你所在的格子往外 BFS，每 0.35 秒算一次 =====
-    const FC = 50, FW = Math.ceil(MAP.w / FC), FH = Math.ceil(MAP.h / FC);
-    const open = new Uint8Array(FW * FH);
-    for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) { const x = i * FC + FC / 2, y = j * FC + FC / 2; open[j * FW + i] = H.walk.some((r) => x > r.x + 20 && x < r.x + r.w - 20 && y > r.y + 20 && y < r.y + r.h - 20) ? 1 : 0; }
-    const field = new Int32Array(FW * FH).fill(-1);
-    let fieldT = 0;
-    function buildField() {
-      field.fill(-1);
-      const s = Math.floor(me.y / FC) * FW + Math.floor(me.x / FC); if (s < 0 || s >= field.length) return;
-      const Q = new Int32Array(FW * FH); let h0 = 0, t0 = 0; Q[t0++] = s; field[s] = 0;
-      while (h0 < t0) { const k = Q[h0++], x = k % FW, y = (k / FW) | 0, d = field[k] + 1; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= FW || ny >= FH) continue; const n = ny * FW + nx; if (field[n] >= 0 || (!open[n] && n !== s)) continue; field[n] = d; Q[t0++] = n; } }
-    }
-    function stepToward(g) {
-      const i = Math.floor(g.x / FC), j = Math.floor(g.y / FC), k = j * FW + i;
-      if (dist(g.x, g.y, me.x, me.y) < 90 || field[k] <= 1) return { x: me.x, y: me.y };
-      let best = null, bd = field[k] >= 0 ? field[k] : 1e9;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const nx = i + dx, ny = j + dy; if (nx < 0 || ny < 0 || nx >= FW || ny >= FH) continue;
-        const n = ny * FW + nx, d = field[n]; if (d < 0) continue;
-        if (dx && dy && (field[j * FW + nx] < 0 || field[ny * FW + i] < 0)) continue;      // 不切牆角
-        if (d < bd) { bd = d; best = { x: nx * FC + FC / 2, y: ny * FC + FC / 2 }; }
-      }
-      return best;
-    }
+    // ===== 共用追逐系統（js/stalk.js；使用者 12/31：深入逃脫玩法）=====
+    //   住戶：看得到你（視線、會被牆和防火門擋）→ 追；跟丟 → 走到最後看到你的地方 → 附近搜索 → 放棄、在走廊上晃
+    //   耳朵很好：一般走路的腳步聲隔很遠都聽得到；小步走（點近一點）才安靜。用餐時間照舊全知
+    const SK = DD.stalk || {}, FI = DD.fire || {};
+    const inWalk = (x, y, m = 0) => H.walk.some((r) => x > r.x + m && x < r.x + r.w - m && y > r.y + m && y < r.y + r.h - m);
+    // 防火門：每條直走廊在電梯間上下各一道
+    q.fire = q.fire || {};
+    const fires = [];
+    for (const vx of G.vx) (FI.y || []).forEach((y, k) => fires.push({ id: `f${vx}_${k}`, x: vx, y, w: (G.cw || 240) / 2, chop: 0 }));
+    const fireState = (f) => q.fire[f.id] || "open";
+    const fireClosed = (f) => fireState(f) === "closed";
+    const crossFire = (x0, y0, x1, y1) => fires.some((f) => fireClosed(f) && (y0 - f.y) * (y1 - f.y) < 0 && Math.abs(x0 + ((x1 - x0) * (f.y - y0)) / (y1 - y0 || 1e-6) - f.x) < f.w);
+    const los = (x0, y0, x1, y1) => { if (crossFire(x0, y0, x1, y1)) return false; const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 24); for (let k = 1; k < n; k++) if (!inWalk(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n)) return false; return true; };
+    const FC = 50;
+    const flow = R.Stalk.flow({ cell: FC, w: Math.ceil(MAP.w / FC), h: Math.ceil(MAP.h / FC), open: (i, j) => { const x = i * FC + FC / 2, y = j * FC + FC / 2; return inWalk(x, y, 20) && !fires.some((f) => fireClosed(f) && Math.abs(y - f.y) <= 25 && Math.abs(x - f.x) < f.w); } });
+    // 布草櫃（藏身處）：直走廊的兩端、橫走廊的兩端、電梯間的左上角
+    const closets = [];
+    G.vx.forEach((vx, i) => { closets.push({ id: `c${i}t`, x: vx, y: G.vy[0] + 40, nx: 0, ny: -1 }); closets.push({ id: `c${i}b`, x: vx, y: G.vy[1] - 40, nx: 0, ny: 1 }); });
+    G.hy.forEach((hy, i) => { closets.push({ id: `h${i}l`, x: G.hx[i][0] + 40, y: hy, nx: -1, ny: 0 }); closets.push({ id: `h${i}r`, x: G.hx[i][1] - 40, y: hy, nx: 1, ny: 0 }); });
+    H.lobbies.forEach((L, i) => closets.push({ id: `l${i}`, x: L.cx - 200, y: L.y + 40, nx: 0, ny: -1 }));
+    const St = R.Stalk.create(api, {
+      param: SK, los, agents: () => guests,
+      sees(g) {
+        if (performance.now() < grace) return false;
+        const d = dist(g.x, g.y, me.x, me.y); if (d > (SK.sight ?? 560)) return false;
+        let da = Math.atan2(me.y - g.y, me.x - g.x) - (g.a || 0); da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (d > 110 && Math.abs(da) > (SK.fov ?? 1.15)) return false;
+        return los(g.x, g.y, me.x, me.y);
+      },
+      pick(c, rr) { for (let k = 0; k < 12; k++) { const x = c.x + (Math.random() * 2 - 1) * rr, y = c.y + (Math.random() * 2 - 1) * rr; if (inWalk(x, y, 40)) return { x, y }; } return { x: c.x, y: c.y }; },
+      land(from, to) { const d = dist(from.x, from.y, to.x, to.y), n = Math.ceil(d / 20); let last = { ...from }; for (let k = 1; k <= n; k++) { const x = from.x + ((to.x - from.x) * k) / n, y = from.y + ((to.y - from.y) * k) / n; if (!inWalk(x, y, 10) || crossFire(last.x, last.y, x, y)) break; last = { x, y }; } return last; },
+    });
+    function wanderGoal(g) { for (let k = 0; k < 12; k++) { const a = Math.random() * TAU, r = 300 + Math.random() * 600, x = g.x + Math.cos(a) * r, y = g.y + Math.sin(a) * r; if (inWalk(x, y, 40) && flow.reach(g, { x, y }) >= 0) return { x, y }; } return null; }
 
     // ===== 門 =====
     const blockedDoor = (d) => q.carts.some((c) => c.door === d.id);
@@ -117,7 +126,7 @@
       q.broken[d.id] = 1; save();
       api.sfx?.("sounds/ilshu-slash-strong.mp3");
       const f = doorFront(d, 60);
-      guests.push({ x: f.x, y: f.y, size: 1, eat: 0, door: d.id, born: performance.now() });
+      guests.push({ x: f.x, y: f.y, size: 1, eat: 0, door: d.id, born: performance.now(), st: "chase", last: { x: me.x, y: me.y }, lost: 0, a: Math.atan2(me.y - f.y, me.x - f.x) });      // 劈開門的那一刻知道你在哪
       // 站在門前：斧頭砍在你身上
       const ff = doorFront(d, 70);
       if (dist(me.x, me.y, ff.x, ff.y) < 90) {
@@ -135,11 +144,36 @@
         const g = guests[i];
         if (g.eat > 0) { g.eat -= dt; continue; }
         const onScreen = Math.abs(g.x - me.x) < 700 && Math.abs(g.y - me.y) < 420;
-        if (!onScreen && dist(g.x, g.y, me.x, me.y) > (GG.giveUp ?? 1900)) { guests.splice(i, 1); continue; }
-        const to = stepToward(g); if (!to) continue;
-        const dx = to.x - g.x, dy = to.y - g.y, L = Math.hypot(dx, dy) || 1, st = Math.min(L, sp0 * (1 + (g.size - 1) * (GG.growSpeed ?? 0.06)) * dt);
+        if (!onScreen && g.st === "idle" && !feastOn && dist(g.x, g.y, me.x, me.y) > (GG.giveUp ?? 1900)) { guests.splice(i, 1); continue; }
+        // 劈防火門
+        if (g.chopping) {
+          const f = g.chopping; if (!fireClosed(f)) { g.chopping = null; continue; }
+          f.chop += dt; g.a = Math.atan2(f.y - g.y, f.x - g.x);
+          if ((g.chopT = (g.chopT || 0) - dt) <= 0) { g.chopT = 0.8; api.sfx?.("sounds/pirate-slash.mp3"); St.noise(f.x, f.y, 260, "chop"); f.shake = performance.now(); if (dist(f.x, f.y, me.x, me.y) < 1000 && !f.warned) { f.warned = true; api.toast(T.fireChop || ""); } }
+          if (f.chop >= (feastOn ? FI.feastChop ?? 2.5 : FI.chop ?? 4)) { q.fire[f.id] = "broken"; save(); f.chop = 0; f.warned = false; g.chopping = null; flow.bump(); api.resetPaths?.(); api.sfx?.("sounds/ilshu-slash-strong.mp3"); if (dist(f.x, f.y, me.x, me.y) < 1400) api.toast(T.fireBroke || ""); }
+          continue;
+        }
+        const T0 = St.think(g, dt, { omni: feastOn && !St.hidden, aware: SK.think?.aware, range: SK.sight ?? 560 });
+        // 被看到躲進布草櫃：走過去拉開
+        if (St.dragged(g)) { const h = hideOut(true); api.toast(T.sniffed || ""); return caught(g, h); }
+        // 搜索的住戶走到你躲的布草櫃前面：可能會拉開
+        if (St.hidden && g.st === "search" && !g.sniffed?.[St.hidden.id] && dist(g.x, g.y, St.hidden.x, St.hidden.y) < 90) { (g.sniffed = g.sniffed || {})[St.hidden.id] = 1; if (Math.random() < (SK.sniff ?? 0.3)) { hideOut(true); api.toast(T.sniffed || ""); return caught(g); } }
+        if (T0.look) { g.a += dt * 2.4; continue; }
+        let goal = T0.goal;
+        if (!goal) { if (!g.wander || dist(g.x, g.y, g.wander.x, g.wander.y) < 50 || g.stuck > 1.5) { g.wander = wanderGoal(g); g.stuck = 0; } goal = g.wander; }
+        if (!goal) continue;
+        let to = flow.step(g, goal, St.hidden ? 40 : 90);
+        if (!to) {
+          // 到不了：被防火門隔開了——找一道關著、走得到的門去劈
+          const f = fires.filter((f0) => fireClosed(f0) && flow.reach(g, f0) >= 0).sort((p0, p1) => dist(g.x, g.y, p0.x, p0.y) - dist(g.x, g.y, p1.x, p1.y))[0];
+          if (!f) { if (g.st === "idle") g.wander = null; else { g.st = "search"; g.searchAt = { x: g.x, y: g.y }; g.goal = null; } continue; }
+          if (Math.abs(g.y - f.y) < 70 && Math.abs(g.x - f.x) < f.w) { g.chopping = f; g.chopT = 0; continue; }
+          to = flow.step(g, { x: f.x, y: f.y + (g.y < f.y ? -45 : 45) }, 30); if (!to) continue;
+        }
+        const dx = to.x - g.x, dy = to.y - g.y, L = Math.hypot(dx, dy) || 1, st = Math.min(L, sp0 * (g.st === "idle" && !feastOn ? 0.55 : 1) * (1 + (g.size - 1) * (GG.growSpeed ?? 0.06)) * dt);
         g.x += (dx / L) * st; g.y += (dy / L) * st; g.a = Math.atan2(dy, dx);
-        if (performance.now() > grace && dist(g.x, g.y, me.x, me.y) < 40 + g.size * 4) return caught(g);
+        St.progress(g, dt, st > 0.2);
+        if (!St.hidden && performance.now() > grace && dist(g.x, g.y, me.x, me.y) < 40 + g.size * 4) return caught(g);
       }
       // 彼此相食：兩隻撞在一起，大的（一樣大就隨便一隻）把另一隻吃掉
       for (let i = 0; i < guests.length; i++) for (let j = i + 1; j < guests.length; j++) {
@@ -156,6 +190,7 @@
     }
     function caught(g) {
       if (api.isBusy() || dead) return;
+      St.forget(guests);
       const i = guests.indexOf(g); if (i >= 0) guests.splice(i, 1);
       const now0 = performance.now();
       if (feastOn) { q.feastOnLeft = Math.max(0, (feastEnd - now0) / 1000); q.feastLeft = (DD.feast?.every ?? 160) + q.feastOnLeft; }
@@ -212,6 +247,33 @@
       api.dlg("會議室", who("……", "　", "#3a1a1a"), esc(T.bossWon || "").replace(/\n/g, "<br>"), `<button type="button" class="primary" data-act="rsLeave">${esc(T.bossLeave || "")}</button>`, "", true);
     }
 
+    // ===== 布草櫃（躲）=====
+    function hideIn(c) {
+      if (St.hidden || pushing != null) return;
+      const spot = { id: c.id, x: c.x, y: c.y, hx: c.x, hy: c.y, from: { x: me.x, y: me.y } };
+      api.toast(T.hideIn || "");
+      St.enterHide(spot);      // 那一刻被看到的住戶會走過來拉開
+      me.target = null; me.then = null;
+    }
+    function hideOut(forced) {
+      const h = St.hidden; if (!h) return null;
+      St.leaveHide(); St.clearDrag(guests); me.x = h.from.x; me.y = h.from.y;
+      if (!forced) api.toast(T.hideOut || "");
+      return h;
+    }
+    // ===== 防火門 =====
+    function toggleFire(f) {
+      const s0 = fireState(f);
+      if (s0 === "broken") return api.toast(T.fireBroken || "");
+      if (s0 === "open") {
+        const busy = [me, ...guests].some((u) => Math.abs(u.y - f.y) < 40 && Math.abs(u.x - f.x) < f.w + 10) || q.carts.some((c) => Math.abs(c.y - f.y) < 40 && Math.abs(c.x - f.x) < f.w + 30);
+        if (busy) return api.toast(T.fireBusy || "");
+        q.fire[f.id] = "closed"; api.toast(T.fireClose || "");
+      } else { q.fire[f.id] = "open"; f.chop = 0; api.toast(T.fireOpen || ""); }
+      api.sfx?.("sounds/slime-slam.mp3"); St.noise(f.x, f.y, 200, "door");
+      save(); flow.bump(); api.resetPaths?.();
+    }
+
     // ===== 餐車 =====
     const cartPos = (i) => { const c = q.carts[i]; if (i === pushing) return { x: me.x + face.x * 56, y: me.y + face.y * 56 }; return c; };
     function cartMenu(i) {
@@ -227,6 +289,7 @@
         const hp = Math.round(api.maxHp() * (C0.heal ?? 0.35)); run.hp = Math.min(api.maxHp(), run.hp + hp); msg = esc((T.cartFood || "").replace("{hp}", hp));
         if (Math.random() < (C0.tipChance ?? 0.35)) { const [a, b] = C0.tip || [15, 40], n = a + Math.floor(Math.random() * (b - a + 1)); run.gold += n; msg += "<br>" + esc((T.cartTip || "").replace("{n}", n)); }
       } else msg = esc(T.cartEmpty || "");
+      if (Math.random() < (DD.bottle ?? 0.5) && api.BAG.add(run.items, "stBottle", 1)) msg += "<br>" + esc(T.bottle || "");
       save(); api.renderHud?.();
       api.dlg("餐車", who("餐車", "車", "#8a8a92"), msg, "", "", true);
     }
@@ -252,7 +315,9 @@
       const now = performance.now(), parts = [];
       parts.push(feastOn ? `<b style="color:#ff8a7a">用餐時間 ${Math.ceil((feastEnd - now) / 1000)}s</b>` : `<span>下一次用餐時間 ${Math.max(0, Math.ceil((feastAt - now) / 1000))}s</span>`);
       H.lobbies.forEach((L, i) => { const s = q.lift[i]; if (s?.state === "wait") parts.push(`<span>電梯 ${i + 1}：還要 ${Math.max(0, Math.ceil((s.at - Date.now()) / 1000))}s</span>`); else if (s?.state === "open") parts.push(`<b style="color:#f4e050">電梯 ${i + 1} 門開著 ${Math.max(0, Math.ceil((s.until - Date.now()) / 1000))}s</b>`); });
-      if (pushing != null) parts.push(`<span class="ls-doc">推著餐車（點門＝擋住、點餐車＝放開）</span>`);
+      if (St.hidden) parts.push(`<span class="ls-doc">躲在布草櫃（點一下出來）</span>`);
+      if (St.aim) parts.push(`<span class="ls-doc">瞄準中：點地上丟出去（點自己取消）</span>`);
+            if (pushing != null) parts.push(`<span class="ls-doc">推著餐車（點門＝擋住、點餐車＝放開）</span>`);
       el.innerHTML = `<div class="ls-row">${parts.join("")}</div>`;
     }
     setInterval(hud, 400); hud();
@@ -268,7 +333,8 @@
       if (api.isBusy()) { feastAt += dt * 1000; feastEnd += feastOn ? dt * 1000 : 0; burstAt += dt * 1000; return; }
       if (run.hp <= 0) return die(T.dead);
       tickFeast(now);
-      if ((fieldT -= dt) <= 0) { fieldT = 0.35; buildField(); }
+      St.tick(dt);
+      if (St.hidden) { me.x = St.hidden.hx; me.y = St.hidden.hy; me.target = null; }
       for (const d of H.doors) if (d.warnUntil && now >= d.warnUntil) finishBurst(d);
       if (now >= burstAt) {
         const B = DD.burst || {}, [a, b] = feastOn ? B.feastEvery || [3, 5] : B.every || [14, 22];
@@ -295,6 +361,7 @@
       }
       // 血跡（住戶吃掉住戶的地方）
       c.fillStyle = "rgba(60,0,0,.55)"; for (const s of splats) { c.beginPath(); c.ellipse(s.x, s.y, s.r, s.r * 0.55, s.a, 0, TAU); c.fill(); }
+      St.drawUnder(c);
     }
     function drawDoor(d, now) {
       const c = ctx, W = G.doorW || 70, horiz = d.ny !== 0, warn = d.warnUntil && now < d.warnUntil, broken = q.broken[d.id];
@@ -331,6 +398,26 @@
         if (dist(me.x, me.y, pn.x, pn.y) < 320) api.text(s?.state === "open" ? "走進電梯" : s?.state === "wait" ? "等電梯中……" : "按電梯", pn.x - 60, pn.y + 36, "#c8e8ff", 11, 800);
         c.fillStyle = "#4a4a52"; c.fillRect(L.x - 10, L.cy - 70, 20, 120); api.text("維修中", L.x + 40, L.cy - 90, "#a89888", 10, 800);
       });
+      // 防火門（關著＝一道橫過走廊的灰門；壞了＝兩邊剩下碎片）、布草櫃
+      for (const f of fires) {
+        if (Math.abs(f.x - me.x) > 1500 || Math.abs(f.y - me.y) > 1000) continue;
+        const st0 = fireState(f), sh = f.shake && now - f.shake < 250 ? Math.sin(now / 20) * 3 : 0;
+        c.fillStyle = "#4a4a52"; c.fillRect(f.x - f.w - 10, f.y - 10, 14, 20); c.fillRect(f.x + f.w - 4, f.y - 10, 14, 20);      // 門框
+        if (st0 === "closed") { c.fillStyle = "#8a8e96"; c.fillRect(f.x - f.w + sh, f.y - 8, f.w * 2, 16); c.strokeStyle = "#3a3a42"; c.lineWidth = 2; c.strokeRect(f.x - f.w + sh, f.y - 8, f.w * 2, 16); c.beginPath(); c.moveTo(f.x + sh, f.y - 8); c.lineTo(f.x + sh, f.y + 8); c.stroke(); c.fillStyle = "#c83a2a"; c.fillRect(f.x - 30 + sh, f.y - 4, 22, 8); if (f.chop > 0) { c.fillStyle = "#1a1a1a"; c.fillRect(f.x - 40, f.y - 26, 80, 6); c.fillStyle = "#e8402a"; c.fillRect(f.x - 40, f.y - 26, 80 * Math.min(1, f.chop / (feastOn ? FI.feastChop ?? 2.5 : FI.chop ?? 4)), 6); } }
+        else if (st0 === "broken") { c.fillStyle = "#6a6e76"; c.beginPath(); c.moveTo(f.x - f.w, f.y - 8); c.lineTo(f.x - f.w + 40, f.y - 2); c.lineTo(f.x - f.w + 26, f.y + 8); c.lineTo(f.x - f.w, f.y + 8); c.fill(); c.beginPath(); c.moveTo(f.x + f.w, f.y - 8); c.lineTo(f.x + f.w - 34, f.y + 3); c.lineTo(f.x + f.w, f.y + 8); c.fill(); }
+        else { c.fillStyle = "#8a8e96"; c.fillRect(f.x - f.w + 4, f.y - 30, 12, 40); c.fillRect(f.x + f.w - 16, f.y - 30, 12, 40); }      // 開著：兩片門板收在牆邊
+        if (dist(me.x, me.y, f.x, f.y) < 300) api.text(st0 === "closed" ? "防火門（點一下打開）" : st0 === "broken" ? "壞掉的防火門" : "防火門（點一下關上）", f.x, f.y - 36, "#c8e8ff", 11, 800);
+      }
+      for (const cl of closets) {
+        if (Math.abs(cl.x - me.x) > 1500 || Math.abs(cl.y - me.y) > 1000) continue;
+        const open0 = St.hidden?.id === cl.id;
+        c.save(); c.translate(cl.x + cl.nx * 18, cl.y + cl.ny * 18); c.rotate(Math.atan2(cl.nx, -cl.ny));
+        c.fillStyle = "#e8dcc4"; c.strokeStyle = "#6a5a42"; c.lineWidth = 2; c.fillRect(-34, -22, 68, 44); c.strokeRect(-34, -22, 68, 44);
+        c.beginPath(); c.moveTo(0, -22); c.lineTo(0, 22); c.stroke(); c.fillStyle = "#8a7a5a"; c.fillRect(-6, -3, 4, 6); c.fillRect(2, -3, 4, 6);
+        if (open0) { c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(-2, -20, 4, 40); }
+        c.restore();
+        if (dist(me.x, me.y, cl.x, cl.y) < 240 && !St.hidden) api.text(`躲進${DD.closets?.name || "布草櫃"}`, cl.x, cl.y - 40, "#c8e8ff", 11, 800);
+      }
       // 餐車
       q.carts.forEach((cc, i) => { if (i === pushing) return; cartArt(c, cc.x, cc.y, cc); if (dist(me.x, me.y, cc.x, cc.y) < 220 && pushing == null) api.text(cc.door ? "擋門中的餐車" : "餐車", cc.x, cc.y - 40, "#f4e0b0", 11, 800); });
       // 住戶
@@ -349,13 +436,22 @@
       const R0 = feastOn ? 380 : 820, g = c.createRadialGradient(me.x, me.y, R0 * 0.35, me.x, me.y, R0);
       g.addColorStop(0, feastOn ? "rgba(90,0,0,.12)" : "rgba(10,0,0,0)"); g.addColorStop(1, feastOn ? "rgba(40,0,0,.9)" : "rgba(10,0,0,.5)");
       c.fillStyle = g; c.fillRect(me.x - 1600, me.y - 1100, 3200, 2200);
+      if (St.hidden) { const h0 = St.hidden; c.fillStyle = "#e8dcc4"; c.strokeStyle = "#6a5a42"; c.lineWidth = 2; c.fillRect(h0.x - 36, h0.y - 36, 72, 72); c.strokeRect(h0.x - 36, h0.y - 36, 72, 72); c.beginPath(); c.moveTo(h0.x, h0.y - 36); c.lineTo(h0.x, h0.y + 36); c.stroke(); }
+      if (St.hidden) { c.fillStyle = "rgba(20,10,5,.55)"; c.fillRect(me.x - 1600, me.y - 1100, 3200, 2200); c.fillStyle = "rgba(255,230,170,.18)"; c.fillRect(me.x - 4, me.y - 300, 8, 600); api.text("（躲在布草櫃裡，從門縫往外看）", me.x, me.y - 60, "#f4e0b0", 12, 900); }
+      for (const g0 of guests) g0.markY = 20 + g0.size * 5 + 34;
+      St.drawTop(c, guests);
     }
 
     return {
       drawFloor, draw, drawTop, update,
       speedMul: () => (pushing != null ? DD.cart?.push ?? 0.72 : 1),
-      blocked(x, y, hh) { for (let i = 0; i < q.carts.length; i++) { if (i === pushing) continue; const cc = q.carts[i]; if (Math.abs(x - cc.x) < 30 + hh && Math.abs(y - cc.y) < 16 + hh) return true; } return false; },
+      blocked(x, y, hh) { if (St.hidden) return true; for (const f of fires) if (fireClosed(f) && Math.abs(y - f.y) < 10 + hh && Math.abs(x - f.x) < f.w + hh) return true; for (let i = 0; i < q.carts.length; i++) { if (i === pushing) continue; const cc = q.carts[i]; if (Math.abs(x - cc.x) < 30 + hh && Math.abs(y - cc.y) < 16 + hh) return true; } return false; },
       click(p) {
+        if (St.aim) { if (dist(p.x, p.y, me.x, me.y) < 40) St.cancelAim(); else St.click(p); return true; }
+        if (St.hidden) { if (dist(p.x, p.y, me.x, me.y) < 90) hideOut(false); return true; }
+        // 防火門、布草櫃
+        for (const f of fires) if (Math.abs(p.y - f.y) < 40 && Math.abs(p.x - f.x) < f.w + 10) { const side = me.y < f.y ? -1 : 1; api.goTo({ x: f.x, y: f.y + side * 70 }, { type: "hook", reach: 40, fn: () => toggleFire(f) }); return true; }
+        if (pushing == null) for (const cl of closets) if (dist(p.x, p.y, cl.x, cl.y) < 50) { api.goTo({ x: cl.x - cl.nx * 40, y: cl.y - cl.ny * 40 }, { type: "hook", reach: 40, fn: () => hideIn(cl) }); return true; }
         // 推著餐車：點門＝擋住、點餐車＝放開
         if (pushing != null) {
           const cp = cartPos(pushing);
@@ -376,6 +472,7 @@
         }
         return false;
       },
+      useItem(id, it) { return St.useItem(id, it); },
       act(a) {
         if (typeof a !== "string") return false;
         if (a.startsWith("rsPush:")) { api.closePanel?.(); startPush(+a.slice(7)); return true; }
@@ -386,7 +483,8 @@
         return false;
       },
       _calm: () => { grace = performance.now() + 1e9; burstAt = performance.now() + 1e9; },
-      _q: () => q, _guests: guests, _feast: () => { feastAt = performance.now() + 100; }, _burst: (d) => startBurst(d || pickBurst()), _press: press, _enter: enter, _lift: (i) => { if (q.lift[i]) q.lift[i].at = Date.now() - 1; },
+      _noBurst: () => { grace = 0; burstAt = performance.now() + 1e9; feastAt = performance.now() + 1e9; },
+      _q: () => q, _guests: guests, _St: St, _fires: fires, _closets: closets, _flow: flow, _toggleFire: toggleFire, _hideIn: hideIn, _hideOut: hideOut, _feast: () => { feastAt = performance.now() + 100; }, _burst: (d) => startBurst(d || pickBurst()), _press: press, _enter: enter, _lift: (i) => { if (q.lift[i]) q.lift[i].at = Date.now() - 1; },
     };
   };
 })();

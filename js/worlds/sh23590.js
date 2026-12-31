@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20261231230405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270101002752" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -166,27 +166,43 @@
       let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da));
       return Math.abs(da) < (ST.fov ?? 0.36) && sightClear(s.x, s.y, me.x, me.y);
     }
+    // ===== 共用追逐系統（js/stalk.js；使用者 12/31：深入逃脫玩法）=====
+    //   店員：聽得到你一般走路的腳步聲、空罐落地的聲音 → 走過去看（橫直走，原地轉向）；看到你要一下子才反應（越近越快）
+    //   跟丟 → 走到最後看到你的地方、原地轉一圈找；躲進去的時候被看到 → 走過來把你拉出來
+    const St = R.Stalk.create(api, {
+      param: DD.stalk, agents: () => staffs, sees: (s) => sees(s), los: (x0, y0, x1, y1) => sightClear(x0, y0, x1, y1),
+      pick(c, rr) { for (let k = 0; k < 10; k++) { const x = c.x + (Math.random() * 2 - 1) * rr, y = c.y + (Math.random() * 2 - 1) * rr; if (!boxHit(x, y, 26)) return { x, y }; } return null; },
+      land(from, to) { const d = dist(from.x, from.y, to.x, to.y), n = Math.ceil(d / 20); let last = { ...from }; for (let k = 1; k <= n; k++) { const x = from.x + ((to.x - from.x) * k) / n, y = from.y + ((to.y - from.y) * k) / n; if (solidAt(x, y)) break; last = { x, y }; } return last; },
+    });
     function turnTo(s, nd) { if (nd === s.dir) return; s.st = "turn"; s.t = 0; s.from = s.ang; s.dir = nd; let to = nd * (Math.PI / 2), df = to - s.from; df = Math.atan2(Math.sin(df), Math.cos(df)); s.to = s.from + df; }
     function tickStaff(s, dt) {
       const sp = (sweeping() ? ST.sweepSpeed ?? 115 : ST.speed ?? 70) * (s.alert > 0 ? 1.35 : 1);
       if (s.st === "turn") { s.t += dt; const k = Math.min(1, s.t / (ST.turn ?? 0.7)); s.ang = s.from + (s.to - s.from) * k; if (k >= 1) { s.st = "walk"; s.ang = s.dir * (Math.PI / 2); } return; }
-      if (sees(s)) { if (s.alert <= 0) { api.sfx?.("sounds/guan-chime.mp3"); } s.alert = 4; }
-      else s.alert -= dt;
-      if (s.alert > 0) {      // 追：轉成朝玩家的那個方向（橫或直，差比較多的那一軸），然後直直走過去
-        const dx = me.x - s.x, dy = me.y - s.y, nd = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3;
+      const was = s.st, T0 = St.think(s, dt, { aware: DD.stalk?.think?.aware, range: sweeping() ? ST.sweepSight ?? 540 : ST.sight ?? 380 });
+      if ((s.st === "chase" || s.drag) && was !== "chase") api.sfx?.("sounds/guan-chime.mp3");
+      s.alert = s.st === "chase" || s.drag ? 1 : 0;
+      // 被看到躲進去：走到藏身處把你拉出來
+      if (St.dragged(s, 80)) { const K = DD.hide?.kinds?.[hidden?.spot] || {}; hidden = null; St.leaveHide(); St.clearDrag(staffs); api.toast((St.P.text?.dragged || "").replace("{spot}", K.name || "")); return caught(s, sweeping() ? "slSweep" : "slStaff"); }
+      if (T0.look) {      // 東張西望：原地轉向
+        s.lookT = (s.lookT || 0) - dt; if (s.lookT <= 0) { s.lookT = 0.9; return turnTo(s, (s.dir + (Math.random() < 0.5 ? 1 : 3)) % 4); }
+        return;
+      }
+      if (T0.goal) {      // 起疑、追、搜索：轉成朝目標的那個方向（橫或直，差比較多的那一軸），然後直直走過去
+        const g = T0.goal, dx = g.x - s.x, dy = g.y - s.y, nd = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3;
         if (nd !== s.dir && (Math.abs(dx) > 30 && Math.abs(dy) > 30 ? Math.random() < dt * 2 : true)) return turnTo(s, nd);
       }
       const [vx, vy] = DIRS[s.dir], nx = s.x + vx * sp * dt, ny = s.y + vy * sp * dt;
       // 走道交叉口偶爾轉彎；撞到東西就原地轉向
       const atCross = Math.abs(((s.x - 100) % CH + CH) % CH) < 4 && Math.abs(((s.y - 100) % CH + CH) % CH) < 4;
-      if (boxHit(nx, ny, 22)) { const opts = [0, 1, 2, 3].filter((d) => d !== s.dir && !boxHit(s.x + DIRS[d][0] * 30, s.y + DIRS[d][1] * 30, 22)); return turnTo(s, opts.length ? opts[Math.floor(Math.random() * opts.length)] : (s.dir + 2) % 4); }
-      if (s.alert <= 0 && atCross && !s.crossed && Math.random() < 0.45) { s.crossed = true; return turnTo(s, (s.dir + (Math.random() < 0.5 ? 1 : 3)) % 4); }
+      if (boxHit(nx, ny, 22)) { St.progress(s, 0.4, false); const opts = [0, 1, 2, 3].filter((d) => d !== s.dir && !boxHit(s.x + DIRS[d][0] * 30, s.y + DIRS[d][1] * 30, 22)); return turnTo(s, opts.length ? opts[Math.floor(Math.random() * opts.length)] : (s.dir + 2) % 4); }
+      if (!T0.goal && atCross && !s.crossed && Math.random() < 0.45) { s.crossed = true; return turnTo(s, (s.dir + (Math.random() < 0.5 ? 1 : 3)) % 4); }
       if (!atCross) s.crossed = false;
-      s.x = nx; s.y = ny;
+      s.x = nx; s.y = ny; St.progress(s, dt, true);
       if (!hidden && performance.now() > grace && dist(s.x, s.y, me.x, me.y) < 44) caught(s, sweeping() ? "slSweep" : "slStaff");
     }
     function caught(s, variant) {
       if (api.isBusy() || dead) return;
+      St.forget(staffs);
       const i = staffs.indexOf(s); if (i >= 0) staffs.splice(i, 1);
       const now0 = performance.now();
       if (sweepOn) { q.sweepOnLeft = Math.max(0, (sweepEnd - now0) / 1000); q.sweepLeft = q.sweepOnLeft + 60; }
@@ -233,7 +249,7 @@
         if (hidden) {
           const K = DD.hide?.kinds?.[hidden.spot] || {}, near = recent.some((r0) => dist(r0.x, r0.y, hidden.x, hidden.y) < (DD.hide?.near ?? 700));
           const p = (K.check ?? 0.3) * (near ? DD.hide?.recent ?? 0.4 : 1);
-          if (Math.random() < p) { const sp = K.name || ""; api.toast((T.found || "").replace("{spot}", sp)); const h = hidden; hidden = null; recent.push({ x: h.x, y: h.y, t: now }); setTimeout(() => api.ambushBattle("slSweep"), 600); return; }
+          if (Math.random() < p) { const sp = K.name || ""; api.toast((T.found || "").replace("{spot}", sp)); const h = hidden; hidden = null; St.leaveHide(); recent.push({ x: h.x, y: h.y, t: now }); setTimeout(() => api.ambushBattle("slSweep"), 600); return; }
           api.toast((T.safe || "").replace("{spot}", K.name || ""));
         } else api.toast(T.sweepOff || "");
         // 這次被翻開的藏身處（附近隨機幾個；門會開著）
@@ -246,11 +262,12 @@
     function hide(p) {
       if (hidden) return;
       const K = DD.hide?.kinds?.[p.spot] || {}, near = recent.some((r0) => dist(r0.x, r0.y, p.x, p.y) < (DD.hide?.near ?? 700));
+      St.enterHide({ id: p.id, x: p.x, y: p.y });      // 那一刻被看到的店員會走過來拉開（要在 hidden 設好之前判斷看不看得到）
       hidden = { spot: p.spot, x: p.x, y: p.y, from: { x: me.x, y: me.y } };
       me.target = null; me.then = null;
       api.toast((T.hideIn || "").replace("{spot}", K.name || "").replace("{p}", Math.round((K.check ?? 0.3) * (near ? DD.hide?.recent ?? 0.4 : 1) * 100)));
     }
-    function unhide() { if (!hidden) return; const K = DD.hide?.kinds?.[hidden.spot] || {}; me.x = hidden.from.x; me.y = hidden.from.y; hidden = null; api.toast((T.hideOut || "").replace("{spot}", K.name || "")); }
+    function unhide() { if (!hidden) return; const K = DD.hide?.kinds?.[hidden.spot] || {}; me.x = hidden.from.x; me.y = hidden.from.y; hidden = null; St.leaveHide(); St.clearDrag(staffs); api.toast((T.hideOut || "").replace("{spot}", K.name || "")); }
     // ===== 販賣機（使用者 12/30：要投幣）=====
     const V = DD.vend || {};
     function stock(p) {
@@ -322,7 +339,7 @@
       el.style.display = "";
       const mx = DD.sanity?.max ?? 100, pct = Math.round((q.sanity / mx) * 100), col = pct > 50 ? "#a8c8e8" : pct > 25 ? "#e8c050" : "#e8402a";
       const now = performance.now(), sw = sweepOn ? `<b style="color:#ff8a7a">清場中 ${Math.ceil((sweepEnd - now) / 1000)}s</b>` : `<span class="ls-bell">下一次清場 ${Math.max(0, Math.ceil((sweepAt - now) / 1000))}s</span>`;
-      el.innerHTML = `<div class="ls-row"><b>清醒度</b><span class="ls-bar"><i style="width:${pct}%;background:${col}"></i></span><b style="color:${col}">${Math.ceil(q.sanity)}</b>${sw}${hidden ? `<span class="ls-doc">躲在${esc(DD.hide?.kinds?.[hidden.spot]?.name || "")}（點一下出來）</span>` : ""}</div>`;
+      el.innerHTML = `<div class="ls-row"><b>清醒度</b><span class="ls-bar"><i style="width:${pct}%;background:${col}"></i></span><b style="color:${col}">${Math.ceil(q.sanity)}</b>${sw}${St.aim ? `<span class="ls-doc">瞄準中：點地上丟出去（點自己取消）</span>` : ""}${hidden ? `<span class="ls-doc">躲在${esc(DD.hide?.kinds?.[hidden.spot]?.name || "")}（點一下出來）</span>` : ""}</div>`;
     }
     setInterval(hud, 400); hud();
 
@@ -340,6 +357,7 @@
       if (run.hp <= 0) return die(T.dead);
       tickSweep(now);
       if ((spawnT -= dt) <= 0) { spawnT = 1; spawnStaff(); }
+      St.tick(dt);
       for (const s of staffs.slice()) tickStaff(s, dt);
       tickManns(dt);
       if (now > bcAt && !sweepOn) { bcAt = now + ((DD.clue?.broadcastEvery || [45, 70])[0] + Math.random() * 25) * 1000; broadcast(); }
@@ -387,7 +405,8 @@
       }
       // 假人
       for (const p of nearProps(me.x, me.y, 1600)) if (p.kind === "mann" && !used.has(p.id)) { const m = manns.get(p.id) || p; mannArt(c, m.x, m.y); }
-      // 店員
+      // 聲音的圈、店員
+      St.drawUnder(c);
       for (const s of staffs) staffArt(c, s, now);
     }
     // 刻印的東西：披薩盒、鍋鏟、洋芋片、購物車（地上閃一下）
@@ -410,7 +429,7 @@
     function staffArt(c, s, now) {
       // 視線
       const L = sweeping() ? ST.sweepSight ?? 540 : ST.sight ?? 380, F = ST.fov ?? 0.36;
-      c.fillStyle = s.alert > 0 ? "rgba(255,80,60,.18)" : "rgba(255,240,160,.12)"; c.beginPath(); c.moveTo(s.x, s.y); c.arc(s.x, s.y, L, s.ang - F, s.ang + F); c.closePath(); c.fill();
+      c.fillStyle = s.alert > 0 ? "rgba(255,80,60,.18)" : s.st === "sus" || s.st === "search" || (s.aware || 0) > 0.05 ? "rgba(255,200,80,.18)" : "rgba(255,240,160,.12)"; c.beginPath(); c.moveTo(s.x, s.y); c.arc(s.x, s.y, L, s.ang - F, s.ang + F); c.closePath(); c.fill();
       c.save(); c.translate(s.x, s.y);
       c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 24, 22, 7, 0, 0, TAU); c.fill();
       c.rotate(s.ang);
@@ -419,7 +438,6 @@
       c.fillStyle = "#2a5a9a"; c.fillRect(-20, -20, 12, 40);      // 制服的背帶
       c.restore();
       c.fillStyle = "#f4f0e0"; c.fillRect(s.x - 16, s.y - 34, 32, 12); c.fillStyle = "#1a1a2a"; c.font = "900 9px 'Noto Sans TC', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("店員", s.x, s.y - 28);      // 名牌
-      if (s.alert > 0) api.text("！", s.x, s.y - 46, "#ff4a3a", 18, 900);
     }
     function drawTop(now) {
       const c = ctx;
@@ -431,18 +449,23 @@
       const R0 = sweepOn ? 260 : 900, g = c.createRadialGradient(me.x, me.y, R0 * 0.35, me.x, me.y, R0);
       g.addColorStop(0, "rgba(0,0,8,0)"); g.addColorStop(1, sweepOn ? "rgba(0,0,8,.93)" : "rgba(0,0,8,.45)");
       c.fillStyle = g; c.fillRect(me.x - 1600, me.y - 1100, 3200, 2200);
+      for (const s of staffs) s.markY = 50;
+      St.drawTop(c, staffs);
     }
 
     return {
       drawFloor, draw, drawTop, update,
       blocked(x, y, h) { if (hidden) return true; return boxHit(x, y, h); },
       useItem(id, it) {
+        const th = St.useItem(id, it); if (th) return th;
         if (id !== "slCoffee") return false;
         const s0 = it.use?.sanity ?? 30; q.sanity = Math.min(DD.sanity?.max ?? 100, q.sanity + s0); api.BAG.remove(run.items, id, 1); save(); hud();
-        api.toast((T.drink || "").replace("{name}", it.name).replace("{s}", s0)); return true;
+        const can = api.BAG.add(run.items, "stCan", 1);
+        api.toast((T.drink || "").replace("{name}", it.name).replace("{s}", s0) + (can ? T.canLeft || "" : "")); return true;
       },
       miniOverride(m) { m.fillStyle = "#1a1a1e"; m.fillRect(0, 0, m.canvas.width, m.canvas.height); m.fillStyle = "#8a8a92"; m.font = "900 12px 'Noto Sans TC', sans-serif"; m.textAlign = "center"; m.textBaseline = "middle"; m.fillText(T.mini || "", m.canvas.width / 2, m.canvas.height / 2); return true; },
       click(p) {
+        if (St.aim) { if (dist(p.x, p.y, me.x, me.y) < 40) St.cancelAim(); else St.click(p); return true; }
         if (hidden) { if (dist(p.x, p.y, hidden.x, hidden.y) < 80) unhide(); return true; }
         for (const o of nearProps(p.x, p.y, 80)) {
           if (dist(p.x, p.y, o.x, o.y) > 60) continue;
@@ -459,7 +482,7 @@
         if (a === "slExit") { q.won = true; door(); save(); api.renderHud?.(); hud(); api.closePanel?.(); setTimeout(() => api.dlg("打烊後的商場", who("……", "　", "#3a3a4a"), esc(T.exitDone || ""), "", "", true), 200); return true; }
         return false;
       },
-      _q: () => q, _staffs: staffs, _sweep: () => { sweepAt = performance.now() + 100; }, _hidden: () => hidden, _gen: gen,
+      _q: () => q, _staffs: staffs, _sweep: () => { sweepAt = performance.now() + 100; }, _hidden: () => hidden, _gen: gen, _St: St, _hide: hide, _unhide: unhide,
     };
   };
 })();

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20261231230405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20270101002752" });
 // #RS12344 客房服務（A；使用者 12/30；liminal space 系列）的數值、文字
 //   程式：js/maps/rs12344.js、js/worlds/rs12344.js（探索）、js/hotel.js（戰鬥）
 //   固定地圖（使用者畫的結構）：上下兩條橫的走廊、四條直的走廊，直走廊中間是電梯間
@@ -18,6 +18,10 @@ RPG.Data.add("hotel", {
   "guest": { "speed": 0.86, "growSpeed": 0.06, "eatTime": 2.5, "eatDist": 56, "giveUp": 1900, "max": 5, "hurt": 0.15, "// ": "住戶：速度＝玩家的 0.86 倍；每吃掉一隻 +6%；吃的時候停 eatTime 秒；離你 giveUp 以上而且不在畫面裡就放棄；最多同時 max 隻在走廊上；劈門的時候站在門前＝生命 −15%" },
   "burst": { "every": [14, 22], "feastEvery": [3, 5], "near": [450, 1100], "warn": 1.4, "liftMul": 2, "// ": "劈門：每 every 秒挑一扇離你 near 範圍內的門（用餐時間 feastEvery 秒）；warn 秒前斧刃先劈穿門板；電梯在等的時候，電梯間附近的門 ×liftMul 容易被劈" },
   "feast": { "first": 120, "every": 160, "dur": 30, "warn": 8, "speed": 1.12, "// ": "用餐時間（週期事件）：走廊的燈變紅、到處都在劈門、住戶變快" },
+  "stalk": { "noise": { "walk": 360, "sneak": 70 }, "think": { "aware": 0.25, "memory": 1.5, "search": 7, "searchR": 320 }, "sight": 560, "fov": 1.15, "sniff": 0.3, "// ": "共用追逐系統（js/stalk.js）在客房服務的數值（使用者 12/31：深入逃脫）：住戶耳朵很好（一般走路 360 外都聽得到、小步走 70）；看得到 sight 遠、左右各 fov 弧度；跟丟之後還記得 1.5 秒、在附近搜索 7 秒；搜索的住戶走到你躲的布草櫃前面，sniff 的機率會把櫃門拉開。用餐時間照舊：住戶知道你在哪（全知）" },
+  "fire": { "y": [1710, 2910], "chop": 4, "feastChop": 2.5, "// ": "防火門：每條直走廊在電梯間上下各一道（y）；預設開著，點一下關上／打開（有人站在門口關不起來）。關上的門擋路、擋視線；住戶走不過去就繞路，繞不過去就用斧頭劈，劈 chop 秒（用餐時間 feastChop 秒）門就壞了、永遠開著" },
+  "closets": { "name": "布草櫃", "// ": "布草櫃（藏身處）：走廊的盡頭、電梯間的角落；位置由 js/worlds/rs12344.js 照走廊算出來" },
+  "bottle": 0.5,
   "lift": { "wait": [70, 100], "open": 20, "leave": 0.55, "// ": "電梯：按下去要等 wait 秒；門開 open 秒；走進去 leave 的機率直接離開，其他是會議室" },
   "cart": { "supply": 0.45, "heal": 0.35, "tip": [15, 40], "tipChance": 0.35, "push": 0.72, "// ": "餐車：supply 的機率有東西（客房服務餐回生命 35%；tipChance 還附小費）；推著走速度 ×0.72" },
   "text": {
@@ -54,7 +58,17 @@ RPG.Data.add("hotel", {
     "won": "逃出去了",
     "goal": "叫電梯，走進去（電梯可能直接離開，也可能停在會議室）",
     "dead": "斧頭落下來的時候，你聽到走廊另一頭也在吃東西的聲音。",
-    "lobby": "電梯間"
+    "lobby": "電梯間",
+    "fireClose": "你把防火門拉上了。",
+    "fireOpen": "你推開了防火門。",
+    "fireBusy": "門口有東西擋著，關不起來。",
+    "fireChop": "防火門的另一邊傳來斧頭劈門的聲音——",
+    "fireBroke": "防火門被劈開了。",
+    "fireBroken": "這道防火門已經被劈壞了，關不起來。",
+    "hideIn": "你躲進了布草櫃，從門縫往外看。（點一下出來）",
+    "hideOut": "你從布草櫃裡出來。",
+    "sniffed": "櫃門被拉開了——一張白色的臉貼在門縫外面。",
+    "bottle": "餐車下層滾出一個空酒瓶，你撿了起來。（行囊：可以丟出去引開住戶）"
   },
   "enemies": {
     "rsGuest": { "name": "住戶", "ai": "bossKit", "color": "#1a1a1a", "hp": 380, "atk": 34, "df": 12, "spd": 13, "ap": 3, "r": 28 },

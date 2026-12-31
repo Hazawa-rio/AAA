@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20261231230405" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/build-panel.js": "20270101002752" });
 // 角色狀態介面（使用者 12/29：原本的「角色成長」改成更具體的角色狀態，加入刻印）
 //   分頁：狀態（總覽）／等級與數值／技能強化（或命路）／寶物／刻印
 // 選角頁和戰鬥頁共用：R.BuildPanel.open(角色 id, { onClose(changed) {} })
