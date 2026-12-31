@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270101011917" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270101013322" });
 // 共用的追逐、躲藏系統（使用者 12/31：深入逃脫玩法，小遊戲太多會喧賓奪主）
 //   R.Stalk.create(api, opts) → 一個時空用一個；共用的只有四塊：
 //     1. 聲音：你的腳步聲（一般走路大、小步走＝潛行很小）、丟東西落地、時空自己發出的聲音（St.noise）
@@ -65,7 +65,7 @@
             a.lost = (a.lost || 0) + dt;
             // 剛跟丟的那一下還記得你往哪跑（memory 秒內照樣跟著真正的位置——不然轉個彎就甩掉了，太容易）
             if (a.lost < (TH.memory ?? 1.2) && !St.hidden) a.last = { x: me.x, y: me.y };
-            if (dist(a.x, a.y, a.last.x, a.last.y) < (TH.arrive ?? 50) || a.stuck > 1.5) { a.st = "search"; a.searchT = 0; a.searchAt = { ...a.last }; a.goal = null; a.stuck = 0; a.fromChase = !a.drag; }
+            if (dist(a.x, a.y, a.last.x, a.last.y) < (TH.arrive ?? 50) || a.stuck > 1.5) { a.st = "search"; a.searchT = 0; a.searchAt = { ...a.last }; a.goal = null; a.stuck = 0; }
             else return { goal: a.last };
           }
           if (a.st === "sus") {
@@ -75,7 +75,7 @@
           }
           if (a.st === "search") {
             a.searchT = (a.searchT || 0) + dt;
-            if (a.searchT > (o.search ?? TH.search ?? 6)) { a.st = "idle"; a.goal = null; if (a.fromChase) { a.fromChase = false; opts.onShake?.(a); } return { goal: null }; }
+            if (a.searchT > (o.search ?? TH.search ?? 6)) { a.st = "idle"; a.goal = null; return { goal: null }; }
             if (!a.goal || dist(a.x, a.y, a.goal.x, a.goal.y) < (TH.arrive ?? 50) || a.stuck > 1.2) {
               a.stuck = 0; a.lookT = (a.lookT || 0) + dt;
               if (a.lookT < 0.8) return { goal: null, look: true };
@@ -125,20 +125,6 @@
           return true;
         },
         cancelAim() { if (St.aim) { St.aim = null; api.toast(TX.cancel || ""); } },
-        // ===== 險境值（使用者 1/1：高風險時空要有高報酬）=====
-        //   opts.risk＝{ q（存在哪）, R（加分規則）}；撐得越久、甩開越多、打贏越難的，逃出去拿得越多（死了什麼都沒有）
-        addRisk(n, why, quiet) {
-          const RQ = opts.risk; if (!RQ || !n) return;
-          RQ.q.risk = (RQ.q.risk || 0) + n; api.save();
-          if (!quiet) api.toast((TX.risk || "").replace("{n}", n).replace("{why}", why || ""));
-        },
-        riskTick(dt) {
-          const RQ = opts.risk; if (!RQ) return;
-          const per = RQ.R?.time ?? 30, cap = RQ.R?.timeCap ?? 20;
-          RQ.q.riskT = (RQ.q.riskT || 0) + dt;
-          if ((RQ.q.riskTN || 0) < cap && RQ.q.riskT >= per * ((RQ.q.riskTN || 0) + 1)) { RQ.q.riskTN = (RQ.q.riskTN || 0) + 1; St.addRisk(1, "", true); }
-        },
-        riskHud(E) { const n = opts.risk?.q?.risk || 0; return (TX.riskHud || "").replace("{n}", n).replace("{c}", R.Stalk.payout(E, n).coins); },
         // ===== 每一格 =====
         tick(dt) {
           St.t += dt;
@@ -187,8 +173,6 @@
       };
       return St;
     },
-    // 逃出獎勵：底 + 險境值 × per（最多算 cap）
-    payout(E, n) { E = E || {}; const k = Math.min(n || 0, E.cap ?? 80), P = E.per || {}; return { coins: Math.round((E.coins || 0) + (P.coins || 0) * k), xp: Math.round((E.xp || 0) + (P.xp || 0) * k), license: Math.round((E.license || 0) + (P.license || 0) * k) }; },
     // ===== 流場（給走格子的追逐者用）：goal 不一定是你——搜索、聽到聲音的時候是別的點 =====
     //   flow({ cell, w, h, open(i,j) })：每次門開關要 bump() 讓快取失效
     flow(F) {

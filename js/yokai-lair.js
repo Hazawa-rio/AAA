@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-lair.js": "20270101011917" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/yokai-lair.js": "20270101013322" });
 // 日式妖怪的 Boss 時空共用的做法（使用者 12/29：Boss 時空的流程基本固定——啟動幾個簡單的裝置，走到 Boss 面前就開戰；不用門檻，難度就是門檻）
 //   R.Yokai.Lair.make(代號, 設定) → 地圖（R.MAPS）＋玩法（R.WorldHooks）；照劍與魔法的 R.Isekai.Lair 改的
 //   設定：name、text（js/data/yokai.js 裡文字的 key）、w／h、arrive、portal、randomLabel、bgm、

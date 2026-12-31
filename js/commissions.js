@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20270101011917" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20270101013322" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -2524,9 +2524,6 @@
         if (k >= n && !trip.failedQ?.includes(id)) { coins += rw.coins || 0; xp += rw.xp || 0; license += rw.license || 0; lines.push({ title: c.title, coins: rw.coins || 0, xp: rw.xp || 0, k, n }); }
         else if (fail) { const got = c.sos ? 0 : Math.floor(((c.reward.coins || 0) * k) / n); coins += got;       /* 求救：未完成拿不到任何獎勵 */ lines.push({ title: c.title, coins: got, xp: 0, k, n, failed: true }); }
       }
-      // 高風險時空的逃出獎勵（使用者 1/1）：時空自己算（MAP.escapeReward），死在裡面（failed）沒有
-      const ex = !failed && R.MAPS?.[trip.world]?.escapeReward?.(trip);
-      if (ex) { coins += ex.coins || 0; xp += ex.xp || 0; license += ex.license || 0; lines.push({ title: ex.title || "逃出獎勵", coins: ex.coins || 0, xp: ex.xp || 0, license: ex.license || 0, k: 1, n: 1, escape: true }); }
       return { coins, xp, license, lines };
     },
     // 任何時空（含過渡時空、裏時空 "代號/場景"）的名字、代號：WORLDS 沒有的（過渡時空）從 R.WorldNet.TRANSIT 找，再找不到就用代號

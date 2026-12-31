@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/engravings.js": "20270101011917" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/engravings.js": "20270101013322" });
 // 刻印的資料（使用者 12/29：刻印算是角色技能，使用者自己設計；這裡只放框架和範本）
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是說明，不會被讀進遊戲。
 // 刻印＝探索時隨機得到、綁定角色的技能機制升級；只在這一輪冒險有效；除非衝突，不然都可以疊加（README「刻印」一節）。
