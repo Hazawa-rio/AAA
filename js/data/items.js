@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20261231112449" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -49,6 +49,8 @@ RPG.Data.add("bag.items", {
   "slEnergy": {"name": "極限電流", "desc": "螢光藍的能量飲料，喝了心跳很快。45 秒內移動速度 ×1.5", "color": "#3ac8e8", "icon": "potion", "stack": 3, "field": true, "use": {"rush": 45}, "sell": 10},
   "mjEye": {"name": "多色的眼珠", "desc": "呢喃肉塊（A 型）身上掉下來的眼珠，藍的、綠的、黑的。放在手心裡還會轉。可以拿去合成", "color": "#2a9ae8", "icon": "ore", "stack": 20, "sell": 20, "mat": true},
   "mjTooth": {"name": "白色的牙", "desc": "呢喃肉塊（B 型）嘴裡的牙，很白、很整齊，像人的牙。可以拿去合成", "color": "#f4f4f0", "icon": "ore", "stack": 20, "sell": 34, "mat": true},
+  "fsCore": {"name": "天型的核心碎片", "desc": "天型胸口的藍色核心碎掉的一角，摸起來還在微微震動。可以賣給商店", "color": "#2a9ae8", "icon": "ore", "stack": 20, "sell": 40, "mat": true},
+  "fsGear": {"name": "制動人偶的上鍊鑰匙", "desc": "從制動人偶背上拔下來的黃銅鑰匙。轉一圈，它會自己再轉回去。可以賣給商店", "color": "#c8a040", "icon": "ore", "stack": 20, "sell": 32, "mat": true},
   "rsKey": {"name": "被啃過的房卡", "desc": "住戶身上掉出來的房卡，邊緣有齒痕。上面的房號對不上任何一扇門。可以賣給商店", "color": "#c8a040", "icon": "ore", "stack": 20, "sell": 28, "mat": true},
   "slTag": {"name": "店員的名牌", "desc": "從店員（機器人）身上拆下來的名牌，上面的名字被磨掉了。可以賣給商店", "color": "#d8d8e0", "icon": "ore", "stack": 20, "sell": 30, "mat": true},
   "lsBadge": {"name": "元帥的徽章", "desc": "聖域裡人人胸前都別著的五角星徽章。背面刻著編號——每一個信徒都有編號。可以賣給商店", "color": "#c8a040", "icon": "ring", "stack": 20, "sell": 22, "mat": true},
@@ -1785,6 +1787,9 @@ RPG.Data.add("bestiary.desc", {
   "lbRedGuard": "洛比在天上衍生出來的「新守衛」。紅色的蓋德——這一隻，眼睛沒有被塗掉。",
   "lbScorp": "洛比在天上衍生出來的「壞心眼」。長著像蠍尾一樣的毒刺。洛比只把牠當成武器，用完就丟到地上，牠在地上動也動不了。",
   "lbSaw": "洛比在天上衍生出來的「轉不停」。一圈長著鋸齒的鏈條，皺著眉頭的小小的臉。洛比只把牠當成武器，用完就丟到地上。",
+  "fsTenkei": "永動的特化機型「天型」：橘色的方形骨架、八個關節、一顆藍色的核心、四片翅膀。浮士德機關屋只被允許生產這一種——每一具都是永動的身體，也都是永動本人。",
+  "fsDoll": "自動鎮守浮士德機關屋的制動人偶。背上的上鍊鑰匙一直在轉，胸口的紅燈一直亮著。它不記得是誰替它上的鍊。",
+  "fsMeph": "歌德做的不穩定機體。功率極強、極不穩定，繞過了永動的自動判斷，連進意識後剝下一束、斷開連接——想用自己的身體把那一束意識燒掉。六片翅膀、一把深藍色的長槍，胸口是會充能的核心。",
   "amPuppet": "紡紗機用紡線做出來的人形。頭頂連著一根往上延伸、看不到盡頭的線。它被拉著走，被拉著打——它自己大概也不想。",
   "amSpindle": "紡紗機體內一直在轉的紡錘。會把紡線射出來，纏住它看見的東西。",
   "twinAnemone": "孿神星的孿生海葵。粉色的方塊身體、紅色的觸手，兩隻綠色的眼睛。寄生在盲蛇和延綿鱷身上，替牠們看、替牠們聽。先打倒牠，宿主就變得遲鈍。",

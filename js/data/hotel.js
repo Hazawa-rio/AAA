@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20261231112449" });
 // #RS12344 客房服務（A；使用者 12/30；liminal space 系列）的數值、文字
 //   程式：js/maps/rs12344.js、js/worlds/rs12344.js（探索）、js/hotel.js（戰鬥）
 //   固定地圖（使用者畫的結構）：上下兩條橫的走廊、四條直的走廊，直走廊中間是電梯間

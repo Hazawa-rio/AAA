@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20261231112449" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）

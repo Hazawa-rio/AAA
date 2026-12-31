@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-isekai.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-isekai.js": "20261231112449" });
 // 劍與魔法主題的刻印（使用者 12/29：要綁定時空；設計是 Claude 提的）：效果與畫面。資料、貼圖在 js/data/engravings.js
 //   每個刻印只在一個劍與魔法的時空拿得到（world），取得條件在 sources（打倒那裡的 Boss、完成正規化）；有些也會在那個時空的怪物身上掉
 //   畫風照地圖：金色的光、魔法陣、符文

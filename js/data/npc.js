@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/npc.js": "20261231112449" });
 // 各時空 NPC 的名字、台詞（lines）、適格者的專屬對話選項（asks：{ 角色 id: [{ q: 角色問, a: NPC 回, back: 角色再回一句 }] }）、商店的招呼（greet）。
 // 名字是 npc.<地圖檔名>.<NPC id>；同一個檔案裡 id 重複時，第二個起加 #2、#3。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
@@ -1443,6 +1443,15 @@ RPG.Data.add("npc.sp10101-cool.stoker", {
   "lines": [
     "上面的人只看得到機器，看不到我們。",
     "那艘伊卡洛斯號起飛的時候，把繫留塔的冷卻管一起扯斷了。"
+  ]
+});
+RPG.Data.add("npc.sp10101.goethe", {
+  "name": "機關屋主人・歌德",
+  "lines": [
+    "別碰那張製圖桌。上面的線，一條都不能歪。",
+    "霍夫曼那老頑童？他也還在折騰自己的時間吧。我們這一代，沒有一個肯好好變老的。",
+    "天型做得再多，也只是永動的手腳。我要做的，是一顆他算不到的腦袋。",
+    "上限就在那裡。我知道。可是知道和接受，是兩回事。"
   ]
 });
 RPG.Data.add("npc.sp10101.apprentice", {

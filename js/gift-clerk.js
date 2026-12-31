@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261231094558" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261231112449" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -116,6 +116,7 @@
   //   「永」淡入 → 第二個字高速在每個成員的第二個字之間捲動、越來越慢 → 這位成員自己的特效 → 台詞一個字一個字打出來
   //   永逸（fx: "hat"）：弄臣帽落下來，剛好罩住第二個字的位置 → 抖一抖、鈴鐺響 → 帽子掀起來，「逸」伴隨彩帶出現 → 帽子轉著飛走、消失
   //   show({ name: "永逸", fx: "hat" }, 台詞) → Promise（點一下：先跳過動畫，再點一下關掉）
+  //   永動（fx: "gears"；使用者 12/31）：三個大小不一、相嵌的齒輪轉一段時間 → 中軸冒出藍色、彼此相連 → 藍色的「動」
   //   永夜（fx: "moon"；使用者 12/27：永夜也只是財團永的對話框特效）：第二個字的位置出現月亮 → 一輪月相 → 停在新月、轉紅 → 左邊的紅色新月轉向、變成右下的嘴（新月因此自然消失），再長出另外兩筆＝三月凶面→ 變成紅色的「夜」字
   const EI = ["遠", "動", "存", "恆", "逝", "寧", "逸", "夜"];
   R.EiCaption = {
@@ -174,6 +175,25 @@
               g.restore();
               if (toNight > 0 && !named) { named = now; B.textContent = sec; B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.transition = "transform .3s, opacity .5s"; B.style.opacity = 0; requestAnimationFrame(() => { B.style.opacity = 1; B.style.transform = "scale(1.3)"; setTimeout(() => (B.style.transform = ""), 320); }); }
             } else fxEnd = now;
+          } else if (landed && m.fx === "gears" && !fxEnd) {
+            // 永動（使用者 12/31）：三個大小不一、相嵌的齒輪轉一段時間 → 中軸冒出藍色、彼此相連 → 「動」
+            const k = (now - landed) / 1000, ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
+            const G3 = [{ x: 128, y: 160, r: 46, t: 12 }, { x: 196, y: 124, r: 30, t: 8 }, { x: 196, y: 196, r: 24, t: 7 }];
+            const spin = Math.min(k, 1.8), blue = ease((k - 1.8) / 0.5), out = ease((k - 2.6) / 0.5);
+            g.save(); g.globalAlpha = 1 - out;
+            G3.forEach((q, i) => {
+              const a = (i === 0 ? 1 : -1) * spin * 3 * (46 / q.r);
+              g.save(); g.translate(q.x, q.y); g.rotate(a);
+              g.fillStyle = "#2a2030"; g.strokeStyle = "#a8703a"; g.lineWidth = 3;
+              g.beginPath(); for (let j = 0; j < q.t * 2; j++) { const aa = (j / (q.t * 2)) * Math.PI * 2, rr = j % 2 ? q.r : q.r + 6; g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.closePath(); g.fill(); g.stroke();
+              g.beginPath(); g.arc(0, 0, q.r * 0.62, 0, Math.PI * 2); g.stroke();
+              g.restore();
+              g.fillStyle = blue > 0 ? `rgba(58,${140 + 90 * blue},255,1)` : "#3a3ab8"; g.beginPath(); g.arc(q.x, q.y, q.r * 0.28 + blue * 3, 0, Math.PI * 2); g.fill();
+            });
+            if (blue > 0) { g.strokeStyle = `rgba(60,200,255,${blue})`; g.lineWidth = 5; g.shadowColor = "#3ac8ff"; g.shadowBlur = 12 * blue; g.beginPath(); g.moveTo(G3[0].x, G3[0].y); const L = blue; g.lineTo(G3[0].x + (G3[1].x - G3[0].x) * Math.min(1, L * 2), G3[0].y + (G3[1].y - G3[0].y) * Math.min(1, L * 2)); if (L > 0.5) { g.moveTo(G3[1].x, G3[1].y); g.lineTo(G3[1].x + (G3[2].x - G3[1].x) * (L - 0.5) * 2, G3[1].y + (G3[2].y - G3[1].y) * (L - 0.5) * 2); } g.stroke(); g.shadowBlur = 0; }
+            g.restore();
+            if (out > 0 && !named) { named = now; B.textContent = sec; B.style.color = "#5ac8ff"; B.style.textShadow = "0 0 14px #3ac8ff"; }
+            if (k > 3.1) fxEnd = now;
           } else if (landed && !named) { named = now; B.textContent = sec; }
           for (const p of conf) { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.99; p.a += 0.25; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.w / 2, -2, p.w, 4); g.restore(); }
           conf = conf.filter((p) => p.y < 320);
@@ -181,7 +201,7 @@
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
-        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; if (m.fx === "moon") { B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.opacity = 1; } landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
+        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; if (m.fx === "moon") { B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.opacity = 1; } if (m.fx === "gears") { B.style.color = "#5ac8ff"; B.style.textShadow = "0 0 14px #3ac8ff"; } landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
       });
     },
   };
