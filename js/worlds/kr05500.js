@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kr05500.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kr05500.js": "20261231211938" });
 // #KR05500 鞍馬山的天狗（日式妖怪・A；使用者 12/29）：地圖在 js/maps/kr05500.js
 //   正規化＝陪妖怪玩：大天狗・僧正坊要你和他的徒弟小天狗玩捉鬼——時間內（tengu.seconds）碰到小天狗 tengu.need 次
 //     ・小天狗會一直往離你遠的地方跑（速度＝你的 tengu.run 倍），隔一陣子颳一陣風，瞬間移動到別的地方；被抓到也會被風吹走

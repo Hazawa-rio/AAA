@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20261231211938" });
 // #SP10101 浮士德機關屋（S；使用者 12/31 整改）的數值、文字
 //   蒸氣朋克風的大型工廠：自動鎮守的制動人偶；生產永動的特化機型「天型」（永動的軍團）
 //   委託 SP10101-11「梅菲斯特」（歌德）：帶著核心做臨界測試（打天型軍團）→ 充能爐充能到臨界 → 裝上梅菲斯特 → Boss
@@ -36,7 +36,7 @@ RPG.Data.add("faust", {
     "hoffman": "老頑童，你的叛逆心態，我也一直等待你的驚喜。"
   },
   "enemies": {
-    "fsTenkei": { "name": "天型", "ai": "bossKit", "color": "#e8862a", "hp": 520, "atk": 40, "df": 14, "spd": 18, "ap": 4, "r": 26, "fly": true },
+    "fsTenkei": { "name": "天型", "ai": "bossKit", "color": "#e8862a", "hp": 320, "atk": 40, "df": 14, "spd": 18, "ap": 4, "r": 26, "fly": true },
     "fsDoll": { "name": "制動人偶", "ai": "bossKit", "color": "#b8862a", "hp": 760, "atk": 46, "df": 24, "spd": 10, "ap": 3, "r": 30 },
     "fsMeph": { "name": "梅菲斯特", "ai": "mephisto", "color": "#e8862a", "hp": 9600, "atk": 54, "df": 18, "spd": 16, "ap": 5, "r": 56, "fly": true, "immovable": true, "bigBar": true }
   },

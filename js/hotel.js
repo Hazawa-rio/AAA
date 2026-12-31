@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20261231211938" });
 // #RS12344 客房服務（A；使用者 12/30）：住戶、經理的外觀（照使用者的設計用程式畫）、彈幕貼圖、戰鬥場地 rsHall
 //   數值、文字在 js/data/hotel.js；探索在 js/worlds/rs12344.js
 //   住戶彼此相食：戰鬥裡經理的回合開始時，會吃掉身邊的住戶回血
@@ -97,7 +97,7 @@
     }
     const isMeeting = (b) => b.units.some((u) => u.kind === "rsManager");
     R.CONFIG.rooms.rsHall = {
-      name: "客房服務", desc: "飯店的走廊", hidden: true, bgm: "sounds/bgm-hotel.mp3", variants,
+      name: "客房服務", desc: "飯店的走廊", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       retreat: { min: 0.35, max: 0.95, near: 100, far: 520 },
       onStart(b) {
         if (!isMeeting(b)) { b.say("門被劈開了。——很難打，能撤退就撤退。"); return; }

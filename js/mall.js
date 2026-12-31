@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/mall.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/mall.js": "20261231211938" });
 // #SH23590 打烊後的商場（A；使用者 12/30）：敵人外觀、戰鬥場地 slField
 //   數值、文字在 js/data/mall.js；探索在 js/worlds/sh23590.js
 //   店員（機器人）：方塊＋制服背帶、前面的感應燈條、名牌；只會走直線（直線衝撞）、原地轉向
@@ -38,7 +38,7 @@
       variants[k] = { name: G0.name, desc: G0.name, xp: G0.xp, gold: [30, 50], playerStart: { x: 640, y: 600 }, wave: G0.list.map(([kind, x, y]) => ({ kind, x, y })), help: "很難打——能撤退就撤退。<br>" + kinds.map((e) => `<b>${E[e].name}</b>：${D.kits?.[e]?.help || ""}`).join("<br>") };
     }
     R.CONFIG.rooms.slField = {
-      name: "打烊後的商場", desc: "賣場的走道（燈只亮一半）", hidden: true, retreat: D.retreat || { min: 0.35, max: 0.95, near: 100, far: 520 }, bgm: "sounds/bgm-mm.mp3", variants,
+      name: "打烊後的商場", desc: "賣場的走道（燈只亮一半）", hidden: true, retreat: D.retreat || { min: 0.35, max: 0.95, near: 100, far: 520 }, bgm: "sounds/bgm-battle.mp3", variants,
       onStart(b) { b.say("店員原地轉向你。——很難打，能撤退就撤退。"); },
       drawUnder(ctx, now, b) {
         const Aw = b.cfg.arena.w, Ah = b.cfg.arena.h;

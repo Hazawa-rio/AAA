@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/miaojian.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/miaojian.js": "20261231211938" });
 // 妙見物語（S；使用者 12/31）：呢喃肉塊的畫法（照使用者的設計用程式畫）、戰鬥場地 mjField
 //   A 型：粉紅色亂線纏成的球、好幾顆不同顏色的眼睛（深紅色的眼眶）、四條細長的手腳
 //   B 型：粉紅色亂線的頭、一張滿是白牙的黑色大嘴、很多條末端發紅的觸手、身上一條紅色的血管；沒有眼睛
@@ -99,7 +99,7 @@
       variants[k] = { name: G0.name, desc: G0.name, xp: G0.xp, gold: [40, 70], playerStart: { x: 640, y: 600 }, wave: G0.list.map(([kind, x, y]) => ({ kind, x, y })), help: "能撤退就撤退。<br>" + kinds.map((e) => `<b>${E[e].name}</b>：${D.kits?.[e]?.help || ""}`).join("<br>") };
     }
     R.CONFIG.rooms.mjField = {
-      name: "妙見物語", desc: "公路旁的空地", hidden: true, bgm: "sounds/bgm-chinon.mp3", variants,
+      name: "妙見物語", desc: "公路旁的空地", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       retreat: { min: 0.3, max: 0.9, near: 100, far: 520 },
       drawUnder(ctx, now, b) {
         const Aw = b.cfg.arena.w, Ah = b.cfg.arena.h, dk = Math.min(1, Math.max(0, Number(sessionStorage.getItem("rpg.mjDark") || 0)));

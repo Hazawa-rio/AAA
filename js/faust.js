@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231211938" });
 // #SP10101 浮士德機關屋（S；使用者 12/31）：天型、制動人偶、梅菲斯特的造型（照使用者的設計用程式畫）、彈幕貼圖、梅菲斯特的 AI、戰鬥場地
 //   數值、文字在 js/data/faust.js；探索在 js/worlds/sp10101.js
 //   梅菲斯特（使用者的圖，多層結構）：六片翅膀（淡橘色的骨架、藍色的刃）、橘色圓頭盔＋冠飾＋藍色寶石眼、胸口的骨架和藍色核心、黃色細長的手臂、深藍色鏤空的長槍、分段的腿
@@ -297,7 +297,7 @@
     }
     const isBoss = (b) => b.units.some((u) => u.kind === "fsMeph");
     R.CONFIG.rooms.fsFactory = {
-      name: "浮士德機關屋", desc: "工廠的產線", hidden: true, bgm: "sounds/bgm-lab.mp3", variants,
+      name: "浮士德機關屋", desc: "工廠的產線", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       retreat: { min: 0.3, max: 0.9, near: 100, far: 520 },
       drawUnder(ctx, now, b) {
         const Aw = b.cfg.arena.w, Ah = b.cfg.arena.h;

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/paper.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/paper.js": "20261231211938" });
 // #PF04080 紙的城鎮（S；使用者 12/30）：敵人、外觀、戰鬥場地 ppField、Boss「紙的兩面」
 //   數值、文字在 js/data/paper.js
 //   Boss（做法二：同一場戰鬥，戰場可以翻面）：一個單位、兩條生命——正面＝報紙摺成的巨龍、背面＝影子剪紙
@@ -107,7 +107,7 @@
       b.emit();
     }
     const room = {
-      name: "紙的城鎮", desc: "紙上的戰鬥", hidden: true, bgm: "sounds/bgm-mm.mp3", variants,
+      name: "紙的城鎮", desc: "紙上的戰鬥", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       onStart(b) {
         const s = S(b), U = b.units.find((u) => u.kind === "ppDuo");
         b.enemyMoveToward = ((mv) => function (u, t, st) { return u?.kind === "ppDuo" ? false : mv(u, t, st); })(b.enemyMoveToward.bind(b));

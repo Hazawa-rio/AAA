@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ls19170.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ls19170.js": "20261231211938" });
 // 地圖：#LS19170 領袖聖域（S；使用者 12/29）
 //   南：前庭廣場（抵達、小販、跪著的老人）＋聖容紀念館（西）、什一稅徵收處（東）
 //   中：教堂——大殿（黑白方磚、長椅、講壇）、西側廊（抄經室、告解室）、東側廊（抄經室、地下酒窖）

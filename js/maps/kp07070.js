@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kp07070.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/kp07070.js": "20261231211938" });
 // 地圖：#KP07070 河童的相撲沼（日式妖怪・C；使用者 12/29：多做妖怪主題的地圖）
 //   一條小河橫過村子（兩座太鼓橋可以過），北岸的河邊有河童的土俵，南岸是小黃瓜田和農家
 //   正規化＝陪妖怪玩：和河童橫綱・川太郎比相撲（把他推出土俵；打倒也算）——玩法在 js/worlds/kp07070.js、戰鬥在 js/yokai.js 的 sumoRoom

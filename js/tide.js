@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tide.js": "20261231112449" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tide.js": "20261231211938" });
 // #MT29530 退潮後的城市（S；使用者 12/29～12/30）：敵人、外觀、戰鬥場地 mtField、月之教堂
 //   數值、文字在 js/data/tide.js
 //   月之信徒：方塊＋白面紗＋額頭的月相、身上掛銀色貝殼；被打到一半，面紗底下露出鱗片和鰓（使用者：服裝底下可以是半魚人）
@@ -106,7 +106,7 @@
     const S = (b) => (b._mt = b._mt || { phase: PH.length - 1, dir: -1, sink: 0 });
     const waterY = (b, p) => { const Ah = b.cfg.arena.h, w = PH[p]?.water || 0; return Ah - (w / 4) * Ah * 0.55; };      // 水面（y 以下淹著）
     const room = {
-      name: "退潮後的城市", desc: "退潮後的街道（月相每回合會變）", hidden: true, bgm: "sounds/bgm-mm.mp3", variants,
+      name: "退潮後的城市", desc: "退潮後的街道（月相每回合會變）", hidden: true, bgm: "sounds/bgm-battle.mp3", variants,
       onStart(b) {
         const s = S(b), boss = b.units.some((u) => u.kind === "mtChurch");
         // 一般戰鬥：用地圖上現在的月相；Boss 戰：從滿月開始，每回合轉一格（滿月→新月→滿月…）
