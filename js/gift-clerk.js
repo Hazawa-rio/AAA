@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261231211938" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/gift-clerk.js": "20261231213442" });
 // #GF01225 危害禮品店（使用者 12/25）：壞脾氣店員（分層畫法＋動畫）、禮物盒的畫法、Boss 戰、財團永成員的登場字幕
 //   壞脾氣店員＝櫃台上的一個禮物盒，裡面住著一個彈簧小丑（外觀照使用者的設計圖：白色圓臉、黃色的左眼、紅色漩渦的右眼、藍色的牙齒、
 //   藍綠兩色的弄臣帽和黃色鈴鐺、綠色的領子、彈簧的身體、綠色的盒子）
@@ -201,7 +201,8 @@
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
-        ov.addEventListener("click", () => { if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; if (m.fx === "moon") { B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.opacity = 1; } if (m.fx === "gears") { B.style.color = "#5ac8ff"; B.style.textShadow = "0 0 14px #3ac8ff"; } landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
+        ov.addEventListener("click", () => { if (performance.now() - t0 < 900) return;      // 剛出現的一小段時間不吃點擊（連點時下一段的動畫才不會被跳掉；使用者 12/31）
+          if (typed < text.length) { typed = text.length; T.textContent = `「${text}」`; B.textContent = sec; if (m.fx === "moon") { B.style.color = "#e8202a"; B.style.textShadow = "0 0 14px #e8202a"; B.style.opacity = 1; } if (m.fx === "gears") { B.style.color = "#5ac8ff"; B.style.textShadow = "0 0 14px #3ac8ff"; } landed = landed || performance.now(); named = named || performance.now(); fxEnd = fxEnd || performance.now(); SUB.style.opacity = 1; return; } alive = false; ov.remove(); done(); });
       });
     },
   };

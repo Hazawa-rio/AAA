@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231211938" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231213442" });
 // #SP10101 浮士德機關屋（S；使用者 12/31）：天型、制動人偶、梅菲斯特的造型（照使用者的設計用程式畫）、彈幕貼圖、梅菲斯特的 AI、戰鬥場地
 //   數值、文字在 js/data/faust.js；探索在 js/worlds/sp10101.js
 //   梅菲斯特（使用者的圖，多層結構）：六片翅膀（淡橘色的骨架、藍色的刃）、橘色圓頭盔＋冠飾＋藍色寶石眼、胸口的骨架和藍色核心、黃色細長的手臂、深藍色鏤空的長槍、分段的腿
@@ -65,23 +65,52 @@
     c.beginPath(); c.moveTo(L * 0.5, -w * 0.9); c.lineTo(L * 0.56, w * 0.9); c.moveTo(L * 0.56, -w * 0.9); c.lineTo(L * 0.5, w * 0.9); c.stroke();
     c.restore();
   }
+  // 姿勢（使用者 12/31：要會揮槍、戳槍、拍翅膀、改變姿勢）：AI 出招時寫 u.state.anim = { kind, t0, hit, ang }
+  //   slash：舉槍蓄力 → 到判定的那一刻橫掃過去；thrust：往後拉 → 判定時往前戳；dive：翅膀收起、身體往俯衝的方向倒；cast：翅膀張開、雙手舉起（雷射、脈衝球）；charge：核心發光、手往胸口收；throw：把槍丟出去（大招）
+  const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+  function pose(st, now) {
+    const P = { lean: 0, wing: 1, flap: 0.12, armL: 1.85, reach: 0, spearA: null, armR: 1.35, cast: 0, push: 0 };
+    const A = st.anim; if (!A) return P;
+    const t = now, back = (q) => 1 - ease(q);
+    if (A.kind === "slash") {
+      const up = A.ang - 1.75, dn = A.ang + 1.75;
+      if (t < A.hit) { const k = ease((t - A.t0) / Math.max(1, A.hit - A.t0)); P.spearA = 1.85 + (up - 1.85) * k; P.lean = -0.12 * k * Math.sign(Math.cos(A.ang) || 1); P.wing = 1 + 0.25 * k; }
+      else if (t < A.hit + 220) { const k = ease((t - A.hit) / 220); P.spearA = up + (dn - up) * k; P.lean = 0.18 * Math.sign(Math.cos(A.ang) || 1); P.reach = 0.4; P.wing = 1.2; }
+      else { const k = (t - A.hit - 220) / 400; if (k < 1) { P.spearA = dn + (1.85 - dn) * ease(k); P.lean = 0.18 * back(k) * Math.sign(Math.cos(A.ang) || 1); } }
+    } else if (A.kind === "thrust") {
+      if (t < A.hit) { const k = ease((t - A.t0) / Math.max(1, A.hit - A.t0)); P.spearA = 1.85 + (A.ang - 1.85) * k; P.reach = -0.45 * k; P.lean = -0.1 * k; P.wing = 1 - 0.2 * k; }
+      else if (t < A.hit + 300) { const k = (t - A.hit) / 300; P.spearA = A.ang; P.reach = k < 0.3 ? 1.5 * ease(k / 0.3) : 1.5; P.lean = 0.12; P.wing = 1.3; }
+      else { const k = (t - A.hit - 300) / 400; if (k < 1) { P.spearA = A.ang + (1.85 - A.ang) * ease(k); P.reach = 1.5 * back(k); } }
+    } else if (A.kind === "dive") {
+      const k = ease((t - A.t0) / 500); P.wing = 1 - 0.65 * k; P.lean = 0.5 * k * Math.cos(A.ang); P.flap = 0.03; P.spearA = A.ang; P.reach = 0.4 * k;
+    } else if (A.kind === "cast") {
+      const k = ease((t - A.t0) / 400); P.wing = 1 + 0.45 * k; P.cast = k; P.armL = 1.85 - 1.2 * k; P.armR = 1.35 - 1.2 * k; P.flap = 0.22;
+    } else if (A.kind === "charge") {
+      const k = Math.min(1, (t - A.t0) / 300), q = t - A.t0 > 700 ? back((t - A.t0 - 700) / 300) : 1; P.armR = 1.35 + 0.9 * k * q; P.push = k * q; P.wing = 1 + 0.15 * k * q;
+    } else if (A.kind === "throw") {
+      const k = ease((t - A.t0) / 500); P.armL = 1.85 - 2.6 * k; P.wing = 1.4; P.lean = -0.15 * k;
+    }
+    return P;
+  }
   function meph(c, x, y, r, now, st = {}) {
-    const fl = Math.sin(now / 240) * 0.07, hov = Math.sin(now / 420) * r * 0.06, glow = st.charge ? 0.45 + 0.3 * Math.sin(now / 90) : 0;
+    const P = pose(st, now);
+    const fl = Math.sin(now / 170) * P.flap, hov = Math.sin(now / 420) * r * 0.08, glow = st.charge ? 0.45 + 0.3 * Math.sin(now / 90) : P.cast ? 0.5 * P.cast : 0;
+    c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(x, y + r * 2.4, r * 1.2, r * 0.25, 0, 0, TAU); c.fill();
     y += hov;
-    c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(x, y + r * 2.4 - hov, r * 1.2, r * 0.25, 0, 0, TAU); c.fill();
+    c.save(); c.translate(x, y); c.rotate(P.lean); c.translate(-x, -y);
     c.lineCap = "round"; c.lineJoin = "round";
-    // 第一層：六片翅膀（從肩膀往上、往外）
+    // 第一層：六片翅膀（從肩膀往上、往外；會拍、會收、會張開）
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-      const a = -Math.PI / 2 + s * (0.55 + k * 0.38) + s * fl * (k + 1) * 0.5, L = r * (2.2 - k * 0.15);
-      const sx = x + s * r * 0.3, sy = y - r * 0.95, mx = sx + Math.cos(a) * L * 0.55, my = sy + Math.sin(a) * L * 0.55, ex = sx + Math.cos(a) * L, ey = sy + Math.sin(a) * L;
+      const spread = (0.55 + k * 0.38) * P.wing - (1 - P.wing) * 0.35, a = -Math.PI / 2 + s * spread + s * fl * (k + 1) * 0.6, L = r * (2.2 - k * 0.15) * (0.75 + 0.25 * Math.min(1.2, P.wing));
+      const sx = x + s * r * 0.3, sy = y - r * 0.95, bend = s * fl * 0.8, mx = sx + Math.cos(a - bend) * L * 0.55, my = sy + Math.sin(a - bend) * L * 0.55, ex = mx + Math.cos(a + bend) * L * 0.45, ey = my + Math.sin(a + bend) * L * 0.45;
       c.strokeStyle = PEACH; c.lineWidth = Math.max(3, r * 0.13); c.beginPath(); c.moveTo(sx, sy); c.lineTo(mx, my); c.lineTo(ex, ey); c.stroke();
       c.strokeStyle = "rgba(200,120,60,.55)"; c.lineWidth = Math.max(1.5, r * 0.05); c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
-      c.fillStyle = BLUE; c.save(); c.translate(ex, ey); c.rotate(a + s * 0.5);
+      c.fillStyle = BLUE; c.save(); c.translate(ex, ey); c.rotate(a + bend + s * 0.5);
       c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.55, -r * 0.08); c.lineTo(r * 0.75, 0); c.lineTo(r * 0.55, r * 0.1); c.closePath(); c.fill(); c.restore();
     }
-    // 第二層：腿（橘、黃分段，往下收成尖端）
+    // 第二層：腿（橘、黃分段，往下收成尖端；跟著身體晃）
     for (const s of [-1, 1]) {
-      const hx = x + s * r * 0.26, hy = y + r * 0.55, sw = Math.sin(now / 500 + s) * r * 0.04;
+      const hx = x + s * r * 0.26, hy = y + r * 0.55, sw = Math.sin(now / 500 + s) * r * 0.05 - P.lean * r * 0.6;
       c.fillStyle = OR; c.beginPath(); c.moveTo(hx - r * 0.14, hy); c.lineTo(hx + r * 0.14, hy); c.lineTo(hx + r * 0.1 + sw, hy + r * 0.62); c.lineTo(hx - r * 0.12 + sw, hy + r * 0.62); c.closePath(); c.fill();
       c.fillStyle = "#f8d070"; c.beginPath(); c.moveTo(hx - r * 0.12 + sw, hy + r * 0.66); c.lineTo(hx + r * 0.1 + sw, hy + r * 0.66); c.lineTo(hx + r * 0.08 + sw * 2, hy + r * 1.2); c.lineTo(hx - r * 0.1 + sw * 2, hy + r * 1.2); c.closePath(); c.fill();
       c.fillStyle = OR; c.beginPath(); c.moveTo(hx - r * 0.1 + sw * 2, hy + r * 1.24); c.lineTo(hx + r * 0.08 + sw * 2, hy + r * 1.24); c.lineTo(hx + s * r * 0.03 + sw * 3, hy + r * 1.8); c.closePath(); c.fill();
@@ -92,15 +121,22 @@
     c.beginPath(); c.moveTo(x - r * 0.55, y - r * 0.95); c.lineTo(x + r * 0.55, y - r * 0.95); c.moveTo(x - r * 0.45, y - r * 0.95); c.quadraticCurveTo(x - r * 0.5, y - r * 0.3, x - r * 0.2, y + r * 0.15); c.moveTo(x + r * 0.45, y - r * 0.95); c.quadraticCurveTo(x + r * 0.5, y - r * 0.3, x + r * 0.2, y + r * 0.15); c.stroke();
     c.strokeStyle = PEACH; c.lineWidth = Math.max(1.5, r * 0.05);
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * r * 0.12, y - r * 0.9); c.lineTo(x + s * r * 0.32, y - r * 0.6); c.lineTo(x + s * r * 0.14, y - r * 0.4); c.moveTo(x + s * r * 0.3, y - r * 0.2); c.lineTo(x + s * r * 0.12, y); c.stroke(); }
-    // 核心
-    if (glow) { c.fillStyle = `rgba(90,200,255,${glow * 0.6})`; c.beginPath(); c.arc(x, y - r * 0.3, r * 0.32, 0, TAU); c.fill(); }
+    // 核心（充能、施放時發光）
+    if (glow) { c.fillStyle = `rgba(90,200,255,${glow * 0.6})`; c.beginPath(); c.arc(x, y - r * 0.3, r * (0.32 + 0.12 * P.cast), 0, TAU); c.fill(); }
     c.fillStyle = BLUE; c.beginPath(); c.arc(x, y - r * 0.3, r * 0.15, 0, TAU); c.fill();
     c.strokeStyle = OR; c.lineWidth = 2; c.beginPath(); c.arc(x, y - r * 0.3, r * 0.2, 0, TAU); c.stroke();
-    // 第四層：手臂（黃色細長）＋長槍
-    const lhx = x - r * 0.72, lhy = y + r * 0.55, rhx = x + r * 0.72, rhy = y + r * 0.6;
+    // 第四層：手臂（黃色細長，肩膀 → 手肘 → 手）＋長槍（握在左手，跟著招式轉）
+    const shL = { x: x - r * 0.55, y: y - r * 0.92 }, shR = { x: x + r * 0.55, y: y - r * 0.92 };
+    const armL = P.spearA != null ? P.spearA - 0.25 : P.armL, aR = P.armR;
+    const hl = { x: shL.x + Math.cos(armL) * r * (1.35 + P.reach * 0.35), y: shL.y + Math.sin(armL) * r * (1.35 + P.reach * 0.35) };
+    const hr = { x: shR.x + Math.cos(aR) * r * 1.45 - P.push * r * 0.5, y: shR.y + Math.sin(aR) * r * 1.45 - P.push * r * 0.4 };
     c.strokeStyle = YEL; c.lineWidth = Math.max(2.5, r * 0.09);
-    c.beginPath(); c.moveTo(x - r * 0.55, y - r * 0.92); c.lineTo(x - r * 0.68, y - r * 0.1); c.lineTo(lhx, lhy); c.moveTo(x + r * 0.55, y - r * 0.92); c.lineTo(x + r * 0.7, y - r * 0.1); c.lineTo(rhx, rhy); c.stroke();
-    if (!st.spearOut) spearArt(c, lhx + r * 0.05, lhy - r * 0.2, lhx - r * 0.55, lhy + r * 1.7, r * 0.16, glow);
+    c.beginPath(); c.moveTo(shL.x, shL.y); c.lineTo((shL.x + hl.x) / 2 - r * 0.12, (shL.y + hl.y) / 2); c.lineTo(hl.x, hl.y);
+    c.moveTo(shR.x, shR.y); c.lineTo((shR.x + hr.x) / 2 + r * 0.12, (shR.y + hr.y) / 2); c.lineTo(hr.x, hr.y); c.stroke();
+    if (!st.spearOut) {
+      const sa = P.spearA != null ? P.spearA : 1.95, f = r * P.reach * 0.6;
+      spearArt(c, hl.x - Math.cos(sa) * r * 0.45 + Math.cos(sa) * f, hl.y - Math.sin(sa) * r * 0.45 + Math.sin(sa) * f, hl.x + Math.cos(sa) * r * 1.75 + Math.cos(sa) * f, hl.y + Math.sin(sa) * r * 1.75 + Math.sin(sa) * f, r * 0.16, glow);
+    }
     // 第五層：頭（橘色圓頭盔、冠飾、藍色寶石眼）
     const hy = y - r * 1.3;
     c.fillStyle = "#1a1a1a"; c.fillRect(x - r * 0.1, hy + r * 0.3, r * 0.2, r * 0.15);
@@ -108,8 +144,9 @@
     c.strokeStyle = PEACH; c.lineWidth = Math.max(1.5, r * 0.05);
     c.beginPath(); c.ellipse(x - r * 0.16, hy - r * 0.05, r * 0.13, r * 0.26, -0.5, 0, TAU); c.ellipse(x + r * 0.16, hy - r * 0.05, r * 0.13, r * 0.26, 0.5, 0, TAU); c.stroke();
     c.fillStyle = OR; c.beginPath(); c.moveTo(x - r * 0.08, hy - r * 0.33); c.lineTo(x, hy - r * 0.55); c.lineTo(x + r * 0.08, hy - r * 0.33); c.closePath(); c.fill();
-    c.fillStyle = BLUE; c.beginPath(); c.moveTo(x, hy - r * 0.26); c.lineTo(x + r * 0.07, hy); c.lineTo(x, hy + r * 0.24); c.lineTo(x - r * 0.07, hy); c.closePath(); c.fill();
+    c.fillStyle = glow ? "#bff0ff" : BLUE; c.beginPath(); c.moveTo(x, hy - r * 0.26); c.lineTo(x + r * 0.07, hy); c.lineTo(x, hy + r * 0.24); c.lineTo(x - r * 0.07, hy); c.closePath(); c.fill();
     c.lineCap = "butt"; c.lineJoin = "miter";
+    c.restore();
   }
 
   const A = (R.EnemyArt = R.EnemyArt || {});
@@ -158,13 +195,13 @@
   }
   R.AI = R.AI || {};
   R.AI.mephisto = {
-    init(b, u) { u.state.charge = 0; u.state.ultCd = 1; u.state.orbCd = 0; u.state.p2 = false; },
+    init(b, u) { u.state.charge = 0; u.state.ultCd = 2; u.state.orbCd = 0; u.state.p2 = false; },
     async takeTurn(b, u) {
       const MM = M();
       if (u.state.ultCd > 0) u.state.ultCd--;
       if (u.state.orbCd > 0) u.state.orbCd--;
       if (!u.state.p2 && u.hp <= u.maxHp * (MM.p2?.at ?? 0.5)) {
-        u.state.p2 = true; u.ap += MM.p2?.ap ?? 1; u.state.ultCd = 0;
+        u.state.p2 = true; u.ap += MM.p2?.ap ?? 1;
         b.say(MM.p2?.line || "");
         b.emit({ type: "bossUlt", unit: u, text: "永動的一束意識", style: "fall" });
         b.emit({ type: "sfx", sound: "sounds/explosion.mp3" });
@@ -173,7 +210,7 @@
       let guard = 0;
       while (u.ap > 0 && u.alive && !b.dead && b.phase !== "over" && guard++ < 10) {
         const t = b.aggroTarget(u) || b.player, d = R.dist(u.x, u.y, t.x, t.y);
-        if (u.state.p2 && u.state.ultCd <= 0 && u.ap >= (MM.ult?.ap ?? 3)) await this.ult(b, u, t);
+        if (u.state.ultCd <= 0 && u.ap >= (MM.ult?.ap ?? 3)) await this.ult(b, u, t);      // 使用者 12/31：超臨界爆發不用等到血量降低
         else if (u.state.charge <= 0 && u.ap >= 1 && Math.random() < 0.35) await this.charge(b, u);
         else if (u.state.orbCd <= 0 && u.ap >= (MM.orbs?.ap ?? 3) && Math.random() < 0.45) await this.orbs(b, u, t);
         else if (d <= (MM.spear?.near ?? 280) * 1.6 && u.ap >= 2 && Math.random() < 0.6) await this.spear(b, u, t);
@@ -189,7 +226,7 @@
     async charge(b, u) {
       const C = M().charge || {};
       b.enemySpend(u, C.ap ?? 1);
-      u.state.charge = C.uses ?? 2;
+      u.state.charge = C.uses ?? 2; u.state.anim = { kind: "charge", t0: performance.now() };
       b.skillTag?.(u, "核心充能");
       b.say(`${u.name} 的核心亮起來，藍光沿著長槍流過去`);
       b.emit({ type: "sfx", sound: "sounds/turn-start.mp3" });
@@ -200,6 +237,7 @@
       const V = M().dive || {}, A = b.cfg.arena;
       b.enemySpend(u, V.ap ?? 2);
       const a1 = Math.random() * TAU;
+      u.state.anim = { kind: "dive", t0: performance.now(), ang: a1 };
       b.say(`${u.name} 收起翅膀，俯衝！`);
       await b.telegraph(u, { shape: "rect", x: u.x, y: u.y, ang: a1, length: 1600, width: V.width ?? 120, reaction: V.reaction ?? 1.0, noCover: true }, { base: V.base ?? 38, sound: "sounds/hoffman-jet.mp3", label: "俯衝" });
       if (!u.alive || b.phase === "over") return;
@@ -214,13 +252,15 @@
       const end = { x: clamp(P.x + Math.cos(a2) * L, 90, A.w - 90), y: clamp(P.y + Math.sin(a2) * L, 90, A.h - 90) };
       b.emit({ type: "afterimage", from: { x: P.x, y: P.y }, to: end, color: "#5ac8ff" });
       u.x = end.x; u.y = end.y; u.facing = a2;
+      u.state.anim = null;
     },
     // 長槍：近的揮砍（扇形），遠的穿刺（長直線）；核心充能過更痛
     async spear(b, u, t) {
       const S = M().spear || {}, d = R.dist(u.x, u.y, t.x, t.y), a = Math.atan2(t.y - u.y, t.x - u.x), ch = u.state.charge > 0;
       b.enemySpend(u, S.ap ?? 2);
       if (ch) u.state.charge--;
-      const mult = ch ? S.charged ?? 1.6 : 1, pre = ch ? "充能長槍・" : "";
+      const mult = ch ? S.charged ?? 1.6 : 1, pre = ch ? "充能長槍・" : "", now0 = performance.now(), rc = (S.reaction ?? 0.9) * 1000;
+      u.state.anim = { kind: d <= (S.near ?? 280) ? "slash" : "thrust", t0: now0, hit: now0 + rc, ang: a };
       if (d <= (S.near ?? 280)) await b.telegraph(u, { shape: "sector", x: u.x, y: u.y, ang: a, half: S.slashHalf ?? 1.05, radius: S.slashR ?? 240, reaction: S.reaction ?? 0.9 }, { base: S.base ?? 34, mult, sound: "sounds/ilshu-slash-strong.mp3", label: pre + "揮砍" });
       else await b.telegraph(u, { shape: "rect", x: u.x, y: u.y, ang: a, length: S.thrustL ?? 560, width: S.thrustW ?? 80, reaction: S.reaction ?? 0.9 }, { base: S.base ?? 34, mult, sound: "sounds/ilshu-slash-strong.mp3", label: pre + "穿刺" });
     },
@@ -228,9 +268,11 @@
     async laser(b, u, t) {
       const L = M().laser || {}, a0 = Math.atan2(t.y - u.y, t.x - u.x), n = L.n ?? 7, st = L.step ?? 0.26, dir = Math.random() < 0.5 ? 1 : -1, start = a0 - dir * st * (n - 1) / 2;
       b.enemySpend(u, L.ap ?? 2);
+      u.state.anim = { kind: "cast", t0: performance.now() };
       b.say(`${u.name} 的核心射出雷射，掃過整個場地！`);
       const once = {};
       await Promise.all(Array.from({ length: n }, (_, i) => b.wait(i * (L.stagger ?? 0.16)).then(() => b.telegraph(u, { shape: "rect", x: u.x, y: u.y, ang: start + dir * st * i, length: L.length ?? 1500, width: L.width ?? 46, reaction: L.reaction ?? 0.75 }, { base: L.base ?? 22, sound: i ? null : "sounds/hoffman-jet.mp3", label: i ? null : "掃射雷射", quiet: i > 0, once }))));
+      u.state.anim = null;
     },
     // 核心脈衝・三顆脈衝球：每顆都順時針、環狀地射出小電球
     async orbs(b, u, t) {
@@ -238,9 +280,14 @@
       b.enemySpend(u, O.ap ?? 3); u.state.orbCd = (O.cd ?? 2) + 1;
       b.skillTag?.(u, "脈衝球"); b.say(`${u.name} 的核心放出三顆脈衝球`);
       const a0 = Math.random() * TAU, sp = O.spread ?? 300;
-      const orbs = [0, 1, 2].map((i) => ({ x: clamp(p.x + Math.cos(a0 + (i * TAU) / 3) * sp, 70, A.w - 70), y: clamp(p.y + Math.sin(a0 + (i * TAU) / 3) * sp, 70, A.h - 70), a: Math.random() * TAU, t0: performance.now() }));
+      // 三顆脈衝球從核心射出去，飛到你的周圍才開始放電球（使用者 12/31）
+      u.state.anim = { kind: "cast", t0: performance.now() };
+      const core = { x: u.x, y: u.y - (u.r || 56) * 0.3 }, now0 = performance.now();
+      const orbs = [0, 1, 2].map((i) => ({ fx: core.x, fy: core.y, tx: clamp(p.x + Math.cos(a0 + (i * TAU) / 3) * sp, 70, A.w - 70), ty: clamp(p.y + Math.sin(a0 + (i * TAU) / 3) * sp, 70, A.h - 70), a: Math.random() * TAU, t0: now0 + i * 120, fly: 650 }));
+      for (const o of orbs) { o.x = o.tx; o.y = o.ty; }
       b.fsOrbs = orbs; b.emit({ type: "sfx", sound: "sounds/turn-start.mp3" }); b.emit();
-      await b.wait(0.7);
+      await b.wait(1.0);
+      u.state.anim = null;
       const ticks = Math.floor((O.dur ?? 3.4) / (O.tick ?? 0.16));
       for (let k = 0; k < ticks && u.alive && b.phase !== "over"; k++) {
         for (const o of orbs) { o.a += O.turn ?? 0.42; b.spawnBullet(u, o.x + Math.cos(o.a) * 30, o.y + Math.sin(o.a) * 30, o.a, { speed: O.speed ?? 210, r: O.r ?? 9, base: O.base ?? 12, kind: "fsSpark", range: 900 }); }
@@ -257,6 +304,7 @@
       b.emit({ type: "sfx", sound: "sounds/explosion.mp3" });
       await b.wait(1.1); b.emit({ type: "bossUltEnd" });
       const cx = A.w / 2, cy = A.h / 2;
+      u.state.anim = { kind: "throw", t0: performance.now() }; await b.wait(0.45);
       u.state.spearOut = true;
       b.fsUlt = { cx, cy, t0: performance.now(), dur: (UL.expand ?? 2.4) * 1000, rings: UL.rings || [[130, 6], [250, 10], [370, 14]], rot0: Math.random() * TAU, red: false };
       b.say("長槍插進場地的正中間——電球一圈一圈地轉著擴散開來！"); b.emit();
@@ -265,7 +313,7 @@
       // 拔出長槍：停住、變色、閃電連鎖
       const U = b.fsUlt, pts = ultPositions(U, 1); U.fixed = pts; U.red = true;
       const from = { x: u.x, y: u.y }; u.x = cx; u.y = cy - 10; b.emit({ type: "afterimage", from, to: { x: u.x, y: u.y }, color: "#ff5a7a" });
-      u.state.spearOut = false;
+      u.state.spearOut = false; u.state.anim = { kind: "slash", t0: performance.now() - 10, hit: performance.now(), ang: -Math.PI / 2 };
       b.say(`${u.name} 用力拔出長槍——電球變成了紅色，彼此連起了閃電！`);
       const segs = [];
       U.rings.forEach(([, n], ri) => { const ring = pts.filter((q) => q.ri === ri); for (let i = 0; i < ring.length; i++) segs.push([ring[i], ring[(i + 1) % ring.length]]); });
@@ -276,7 +324,7 @@
       const jobs = segs.map(([p0, p1], i) => b.telegraph(u, { shape: "rect", x: p0.x, y: p0.y, ang: Math.atan2(p1.y - p0.y, p1.x - p0.x), length: R.dist(p0.x, p0.y, p1.x, p1.y), width: UL.chainW ?? 22, reaction: rc, noCover: true }, { base, once, quiet: true, label: i ? null : "閃電連鎖", sound: i ? null : "sounds/explosion.mp3" }));
       for (const q of pts) jobs.push(b.telegraph(u, { shape: "circle", x: q.x, y: q.y, radius: UL.ball ?? 26, reaction: rc }, { base, once, quiet: true }));
       await Promise.all(jobs);
-      b.fsUlt = null; b.emit();
+      b.fsUlt = null; u.state.anim = null; b.emit();
     },
   };
 
@@ -310,7 +358,13 @@
         }
       },
       drawTop(ctx, now, b) {
-        if (b.fsOrbs) for (const o of b.fsOrbs) pulseOrb(ctx, o.x, o.y, 30, now, Math.min(1, (now - o.t0) / 400));
+        if (b.fsOrbs) for (const o of b.fsOrbs) {
+          const k = ease((now - o.t0) / o.fly);
+          if (now < o.t0) continue;
+          const x = o.fx + (o.tx - o.fx) * k, y = o.fy + (o.ty - o.fy) * k - Math.sin(k * Math.PI) * 60;
+          if (k < 1) { ctx.strokeStyle = "rgba(90,200,255,.35)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(o.fx, o.fy); ctx.lineTo(x, y); ctx.stroke(); }
+          pulseOrb(ctx, x, y, 14 + 16 * k, now, 1);
+        }
         const U = b.fsUlt;
         if (U) {
           if (!U.red) spearArt(ctx, U.cx - 8, U.cy - 120, U.cx + 4, U.cy + 30, 18, 0.4 + 0.2 * Math.sin(now / 80));      // 插在中間的長槍

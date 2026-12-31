@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sp10101.js": "20261231211938" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sp10101.js": "20261231213442" });
 // #SP10101 浮士德機關屋（S；使用者 12/31 整改）：探索這一邊
 //   委託 SP10101-11「梅菲斯特」（歌德）：
 //     fsTest：帶著梅菲斯特的核心，打贏 3 場天型軍團（核心繞著你飛）
@@ -12,6 +12,15 @@
   const MAP = R.MAPS?.[ID];
   if (!MAP) return;
   const D = () => R.Data?.get?.("faust") || {};
+  // 正規化＝完成歌德的委託（使用者 12/31：正規化提早了——原本沒寫條件，走一走、打幾場就算探索完）
+  const CMx = () => R.Commissions;
+  MAP.normalized = (trip) => !!(trip?.done?.includes(QID));
+  MAP.normalizeProgress = (trip) => {
+    if (trip?.done?.includes(QID)) return 1;
+    const cm = CMx(), c = cm?.get?.(QID); if (!c || !trip?.accepted?.includes(QID)) return 0;
+    return Math.min(0.95, (cm.progressOf(trip, QID) || 0) / c.stages.length);
+  };
+  MAP.normalizeText = (trip) => (trip?.done?.includes(QID) ? "梅菲斯特的實驗結束了" : "完成歌德的委託「梅菲斯特」");
   const TAU = Math.PI * 2;
 
   R.WorldHooks[ID] = function (api) {

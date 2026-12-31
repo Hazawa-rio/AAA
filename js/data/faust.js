@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20261231211938" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20261231213442" });
 // #SP10101 浮士德機關屋（S；使用者 12/31 整改）的數值、文字
 //   蒸氣朋克風的大型工廠：自動鎮守的制動人偶；生產永動的特化機型「天型」（永動的軍團）
 //   委託 SP10101-11「梅菲斯特」（歌德）：帶著核心做臨界測試（打天型軍團）→ 充能爐充能到臨界 → 裝上梅菲斯特 → Boss
@@ -52,6 +52,7 @@ RPG.Data.add("faust", {
     "laser": { "ap": 2, "n": 7, "step": 0.26, "width": 46, "length": 1500, "reaction": 0.75, "stagger": 0.16, "base": 22 },
     "orbs": { "ap": 3, "cd": 2, "dur": 3.4, "tick": 0.16, "turn": 0.42, "speed": 210, "r": 9, "base": 12, "spread": 300 },
     "ult": { "ap": 3, "cd": 3, "rings": [[130, 6], [250, 10], [370, 14]], "expand": 2.4, "reaction": 1.5, "ball": 26, "chainW": 22, "base": 44 },
+    "// ult": "使用者 12/31：超臨界爆發不用等到血量降低（第 2 回合起，每 3 回合一次）",
     "p2": { "at": 0.5, "ap": 1, "line": "梅菲斯特身上的那一束意識醒過來了。", "name": "梅菲斯特・永動的一束意識" }
   },
   "groups": {
