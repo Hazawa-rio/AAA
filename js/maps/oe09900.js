@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/oe09900.js": "20270101013322" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/oe09900.js": "20270101021513" });
 // 地圖：#OE09900 酒吞童子的大江山（日式妖怪・A；使用者 12/28 選的第一批）
 //   從山腳的鳥居沿著山路往上爬，沿路是赤鬼、青鬼；山頂是鬼的館，酒吞童子在大廳裡喝酒
 //   正規化＝陪妖怪玩（使用者選的）：和酒吞童子比酒量，比贏了他就認輸；比輸了就要陪他打一場（打贏也算）——玩法在 js/worlds/oe09900.js

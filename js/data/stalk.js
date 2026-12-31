@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stalk.js": "20270101013322" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stalk.js": "20270101021513" });
 // 共用的追逐、躲藏系統（js/stalk.js）的預設數值和文字（使用者 12/31：深入逃脫玩法）
 //   各時空可以在自己的資料檔裡蓋掉（例如 hotel.stalk、mall.stalk），沒寫的就用這裡的
 window.RPG.Data.add("stalk", {

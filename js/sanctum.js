@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sanctum.js": "20270101013322" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/sanctum.js": "20270101021513" });
 // #LS19170 領袖聖域（S；使用者 12/29）：敵人、外觀、戰鬥場地 lsField、戰鬥中的教義
 //   數值、文字在 js/data/sanctum.js；地圖 js/maps/ls19170.js、探索玩法 js/worlds/ls19170.js
 //   教義帶進一般戰鬥（使用者：沒辦法禁止行為，但會增加懲罰）：違反＝扣最大生命 5%（不會扣到死）＋回到地圖時純粹度下降

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ag00001.js": "20270101013322" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/ag00001.js": "20270101021513" });
 // 地圖：#AG00001 冒險者協會（過渡時空・RPG 主題；使用者 12/27）
 //   石牆、木地板的協會大廳：
 //     北牆：三座出發的傳送陣（委託告示板每次挑三個劍與魔法的國度，選一國＝那座傳送陣通往那裡；只連 RPG 主題）
