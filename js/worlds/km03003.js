@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/km03003.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/km03003.js": "20261231093811" });
 // #KM03003 過境的旋風（日式妖怪・B；使用者 12/29）：地圖在 js/maps/km03003.js
 //   正規化＝躲風走到底，再陪鐮鼬三兄弟玩一場（使用者：分段的難度、最後有輕鬆的戰鬥）
 //     ・旋風從山口那頭一陣一陣橫掃過來；來之前草會先倒、葉子會先飛、頭上會出現「風來了」

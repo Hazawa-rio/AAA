@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217-mj.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217-mj.js": "20261231093811" });
 // 妙見物語（S；使用者 12/31）：包住逸世奇旅（#RT40217）的掛鉤——MAP.mj 的時候才有作用（js/maps/rt40217-mj.js 擲的 5%）
 //   發現沒油之前：和逸世奇旅一模一樣（名字、便利商店、店員、休息點都在）
 //   坐上休旅車、轉鑰匙＝發現沒油：名字變成「妙見物語」、便利商店熄燈、店員不見、天色開始變暗；公路往東、路肩、大空地打開

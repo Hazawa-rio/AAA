@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/paper.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/paper.js": "20261231093811" });
 // #PF04080 紙的城鎮（S；使用者 12/30）：敵人、外觀、戰鬥場地 ppField、Boss「紙的兩面」
 //   數值、文字在 js/data/paper.js
 //   Boss（做法二：同一場戰鬥，戰場可以翻面）：一個單位、兩條生命——正面＝報紙摺成的巨龍、背面＝影子剪紙

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/explore.js": "20261231093811" });
 // 地圖探索：走出酒館後抵達的時空
 // 適格者在地圖上相當於「行動點無限」，但只能：移動、普攻（右鍵切換成攻擊模式）、地圖探索技能 Q（以秒冷卻）
 // 魔物會在附近遊盪（魔狼看到人會撲過來）；被魔物碰到＝遇襲（先手值 −2），先攻擊魔物＝迎戰（先手值 +3）
@@ -875,8 +875,8 @@
       if (done) html += `<span class="ok">已完成</span>`;
       else if (c.wip) html += `<span>玩法設計中（進度 ${k} / ${n0}）</span><button type="button" class="ghost" data-act="step" data-id="${id}">（測試）推進</button>`;
       else if (st && (st.type === "talk" || st.type === "report") && st.npc === n.id) {
-        const need = st.take && !BAG.count(run.items, st.take);
-        html += need ? `<span class="warn">還沒有帶來${esc(BAG.get(st.take).name)}</span>`
+        const need = st.take && [].concat(st.take).find((t) => !BAG.count(run.items, t));      // take 可以是陣列（要一起交出去的好幾樣東西）
+        html += need ? `<span class="warn">還沒有帶來${esc(BAG.get(need).name)}</span>`
           : `<button type="button" class="primary" data-act="story" data-id="${id}">${esc(st.open || (st.type === "talk" ? "聽聽委託內容" : "回報"))}</button>`;
       } else html += `<span>目前：${esc(st?.text || "")}</span>`;
       html += `</div>`;
@@ -991,7 +991,7 @@
     storyNext = () => { i++; show(); };
     storyEnd = () => {
       storyEnd = () => {};          // 只能按一次（避免連點推進兩次）
-      if (st.take) BAG.remove(run.items, st.take, 1);
+      if (st.take) for (const t of [].concat(st.take)) BAG.remove(run.items, t, 1);
       const fin = CM.advance(trip, id);
       save();
       closePanel();

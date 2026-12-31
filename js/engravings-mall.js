@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-mall.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/engravings-mall.js": "20261231093811" });
 // #SH23590 打烊後的商場的刻印（使用者 12/30）：效果與畫面。資料、貼圖在 js/data/engravings.js
 //   經典美式披薩（薇薇菈）、不鏽鋼鍋鏟（瑪莉卡）、直行衝鋒的輪子（霍夫曼，效果寫在 hoffman.js 的壓縮加速機）、洋芋片（弗爾斯勒）、手推購物車（蒼幽，畫法給 cangyou.js 用）
 (function () {

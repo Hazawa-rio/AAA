@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20261231093811" });
 // #KN59810 克亞貝魯巴斯諾（A 級：街機空戰射擊遊戲的內部）
 //   關卡門 STAGE 1～3：進去是「射擊小遊戲」（直式捲軸）：滑鼠或方向鍵／WASD 移動（Shift 慢速），自動射擊
 //     生命改成「殘機」（3 架），被打中就少一架；殘機用完是 CONTINUE 畫面：投 10 金幣接關，或放棄
@@ -211,6 +211,8 @@
     let warpA = 0;
     const warpWant = () => !!MAP.warp && (performance.now() - T0 < MAP.warp.first || (MAP.portal && dist(me.x, me.y, MAP.portal.x, MAP.portal.y) < MAP.warp.show));
     function update(dt) {
+      // KN59810-13：孿神星核＋托密爾號的引擎核心都在行囊裡 → 回後勤部（使用者 12/31：兩個地方的任務銜接）
+      if (K.is("KN59810-13", "knCores") && BAG.count(run.items, "twinCore") && BAG.count(run.items, "tomilCore")) K.adv("KN59810-13", "兩顆核心都拿到了！回後勤部交給阿卡");
       if (MAP.kBase) return baseUpdate(dt);
       if (MAP.kTwin || MAP.kTomil || MAP.kShip) return landUpdate(dt);
       warpA += ((warpWant() ? 1 : 0) - warpA) * Math.min(1, dt * 2.2);
@@ -314,6 +316,7 @@
       if (K.is("KN59810-04", "knTicket")) MAP.gates.forEach((gt) => { if ([0, 1, 2].some((i) => !Q4.got[`${gt.stage}-${i}`])) text("兌換券", gt.x, gt.y - 190, "#ff9a2a", 13, 900); });
     }
     function stageText(id, st) {
+      if (st?.type === "knCores") return `${st.text}（孿神星核 ${BAG.count(run.items, "twinCore") ? 1 : 0} / 1、引擎核心 ${BAG.count(run.items, "tomilCore") ? 1 : 0} / 1）`;
       if (st?.type === "knBug") return `${st.text}（${Object.keys(Q1.glitch).length} / 3）`;
       if (st?.type === "knAsk") return `${st.text}（${Object.keys(Q2.asked).length} / 3）`;
       if (st?.type === "knTicket") return `${st.text}（${tixCount()} / ${TIX_NEED}）`;
@@ -344,7 +347,7 @@
     const BM = () => MAP;
     function terminalPanel() {
       api.openPanel("作戰計畫", `<p class="wx-p">作戰部的大桌子，桌面是一整片螢幕。上面排著三道關卡的作戰圖：這裡才是原版遊戲的選關畫面。</p>
-        <p class="tv-note">外面的機台壞掉了，所以只有基地裡面能出擊。（詳細的玩法之後補）</p>
+        <p class="tv-note">外面的機台壞掉了，所以只有基地裡面能出擊。</p>
         <div class="tv-row">${MAP.stageGates.map((g) => `<button type="button" class="primary" data-act="knSelect" data-s="${g.stage}" style="border-color:${g.col}">${g.name}${best()[g.stage] ? `（BEST ${best()[g.stage]}）` : ""}</button>`).join("")}<button type="button" class="ghost" data-close>先不要</button></div>`);
     }
     function blockadePanel() {

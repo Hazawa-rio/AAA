@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217-mj.js": "20261231063325" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/rt40217-mj.js": "20261231093811" });
 // 妙見物語（S；使用者 12/31）：進逸世奇旅（#RT40217）的時候擲一次，大約 5% 其實是這裡（MAP.mj）
 //   一開始的地圖和逸世奇旅一模一樣；發現車子沒油之後，js/worlds/rt40217-mj.js 才把公路、路肩、大空地加進來
 //   測試：localStorage rpg.mjChance = 1
