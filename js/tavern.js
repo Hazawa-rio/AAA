@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261231213442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20261231214332" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1032,11 +1032,14 @@ try {
     const CM = SCM();
     const ok = CM.rankOk(wid, rank), ready = W.ready !== false, fac = S_FACTION[wid];
     const away = t.status === "away", other = t.accepted.filter((x) => CM.get(x)?.world !== wid).length;
-    const n = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign).length;
+    const all = CM.ofWorld(wid).filter((c) => !c.retired && !c.campaign), n = sEligible(wid, rank, adv).length;
+    // 使用者 12/31（接不到歌德的委託）：這輪冒險已經完成／失敗過的委託不會再自動接下——入口卡要講清楚，不然進去才發現什麼都沒有
+    const gone = all.filter((c) => adv?.done?.includes(c.id) || adv?.failed?.includes(c.id));
+    const goneHtml = all.length && !n ? `<p class="tv-err" style="margin:0 0 8px">這個時空的委託（${gone.map((c) => `「${esc(c.title)}」${adv?.done?.includes(c.id) ? "已完成" : "已失敗"}`).join("、") || "目前接不到"}）這輪冒險不能再接，進去也不會接到委託。想重打的話，先在上面按「結束這輪冒險」開始新的一輪。</p>` : "";
     if (wid === "LB51726") return lbTicketHtml(wid, W, ok, ready, away, other);
     return `<div class="s-entry" style="--wc:${W.color};border:2px dashed var(--wc);border-radius:10px;padding:14px 16px;margin:6px 0 10px;background:rgba(255,255,255,.5)">
       <p class="tv-note" style="margin:0 0 8px">S 級時空不貼委託單。${fac ? `<b>${esc(fac)}</b>（選好陣營）之後，` : "<b>進入時空的時候</b>，"}這個時空裡你能接的委託會<b>自動接下</b>${n ? `（目前有 ${n} 件，進去之後在右邊的委託欄看得到）` : ""}。</p>
-      ${!ok ? `<p class="tv-err" style="margin:0 0 8px">需要 ${W.rank} 級委託執照</p>` : !ready ? `<p class="tv-note" style="margin:0 0 8px"><b>準備中</b>：這個時空還不能進入</p>` : other ? `<p class="tv-note" style="margin:0 0 8px">已經接下的其他時空委託（${other} 張）會被取消。</p>` : ""}
+      ${goneHtml}${!ok ? `<p class="tv-err" style="margin:0 0 8px">需要 ${W.rank} 級委託執照</p>` : !ready ? `<p class="tv-note" style="margin:0 0 8px"><b>準備中</b>：這個時空還不能進入</p>` : other ? `<p class="tv-note" style="margin:0 0 8px">已經接下的其他時空委託（${other} 張）會被取消。</p>` : ""}
       <div class="tv-row" style="margin:0">
         <button type="button" class="primary" data-act="sGo" data-w="${wid}" ${ok && ready && !away ? "" : "disabled"}>${fac ? `${esc(fac)}，前往這個時空` : "前往這個時空"}</button>
         ${fac && wid !== "SW00003" ? `<button type="button" class="ghost" data-act="faction" data-w="${wid}">預覽陣營</button>` : ""}

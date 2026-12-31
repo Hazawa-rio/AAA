@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261231213442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/transit.js": "20261231214332" });
 // 時空之間的通道（遊戲流程改版的第一步；使用者 12/4）
 //   委託時空：一進來（主場景）就決定好地圖上固定的位置有哪些通往過渡時空的出口（每個 50%，至少一個），不再等委託做完（使用者 12/24：探索優先、更自由）。
 //            出口出現時不做任何提示（使用者 12/6）；身上還有沒做完的委託時，走進去前會問一下
@@ -487,7 +487,14 @@
         },
         npcExtra(n) {
           if (n?.id && !(tx.talked || []).includes(n.id)) { tx.talked = [...(tx.talked || []), n.id]; api.save(); }      // 正規化進度：第一次跟這個人說話
-          const L = offersOf(n); if (!L.length) return "";
+          const L = offersOf(n);
+          if (!L.length) {
+            // 使用者 12/31（接不到歌德的委託）：這個人有委託、但現在接不到——說清楚為什麼（這輪已完成／失敗、前置委託、已經接滿）
+            if (transit || !trip.browse) return "";
+            const adv = R.Adventure.get(), mine = CM.ofWorld(here).filter((c) => !c.campaign && !c.retired && c.stages?.[0]?.npc === n.id && !trip.accepted.includes(c.id));
+            const why = mine.map((c) => { const k = CM.canAccept(c.id, trip.accepted, adv); return !k.ok ? `「${api.esc(c.title)}」：${api.esc(k.why)}` : trip.accepted.length >= RULE.maxAccept ? `「${api.esc(c.title)}」：已經接滿 ${RULE.maxAccept} 張` : ""; }).filter(Boolean);
+            return why.length ? `<p class="tv-note">現在接不到的委託——${why.join("；")}</p>` : "";
+          }
           return L.map((c) => `<div class="wx-qrow"><b>${api.esc(c.title)}</b><span>${api.esc(CM.WORLDS[c.world]?.rank || "")} 級・${api.esc(c.client || "")}</span><button type="button" class="primary" data-act="txTake" data-id="${c.id}" data-npc="${n.id}">接下委託</button></div>`).join("")
             + `<p class="tv-note">已接 ${trip.accepted.length} / ${RULE.maxAccept} 張。</p>`;
         },

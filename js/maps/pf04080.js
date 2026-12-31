@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/pf04080.js": "20261231213442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/pf04080.js": "20261231214332" });
 // 地圖：#PF04080 紙的城鎮（S；使用者 12/30；固定設計）
 //   一張紙＝3×2 塊（每塊 9×9 格、每格 100），放在桌面上（四周一圈桌面隨時走得到）
 //   每一塊有正面和背面（各一張 9×9 的格子：'.' 路、'#' 房子、'X' 紙邊／剪開的地方）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/miaojian.js": "20261231213442" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/miaojian.js": "20261231214332" });
 // 妙見物語（S；使用者 12/31；liminal space 系列）的數值、文字
 //   進逸世奇旅（#RT40217）的時候大約 5% 其實是這裡：入口、剛進來的樣子和逸世奇旅一模一樣（名字也是）
 //   直到坐上休旅車、發現車子沒油——名字變成「妙見物語」，天色開始一點一點變暗
