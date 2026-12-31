@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/uy04150.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/uy04150.js": "20270101011917" });
 // #UY04150 浮世瀧月坂（主題過渡時空・日式妖怪；使用者 12/28）：地圖在 js/maps/uy04150.js，台詞、數值在 js/data/yokai.js 的 hub
 //   和驛站相似的部分（共用 js/worlds/st00001.js 的 R.makeStation）：委託欄＝瀧前的繪馬掛、出發的門＝三座鳥居（只通往妖怪的時空）、
 //     討伐的高札（懸賞：只貼妖怪時空的大妖怪、掉落物）、妖怪的手習帖（任務：在妖怪的時空打贏、打倒大妖怪、完成正規化）、月見茶屋的女將（茶＝下一場戰鬥的加成）、小間物屋

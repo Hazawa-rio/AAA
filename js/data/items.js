@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/items.js": "20270101011917" });
 // 道具（行囊 bag.items）、寶物（items.list、稀有度 items.rarity）、魔物圖鑑的名字與說明（bestiary.name、bestiary.desc）。
 // 一整個 JSON：只改引號裡的字、數字；「// 開頭的 key」是原本寫在程式旁邊的說明，不會放進遊戲。機制在 js/data.js。
 RPG.Data.add("bag.items", {
@@ -54,6 +54,8 @@ RPG.Data.add("bag.items", {
   "fsCore": {"name": "天型的核心碎片", "desc": "天型胸口的藍色核心碎掉的一角，摸起來還在微微震動。可以賣給商店", "color": "#2a9ae8", "icon": "ore", "stack": 20, "sell": 40, "mat": true},
   "fsGear": {"name": "制動人偶的上鍊鑰匙", "desc": "從制動人偶背上拔下來的黃銅鑰匙。轉一圈，它會自己再轉回去。可以賣給商店", "color": "#c8a040", "icon": "ore", "stack": 20, "sell": 32, "mat": true},
   "rsKey": {"name": "被啃過的房卡", "desc": "住戶身上掉出來的房卡，邊緣有齒痕。上面的房號對不上任何一扇門。可以賣給商店", "color": "#c8a040", "icon": "ore", "stack": 20, "sell": 28, "mat": true},
+  "rsWatch": {"name": "住客的懷錶", "desc": "吃飽的住戶吐出來的懷錶，錶蓋內側刻著一個退房日期——早就過了。很值錢，可以賣給商店", "color": "#d8b040", "icon": "ore", "stack": 20, "sell": 160, "mat": true},
+  "slKeys": {"name": "店長的鑰匙圈", "desc": "店長（機器人）腰上的一大串鑰匙，每一把都開得了一間不存在的倉庫。很值錢，可以賣給商店", "color": "#b8b8c8", "icon": "ore", "stack": 20, "sell": 150, "mat": true},
   "slTag": {"name": "店員的名牌", "desc": "從店員（機器人）身上拆下來的名牌，上面的名字被磨掉了。可以賣給商店", "color": "#d8d8e0", "icon": "ore", "stack": 20, "sell": 30, "mat": true},
   "lsBadge": {"name": "元帥的徽章", "desc": "聖域裡人人胸前都別著的五角星徽章。背面刻著編號——每一個信徒都有編號。可以賣給商店", "color": "#c8a040", "icon": "ring", "stack": 20, "sell": 22, "mat": true},
   "lsGoldBar": {"name": "私藏金條", "desc": "藏在聖域寶盒裡的金條，蓋著元帥的徽章。信徒捐出來的金器，有一部分就變成了這個。可以拿來合成，也可以賣給商店", "color": "#f0c840", "icon": "ore", "stack": 20, "sell": 120, "mat": true},

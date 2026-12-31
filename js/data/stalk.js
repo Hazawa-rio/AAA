@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stalk.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/stalk.js": "20270101011917" });
 // 共用的追逐、躲藏系統（js/stalk.js）的預設數值和文字（使用者 12/31：深入逃脫玩法）
 //   各時空可以在自己的資料檔裡蓋掉（例如 hotel.stalk、mall.stalk），沒寫的就用這裡的
 window.RPG.Data.add("stalk", {
@@ -15,6 +15,9 @@ window.RPG.Data.add("stalk", {
     "cancel": "沒有丟。",
     "seenHide": "被看到了——牠朝你躲的地方走過來。",
     "dragged": "{spot}被拉開了。",
+    "risk": "險境 +{n}（{why}）",
+    "riskHud": "險境 {n}・逃出去可以拿 時空幣 {c}",
+    "escapeLine": "逃出{name}（險境 {n}）",
     "hideHint": "躲著的時候，只要沒被看到躲進去，經過的就不會發現你。"
   }
 });

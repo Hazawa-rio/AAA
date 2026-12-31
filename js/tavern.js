@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/tavern.js": "20270101011917" });
 // 時空酒館（地圖測試）：玩家是只有名字的方塊，可以在酒館裡走動、和物件互動
 // 互動：酒保桑恩（特調）、懸掛電話（多人房號）、天文望遠鏡（之後抽角色）、時空委託欄（開始戰鬥）、適格者名牌架（選角色）
 // 整個酒館包在 try 裡：用檔案直接開網頁時，初始化出錯也看得到真正的訊息（不然只會顯示 Script error.）
@@ -1523,7 +1523,7 @@ try {
         const L = R.Adventure.license();
         $("#tvPanelBody").innerHTML = (r.scared ? `<div class="tv-npc"><span class="face">桑</span><p>……臉色怎麼這麼白？被嚇壞了吧。先喝杯熱的。沒辦完的委託我會跟委託人說一聲。</p></div>
           <ul class="ret-list">${(r.lines || []).map((x) => `<li>${esc(x.title)}<span>進度 ${x.k} / ${x.n}</span><b>時空幣 ${x.coins}${x.xp ? `・經驗 ${x.xp}` : ""}</b></li>`).join("")}</ul>
-          <p class="tv-note">在 ${esc(r.world)} 嚇破膽：沒完成的委託算失敗，只照進度拿時空幣，這輪冒險不能再接。冒險本身還會繼續。合計：時空幣 ${r.coins}、經驗 ${r.xp}。</p>` : `<div class="tv-npc"><span class="face">桑</span><p>從 ${esc(r.world)} 回來了啊。辛苦了，這是委託人託我轉交的報酬：時空幣 ${r.coins}、經驗 ${r.xp}。</p></div>${(r.lines || []).some((x) => x.failed) ? `
+          <p class="tv-note">在 ${esc(r.world)} 嚇破膽：沒完成的委託算失敗，只照進度拿時空幣，這輪冒險不能再接。冒險本身還會繼續。合計：時空幣 ${r.coins}、經驗 ${r.xp}。</p>` : `<div class="tv-npc"><span class="face">桑</span><p>從 ${esc(r.world)} 回來了啊。辛苦了，這是委託人託我轉交的報酬：時空幣 ${r.coins}、經驗 ${r.xp}。</p></div>${r.escape ? `<p class="tv-note">其中「${esc(r.escape.title)}」：時空幣 ${r.escape.coins}・經驗 ${r.escape.xp}・執照經驗 ${r.escape.license || 0}——險境撐得越久、打贏得越多，逃出來拿得越多。</p>` : ""}${(r.lines || []).some((x) => x.failed) ? `
           <ul class="ret-list">${r.lines.map((x) => `<li>${esc(x.title)}${x.failed ? "（失敗）" : ""}<span>進度 ${x.k} / ${x.n}</span><b>時空幣 ${x.coins}${x.xp ? `・經驗 ${x.xp}` : ""}</b></li>`).join("")}</ul>
           <p class="tv-note">失敗的委託只照進度拿時空幣，這輪冒險不能再接。</p>` : ""}`) + `
           ${r.rank ? `<p class="tv-note">執照經驗 +${r.license || 0}（${L.lxp}${L.next ? ` / ${L.need}` : ""}）・委託執照 <b>${esc(r.rank.before)}${r.rank.before !== r.rank.after ? ` → ${esc(r.rank.after)}　升級了！` : ""}</b></p>` : ""}

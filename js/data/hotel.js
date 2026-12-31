@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/hotel.js": "20270101011917" });
 // #RS12344 客房服務（A；使用者 12/30；liminal space 系列）的數值、文字
 //   程式：js/maps/rs12344.js、js/worlds/rs12344.js（探索）、js/hotel.js（戰鬥）
 //   固定地圖（使用者畫的結構）：上下兩條橫的走廊、四條直的走廊，直走廊中間是電梯間
@@ -100,6 +100,8 @@ RPG.Data.add("hotel", {
     "rsFeast": { "name": "用餐時間", "xp": 1100, "list": [["rsGorged", 640, 140], ["rsGuest", 430, 200], ["rsGuest", 850, 200]] },
     "rsMeeting": { "name": "會議室——經理", "xp": 6000, "boss": true, "list": [["rsManager", 640, 150], ["rsGuest", 400, 260], ["rsGuest", 880, 260]] }
   },
-  "drops": { "rsGuest": [{ "item": "rsKey", "chance": 0.35 }], "rsGorged": [{ "item": "rsKey", "chance": 0.6 }] },
+  "drops": { "rsGuest": [{ "item": "rsKey", "chance": 0.35 }], "rsGorged": [{ "item": "rsKey", "chance": 0.6 }, { "item": "rsWatch", "chance": 0.35 }], "rsManager": [{ "item": "rsWatch", "chance": 1 }] },
+  "risk": { "time": 30, "timeCap": 20, "feast": 4, "shake": 1, "fled": 1, "win": { "rsOne": 2, "rsGorged": 4, "rsFeast": 7, "rsMeeting": 15 }, "// ": "險境值（使用者 1/1：高風險時空要有高報酬）：在裡面每撐 time 秒 +1（最多 timeCap）、撐過一次用餐時間 +feast、甩開一隻在追你的住戶 +shake、撤退成功 +fled、打贏（照那一場的 variant）+win" },
+  "escape": { "coins": 250, "xp": 500, "license": 600, "per": { "coins": 45, "xp": 90, "license": 70 }, "cap": 80, "// ": "逃出獎勵：搭電梯離開（不論是不是打倒經理之後）就拿＝底 + 險境值 × per（險境值最多算 cap）；死在裡面什麼都沒有" },
   "treasure": "rsMasterKey"
 });

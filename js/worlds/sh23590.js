@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270101011917" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -18,6 +18,8 @@
   MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won;
   MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : 0.05);
   MAP.normalizeText = (trip) => { const T = D().text || {}; return trip?.qdata?.[ID]?.won ? T.goalWon || "" : T.goal || ""; };
+  // 逃出獎勵（使用者 1/1：高風險時空要有高報酬）：從員工通道出去就拿，險境值越高越多；死在裡面沒有
+  MAP.escapeReward = (trip) => { const q = trip?.qdata?.[ID]; if (!q?.won) return null; const r = R.Stalk.payout(D().escape, q.risk); r.title = (R.Data?.get?.("stalk")?.text?.escapeLine || "").replace("{name}", "打烊後的商場").replace("{n}", q.risk || 0); return r; };
 
   R.WorldHooks[ID] = function (api) {
     const { me, run, trip, save, esc } = api, ctx = api.ctx();
@@ -124,7 +126,11 @@
 
     // ===== 戰鬥回來 =====
     const LB = run.lastBattle;
-    if (LB && LB.room === "slField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; grace = performance.now() + 5000; if (LB.result === "fled") api.toast("你甩掉了店員，躲進了貨架之間。"); }
+    if (LB && LB.room === "slField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; grace = performance.now() + 5000; if (LB.result === "fled") api.toast("你甩掉了店員，躲進了貨架之間。");
+      // 險境值（使用者 1/1）：打贏照那一場的難度加、撤退成功也算撐過一次
+      { const RK = DD.risk || {}, n = LB.result === "win" ? RK.win?.[LB.variant] || 0 : LB.result === "fled" ? RK.fled || 0 : 0, TS = R.Data?.get?.("stalk")?.text || {};
+        if (n) { q.risk = (q.risk || 0) + n; setTimeout(() => api.toast((TS.risk || "").replace("{n}", n).replace("{why}", LB.result === "win" ? "打贏了" : "逃掉了")), 1400); } }
+    }
     save();
     if (!q.seen) { q.seen = true; save(); setTimeout(() => api.dlg("打烊後的商場", who("……", "　", "#3a3a4a"), esc(T.intro || "") + (R.Net?.inRoom?.() ? "<br><br>" + esc(T.introNet || "") : ""), "", "", true), 900); }
 
@@ -170,7 +176,8 @@
     //   店員：聽得到你一般走路的腳步聲、空罐落地的聲音 → 走過去看（橫直走，原地轉向）；看到你要一下子才反應（越近越快）
     //   跟丟 → 走到最後看到你的地方、原地轉一圈找；躲進去的時候被看到 → 走過來把你拉出來
     const St = R.Stalk.create(api, {
-      param: DD.stalk, agents: () => staffs, sees: (s) => sees(s), los: (x0, y0, x1, y1) => sightClear(x0, y0, x1, y1),
+      param: DD.stalk, agents: () => staffs,
+      risk: { q, R: DD.risk }, onShake: () => St.addRisk(DD.risk?.shake ?? 1, "甩開了店員"), sees: (s) => sees(s), los: (x0, y0, x1, y1) => sightClear(x0, y0, x1, y1),
       pick(c, rr) { for (let k = 0; k < 10; k++) { const x = c.x + (Math.random() * 2 - 1) * rr, y = c.y + (Math.random() * 2 - 1) * rr; if (!boxHit(x, y, 26)) return { x, y }; } return null; },
       land(from, to) { const d = dist(from.x, from.y, to.x, to.y), n = Math.ceil(d / 20); let last = { ...from }; for (let k = 1; k <= n; k++) { const x = from.x + ((to.x - from.x) * k) / n, y = from.y + ((to.y - from.y) * k) / n; if (solidAt(x, y)) break; last = { x, y }; } return last; },
     });
@@ -251,7 +258,8 @@
           const p = (K.check ?? 0.3) * (near ? DD.hide?.recent ?? 0.4 : 1);
           if (Math.random() < p) { const sp = K.name || ""; api.toast((T.found || "").replace("{spot}", sp)); const h = hidden; hidden = null; St.leaveHide(); recent.push({ x: h.x, y: h.y, t: now }); setTimeout(() => api.ambushBattle("slSweep"), 600); return; }
           api.toast((T.safe || "").replace("{spot}", K.name || ""));
-        } else api.toast(T.sweepOff || "");
+          St.addRisk(DD.risk?.sweep ?? 4, "撐過了清場");
+        } else { api.toast(T.sweepOff || ""); St.addRisk((DD.risk?.sweep ?? 4) + (DD.risk?.sweepOpen ?? 3), "沒躲，撐過了清場"); }
         // 這次被翻開的藏身處（附近隨機幾個；門會開著）
         for (const p0 of nearProps(me.x, me.y, 1600)) if (p0.kind === "hide" && Math.random() < 0.3) recent.push({ x: p0.x, y: p0.y, t: now, id: p0.id });
         while (recent.length > 30) recent.shift();
@@ -339,7 +347,7 @@
       el.style.display = "";
       const mx = DD.sanity?.max ?? 100, pct = Math.round((q.sanity / mx) * 100), col = pct > 50 ? "#a8c8e8" : pct > 25 ? "#e8c050" : "#e8402a";
       const now = performance.now(), sw = sweepOn ? `<b style="color:#ff8a7a">清場中 ${Math.ceil((sweepEnd - now) / 1000)}s</b>` : `<span class="ls-bell">下一次清場 ${Math.max(0, Math.ceil((sweepAt - now) / 1000))}s</span>`;
-      el.innerHTML = `<div class="ls-row"><b>清醒度</b><span class="ls-bar"><i style="width:${pct}%;background:${col}"></i></span><b style="color:${col}">${Math.ceil(q.sanity)}</b>${sw}${St.aim ? `<span class="ls-doc">瞄準中：點地上丟出去（點自己取消）</span>` : ""}${hidden ? `<span class="ls-doc">躲在${esc(DD.hide?.kinds?.[hidden.spot]?.name || "")}（點一下出來）</span>` : ""}</div>`;
+      el.innerHTML = `<div class="ls-row"><b>清醒度</b><span class="ls-bar"><i style="width:${pct}%;background:${col}"></i></span><b style="color:${col}">${Math.ceil(q.sanity)}</b>${sw}<b style="color:#f4d070">${esc(St.riskHud(DD.escape))}</b>${St.aim ? `<span class="ls-doc">瞄準中：點地上丟出去（點自己取消）</span>` : ""}${hidden ? `<span class="ls-doc">躲在${esc(DD.hide?.kinds?.[hidden.spot]?.name || "")}（點一下出來）</span>` : ""}</div>`;
     }
     setInterval(hud, 400); hud();
 
@@ -357,7 +365,7 @@
       if (run.hp <= 0) return die(T.dead);
       tickSweep(now);
       if ((spawnT -= dt) <= 0) { spawnT = 1; spawnStaff(); }
-      St.tick(dt);
+      St.tick(dt); St.riskTick(dt);
       for (const s of staffs.slice()) tickStaff(s, dt);
       tickManns(dt);
       if (now > bcAt && !sweepOn) { bcAt = now + ((DD.clue?.broadcastEvery || [45, 70])[0] + Math.random() * 25) * 1000; broadcast(); }

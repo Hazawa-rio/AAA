@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sh23590.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sh23590.js": "20270101011917" });
 // 地圖：#SH23590 打烊後的商場（A；使用者 12/30）
 //   一間看不到盡頭的賣場：一大塊一大塊（chunk＝10×10 格、每格 100）照 seed 產生，走到哪生到哪（js/worlds/sh23590.js）
 //   每一塊的上面兩列、左邊兩行一定是走道（整間店的走道連成一張網，不會被困住）

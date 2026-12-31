@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270101011917" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）
@@ -16,6 +16,8 @@
   MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won;
   MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : 0.05);
   MAP.normalizeText = (trip) => { const T = D().text || {}; return trip?.qdata?.[ID]?.won ? T.won || "" : T.goal || ""; };
+  // 逃出獎勵（使用者 1/1：高風險時空要有高報酬）：搭電梯離開就拿，險境值越高越多；死在裡面沒有（js/stalk.js 的 payout）
+  MAP.escapeReward = (trip) => { const q = trip?.qdata?.[ID]; if (!q?.won) return null; const r = R.Stalk.payout(D().escape, q.risk); r.title = (R.Data?.get?.("stalk")?.text?.escapeLine || "").replace("{name}", "客房服務").replace("{n}", q.risk || 0); return r; };
 
   R.WorldHooks[ID] = function (api) {
     const { me, run, trip, save, esc } = api, ctx = api.ctx();
@@ -44,6 +46,10 @@
     if (LB && LB.room === "rsHall" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at; grace = performance.now() + 5000;
       if (LB.result === "fled") api.toast("你甩開了住戶。");
+      // 險境值（使用者 1/1）：打贏照那一場的難度加、撤退成功也算撐過一次
+      { const RK = DD.risk || {}, n = LB.result === "win" ? RK.win?.[LB.variant] || 0 : LB.result === "fled" ? RK.fled || 0 : 0, TS = R.Data?.get?.("stalk")?.text || {};
+        if (n) { q.risk = (q.risk || 0) + n; setTimeout(() => api.toast((TS.risk || "").replace("{n}", n).replace("{why}", LB.result === "win" ? "打贏了" : "逃掉了")), 1400); } }
+
       if (q.pendingBoss != null) {
         if (LB.result === "win") { q.boss = true; q.wonLobby = q.pendingBoss; const id = DD.treasure; const g = id && R.Items?.give?.(api.CH.id, id); q.bossLoot = g?.ok ? id : null; setTimeout(bossWon, 900); }
         q.pendingBoss = null;
@@ -89,6 +95,7 @@
     H.lobbies.forEach((L, i) => closets.push({ id: `l${i}`, x: L.cx - 200, y: L.y + 40, nx: 0, ny: -1 }));
     const St = R.Stalk.create(api, {
       param: SK, los, agents: () => guests,
+      risk: { q, R: DD.risk }, onShake: () => St.addRisk(DD.risk?.shake ?? 1, "甩開了住戶"),
       sees(g) {
         if (performance.now() < grace) return false;
         const d = dist(g.x, g.y, me.x, me.y); if (d > (SK.sight ?? 560)) return false;
@@ -210,6 +217,7 @@
         feastOn = false; warned = false; feastN++;
         feastAt = now + (F.every ?? 160) * 1000; q.feastN = feastN; q.feastLeft = (feastAt - now) / 1000; save();
         api.toast(T.feastOff || "");
+        St.addRisk(DD.risk?.feast ?? 4, "撐過了用餐時間");
       }
     }
 
@@ -315,6 +323,7 @@
       const now = performance.now(), parts = [];
       parts.push(feastOn ? `<b style="color:#ff8a7a">用餐時間 ${Math.ceil((feastEnd - now) / 1000)}s</b>` : `<span>下一次用餐時間 ${Math.max(0, Math.ceil((feastAt - now) / 1000))}s</span>`);
       H.lobbies.forEach((L, i) => { const s = q.lift[i]; if (s?.state === "wait") parts.push(`<span>電梯 ${i + 1}：還要 ${Math.max(0, Math.ceil((s.at - Date.now()) / 1000))}s</span>`); else if (s?.state === "open") parts.push(`<b style="color:#f4e050">電梯 ${i + 1} 門開著 ${Math.max(0, Math.ceil((s.until - Date.now()) / 1000))}s</b>`); });
+      parts.push(`<b style="color:#f4d070">${esc(St.riskHud(DD.escape))}</b>`);
       if (St.hidden) parts.push(`<span class="ls-doc">躲在布草櫃（點一下出來）</span>`);
       if (St.aim) parts.push(`<span class="ls-doc">瞄準中：點地上丟出去（點自己取消）</span>`);
             if (pushing != null) parts.push(`<span class="ls-doc">推著餐車（點門＝擋住、點餐車＝放開）</span>`);
@@ -333,7 +342,7 @@
       if (api.isBusy()) { feastAt += dt * 1000; feastEnd += feastOn ? dt * 1000 : 0; burstAt += dt * 1000; return; }
       if (run.hp <= 0) return die(T.dead);
       tickFeast(now);
-      St.tick(dt);
+      St.tick(dt); St.riskTick(dt);
       if (St.hidden) { me.x = St.hidden.hx; me.y = St.hidden.hy; me.target = null; }
       for (const d of H.doors) if (d.warnUntil && now >= d.warnUntil) finishBurst(d);
       if (now >= burstAt) {

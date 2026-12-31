@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20270101002752" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20270101011917" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30：liminal space、高難險境、逃脫為主）的數值、文字
 //   程式：js/maps/sh23590.js、js/worlds/sh23590.js（探索）、js/mall.js（戰鬥）
 //   孤立無援（多人也會被打散）、沒有營地；不能堵門，只能藏（賭不會被檢查到）；店員＝只會走直線、原地轉向的機器人；被抓到很難打，能撤退就撤退
@@ -109,5 +109,7 @@ RPG.Data.add("mall", {
     "slStaff": { "name": "被店員發現了", "xp": 520, "list": [["slStaff", 520, 170], ["slStaff", 760, 170]] },
     "slSweep": { "name": "清場中被翻出來", "xp": 700, "list": [["slStaff", 440, 170], ["slManager", 640, 130], ["slStaff", 840, 170]] }
   },
-  "drops": { "slStaff": [{ "item": "slTag", "chance": 0.4 }], "slManager": [{ "item": "slTag", "chance": 0.7 }] }
+  "drops": { "slStaff": [{ "item": "slTag", "chance": 0.4 }], "slManager": [{ "item": "slTag", "chance": 0.7 }, { "item": "slKeys", "chance": 0.5 }] },
+  "risk": { "time": 30, "timeCap": 20, "sweep": 4, "sweepOpen": 3, "shake": 1, "fled": 1, "win": { "slStaff": 3, "slSweep": 6 }, "// ": "險境值（使用者 1/1：高風險時空要有高報酬）：每撐 time 秒 +1（最多 timeCap）、撐過一次清場 +sweep（沒躲、在外面撐過再 +sweepOpen）、甩開一個在追你的店員 +shake、撤退成功 +fled、打贏 +win" },
+  "escape": { "coins": 250, "xp": 500, "license": 600, "per": { "coins": 45, "xp": 90, "license": 70 }, "cap": 80, "// ": "逃出獎勵：從員工通道出去就拿＝底 + 險境值 × per（最多算 cap）；死在裡面什麼都沒有" }
 });
