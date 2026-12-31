@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/sanctum.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/sanctum.js": "20261231094558" });
 // #LS19170 領袖聖域（S；使用者 12/29）的數值、文字。程式在 js/sanctum.js（戰鬥）、js/maps/ls19170.js、js/worlds/ls19170.js（探索）
 //   教義（rules）：鐘每響一次換一組；explore＝探索時怎麼算違反、battle＝戰鬥中怎麼算違反（不禁止，只加懲罰）
 //   證據（evidence）：need＝純粹度要多少，守在那裡的修女才讓你進去

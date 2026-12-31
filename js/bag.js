@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/bag.js": "20261231094558" });
 // 冒險的行囊（道具欄 20 格）：任務道具、消耗品、素材
 // 地圖探索、地圖上的戰鬥、酒館（酒保烤肉）都會用到
 // use：{ hp: 回復最大生命的比例, mp: 回復最大魔力的比例 }；field = 地圖上可以用、battle = 戰鬥中可以用（花 1 行動點）
@@ -105,7 +105,7 @@
     baguaMirror: {},
     lilyPetal: { use: {} },
     ruinCore: { use: {} },
-    // #SP10101 遞廻齒輪鑲嵌之國、如此靜謐的蔚藍
+    // #SP10101 浮士德機關屋、如此靜謐的蔚藍
     brassCog: { use: {} },
     clockPart: {},
     fishScale: { use: {} },

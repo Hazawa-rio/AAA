@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/yokai.js": "20261231094558" });
 // 資料：日式妖怪主題（大正日本的妖怪；使用者 12/28）——數值、名字、台詞
 //   畫法、戰鬥場地在 js/yokai.js；花街據點 #UY04150 浮世瀧月坂 在 js/maps/uy04150.js、js/worlds/uy04150.js
 //   NPC 的台詞、店的商品是 Claude 寫的（暫定）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20261231094558" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -1360,7 +1360,7 @@
           "宅子裡的大家，好像都睡著了。……這個給你。是我唯一有的東西。"] },
       ],
     },
-    // ===== #SP10101 遞廻齒輪鑲嵌之國（A 級） =====
+    // ===== #SP10101 浮士德機關屋（A 級） =====
     // 上層：齒輪橋迷宮（js/maps/sp10101.js）；下層：冷卻工廠（js/maps/sp10101-cool.js）
     {
       id: "SP10101-01", world: "SP10101", title: "停擺的鐘樓",

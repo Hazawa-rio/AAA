@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/config.js": "20261231094558" });
 // 共用數值。角色自己的數值在 js/characters/ 裡。
 // 標「暫定」的都只是讓測試能跑的值。
 window.RPG = window.RPG || {};
@@ -1002,7 +1002,7 @@ RPG.CONFIG = {
   });
 
 
-  // #SP10101 遞廻齒輪鑲嵌之國：為了「轟動全國」做出來的大型機械、伊卡洛斯號（上層）、冷卻工廠的蒸氣幽靈（下層）。數值暫定（A 級：Lv 20～30）
+  // #SP10101 浮士德機關屋（原本叫遞廻齒輪鑲嵌之國；使用者 12/31 改名）：為了「轟動全國」做出來的大型機械、伊卡洛斯號（上層）、冷卻工廠的蒸氣幽靈（下層）。數值暫定（A 級：Lv 20～30）
   E.steamHound = W_("轟鳴蒸氣犬", "#8a6a3a", { hp: 104, atk: 25, df: 8, spd: 12, r: 34, flank: 0.7,
     bite: { name: "鉚釘利齒", ap: 1, length: 105, width: 84, base: 19, reaction: 0.85, sound: "sounds/wolf-bite.mp3" },
     pounce: { name: "蒸氣衝刺", ap: 2, length: 340, width: 84, base: 22, reaction: 1.0, cooldown: 2, sound: "sounds/hoffman-jet.mp3" },
@@ -1033,7 +1033,7 @@ RPG.CONFIG = {
     shot: { name: "被退回的專利", ranged: true, ap: 2, length: 620, width: 70, base: 25, reaction: 1.0, cooldown: 1, sound: "sounds/boss-laser.mp3", words: ["我……明明……想得出來……", "為什麼……做不出來……", "退件……退件……退件……"] },
     call: { kind: "steamGhost", ap: 2, every: 3, max: 2, line: "（蒸氣管裡又鑽出一個沒被做出來的點子）" },
     sounds: { move: "sounds/slime-move.mp3" } });
-  Rm.gearCity = cRoom("遞廻齒輪鑲嵌之國", "齒輪平台上的戰鬥", "brass", null, {
+  Rm.gearCity = cRoom("浮士德機關屋", "齒輪平台上的戰鬥", "brass", null, {
     hounds: v2("steamHound", "轟鳴蒸氣犬", "兩隻轟鳴蒸氣犬", 320),
     tankMix: { name: "鉚釘砲車和蒸氣犬", desc: "一台鉚釘砲車、一隻蒸氣犬", xp: 340, gold: [50, 76], playerStart: { x: 640, y: 600 }, wave: [{ kind: "rivetTank", x: 640, y: 140 }, { kind: "steamHound", x: 860, y: 200 }] },
     mix3: { name: "博覽會的落選作品", desc: "兩台鉚釘砲車、一隻蒸氣犬", xp: 420, gold: [60, 90], playerStart: { x: 640, y: 600 }, wave: [{ kind: "rivetTank", x: 360, y: 150 }, { kind: "steamHound", x: 640, y: 210 }, { kind: "rivetTank", x: 920, y: 150 }] },

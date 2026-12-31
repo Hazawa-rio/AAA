@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sk07777.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sk07777.js": "20261231094558" });
 // 地圖：#SK07777 浮空島的天空神殿（A 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   雲上的一群浮空島，用一陣陣的「風之橋」連起來（風會停，停的時候走在上面會掉下去）；最上面的島是天空神殿，掛著天空之鐘
 //   最下面有一座比較大的雲之島（掉下去的人都會落在這裡），邊緣的上升氣流可以把人吹回南邊的起點

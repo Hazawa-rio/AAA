@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20261231094231" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20261231094558" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30：liminal space、高難險境、逃脫為主）的數值、文字
 //   程式：js/maps/sh23590.js、js/worlds/sh23590.js（探索）、js/mall.js（戰鬥）
 //   孤立無援（多人也會被打散）、沒有營地；不能堵門，只能藏（賭不會被檢查到）；店員＝只會走直線、原地轉向的機器人；被抓到很難打，能撤退就撤退

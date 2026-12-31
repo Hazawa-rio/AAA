@@ -1,5 +1,5 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-d.js": "20261231094231" });
-// A 級時空（遞廻齒輪鑲嵌之國、如此靜謐的蔚藍）的戰鬥造型和戰鬥背景
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/enemy-art-d.js": "20261231094558" });
+// A 級時空（浮士德機關屋、如此靜謐的蔚藍）的戰鬥造型和戰鬥背景
 // R.EnemyArt[kind](ctx, u, p, now)；R.Terrains[terrain]：bg(g, W, H) 畫一次、draw(ctx, now, W, H) 每一格都畫
 (function () {
   const R = (window.RPG = window.RPG || {});
@@ -26,7 +26,7 @@
   }
   R.drawPuff = puff;
 
-  // ===== 遞廻齒輪鑲嵌之國 =====
+  // ===== 浮士德機關屋 =====
   // 轟鳴蒸氣犬：黃銅的狗，背上一根煙囪
   A.steamHound = (ctx, u, p, now) => {
     const r = u.r, x = p.x, y = p.y + bob(u, now), f = fx(u) >= 0 ? 1 : -1;
