@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20261231094032" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20261231094231" });
 // #KN59810 克亞貝魯巴斯諾（A 級：街機空戰射擊遊戲的內部）
 //   關卡門 STAGE 1～3：進去是「射擊小遊戲」（直式捲軸）：滑鼠或方向鍵／WASD 移動（Shift 慢速），自動射擊
 //     生命改成「殘機」（3 架），被打中就少一架；殘機用完是 CONTINUE 畫面：投 10 金幣接關，或放棄
@@ -500,6 +500,7 @@
         for (const s of MAP.solids) { ctx.fillStyle = "#3a3a46"; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeStyle = "#8a8a98"; ctx.lineWidth = 3; ctx.strokeRect(s.x, s.y, s.w, s.h); }
         // 地上的紫色黏液
         for (const t of MAP.traps) { ctx.fillStyle = "rgba(160,32,160,.35)"; ctx.beginPath(); ctx.arc(t.x, t.y, 34, 0, Math.PI * 2); ctx.fill(); }
+        for (const [n, x, y] of MAP.labels || []) text(n, x, y, "rgba(255,238,0,.55)", 15, 900);      // 艙室的名字（托密爾號）
       }
     }
     // 白色的固方陣（方塊疊成的礦石）
