@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231214332" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/faust.js": "20261231215734" });
 // #SP10101 浮士德機關屋（S；使用者 12/31）：天型、制動人偶、梅菲斯特的造型（照使用者的設計用程式畫）、彈幕貼圖、梅菲斯特的 AI、戰鬥場地
 //   數值、文字在 js/data/faust.js；探索在 js/worlds/sp10101.js
 //   梅菲斯特（使用者的圖，多層結構）：六片翅膀（淡橘色的骨架、藍色的刃）、橘色圓頭盔＋冠飾＋藍色寶石眼、胸口的骨架和藍色核心、黃色細長的手臂、深藍色鏤空的長槍、分段的腿
@@ -247,9 +247,13 @@
       await b.wait(0.5);
       // 從某一邊穿回來：瞄準你的位置
       const side = Math.floor(Math.random() * 4), P = [{ x: -40, y: 80 + Math.random() * (A.h - 160) }, { x: A.w + 40, y: 80 + Math.random() * (A.h - 160) }, { x: 80 + Math.random() * (A.w - 160), y: -40 }, { x: 80 + Math.random() * (A.w - 160), y: A.h + 40 }][side];
-      const p = b.player, a2 = Math.atan2(p.y - P.y, p.x - P.x), L = Math.min(R.dist(P.x, P.y, p.x, p.y) + 220, 1400);
-      await b.telegraph(u, { shape: "rect", x: P.x, y: P.y, ang: a2, length: L, width: V.width ?? 120, reaction: V.back ?? 0.9, noCover: true }, { base: V.base ?? 38, sound: "sounds/hoffman-jet.mp3", label: "穿回來" });
-      const end = { x: clamp(P.x + Math.cos(a2) * L, 90, A.w - 90), y: clamp(P.y + Math.sin(a2) * L, 90, A.h - 90) };
+      // 使用者 12/31：穿回來要完全照預覽的線走——終點不另外夾回場地（會歪掉），而是把預覽的長度算成「沿著這條線、停在場地裡面」
+      const p = b.player, a2 = Math.atan2(p.y - P.y, p.x - P.x), dx = Math.cos(a2), dy = Math.sin(a2), m = 90;
+      const exit = Math.min(dx > 1e-6 ? (A.w - m - P.x) / dx : dx < -1e-6 ? (m - P.x) / dx : Infinity, dy > 1e-6 ? (A.h - m - P.y) / dy : dy < -1e-6 ? (m - P.y) / dy : Infinity);
+      const L = Math.max(60, Math.min(R.dist(P.x, P.y, p.x, p.y) + 220, 1400, exit));
+      u.state.anim = { kind: "dive", t0: performance.now() - 500, ang: a2 };
+      await b.telegraph(u, { shape: "rect", x: P.x, y: P.y, ang: a2, length: L, width: V.width ?? 120, reaction: V.back ?? 0.9, noCover: true }, { base: V.base ?? 38, sound: "sounds/hoffman-jet.mp3", label: "俯衝" });
+      const end = { x: P.x + dx * L, y: P.y + dy * L };
       b.emit({ type: "afterimage", from: { x: P.x, y: P.y }, to: end, color: "#5ac8ff" });
       u.x = end.x; u.y = end.y; u.facing = a2;
       u.state.anim = null;
