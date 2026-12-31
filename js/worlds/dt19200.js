@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dt19200.js": "20261231215734" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/dt19200.js": "20261231230405" });
 // #DT19200 百鬼夜行的帝都（日式妖怪・B；使用者 12/28）：地圖在 js/maps/dt19200.js
 //   正規化＝陪妖怪玩（使用者選的）：在稻荷神社前的狐面屋拿到狐面 → 混進百鬼夜行的隊伍，跟著走完一整圈，不被見越入道識破
 //     ・跟緊自己的位置（隊伍裡空著的那一格）：離開太遠超過幾秒＝落隊 → 識破

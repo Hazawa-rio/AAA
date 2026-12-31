@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/paper.js": "20261231215734" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/paper.js": "20261231230405" });
 // #PF04080 紙的城鎮（S；使用者 12/30）的數值、文字。程式：js/maps/pf04080.js（固定設計的紙）、js/worlds/pf04080.js（摺紙）、js/paper.js（戰鬥）
 //   整座城畫在一張紙上（3×2 塊）；背面就是紙的背面，兩面的居民不知道彼此
 //   一開始紙被亂序摺過：摺線（V1、V2、H）＝把那條線兩邊的兩排／兩列對調並翻面。把亂序的紙摺回去（每一塊都回到原位、正面朝上），打倒兩面的 Boss，再攤平＝正規化
