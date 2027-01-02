@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mt29530.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/mt29530.js": "20270102104618" });
 // #MT29530 退潮後的城市（S；使用者 12/29～12/30）：探索這一邊的玩法
 //   月相（q.phase，0 新月 … 4 滿月）：在祭壇點月燈完成儀式就轉到那個月相 → 水位跟著變（比水位低的格子淹掉＝走不過去；崖＝高度差超過 1）
 //   木筏跟著水面漂浮；站的地方被淹掉＝被沖到最近的乾地；四面都是水＝被沖回鐘樓
@@ -26,8 +26,10 @@
     if (!Number.isFinite(q.phase)) q.phase = FULL;
     const water = () => PH[q.phase]?.water ?? 0;
     const cellAt = (x, y) => { const c = Math.floor(x / CELL), r = Math.floor(y / CELL); return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; };
-    const dry = (i) => i >= 0 && TD.dry(L, i, water());
-    const eff = (i) => TD.eff(L, i, water());
+    // 使用者 1/2：漲潮退潮要有動畫——水位 lvl 慢慢漲退到月相的水位，淹到的格子、木筏的高度都跟著 lvl 走
+    let lvl = water();
+    const dry = (i) => i >= 0 && TD.dry(L, i, lvl);
+    const eff = (i) => TD.eff(L, i, lvl);
     const churchBlock = (i) => !q.churchDead && L.church.includes(i);
     const drowned = () => L.houses.filter((i) => L.h[i] < water()).length;
     const exposed = () => L.shrines.filter((i) => L.h[i] >= water()).length;
@@ -48,7 +50,7 @@
     if (!q.seen) { q.seen = true; save(); setTimeout(() => api.dlg("退潮後的城市", who("月之信徒", "月", "#8a8aa8"), esc(T.intro || ""), "", "", true), 900); }
 
     // ===== 月相 =====
-    let revertLeft = DD.revert?.sec ?? 90, warned = false, shownWater = water();
+    let revertLeft = DD.revert?.sec ?? 90, warned = false;
     function setPhase(p, why) {
       const before = water();
       q.phase = p; save(); api.resetPaths?.(); revertLeft = DD.revert?.sec ?? 90; warned = false;
@@ -140,8 +142,8 @@
     function hud() {
       if (api.isBusy()) { el.style.display = "none"; return; }
       el.style.display = "";
-      const P = PH[q.phase], rv = !q.churchDead && q.phase !== FULL ? `<span class="ls-bell">${revertLeft <= (DD.revert?.warn ?? 15) ? "<b style=\"color:#ff8a7a\">" : ""}被拉回滿月 ${Math.ceil(revertLeft)}s${revertLeft <= (DD.revert?.warn ?? 15) ? "</b>" : ""}</span>` : "";
-      el.innerHTML = `<div class="ls-row"><b>${esc(P.glyph)} ${esc(P.name)}</b><span class="ls-doc">水位 ${P.water}</span><span>${esc(T.hudHouse || "")} <b style="color:${drowned() ? "#ff8a7a" : "#a8e8a8"}">${drowned()}</b></span><span>${esc(T.hudShrine || "")} <b style="color:${exposed() ? "#ff8a7a" : "#a8e8a8"}">${exposed()}</b></span>${q.won ? "<span class=\"ls-doc\">折衷</span>" : ""}${rv}</div>`;
+      const P = PH[q.phase], moving = Math.abs(water() - lvl) > 0.01 ? `<span class="ls-bell"><b style="color:#9ad8ff">${water() > lvl ? "漲潮中 ↑" : "退潮中 ↓"}</b></span>` : "", rv = !q.churchDead && q.phase !== FULL ? `<span class="ls-bell">${revertLeft <= (DD.revert?.warn ?? 15) ? "<b style=\"color:#ff8a7a\">" : ""}被拉回滿月 ${Math.ceil(revertLeft)}s${revertLeft <= (DD.revert?.warn ?? 15) ? "</b>" : ""}</span>` : "";
+      el.innerHTML = `<div class="ls-row"><b>${esc(P.glyph)} ${esc(P.name)}</b><span class="ls-doc">水位 ${P.water}</span><span>${esc(T.hudHouse || "")} <b style="color:${drowned() ? "#ff8a7a" : "#a8e8a8"}">${drowned()}</b></span><span>${esc(T.hudShrine || "")} <b style="color:${exposed() ? "#ff8a7a" : "#a8e8a8"}">${exposed()}</b></span>${q.won ? "<span class=\"ls-doc\">折衷</span>" : ""}${moving}${rv}</div>`;
     }
     hud();
     const hudTimer = setInterval(hud, 400);
@@ -149,8 +151,15 @@
     // ===== 每一格 =====
     function update(dt) {
       dt = Math.min(0.1, dt || 0.016);
-      shownWater += (water() - shownWater) * Math.min(1, dt * 1.6);
       if (api.isBusy()) return;
+      // 漲潮、退潮：每秒 speed 層；跨過整數的時候（某一層淹掉或露出來）重算路線
+      const tw = water();
+      if (Math.abs(tw - lvl) > 1e-3) {
+        const before = Math.floor(lvl + 1e-6), sp = (DD.tide?.speed ?? 0.45) * dt;
+        lvl = tw > lvl ? Math.min(tw, lvl + sp) : Math.max(tw, lvl - sp);
+        if (Math.floor(lvl + 1e-6) !== before || lvl === tw) api.resetPaths?.();
+        if ((tideSfx -= dt) <= 0) { tideSfx = 1.6; api.sfx?.("sounds/slime-move.mp3"); }
+      }
       if (!q.churchDead && q.phase !== FULL) {
         revertLeft -= dt;
         if (!warned && revertLeft <= (DD.revert?.warn ?? 15)) { warned = true; api.toast((T.revertWarn || "").replace("{sec}", Math.ceil(revertLeft))); }
@@ -159,7 +168,7 @@
       washCheck(); strandCheck(dt);
       if (!q.churchDead && !warnedChurch) { const C = MAP.churchRect; if (me.x > C.x - 70 && me.x < C.x + C.w + 70 && me.y > C.y - 70 && me.y < C.y + C.h + 70) { warnedChurch = true; challenge(); } }
     }
-    let warnedChurch = false;
+    let warnedChurch = false, tideSfx = 0;
 
     // ===== 畫 =====
     const HC = ["#2e3a40", "#4a5a5a", "#6a7468", "#8e8c7a", "#b8b29a"];      // 高度 0～4 的地面
@@ -169,6 +178,7 @@
       for (let i = 0; i < L.h.length; i++) {
         const { x, y } = TD.ctr(i), x0 = x - CELL / 2, y0 = y - CELL / 2, h = L.h[i];
         if (L.raft[i]) { c.fillStyle = "#24343c"; c.fillRect(x0, y0, CELL, CELL); continue; }
+        if (h < 0) { c.fillStyle = "#0a1826"; c.fillRect(x0, y0, CELL, CELL); c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = 10; c.strokeRect(x0 + 5, y0 + 5, CELL - 10, CELL - 10); continue; }      // 深溝
         c.fillStyle = HC[h]; c.fillRect(x0, y0, CELL, CELL);
         // 高的地方是屋頂（瓦片），低的地方是被泡過的街道（藤壺、海草）
         if (h >= 3) { c.strokeStyle = "rgba(60,40,30,.35)"; c.lineWidth = 2; for (let k = 16; k < CELL; k += 22) { c.beginPath(); c.moveTo(x0 + 4, y0 + k); c.lineTo(x0 + CELL - 4, y0 + k); c.stroke(); } }
@@ -187,17 +197,19 @@
       // 水
       for (let i = 0; i < L.h.length; i++) {
         const { x, y } = TD.ctr(i), h = L.h[i];
-        const depth = shownWater - h; if (depth <= 0.02) continue;
-        c.fillStyle = `rgba(30,80,130,${Math.min(0.82, 0.35 + depth * 0.14)})`; c.fillRect(x - CELL / 2, y - CELL / 2, CELL, CELL);
+        const depth = Math.max(lvl, 0) - h + (h < 0 ? 0.6 : 0); if (depth <= 0.02) continue;
+        c.fillStyle = `rgba(30,80,130,${Math.min(0.85, 0.35 + depth * 0.14)})`; c.fillRect(x - CELL / 2, y - CELL / 2, CELL, CELL);
+        // 剛淹上來的地方：水邊的白色浪花（漲退的時候看得到水面在移動）
+        if (depth < 0.6 && h >= 0) { c.strokeStyle = `rgba(230,245,255,${0.55 * (1 - depth / 0.6)})`; c.lineWidth = 6; c.setLineDash([18, 12]); c.lineDashOffset = -now / 40; c.strokeRect(x - CELL / 2 + 8, y - CELL / 2 + 8, CELL - 16, CELL - 16); c.setLineDash([]); }
         c.strokeStyle = "rgba(190,220,250,.25)"; c.lineWidth = 2; for (let k = 0; k < 3; k++) { const yy = y - CELL / 2 + 40 + k * 60 + Math.sin(now / 600 + i + k) * 6; c.beginPath(); c.moveTo(x - CELL / 2 + 20, yy); c.quadraticCurveTo(x, yy - 8, x + CELL / 2 - 20, yy); c.stroke(); }
       }
       // 木筏（跟著水面浮起來）
       for (let i = 0; i < L.h.length; i++) if (L.raft[i]) {
-        const { x, y } = TD.ctr(i), up = Math.max(L.h[i], shownWater), bob = shownWater > L.h[i] ? Math.sin(now / 500 + i) * 3 : 0, s = 150;
+        const { x, y } = TD.ctr(i), up = Math.max(L.h[i], lvl), bob = lvl > L.h[i] ? Math.sin(now / 500 + i) * 3 : 0, s = 150 + (up - Math.max(0, L.h[i])) * 4;      // 浮得越高畫得越大一點
         c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(x - s / 2 + 6, y - s / 2 + 8, s, s);
         c.fillStyle = "#8a6a42"; for (let k = 0; k < 6; k++) { c.fillRect(x - s / 2, y - s / 2 + k * (s / 6) + bob, s, s / 6 - 3); }
         c.fillStyle = "#5a4228"; c.fillRect(x - s / 2 + 12, y - s / 2 + bob, 8, s); c.fillRect(x + s / 2 - 20, y - s / 2 + bob, 8, s);
-        c.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < Math.round(up); k++) c.fillRect(x - s / 2 + 26, y - s / 2 + 8 + k * 6 + bob, 14, 3);
+        c.fillStyle = "rgba(255,255,255,.5)"; for (let k = 0; k < Math.max(0, Math.round(up)); k++) c.fillRect(x - s / 2 + 26, y - s / 2 + 8 + k * 6 + bob, 14, 3);
       }
     }
     function draw(now) {
@@ -266,7 +278,7 @@
         for (const i of L.shrines) { const c0 = TD.ctr(i); dot(c0.x, c0.y, 3, L.h[i] >= water() ? "#ff7a6a" : "#7ac8f8"); }
         const C = MAP.churchRect; dot(C.x + C.w / 2, C.y + C.h / 2, 7, q.churchDead ? "#6a6a6a" : "#e8402a");
       },
-      _q: () => q, _setPhase: setPhase, _fix: fix,
+      _q: () => q, _setPhase: setPhase, _fix: fix, _lvl: () => lvl,
     };
   };
 })();

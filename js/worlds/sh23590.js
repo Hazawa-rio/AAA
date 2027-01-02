@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270102104618" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -200,7 +200,7 @@
       s.x = nx; s.y = ny; St.progress(s, dt, true);
       if (!hidden && performance.now() > grace && dist(s.x, s.y, me.x, me.y) < 44) caught(s, sweeping() ? "slSweep" : "slStaff");
     }
-    function caught(s, variant) {
+    function caught(s, variant, eng) {
       if (api.isBusy() || dead) return;
       St.forget(staffs);
       const i = staffs.indexOf(s); if (i >= 0) staffs.splice(i, 1);
@@ -208,8 +208,8 @@
       if (sweepOn) { q.sweepOnLeft = Math.max(0, (sweepEnd - now0) / 1000); q.sweepLeft = q.sweepOnLeft + 60; }
       else q.sweepLeft = Math.max(5, (sweepAt - now0) / 1000);
       q.sweepN = sweepN; save();
-      api.toast(T.seen || "");
-      setTimeout(() => api.ambushBattle(variant), 300);
+      if (!eng) api.toast(T.seen || "");
+      setTimeout(() => (eng ? api.ambushBattle(variant, eng.init, eng.label) : api.ambushBattle(variant)), 300);
     }
 
     // ===== 假人：看不到它的時候才會動 =====
@@ -357,6 +357,7 @@
       if (run.hp <= 0) return die(T.dead);
       tickSweep(now);
       if ((spawnT -= dt) <= 0) { spawnT = 1; spawnStaff(); }
+      if (!q.engHint && (q.engHintT = (q.engHintT || 0) + dt) > 8) { q.engHint = true; save(); api.toast(St.P.text?.engageHint || ""); }
       St.tick(dt);
       for (const s of staffs.slice()) tickStaff(s, dt);
       tickManns(dt);
@@ -456,6 +457,8 @@
     return {
       drawFloor, draw, drawTop, update,
       blocked(x, y, h) { if (hidden) return true; return boxHit(x, y, h); },
+      // 攻擊模式打到店員＝主動開戰（沒發現你＝偷襲）
+      basicHit(test) { if (hidden || api.isBusy()) return; for (const s0 of staffs) if (test(s0.x, s0.y, 22)) return caught(s0, sweeping() ? "slSweep" : "slStaff", St.engage(s0)); },
       useItem(id, it) {
         const th = St.useItem(id, it); if (th) return th;
         if (id !== "slCoffee") return false;

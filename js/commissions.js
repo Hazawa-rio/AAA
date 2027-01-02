@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/commissions.js": "20270102104618" });
 // 時空與委託單
 // 每個時空有編號（#CI00001…）；委託單標記：時空、委託人、委託內容、報酬
 // 同一個時空可以同時接多張委託；conflicts 裡的委託不能和這張同時接（例如幫海盜運貨 ↔ 追查海盜）
@@ -1761,7 +1761,7 @@
     },
     // ===== #KN59810 克亞貝魯巴斯諾（A 級） =====
     {
-      id: "KN59810-01", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], title: "吃了硬幣的頭目",
+      id: "KN59810-01", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], priorTrip: true, title: "吃了硬幣的頭目",
       client: "投幣口的看守者", clientNote: "只認得硬幣",
       content: "有人投了一枚不屬於這個世界的硬幣。第三關的頭目吃了它之後，就再也不肯被打倒了，整台機台卡在第三關。",
       reward: { coins: 440, xp: 980, license: 700 }, tags: ["射擊", "除錯"],
@@ -1780,7 +1780,7 @@
       ],
     },
     {
-      id: "KN59810-02", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], title: "最高分的名字",
+      id: "KN59810-02", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], priorTrip: true, title: "最高分的名字",
       client: "排行榜第一名・AAA", clientNote: "名字是按了三次 A",
       content: "排行榜第一名的名字被一個叫「???」的人搶走了。沒有人看過他玩。請找出他，然後在他面前刷新紀錄。",
       reward: { coins: 460, xp: 1000, license: 720 }, tags: ["射擊", "高分"],
@@ -1799,7 +1799,7 @@
       ],
     },
     {
-      id: "KN59810-03", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], title: "卡在接關畫面的人",
+      id: "KN59810-03", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], priorTrip: true, title: "卡在接關畫面的人",
       client: "1P 的機師・小藍", clientNote: "一直在數 9、8、7……",
       content: "我的殘機用完了。CONTINUE 的倒數數到 0，又會從 9 開始。我已經數了好久好久。……可以替我把第一關打完嗎？",
       reward: { coins: 400, xp: 900, license: 650 }, tags: ["射擊", "接關"],
@@ -1817,7 +1817,7 @@
       ],
     },
     {
-      id: "KN59810-04", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], title: "吐不出的兌換券",
+      id: "KN59810-04", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], priorTrip: true, title: "吐不出的兌換券",
       client: "出票口的小票", clientNote: "喀啦喀啦地空轉",
       content: "打完關卡，機台就該吐出兌換券。可是最近不管誰過關，出票口都一張也吐不出來——兌換券被關卡裡的頭目們分走了。",
       reward: { coins: 420, xp: 940, license: 680 }, tags: ["射擊", "收集"],
@@ -1835,7 +1835,7 @@
       ],
     },
     {
-      id: "KN59810-05", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], title: "傳說中的隱藏關卡",
+      id: "KN59810-05", world: "KN59810", requires: ["KN59810-11", "KN59810-12", "KN59810-13"], priorTrip: true, title: "傳說中的隱藏關卡",
       client: "等待加入的 2P", clientNote: "看過很多人玩",
       content: "我在這裡等了很久，聽過一個傳說：第三關有一個隱藏關卡，沒有人真的進去過。……你想試試看嗎？",
       reward: { coins: 520, xp: 1100, license: 800 }, tags: ["射擊", "隱藏", "Boss"],
@@ -2446,8 +2446,9 @@
       if (WORLDS[c.world].ready === false) return { ok: false, why: "這個時空還在準備中，暫時無法前往" };
       // 前置委託（例如街機原本的委託：要先完成扭曲次元的「封鎖線的外側」）
       let tdone = []; try { tdone = R.Profile?.trip?.()?.done || []; } catch (e) { /* 忽略 */ }      // 這一趟裡剛完成的也算（使用者 12/31：基地的三張委託要在同一趟裡接連完成）
-      const need = (c.requires || []).filter((x) => !adv?.done?.includes(x) && !tdone.includes(x));
-      if (need.length) return { ok: false, why: `要先完成「${need.map((x) => this.get(x)?.title || x).join("」「")}」` };
+      // priorTrip：前置委託要在「之前的一趟」完成（使用者 1/2：街機分兩次進入——第一次是躍遷門的基地委託，第二次才是街機委託）
+      const need = (c.requires || []).filter((x) => !adv?.done?.includes(x) && (c.priorTrip || !tdone.includes(x)));
+      if (need.length) return { ok: false, why: c.priorTrip && need.every((x) => tdone.includes(x)) ? "這一趟先回酒館結算，下一次再來接" : `要先完成「${need.map((x) => this.get(x)?.title || x).join("」「")}」${c.priorTrip ? "（之前的一趟）" : ""}` };
       const other = accepted.map((x) => this.get(x)).find((x) => x && x.world !== c.world);
       if (other) return { ok: false, why: `一次只能前往一個時空（已接 ${WORLDS[other.world].code} ${WORLDS[other.world].name} 的委託）` };
       const clash = accepted.map((x) => this.get(x)).find((x) => x && ((c.conflicts || []).includes(x.id) || (x.conflicts || []).includes(c.id)));

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270102104618" });
 // 共用的追逐、躲藏系統（使用者 12/31：深入逃脫玩法，小遊戲太多會喧賓奪主）
 //   R.Stalk.create(api, opts) → 一個時空用一個；共用的只有四塊：
 //     1. 聲音：你的腳步聲（一般走路大、小步走＝潛行很小）、丟東西落地、時空自己發出的聲音（St.noise）
@@ -125,6 +125,9 @@
           return true;
         },
         cancelAim() { if (St.aim) { St.aim = null; api.toast(TX.cancel || ""); } },
+        // ===== 主動出手（使用者 1/2：躲怪或戰鬥由玩家選）=====
+        //   回傳 { init, label }：還沒發現你＝偷襲（先手多），已經在追你＝迎戰
+        engage(a) { const E = P.engage || {}, aware = a.st === "chase" || !!a.drag; return aware ? { init: E.face ?? 3, label: TX.face || "迎戰！" } : { init: E.sneak ?? 5, label: TX.sneak || "偷襲！" }; },
         // ===== 每一格 =====
         tick(dt) {
           St.t += dt;

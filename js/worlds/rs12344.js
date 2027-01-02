@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270102104618" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）
@@ -188,7 +188,7 @@
         return;
       }
     }
-    function caught(g) {
+    function caught(g, _h, eng) {
       if (api.isBusy() || dead) return;
       St.forget(guests);
       const i = guests.indexOf(g); if (i >= 0) guests.splice(i, 1);
@@ -197,7 +197,7 @@
       else q.feastLeft = Math.max(5, (feastAt - now0) / 1000);
       q.feastN = feastN; save();
       const v = feastOn ? "rsFeast" : g.size >= 2 ? "rsGorged" : "rsOne";
-      setTimeout(() => api.ambushBattle(v), 200);
+      setTimeout(() => (eng ? api.ambushBattle(v, eng.init, eng.label) : api.ambushBattle(v)), 200);
     }
 
     // ===== 用餐時間 =====
@@ -333,6 +333,7 @@
       if (api.isBusy()) { feastAt += dt * 1000; feastEnd += feastOn ? dt * 1000 : 0; burstAt += dt * 1000; return; }
       if (run.hp <= 0) return die(T.dead);
       tickFeast(now);
+      if (!q.engHint && (q.engHintT = (q.engHintT || 0) + dt) > 8) { q.engHint = true; save(); api.toast(St.P.text?.engageHint || ""); }
       St.tick(dt);
       if (St.hidden) { me.x = St.hidden.hx; me.y = St.hidden.hy; me.target = null; }
       for (const d of H.doors) if (d.warnUntil && now >= d.warnUntil) finishBurst(d);
@@ -473,6 +474,8 @@
         return false;
       },
       useItem(id, it) { return St.useItem(id, it); },
+      // 攻擊模式打到住戶＝主動開戰（沒發現你＝偷襲）
+      basicHit(test) { if (St.hidden || api.isBusy()) return; for (const g of guests) if (test(g.x, g.y, 20 + g.size * 4)) { const eng = St.engage(g); return caught(g, null, eng); } },
       act(a) {
         if (typeof a !== "string") return false;
         if (a.startsWith("rsPush:")) { api.closePanel?.(); startPush(+a.slice(7)); return true; }

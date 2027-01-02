@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20270101021513" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/kn59810.js": "20270102104618" });
 // #KN59810 克亞貝魯巴斯諾（A 級：街機空戰射擊遊戲的內部）
 //   關卡門 STAGE 1～3：進去是「射擊小遊戲」（直式捲軸）：滑鼠或方向鍵／WASD 移動（Shift 慢速），自動射擊
 //     生命改成「殘機」（3 架），被打中就少一架；殘機用完是 CONTINUE 畫面：投 10 金幣接關，或放棄
@@ -12,6 +12,14 @@
 
   R.WorldHooks.KN59810 = function (api) {
     const { MAP, trip, run, me, CH, BAG, toast, text, save, dist, esc } = api;
+    // 正規化（使用者 1/2：街機分兩次進入）：第一趟做完躍遷門後面的三張基地委託、第二趟做完街機的五張才算正規化（第一趟離開不會被封住）
+    const ALLQ = ["KN59810-11", "KN59810-12", "KN59810-13", "KN59810-01", "KN59810-02", "KN59810-03", "KN59810-04", "KN59810-05"];
+    const doneQ = (t) => { const a = R.Adventure.get(); return ALLQ.filter((x) => a?.done?.includes(x) || t?.done?.includes(x)).length; };
+    if (R.MAPS.KN59810) {
+      R.MAPS.KN59810.normalized = (t) => doneQ(t) >= ALLQ.length;
+      R.MAPS.KN59810.normalizeProgress = (t) => doneQ(t) / ALLQ.length;
+      R.MAPS.KN59810.normalizeText = (t) => (doneQ(t) < 3 ? "第一趟：完成作戰基地的三張委託（躍遷門後面）" : "第二趟：完成街機的五張委託");
+    }
     const K = R.BKit(api), ctx = api.ctx();
     const Q1 = K.q("KN59810-01"), Q2 = K.q("KN59810-02"), Q3 = K.q("KN59810-03");
     Q1.glitch = Q1.glitch || {}; Q2.asked = Q2.asked || {};
