@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20270102154844" });
 // 等級同步（使用者 12/6：「降低 C 到 SSS 之間被等級綁死」）
 //   地圖探索的戰鬥：敵人的強度照「玩家的等級」動態調整（多人＝取最高的那位），
 //   所以等級高的人回到前面的時空也不能輾壓；等級低的人跑到後面的時空，敵人也會照他的等級來——
@@ -27,6 +27,10 @@
     // 全體敵人的生命倍率（使用者 1/2：降低回合數，一輪的時間才不會太長）：所有戰鬥的敵人（含 Boss）生命 ×ENEMY_HP
     //   測試時可以在 localStorage 設 rpg.enemyHp（例如 0.6）
     ENEMY_HP: 0.7,
+    // 使用者 1/2：降低生命但提高傷害，讓玩家和怪雙方的容錯率都降低——
+    //   敵人打出的傷害 ×ENEMY_DMG、我方（玩家、召喚物）打出的 ×PLAYER_DMG、玩家的生命上限 ×0.85（js/progression.js 的 PLAYER_HP）
+    //   合起來：打倒敵人要的回合 ≈ 0.7 ÷ 1.15 ≈ 六成；玩家撐得住的下數 ≈ 0.85 ÷ 1.3 ≈ 六成五
+    ENEMY_DMG: 1.3, PLAYER_DMG: 1.15,      // 玩家的生命上限 ×0.85 在 js/progression.js 的 PLAYER_HP
     enemyHp() { try { const v = parseFloat(localStorage.getItem("rpg.enemyHp")); if (v > 0) return v; } catch (e) { /* 忽略 */ } return this.ENEMY_HP; },
     // 時空的等級：委託時空看 WORLDS；過渡時空看在時空網的第幾圈
     rankOf(world) {

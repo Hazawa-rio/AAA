@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20270102154844" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -1136,6 +1136,8 @@
         if (ex && ex.mult !== 1) { mult *= ex.mult; note += ex.note || ""; }
       }
       if (src?.team === "enemy" && src.syncDmg && src.syncDmg !== 1) mult *= src.syncDmg;        // 等級同步（js/level-sync.js）
+      // 全體傷害倍率（使用者 1/2：降低生命、提高傷害，讓玩家和怪雙方的容錯率都降低）：敵人打出的 ×ENEMY_DMG、我方打出的 ×PLAYER_DMG
+      if (src && R.LevelSync) mult *= src.team === "enemy" ? R.LevelSync.ENEMY_DMG ?? 1 : src.team === "player" ? R.LevelSync.PLAYER_DMG ?? 1 : 1;
       const df = this.defOf(dst);
       if (df < dst.df) note += "（破防）";
       if (mult === 0) { this.emit({ type: "miss", x: dst.x, y: dst.y, text: "無效" }); this.say(`${dst.name} 沒有受到傷害${note}`); return 0; }   // 倍率 0：完全無效（例如今日祕寶）

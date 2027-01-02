@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/progression.js": "20270102154844" });
 // 成長系統：經驗值 → 等級 → 數值、強化點、行動值、技能強化
 // 目前沒有完整遊戲流程，所以等級可以在「角色成長」介面直接調整；戰鬥勝利也會給一點經驗
 // 每個角色的成長存在瀏覽器（localStorage），換頁、重新整理都會保留
@@ -59,6 +59,7 @@
     },
 
     // ---------- 計算 ----------
+    PLAYER_HP: 0.85,      // 玩家的生命上限倍率（使用者 1/2：降低生命但提高傷害，雙方容錯率都降低；傷害倍率在 js/level-sync.js）
     derive(ch, build) {
       const level = this.levelFromXp(build.xp);
       const growth = Object.assign({}, this.DEFAULT_GROWTH, ch.growth || {});
@@ -76,6 +77,7 @@
         parts[k] = { base: base[k], level: fromLevel, points: fromPoints };
       }
       stats.ap = base.ap + apBonus;
+      stats.hp = Math.max(1, Math.round(stats.hp * (this.PLAYER_HP ?? 1)));      // 使用者 1/2：降低生命、提高傷害（雙方容錯率都降低）；酒館、地圖、戰鬥都走這裡，所以放在這個檔
       for (const [k, v] of Object.entries(build.perm || {})) if (k in stats) stats[k] += v;      // 這一輪冒險的永久加成（例如憎恨量身訂製的「呼喊」）
       // 寶物的數值加成（例如商店賣的普通寶物）
       // 特殊命運卡（js/tarot.js，戰役「命運的考驗」）：權杖正位＝寶物增益 ×1.5、逆位＝寶物格少一格

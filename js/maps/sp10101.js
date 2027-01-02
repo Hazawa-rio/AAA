@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sp10101.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/sp10101.js": "20270102154844" });
 // 地圖：#SP10101 浮士德機關屋（S；使用者 12/31 整改：整張地圖改成只是一棟機關屋）
 //   蒸氣朋克風的大型工廠（主人：發明家歌德，霍夫曼的同輩）；自動鎮守的制動人偶；生產永動的特化機型「天型」
 //   南：搬運大廳（入口）　西：歌德的工作室　中央：天型的產線　東：臨界測試場　北：充能爐　西北：梅菲斯特的機庫

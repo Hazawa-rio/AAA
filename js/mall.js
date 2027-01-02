@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/mall.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/mall.js": "20270102154844" });
 // #SH23590 打烊後的商場（A；使用者 12/30）：敵人外觀、戰鬥場地 slField
 //   數值、文字在 js/data/mall.js；探索在 js/worlds/sh23590.js
 //   店員（機器人）：方塊＋制服背帶、前面的感應燈條、名牌；只會走直線（直線衝撞）、原地轉向

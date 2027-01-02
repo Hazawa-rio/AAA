@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/el07070.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/el07070.js": "20270102154844" });
 // 地圖：#EL07070 精靈的迷霧森林（B 級；「劍與魔法的異世界」風格；使用者 12/26）
 //   一塊被霧和大樹圍住的空地，東西南北各有一條出去的路。走出去，霧會把你帶到「下一塊空地」——
 //   跟著發光的藍色蝴蝶走才是對的路；走錯就被霧送回去。走對六次，到精靈之村＝正規化

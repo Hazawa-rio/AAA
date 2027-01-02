@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/km03003.js": "20270102133251" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/km03003.js": "20270102154844" });
 // 地圖：#KM03003 過境的旋風（日式妖怪・B；使用者 12/29）：山間的田埂，一條長長的路從左（山腳）通到右（山口）
 //   風從山口那頭一陣一陣吹過來；路邊有稻草堆、地藏、石牆可以躲
 //   正規化＝看準時機躲風、一路走到底（分三段，越後面風越快），最後陪鐮鼬三兄弟玩一場——玩法在 js/worlds/km03003.js
