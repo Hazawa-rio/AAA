@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20270102104618" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/hotel.js": "20270102121932" });
 // #RS12344 客房服務（A；使用者 12/30）：住戶、經理的外觀（照使用者的設計用程式畫）、彈幕貼圖、戰鬥場地 rsHall
 //   數值、文字在 js/data/hotel.js；探索在 js/worlds/rs12344.js
 //   住戶彼此相食：戰鬥裡經理的回合開始時，會吃掉身邊的住戶回血

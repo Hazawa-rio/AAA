@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270102104618" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/sh23590.js": "20270102121932" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30）：探索這一邊
 //   無限的賣場：一塊一塊照 seed 產生（展示間、倉儲貨架、美食區、收銀台、中庭）；走過的地方回頭還是一樣
 //   店員：只會走直線、原地轉向的機器人，前面有一道視線（被藏起來的人看不到）；碰到＝戰鬥（很難打，能撤退就撤退）
@@ -15,8 +15,10 @@
   const D = () => R.Data?.get?.("mall") || {};
   const TAU = Math.PI * 2;
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
-  MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won;
-  MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : 0.05);
+  // 正規化（使用者 1/2：打贏怪也能增加正規化進度）：逃出去＝完成；每打贏一場追逐者的戰鬥 +normWin（打夠了也算完成）
+  const winPart = (trip) => Math.min(1, (trip?.qdata?.[ID]?.wins || 0) * (D().normWin ?? 0.125));
+  MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won || winPart(trip) >= 1;
+  MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : Math.max(0.05, winPart(trip)));
   MAP.normalizeText = (trip) => { const T = D().text || {}; return trip?.qdata?.[ID]?.won ? T.goalWon || "" : T.goal || ""; };
 
   R.WorldHooks[ID] = function (api) {
@@ -124,7 +126,7 @@
 
     // ===== 戰鬥回來 =====
     const LB = run.lastBattle;
-    if (LB && LB.room === "slField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; grace = performance.now() + 5000; if (LB.result === "fled") api.toast("你甩掉了店員，躲進了貨架之間。"); }
+    if (LB && LB.room === "slField" && LB.at > (q.lastAt || 0)) { q.lastAt = LB.at; grace = performance.now() + 5000; if (LB.result === "fled") api.toast("你甩掉了店員，躲進了貨架之間。"); if (LB.result === "win") { q.wins = (q.wins || 0) + 1; setTimeout(() => api.toast((T.winNorm || "").replace("{n}", q.wins)), 1200); } }
     save();
     if (!q.seen) { q.seen = true; save(); setTimeout(() => api.dlg("打烊後的商場", who("……", "　", "#3a3a4a"), esc(T.intro || "") + (R.Net?.inRoom?.() ? "<br><br>" + esc(T.introNet || "") : ""), "", "", true), 900); }
 

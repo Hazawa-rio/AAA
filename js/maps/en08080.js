@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/en08080.js": "20270102104618" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/en08080.js": "20270102121932" });
 // 地圖：#EN08080 煙煙羅的惡作劇（日式妖怪・B；使用者 12/29）：夜裡的錢湯（澡堂）街，整條街被濃煙蓋住
 //   北邊是錢湯和大煙囪（煙煙羅坐在上面），街上有木造的長屋、晾衣竿、水井
 //   正規化＝照煙煙羅在天上畫的輪廓，在濃煙裡找出那樣東西；視野有限，會碰到陷阱和煙做的假東西——玩法在 js/worlds/en08080.js

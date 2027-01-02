@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20270102104618" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/mall.js": "20270102121932" });
 // #SH23590 打烊後的商場（A，但比同級難；使用者 12/30：liminal space、高難險境、逃脫為主）的數值、文字
 //   程式：js/maps/sh23590.js、js/worlds/sh23590.js（探索）、js/mall.js（戰鬥）
 //   孤立無援（多人也會被打散）、沒有營地；不能堵門，只能藏（賭不會被檢查到）；店員＝只會走直線、原地轉向的機器人；被抓到很難打，能撤退就撤退
@@ -34,6 +34,7 @@ RPG.Data.add("mall", {
   },
   "sweep": { "first": 150, "every": 180, "min": 90, "step": 15, "dur": 40, "warn": 8, "// ": "清場：第一次 first 秒後，之後每 every 秒（每次縮短 step，最短 min），一次 dur 秒；warn 秒前廣播" },
   "staff": { "n": 6, "sweepN": 10, "speed": 70, "sweepSpeed": 115, "sight": 380, "sweepSight": 540, "fov": 0.36, "turn": 0.7, "near": 500, "far": 2600, "// ": "店員（機器人）：附近維持 n 個（清場 sweepN 個）；速度；視線長度、半角（弧度）；原地轉向要 turn 秒" },
+  "normWin": 0.125, "// normWin": "正規化（使用者 1/2）：逃出去＝完成；每打贏一場追逐者的戰鬥 +12.5%（8 場也算完成）",
   "stalk": { "noise": { "walk": 220, "sneak": 40 }, "think": { "aware": 0.7, "memory": 0.8, "search": 5, "searchR": 200 }, "// ": "共用追逐系統（js/stalk.js）在商場的數值（使用者 12/31：深入逃脫）：店員聽得到你一般走路的腳步聲（220 內，小步走 40）、空罐落地的聲音，會走過去看；看到你要 0.7 秒才反應（越近越快）；跟丟之後在最後看到的地方附近搜索 5 秒。躲進去的時候被店員看到＝牠會走過來把你拉出來。喝完罐裝咖啡會留下空罐" },
   "mannequin": { "speed": 95, "range": 1500, "hurt": 0.12, "sanity": 15, "// ": "假人：你看不到它（不在畫面裡）的時候才會動；碰到＝生命 −12%、清醒度 −15，然後它消失" },
   "hide": {
@@ -51,6 +52,7 @@ RPG.Data.add("mall", {
   "clue": { "broadcastEvery": [45, 70], "broadcastTrue": 0.6, "greenSign": 0.06, "note": 0.25 },
   "dirs": ["東", "東南", "南", "西南", "西", "西北", "北", "東北"],
   "text": {
+    "winNorm": "打贏了（第 {n} 場）——正規化往前推進了一點。",
     "intro": "燈只剩下一半還亮著。背景音樂還在放，手扶梯空轉，購物車停在走道正中間。四周一個人也沒有——而你不記得自己是怎麼走進來的。遠遠的貨架之間，有什麼東西轉了一個直角，又繼續往前走。",
     "introNet": "（你們走進來的時候明明在一起——一轉身，其他人都不見了。）",
     "sweepWarn": "叮咚——「各位顧客您好，本店已經打烊。清場作業即將開始，請尚未離開的顧客……」",

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270102104618" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rs12344.js": "20270102121932" });
 // #RS12344 客房服務（A；使用者 12/30）：探索這一邊
 //   住戶：彼此相食的實體——門後面隨時會有斧頭劈出來（先看到斧刃劈穿門板），追著你跑；兩隻撞在一起，一隻會把另一隻吃掉、變大
 //   餐車：有的有客房服務餐（補給）；可以推，推到門口＝擋住那扇門（只能擋門）
@@ -13,8 +13,10 @@
   const D = () => R.Data?.get?.("hotel") || {};
   const TAU = Math.PI * 2;
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
-  MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won;
-  MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : 0.05);
+  // 正規化（使用者 1/2：打贏怪也能增加正規化進度）：逃出去＝完成；每打贏一場追逐者的戰鬥 +normWin（打夠了也算完成）
+  const winPart = (trip) => Math.min(1, (trip?.qdata?.[ID]?.wins || 0) * (D().normWin ?? 0.125));
+  MAP.normalized = (trip) => !!trip?.qdata?.[ID]?.won || winPart(trip) >= 1;
+  MAP.normalizeProgress = (trip) => (trip?.qdata?.[ID]?.won ? 1 : Math.max(0.05, winPart(trip)));
   MAP.normalizeText = (trip) => { const T = D().text || {}; return trip?.qdata?.[ID]?.won ? T.won || "" : T.goal || ""; };
 
   R.WorldHooks[ID] = function (api) {
@@ -44,6 +46,7 @@
     if (LB && LB.room === "rsHall" && LB.at > (q.lastAt || 0)) {
       q.lastAt = LB.at; grace = performance.now() + 5000;
       if (LB.result === "fled") api.toast("你甩開了住戶。");
+      if (LB.result === "win" && q.pendingBoss == null) { q.wins = (q.wins || 0) + 1; setTimeout(() => api.toast((T.winNorm || "").replace("{n}", q.wins)), 1200); }
       if (q.pendingBoss != null) {
         if (LB.result === "win") { q.boss = true; q.wonLobby = q.pendingBoss; const id = DD.treasure; const g = id && R.Items?.give?.(api.CH.id, id); q.bossLoot = g?.ok ? id : null; setTimeout(bossWon, 900); }
         q.pendingBoss = null;
@@ -475,7 +478,7 @@
       },
       useItem(id, it) { return St.useItem(id, it); },
       // 攻擊模式打到住戶＝主動開戰（沒發現你＝偷襲）
-      basicHit(test) { if (St.hidden || api.isBusy()) return; for (const g of guests) if (test(g.x, g.y, 20 + g.size * 4)) { const eng = St.engage(g); return caught(g, null, eng); } },
+      basicHit(test) { if (St.hidden || api.isBusy()) return; for (const g of guests) if (test(g.x, g.y, 20 + g.size * 4)) return caught(g, null, St.engage(g)); },
       act(a) {
         if (typeof a !== "string") return false;
         if (a.startsWith("rsPush:")) { api.closePanel?.(); startPush(+a.slice(7)); return true; }
