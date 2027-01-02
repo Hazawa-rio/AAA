@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/rt40217.js": "20270102133251" });
 // #RT40217 逸世奇旅（過渡時空；使用者 12/28）：郊區的加油站、紫紅色的夕陽，挺單純的一個地方
 //   便利商店：買零食（MAP.shops，不用先做委託）　露天桌椅：坐下來休息（每次來一次，回滿生命）
 //     ・之後要在這裡和角色聊天（問角色問題、每次一個、不同地方問到不同問題）——還不用做，先留位置（rest.chat）

@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/worlds/pf04080.js": "20270102133251" });
 // #PF04080 紙的城鎮（S；使用者 12/30）：探索這一邊的玩法——摺紙
 //   q.at[slot]＝那個位置現在是哪一塊、q.up[panel]＝那一塊現在哪一面朝上（front／back）
 //   摺 V1／V2：左右相鄰的兩排對調＋翻面；摺 H：上下兩列對調＋翻面。站在那幾塊上的人、魔物跟著一起被摺過去

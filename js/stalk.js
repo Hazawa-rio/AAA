@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/stalk.js": "20270102133251" });
 // 共用的追逐、躲藏系統（使用者 12/31：深入逃脫玩法，小遊戲太多會喧賓奪主）
 //   R.Stalk.create(api, opts) → 一個時空用一個；共用的只有四塊：
 //     1. 聲音：你的腳步聲（一般走路大、小步走＝潛行很小）、丟東西落地、時空自己發出的聲音（St.noise）

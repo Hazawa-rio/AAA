@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hl07777.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/maps/hl07777.js": "20270102133251" });
 // 地圖：#HL07777 歡樂大王的樂透店（過渡時空；使用者 12/28）
 //   一間小小的樂透店：北牆是大大的獎項看板；中間的櫃台上，手偶「歡樂大王」從櫃台後面探出頭來（點他買樂透）
 //   櫃台右邊是轉個不停的樂透機（點它也可以買）、左邊小桌上放著對講機（超級大獎會響）

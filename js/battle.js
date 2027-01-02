@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/battle.js": "20270102133251" });
 // 戰鬥規則（不碰畫面）。畫面透過 battle.on(fn) 收到事件後重畫。
 // 角色技能寫在 js/characters/，敵人 AI 寫在 js/ai.js，這裡只提供共用的規則。
 (function () {
@@ -137,6 +137,9 @@
         p.angle = a;
         u.parts.push(p);
       }
+      // 全體敵人的生命倍率（使用者 1/2：多少要降低回合數，不然一輪的時間會太長）：所有戰鬥都算（Boss、部位也是）
+      const gm = R.LevelSync?.enemyHp?.() ?? 1;
+      if (gm !== 1) for (const x of [u, ...u.parts]) { x.maxHp = Math.max(1, Math.round(x.maxHp * gm)); x.hp = Math.max(1, Math.round(x.hp * gm)); }
       R.AI[d.ai]?.init?.(this, u);
       if (this.sync) this.applySync([u, ...u.parts]);          // 戰鬥中途叫出來的敵人也照等級同步
       return u;

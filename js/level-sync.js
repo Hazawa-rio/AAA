@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/level-sync.js": "20270102133251" });
 // 等級同步（使用者 12/6：「降低 C 到 SSS 之間被等級綁死」）
 //   地圖探索的戰鬥：敵人的強度照「玩家的等級」動態調整（多人＝取最高的那位），
 //   所以等級高的人回到前面的時空也不能輾壓；等級低的人跑到後面的時空，敵人也會照他的等級來——
@@ -24,6 +24,10 @@
     //   所以倍率不設實際的上限（原本 MAX 3：Lv 60 回到 C 級時空，敵人的傷害會被壓在 ×3，比該有的 ×3.5 弱）；10 只是防呆
     //   MIN 0.45：等級很低的人去高級時空，敵人最多只弱到這樣（跨級的挑戰）
     MIN: 0.45, MAX: 10,
+    // 全體敵人的生命倍率（使用者 1/2：降低回合數，一輪的時間才不會太長）：所有戰鬥的敵人（含 Boss）生命 ×ENEMY_HP
+    //   測試時可以在 localStorage 設 rpg.enemyHp（例如 0.6）
+    ENEMY_HP: 0.7,
+    enemyHp() { try { const v = parseFloat(localStorage.getItem("rpg.enemyHp")); if (v > 0) return v; } catch (e) { /* 忽略 */ } return this.ENEMY_HP; },
     // 時空的等級：委託時空看 WORLDS；過渡時空看在時空網的第幾圈
     rankOf(world) {
       const w = R.Commissions?.WORLDS?.[world]; if (w?.rank) return w.rank;

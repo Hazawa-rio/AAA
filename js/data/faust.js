@@ -1,4 +1,4 @@
-/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20270102121932" });
+/* build */ (window.RPG = window.RPG || {}).files = Object.assign(window.RPG.files || {}, { "js/data/faust.js": "20270102133251" });
 // #SP10101 浮士德機關屋（S；使用者 12/31 整改）的數值、文字
 //   蒸氣朋克風的大型工廠：自動鎮守的制動人偶；生產永動的特化機型「天型」（永動的軍團）
 //   委託 SP10101-11「梅菲斯特」（歌德）：帶著核心做臨界測試（打天型軍團）→ 充能爐充能到臨界 → 裝上梅菲斯特 → Boss
